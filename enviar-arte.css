@@ -83,6 +83,10 @@
 .ea-carta .nm{font:700 15px/1.25 Inter,sans-serif;overflow-wrap:anywhere}
 .ea-carta .md{font-size:13px;color:var(--mut-strong);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .ea-chip{display:inline-block;padding:1px 8px;border-radius:99px;font:700 12px Inter,sans-serif;background:var(--panel2);border:1px solid var(--line2);color:var(--txt)}
+.ea-chip.reserva{background:var(--panel);border-color:var(--bad);color:var(--bad)}
+.ea-modelo{display:grid;gap:8px;margin:0 0 16px;max-width:420px}
+.ea-modelo .ea-mut{margin:0;font-size:14px}
+.ea-reservar{display:grid;gap:4px;margin:0 0 14px;max-width:420px}
 .ea-chip.eu{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand-ink)}
 .ea-sel{padding:12px 14px;border-radius:12px;border:1px dashed var(--line2);background:var(--sunk);font-size:15px;margin:0 0 14px}
 .ea-sel.on{border-style:solid;border-color:var(--brand-ink);background:var(--brand-soft)}

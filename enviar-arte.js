@@ -26,13 +26,23 @@
     return e.erro || 'Não consegui enviar agora. Tente de novo.';
   }
 
-  var api = { LIMITES: LIMITES, validarArquivo: validarArquivo, mensagemDeErro: mensagemDeErro };
+  /** Prazo da reserva: { restante: 'X h' | 'X min', ate: 'dd/mm HH:mm' }. Função pura (agora = Date opcional, para teste). */
+  function textoPrazo(expiraIso, agora) {
+    var fim = new Date(expiraIso), t = (agora || new Date()).getTime();
+    if (isNaN(fim.getTime())) return { restante: '', ate: '' };
+    var min = Math.max(0, Math.ceil((fim.getTime() - t) / 60000));
+    var restante = min >= 60 ? Math.ceil(min / 60) + ' h' : min + ' min';
+    var dd = function (n) { return (n < 10 ? '0' : '') + n; };
+    return { restante: restante, ate: dd(fim.getDate()) + '/' + dd(fim.getMonth() + 1) + ' ' + dd(fim.getHours()) + ':' + dd(fim.getMinutes()) };
+  }
+
+  var api = { LIMITES: LIMITES, validarArquivo: validarArquivo, mensagemDeErro: mensagemDeErro, textoPrazo: textoPrazo };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (typeof document === 'undefined') return;
 
   // ---------------------------- interface ----------------------------
   var $ = function (id) { return document.getElementById(id); };
-  var estado = { pagina: 1, total: 0, busca: '', colecao: '', carregando: false, token: 0, sel: null, arquivo: null, url: null, colecoesOk: false, pronto: false };
+  var estado = { pagina: 1, total: 0, busca: '', colecao: '', carregando: false, token: 0, sel: null, arquivo: null, url: null, colecoesOk: false, pronto: false, reservando: false };
   var itens = {}; // id da carta -> dados (para atualizar o "pendentes" sem recarregar)
 
   function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt !== undefined) n.textContent = txt; return n; }
@@ -40,7 +50,7 @@
 
   function mostrar(logado) {
     $('logado').hidden = !logado; $('entrar').hidden = logado;
-    if (logado && !estado.pronto) { estado.pronto = true; carregarCartas(true); carregarMeus(); }
+    if (logado && !estado.pronto) { estado.pronto = true; carregarCartas(true); carregarMeus(); carregarReservas(); }
   }
 
   function cartaBotao(c) {
@@ -50,6 +60,10 @@
     md.append(el('span', null, c.colecao_nome + ' · #' + c.numero), el('span', 'ea-chip', c.raridade));
     if (c.pendentes > 0) md.append(el('span', 'ea-chip', c.pendentes === 1 ? '1 arte esperando' : c.pendentes + ' artes esperando'));
     if (c.meu_pendente) md.append(el('span', 'ea-chip eu', 'Você já enviou'));
+    if (c.reserva) {
+      var p = textoPrazo(c.reserva.expira_em);
+      md.append(c.reserva.minha ? el('span', 'ea-chip eu', 'Reservada por você · faltam ' + p.restante) : el('span', 'ea-chip reserva', 'Em produção por @' + c.reserva.apelido + ' · até ' + p.ate));
+    }
     b.append(md);
     b.addEventListener('click', function () { escolher(c.id); });
     li.append(b); return li;
@@ -88,9 +102,78 @@
     var c = estado.sel, caixa = $('selecao'), arq = $('arquivo');
     if (!c) { caixa.textContent = 'Nenhuma carta escolhida ainda. Escolha uma no passo 2.'; caixa.className = 'ea-sel'; arq.disabled = true; $('btEnviar').disabled = true; return; }
     caixa.className = 'ea-sel on';
-    caixa.textContent = 'Carta escolhida: ' + c.nome + ' (' + c.colecao_nome + ' #' + c.numero + ')' + (c.meu_pendente ? '. Você já tem uma arte esperando a moderação para esta carta.' : '');
-    arq.disabled = !!c.meu_pendente;
-    $('btEnviar').disabled = !!c.meu_pendente || !estado.arquivo;
+    var deOutro = !!(c.reserva && !c.reserva.minha), p = c.reserva ? textoPrazo(c.reserva.expira_em) : null;
+    caixa.textContent = 'Carta escolhida: ' + c.nome + ' (' + c.colecao_nome + ' #' + c.numero + ')' + (c.meu_pendente ? '. Você já tem uma arte esperando a moderação para esta carta.' : '') +
+      (deOutro ? '. Em produção por @' + c.reserva.apelido + ' até ' + p.ate + ': só essa pessoa pode enviar arte para ela agora. Escolha outra carta ou volte depois.' : '') +
+      (c.reserva && c.reserva.minha ? '. Reservada por você: faltam ' + p.restante + ' (até ' + p.ate + ').' : '');
+    arq.disabled = !!c.meu_pendente || deOutro;
+    $('btEnviar').disabled = !!c.meu_pendente || deOutro || !estado.arquivo;
+    atualizarReservar();
+  }
+
+  function atualizarReservar() {
+    var c = estado.sel, bt = $('btReservar');
+    if (!c) { bt.disabled = true; bt.textContent = 'Reservar por 48 horas'; return; }
+    var minha = !!(c.reserva && c.reserva.minha);
+    bt.textContent = minha ? 'Cancelar reserva' : 'Reservar por 48 horas';
+    bt.disabled = estado.reservando || (!minha && (!!c.reserva || !!c.meu_pendente));
+  }
+
+  function redesenharCarta(c) {
+    var b = $('cartas').querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(c.id) : c.id) + '"]');
+    if (b) b.closest('li').replaceWith(cartaBotao(c));
+  }
+
+  async function reservarOuCancelar() {
+    var c = estado.sel; if (!c) return;
+    estado.reservando = true; atualizarReservar(); dizer('reservaEstado', 'Um momento…');
+    try {
+      if (c.reserva && c.reserva.minha) {
+        await Api.arteReservaCancelar(c.reserva.id, { silencioso: true });
+        c.reserva = null; dizer('reservaEstado', 'Reserva cancelada. A carta voltou ao normal.', 'ok');
+      } else {
+        var r = await Api.arteReservar(c.id, { silencioso: true });
+        c.reserva = { apelido: '', expira_em: r.expira_em, minha: true, id: r.id };
+        dizer('reservaEstado', 'Carta reservada por 48 horas. Mande a arte até ' + textoPrazo(r.expira_em).ate + '.', 'ok');
+      }
+    } catch (e) {
+      estado.reservando = false;
+      if (e && e.status === 401) return;
+      if (e && (e.status === 404 || e.status === 409)) { carregarCartas(true); carregarReservas(); }
+      atualizarReservar(); return dizer('reservaEstado', mensagemDeErro(e), 'bad');
+    }
+    estado.reservando = false;
+    redesenharCarta(c); atualizarSelecao(); carregarReservas();
+  }
+
+  async function cancelarReserva(x, botao) {
+    botao.disabled = true;
+    try { await Api.arteReservaCancelar(x.id, { silencioso: true }); } catch (e) {
+      if (e && e.status === 401) return;
+      botao.disabled = false;
+      if (e && e.status === 404) await carregarReservas();
+      return dizer('reservasEstado', mensagemDeErro(e), 'bad');
+    }
+    var c = itens[x.carta_id];
+    if (c) { c.reserva = null; redesenharCarta(c); if (estado.sel && estado.sel.id === c.id) atualizarSelecao(); }
+    await carregarReservas();
+    dizer('reservasEstado', 'Reserva cancelada. A carta voltou ao normal.', 'ok');
+  }
+
+  async function carregarReservas() {
+    var ul = $('reservas'); ul.textContent = ''; dizer('reservasEstado', 'Carregando…');
+    var r;
+    try { r = await Api.arteReservas({ silencioso: true }); } catch (e) { return dizer('reservasEstado', mensagemDeErro(e), 'bad'); }
+    if (!r.itens.length) return dizer('reservasEstado', 'Você não tem nenhuma carta reservada.');
+    dizer('reservasEstado', '');
+    r.itens.forEach(function (x) {
+      var li = el('li'), p = textoPrazo(x.expira_em);
+      li.append(el('span', 'nm', x.carta_nome), el('span', 'st pendente', 'Faltam ' + p.restante), el('span', 'mo', 'Mande a arte até ' + p.ate + '. Depois disso a carta volta ao normal.'));
+      var bc = el('button', 'cancelar', 'Cancelar reserva');
+      bc.type = 'button'; bc.setAttribute('aria-label', 'Cancelar a reserva da carta ' + x.carta_nome);
+      bc.addEventListener('click', function () { cancelarReserva(x, bc); });
+      li.append(bc); ul.append(li);
+    });
   }
 
   function escolher(id) {
@@ -150,15 +233,16 @@
       if (e && e.status === 401) return;
       bt.disabled = false;
       if (e && e.status === 409 && /pendente/.test(e.erro || '')) { c.meu_pendente = true; atualizarSelecao(); }
+      else if (e && e.status === 409 && /em produção/.test(e.erro || '')) { carregarCartas(true); }
       return dizer('envioEstado', mensagemDeErro(e), 'bad');
     }
-    c.meu_pendente = true; c.pendentes = (c.pendentes || 0) + 1;
+    c.meu_pendente = true; c.pendentes = (c.pendentes || 0) + 1; c.reserva = null; // enviar conclui a reserva da própria pessoa
     var antigo = $('cartas').querySelector('[data-id="' + (window.CSS && CSS.escape ? CSS.escape(c.id) : c.id) + '"]');
     if (antigo) antigo.closest('li').replaceWith(cartaBotao(c));
     $('arquivo').value = ''; estado.arquivo = null; limparPreview(); atualizarSelecao();
     dizer('envioEstado', 'Arte enviada! Ela vai para a moderação. A carta continua na lista até uma arte ser aprovada.', 'ok');
     if (typeof toast === 'function') toast('Arte enviada para a moderação!');
-    carregarMeus();
+    carregarMeus(); carregarReservas();
   }
 
   async function cancelar(x, botao) {
@@ -205,6 +289,7 @@
     $('btMais').addEventListener('click', function () { estado.pagina++; carregarCartas(false); });
     $('arquivo').addEventListener('change', aoEscolherArquivo);
     $('fEnvio').addEventListener('submit', enviar);
+    $('btReservar').addEventListener('click', reservarOuCancelar);
     // quem manda é a economia (common.js): sessão pronta = logado; convidado marcado = pede login. Sem marca, o cliente redireciona para /entrar.html.
     var vezes = 0, espera = setInterval(function () {
       vezes++;

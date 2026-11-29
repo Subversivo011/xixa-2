@@ -3,11 +3,16 @@
 //  - POST /api/arte/envios?carta=ID   corpo binário (image/png|jpeg|webp, até 5 MB): valida pelos bytes, otimiza e guarda em pendentes/
 //  - GET  /api/arte/meus              os envios de quem está logado e a situação de cada um
 //  - DELETE /api/arte/envios/:id      cancela o próprio envio (só dono, só pendente) e apaga o arquivo pendente
+//  - POST /api/arte/reservas          { carta }: reserva a carta por 48 h ("em produção por @apelido"); só quem reservou manda arte nesse prazo
+//  - GET  /api/arte/reservas          as reservas ativas de quem está logado
+//  - DELETE /api/arte/reservas/:id    cancela a própria reserva ativa
 //  - GET  /api/mod/arte/envios        fila (papel moderador ou admin)
 //  - GET  /api/mod/arte/envios/:id/arquivo   a imagem pendente (só moderador; nunca pública)
 //  - POST /api/mod/arte/envios/:id/aprovar   copia para midias/, grava cartas.imagem e audita
 //  - POST /api/mod/arte/envios/:id/rejeitar  { motivo } (3 a 300 caracteres)
 // Ordem dos travamentos (evita deadlock): SEMPRE a carta primeiro, depois o envio. S3 fica FORA das transações.
+// Reserva (migração 033): uma ativa por carta; vence sozinha (expira_em), sem cron: as leituras só contam "ativa" com expira_em no futuro
+// e quem reserva marca as vencidas como 'expirada'. Enviar a arte conclui a reserva da própria pessoa.
 // Só a APROVAÇÃO tira a carta da lista. Enquanto isso a carta segue disponível para receber arte de outras pessoas.
 // Arquivo pendente mora em pendentes/ (o nginx só expõe midias/) e o nome é sempre gerado pelo servidor.
 import { randomBytes } from 'node:crypto';
@@ -24,6 +29,9 @@ import { configDoAmbiente, criarS3 } from '../mcp/s3.js';
 export const MAX_BYTES_ARTE = 5 * 1024 * 1024; // entrada; depois de otimizada (WebP, 800 px) costuma ficar abaixo de 300 KB
 export const MIN_LADO_ARTE = 400; // lado menor da imagem original, em px
 export const PROPORCAO_ARTE = { min: 0.5, max: 2 }; // largura / altura: nada de tira fina
+export const HORAS_RESERVA = 48; // duração da reserva
+export const MAX_RESERVAS = 3; // reservas ativas por pessoa (evita guardar várias cartas)
+export const ESPERA_RESERVA_HORAS = 24; // depois de cancelar ou deixar vencer, a mesma pessoa espera para reservar a mesma carta de novo
 export const MAX_POR_DIA = 10; // envios por usuário em 24 h (qualquer situação)
 // conversões de imagem (sharp) simultâneas no processo: a CPU/memória do sharp é o custo mais alto da rota
 const conversoes = criarSemaforo(Math.min(3, Math.max(2, Number(process.env.ARTE_CONVERSOES) || 2)));
@@ -59,6 +67,10 @@ async function checarEnvio(db, carta, usuarioId, { travarCarta = false } = {}) {
   const { rows: [c] } = await db.query(`SELECT id, imagem FROM cartas WHERE id = $1${travarCarta ? ' FOR SHARE' : ''}`, [carta]);
   if (!c) throw new ErroNegocio(404, 'carta não encontrada');
   if (c.imagem) throw new ErroNegocio(409, 'essa carta já tem arte aprovada');
+  const { rows: [rv] } = await db.query(
+    `SELECT r.usuario_id, u.apelido, r.expira_em FROM reservas_arte_carta r JOIN usuarios u ON u.id = r.usuario_id
+      WHERE r.carta_id = $1 AND r.status = 'ativa' AND r.expira_em > now()`, [carta]);
+  if (rv && Number(rv.usuario_id) !== Number(usuarioId)) throw new ErroNegocio(409, `essa carta está em produção por @${rv.apelido} até ${rv.expira_em.toISOString()}; tente outra ou volte depois`);
   const { rows: [{ n }] } = await db.query("SELECT count(*)::int AS n FROM envios_arte_carta WHERE usuario_id = $1 AND criado_em > now() - interval '24 hours'", [usuarioId]);
   if (n >= MAX_POR_DIA) throw new ErroNegocio(429, `Limite de ${MAX_POR_DIA} envios por dia atingido. Tente amanhã.`);
   const { rows: [ja] } = await db.query("SELECT 1 AS x FROM envios_arte_carta WHERE carta_id = $1 AND usuario_id = $2 AND status = 'pendente'", [carta, usuarioId]);
@@ -86,13 +98,20 @@ export default function registrar(r, { s3 = null } = {}) {
       pool.query(
         `SELECT c.id, c.colecao_id, k.nome AS colecao_nome, c.numero, c.nome, c.emoji, c.raridade,
                 (SELECT count(*)::int FROM envios_arte_carta e WHERE e.carta_id = c.id AND e.status = 'pendente') AS pendentes,
-                EXISTS (SELECT 1 FROM envios_arte_carta e WHERE e.carta_id = c.id AND e.usuario_id = $${val.length + 1} AND e.status = 'pendente') AS meu_pendente
-           FROM cartas c JOIN colecoes k ON k.id = c.colecao_id ${where}
+                EXISTS (SELECT 1 FROM envios_arte_carta e WHERE e.carta_id = c.id AND e.usuario_id = $${val.length + 1} AND e.status = 'pendente') AS meu_pendente,
+                rv.id AS reserva_id, rv.apelido AS reserva_apelido, rv.expira_em AS reserva_expira_em, (rv.usuario_id = $${val.length + 1}) AS reserva_minha
+           FROM cartas c JOIN colecoes k ON k.id = c.colecao_id
+           LEFT JOIN LATERAL (SELECT r.id, r.usuario_id, u.apelido, r.expira_em FROM reservas_arte_carta r JOIN usuarios u ON u.id = r.usuario_id
+                               WHERE r.carta_id = c.id AND r.status = 'ativa' AND r.expira_em > now() LIMIT 1) rv ON true ${where}
           ORDER BY k.ordem, c.numero LIMIT ${limite} OFFSET ${(pagina - 1) * limite}`, [...val, usuario.id]),
       pool.query(`SELECT count(*)::int AS total FROM cartas c ${where}`, val),
       pool.query(`SELECT k.id, k.nome, count(*)::int AS sem_arte FROM cartas c JOIN colecoes k ON k.id = c.colecao_id WHERE c.imagem IS NULL GROUP BY k.id, k.nome, k.ordem ORDER BY k.ordem`)
     ]);
-    return send(res, 200, { total, pagina, limite, itens, colecoes });
+    const itensFmt = itens.map(({ reserva_id, reserva_apelido, reserva_expira_em, reserva_minha, ...c }) => ({
+      ...c,
+      reserva: reserva_apelido ? { apelido: reserva_apelido, expira_em: reserva_expira_em, minha: !!reserva_minha, ...(reserva_minha ? { id: Number(reserva_id) } : {}) } : null
+    }));
+    return send(res, 200, { total, pagina, limite, itens: itensFmt, colecoes });
   }, { autenticada: true });
 
   // ---------- envio ----------
@@ -140,6 +159,7 @@ export default function registrar(r, { s3 = null } = {}) {
         const { rows: [novo] } = await cli.query(
           'INSERT INTO envios_arte_carta (carta_id, usuario_id, arquivo, largura, altura, bytes) VALUES ($1,$2,$3,$4,$5,$6) RETURNING id, criado_em',
           [carta, usuario.id, arquivo, img.largura, img.altura, img.bytes]);
+        await cli.query("UPDATE reservas_arte_carta SET status = 'concluida', encerrada_em = now() WHERE carta_id = $1 AND usuario_id = $2 AND status = 'ativa'", [carta, usuario.id]);
         return novo;
       });
       return send(res, 201, { ok: true, id: Number(e.id), status: 'pendente', criado_em: e.criado_em });
@@ -165,6 +185,61 @@ export default function registrar(r, { s3 = null } = {}) {
       });
     } catch (e) { if (erroDe(res, e)) return; throw e; }
     if (ARQUIVO_PENDENTE.test(arquivo)) { const cl = armazenamento(); if (cl) await cl.remove(arquivo).catch(() => {}); }
+    return send(res, 200, { ok: true });
+  }, { autenticada: true });
+
+  // ---------- reservas ----------
+  r.post('/api/arte/reservas', async (ctx) => {
+    const { req, res, pool, usuario } = ctx;
+    const corpo = await lerJson(req);
+    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || !ID_CARTA.test(String(corpo.carta || ''))) return send(res, 400, { erro: 'carta inválida' });
+    if (limited('reserva:' + usuario.id, 30)) return send(res, 429, { erro: 'Muitas tentativas seguidas. Aguarde um pouco.' });
+    const carta = String(corpo.carta);
+    try {
+      const nova = await tx(pool, async (cli) => {
+        await cli.query('SELECT pg_advisory_xact_lock(hashtext($1))', ['reserva:' + usuario.id]); // serializa as reservas da mesma pessoa (limite exato)
+        const { rows: [c] } = await cli.query('SELECT id, imagem FROM cartas WHERE id = $1 FOR UPDATE', [carta]); // a carta primeiro, como nas outras rotas
+        if (!c) throw new ErroNegocio(404, 'carta não encontrada');
+        if (c.imagem) throw new ErroNegocio(409, 'essa carta já tem arte aprovada');
+        await cli.query("UPDATE reservas_arte_carta SET status = 'expirada', encerrada_em = expira_em WHERE carta_id = $1 AND status = 'ativa' AND expira_em <= now()", [carta]);
+        const { rows: [ativa] } = await cli.query(
+          `SELECT r.usuario_id, u.apelido, r.expira_em FROM reservas_arte_carta r JOIN usuarios u ON u.id = r.usuario_id WHERE r.carta_id = $1 AND r.status = 'ativa'`, [carta]);
+        if (ativa) {
+          if (Number(ativa.usuario_id) === Number(usuario.id)) throw new ErroNegocio(409, 'você já reservou essa carta');
+          throw new ErroNegocio(409, `essa carta já está em produção por @${ativa.apelido}; volte depois de ${ativa.expira_em.toISOString()}`);
+        }
+        const { rows: [{ n }] } = await cli.query("SELECT count(*)::int AS n FROM reservas_arte_carta WHERE usuario_id = $1 AND status = 'ativa' AND expira_em > now()", [usuario.id]);
+        if (n >= MAX_RESERVAS) throw new ErroNegocio(409, `você já tem ${MAX_RESERVAS} reservas ativas; envie a arte ou cancele uma para reservar outra`);
+        const { rows: [espera] } = await cli.query(
+          `SELECT 1 AS x FROM reservas_arte_carta WHERE carta_id = $1 AND usuario_id = $2 AND status IN ('expirada', 'cancelada')
+              AND encerrada_em > now() - make_interval(hours => $3)`, [carta, usuario.id, ESPERA_RESERVA_HORAS]);
+        if (espera) throw new ErroNegocio(409, `você desistiu ou deixou vencer a reserva dessa carta há pouco; deixe outra pessoa tentar por ${ESPERA_RESERVA_HORAS} h`);
+        const { rows: [pend] } = await cli.query("SELECT 1 AS x FROM envios_arte_carta WHERE carta_id = $1 AND usuario_id = $2 AND status = 'pendente'", [carta, usuario.id]);
+        if (pend) throw new ErroNegocio(409, 'você já tem uma arte pendente para essa carta; não precisa reservar');
+        const { rows: [novo] } = await cli.query(
+          'INSERT INTO reservas_arte_carta (carta_id, usuario_id, expira_em) VALUES ($1, $2, now() + make_interval(hours => $3)) RETURNING id, criado_em, expira_em', [carta, usuario.id, HORAS_RESERVA]);
+        return novo;
+      });
+      return send(res, 201, { ok: true, id: Number(nova.id), carta_id: carta, criado_em: nova.criado_em, expira_em: nova.expira_em });
+    } catch (e) {
+      if (erroDe(res, e)) return;
+      if (e.code === '23505') return send(res, 409, { erro: 'essa carta acabou de ser reservada por outra pessoa' });
+      throw e;
+    }
+  }, { autenticada: true });
+
+  r.get('/api/arte/reservas', async ({ res, pool, usuario }) => {
+    const { rows } = await pool.query(
+      `SELECT r.id, r.carta_id, c.nome AS carta_nome, r.criado_em, r.expira_em
+         FROM reservas_arte_carta r JOIN cartas c ON c.id = r.carta_id
+        WHERE r.usuario_id = $1 AND r.status = 'ativa' AND r.expira_em > now() AND c.imagem IS NULL ORDER BY r.expira_em`, [usuario.id]);
+    return send(res, 200, { itens: rows.map((x) => ({ ...x, id: Number(x.id) })) });
+  }, { autenticada: true });
+
+  r.delete(/^\/api\/arte\/reservas\/(\d{1,18})$/, async ({ res, pool, params, usuario }) => {
+    const { rowCount } = await pool.query(
+      "UPDATE reservas_arte_carta SET status = 'cancelada', encerrada_em = now() WHERE id = $1 AND usuario_id = $2 AND status = 'ativa' AND expira_em > now()", [params[0], usuario.id]);
+    if (!rowCount) return send(res, 404, { erro: 'reserva não encontrada ou já encerrada' }); // não revela reserva de outra pessoa
     return send(res, 200, { ok: true });
   }, { autenticada: true });
 
