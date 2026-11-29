@@ -192,7 +192,7 @@ export default function registrar(r, { s3 = null } = {}) {
   r.post('/api/arte/reservas', async (ctx) => {
     const { req, res, pool, usuario } = ctx;
     const corpo = await lerJson(req);
-    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || !ID_CARTA.test(String(corpo.carta || ''))) return send(res, 400, { erro: 'carta inválida' });
+    if (!corpo || typeof corpo !== 'object' || Array.isArray(corpo) || typeof corpo.carta !== 'string' || !ID_CARTA.test(corpo.carta)) return send(res, 400, { erro: 'carta inválida' });
     if (limited('reserva:' + usuario.id, 30)) return send(res, 429, { erro: 'Muitas tentativas seguidas. Aguarde um pouco.' });
     const carta = String(corpo.carta);
     try {
