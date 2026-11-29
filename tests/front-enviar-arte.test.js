@@ -14,7 +14,7 @@ const RAIZ = path.join(__dirname, "..");
 const ler = (f) => fs.readFileSync(path.join(RAIZ, f), "utf8");
 
 // ---------------------------------------------------------------- parte 1: sem navegador
-const { validarArquivo, mensagemDeErro, LIMITES } = require(path.join(RAIZ, "enviar-arte.js"));
+const { validarArquivo, mensagemDeErro, textoPrazo, LIMITES } = require(path.join(RAIZ, "enviar-arte.js"));
 
 test("validarArquivo: tipo, peso, dimensões mínimas e proporção (mesmas regras do servidor)", () => {
   const ok = { tipo: "image/png", bytes: 200000, largura: 600, altura: 800 };
@@ -74,6 +74,44 @@ test("página: noindex, idioma, rótulos ligados aos campos, só imagem png/jpeg
   assert.match(h, /<h1>Enviar arte de carta<\/h1>/);
   for (const t of ["600 × 800", "400 px", "5 MB", "Zona segura", "Carta no álbum", "Figurinha colada", "Carta no perfil", "Miniatura", "19% em cima e 19% embaixo", "8% de margem dos lados"]) assert.ok(h.includes(t), "guia sem: " + t);
   assert.ok(!/ on[a-z]+="/.test(h), "sem handlers inline");
+});
+
+test("PNG de exemplo: link de download na página e arquivo 600 x 800 (PNG válido)", () => {
+  const h = ler("enviar-arte.html");
+  assert.match(h, /<a class="ea-btn" id="btModelo" href="modelo-arte-carta\.png" download="modelo-arte-carta\.png">Baixar PNG de exemplo<\/a>/);
+  const png = fs.readFileSync(path.join(RAIZ, "modelo-arte-carta.png"));
+  assert.strictEqual(png.subarray(1, 4).toString("latin1"), "PNG", "assinatura PNG");
+  assert.strictEqual(png.subarray(12, 16).toString("latin1"), "IHDR");
+  assert.strictEqual(png.readUInt32BE(16), 600, "largura");
+  assert.strictEqual(png.readUInt32BE(20), 800, "altura");
+  assert.ok(png.length < 500 * 1024, "arquivo leve");
+  assert.match(h, /8% dos lados, 19% em cima e embaixo/);
+});
+
+test("textoPrazo: horas restantes, minutos e data de fim (função pura)", () => {
+  const agora = new Date(2026, 10, 30, 10, 0, 0);
+  const em = (ms) => new Date(agora.getTime() + ms).toISOString();
+  assert.deepStrictEqual(textoPrazo(em(48 * 3600e3), agora), { restante: "48 h", ate: "02/12 10:00" });
+  assert.strictEqual(textoPrazo(em(90 * 60e3), agora).restante, "2 h", "arredonda para cima");
+  assert.strictEqual(textoPrazo(em(61 * 60e3), agora).restante, "2 h");
+  assert.strictEqual(textoPrazo(em(59 * 60e3), agora).restante, "59 min");
+  assert.strictEqual(textoPrazo(em(-5000), agora).restante, "0 min", "vencida não fica negativa");
+  assert.deepStrictEqual(textoPrazo("lixo", agora), { restante: "", ate: "" });
+});
+
+test("reserva: ids novos na página e no cliente, texto sempre por textContent, sem handlers inline", () => {
+  const h = ler("enviar-arte.html"), js = ler("enviar-arte.js"), cli = ler("cliente-economia.js"), css = ler("enviar-arte.css");
+  for (const id of ["btReservar", "reservaEstado", "reservas", "reservasEstado", "btModelo"]) assert.match(h, new RegExp(`id="${id}"`), id);
+  assert.match(h, /id="reservaEstado" role="status" aria-live="polite"/);
+  assert.match(h, /id="reservasEstado" role="status" aria-live="polite"/);
+  assert.ok(!/ on[a-z]+="/.test(h), "sem handlers inline");
+  for (const f of ["arteReservar", "arteReservas", "arteReservaCancelar"]) assert.match(cli, new RegExp(f + ": function"), f);
+  assert.match(cli, /'\/api\/arte\/reservas'/);
+  assert.ok(!/innerHTML/.test(js), "enviar-arte.js sem innerHTML");
+  assert.match(js, /aria-label', 'Cancelar a reserva da carta '/);
+  assert.match(css, /\.ea-modelo\{/);
+  assert.match(css, /\.ea-reservar\{/);
+  assert.match(css, /\.ea-chip\.reserva\{/);
 });
 
 test("zona segura: moldura desenhada pelo caso mais restritivo (quadro da arte ~1,2:1 no álbum e no perfil) e texto coerente", () => {

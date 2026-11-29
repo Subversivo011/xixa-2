@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261208a"></script>
+<script src="cliente-economia.js?v=20261209a"></script>
 <title>Enviar arte de carta · NÃO SALVO</title>
 <meta name="description" content="Página temporária: ajude a completar o álbum enviando a arte das cartas que ainda não têm imagem.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261208a">
-<link rel="stylesheet" href="enviar-arte.css?v=20261208a">
+<link rel="stylesheet" href="theme.css?v=20261209a">
+<link rel="stylesheet" href="enviar-arte.css?v=20261209a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -32,6 +32,11 @@
       <li><b>Peso</b><span>até 5 MB. O site reduz para no máximo 800 px</span></li>
       <li><b>Proporção</b><span>nada de tiras: a imagem não pode ser mais de 2 vezes mais larga que alta (nem o contrário)</span></li>
     </ul>
+
+    <div class="ea-modelo">
+      <a class="ea-btn" id="btModelo" href="modelo-arte-carta.png" download="modelo-arte-carta.png">Baixar PNG de exemplo</a>
+      <p class="ea-mut">Modelo de 600 × 800 px com as medidas e a zona segura marcadas (8% dos lados, 19% em cima e embaixo). Abra no seu editor, desenhe por cima e apague as guias antes de enviar.</p>
+    </div>
 
     <div class="ea-guia">
       <figure class="ea-seg">
@@ -101,6 +106,7 @@
     <section class="ea-sec" aria-labelledby="h-cartas">
       <h2 id="h-cartas">2. Escolha uma carta sem arte</h2>
       <p class="ea-mut">Só aparecem cartas que ainda não têm imagem aprovada. Se outras pessoas já mandaram arte para a mesma carta, ela continua na lista até a moderação aprovar uma.</p>
+      <p class="ea-mut"><b>Reserva:</b> vai desenhar uma carta? Reserve por 48 horas e ela fica "em produção" com o seu @ para ninguém mandar arte no seu lugar. Se a arte não for enviada nesse prazo, a carta volta ao normal. Você pode ter até 3 reservas ao mesmo tempo.</p>
       <form class="ea-busca" id="fBusca" role="search">
         <div class="ea-campo"><label for="busca">Buscar pelo nome</label><input id="busca" type="search" maxlength="60" autocomplete="off" placeholder="ex.: Nazaré"></div>
         <div class="ea-campo"><label for="colecao">Coleção</label><select id="colecao"><option value="">Todas</option></select></div>
@@ -114,6 +120,10 @@
     <section class="ea-sec" id="enviar" aria-labelledby="h-env">
       <h2 id="h-env">3. Mande a sua arte</h2>
       <p class="ea-sel" id="selecao" aria-live="polite">Nenhuma carta escolhida ainda. Escolha uma no passo 2.</p>
+      <div class="ea-reservar">
+        <button type="button" class="ea-btn ghost" id="btReservar" disabled>Reservar por 48 horas</button>
+        <p class="ea-estado" id="reservaEstado" role="status" aria-live="polite"></p>
+      </div>
       <form id="fEnvio" novalidate>
         <div class="ea-campo">
           <label for="arquivo">Arquivo da imagem</label>
@@ -124,6 +134,13 @@
         <button type="submit" class="ea-btn" id="btEnviar" disabled>Enviar para a moderação</button>
         <p class="ea-estado" id="envioEstado" role="status" aria-live="polite"></p>
       </form>
+    </section>
+
+    <!-- reservas ativas -->
+    <section class="ea-sec" aria-labelledby="h-reservas">
+      <h2 id="h-reservas">Suas reservas</h2>
+      <p class="ea-estado" id="reservasEstado" role="status" aria-live="polite"></p>
+      <ul class="ea-meus" id="reservas" role="list"></ul>
     </section>
 
     <!-- 4. meus envios -->
@@ -150,9 +167,9 @@
   </defs>
 </svg>
 
-<script src="common.js?v=20261208a"></script>
+<script src="common.js?v=20261209a"></script>
 <script src="data.js?v=20261201a"></script>
-<script src="enviar-arte.js?v=20261208a"></script>
+<script src="enviar-arte.js?v=20261209a"></script>
 <script>
 renderHeader("arte",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
