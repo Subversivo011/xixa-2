@@ -49,9 +49,8 @@ function memesDaPessoa(p){
   const out=ALL.filter(m=>{const t=BZ_TXT.get(m);if(!t)return false;let s=t.t+" · "+t.d;for(const x of p.x)s=s.split(x).join(" ");return sim.some(r=>r.test(s))}).sort((a,b)=>a.y-b.y);
   BZ_PES.set(p.n,out);return out;
 }
-const iniciais=n=>n.split(/\s+/).filter(w=>/^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(w)).slice(0,2).map(w=>w[0]).join("")||n[0];
 const corPessoa=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
-const avPessoa=p=>`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}<b>${escapeHtml(iniciais(p.n))}</b></span>`;
+const avPessoa=p=>`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}</span>`; // só o bonequinho, na cor da pessoa
 // destaca a parte digitada (sem acento/maiúscula importar)
 function marcar(txt,qf){const t=String(txt),f=foldB(t);const i=qf?f.indexOf(qf):-1;if(i<0)return escapeHtml(t);return escapeHtml(t.slice(0,i))+"<mark>"+escapeHtml(t.slice(i,i+qf.length))+"</mark>"+escapeHtml(t.slice(i+qf.length))}
 const miniArte=a=>a.cuidado?icon("care"):(a.img||a.yt)?`<img src="${escapeHtml(a.img||"https://i.ytimg.com/vi/"+a.yt+"/default.jpg")}" alt="" loading="lazy" onerror="this.remove()">`:icon(CAT_IC[a.c]||"video");

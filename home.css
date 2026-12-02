@@ -572,14 +572,13 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .bz-th{width:56px;height:36px;flex:none;border-radius:8px;overflow:hidden;display:grid;place-items:center;color:#fff;position:relative}
 .bz-th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bz-th .ico{width:18px;height:18px}
 .bz-av{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;position:relative;box-shadow:inset 0 0 0 2px #ffffff40}
-.bz-av .ico{display:none}.bz-av b{font:800 14px Inter,sans-serif;letter-spacing:.3px}
-.bz-av::after{content:"";position:absolute;right:-2px;bottom:-2px;width:16px;height:16px;border-radius:50%;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2346636f' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6'/%3E%3C/svg%3E") center/11px no-repeat;box-shadow:0 0 0 1px var(--line)}
+.bz-av .ico{width:22px;height:22px;stroke-width:2.2}
 .bz-go{color:var(--mut-strong);font-weight:800}
 .bz-tudo .bz-tx b{color:var(--brand-text,var(--brand));font-size:13.5px}
 .bz-vazio{margin:0;padding:14px 12px;font-size:13.5px;line-height:1.5;color:var(--mut-strong)}
 /* página da pessoa (clicou numa pessoa na busca) */
 .bz-pcard{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 16px;padding:14px 16px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.bz-pcard .bz-av{width:56px;height:56px}.bz-pcard .bz-av b{font-size:19px}
+.bz-pcard .bz-av{width:56px;height:56px}.bz-pcard .bz-av .ico{width:30px;height:30px}
 .bz-pcard>div{flex:1;min-width:180px}.bz-pcard>div b{display:block;font:800 22px Inter,sans-serif;color:var(--txt)}.bz-pcard>div small{font-size:13px;color:var(--mut-strong)}
 .bz-x{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}.bz-x .ico{width:15px;height:15px}
 /* chave "Imersivo" com a cara da década (só ligada; desligada volta ao visual normal do site) */
