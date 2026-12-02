@@ -388,3 +388,14 @@ test('sons_epoca e alertas_epoca: começam null (padrão do site), salvam true/f
   r = await PATCH('/api/eu', { sons_epoca: null, alertas_epoca: null }, u);
   assert.equal(r.status, 200); assert.equal(r.json.usuario.sons_epoca, null); assert.equal(r.json.usuario.alertas_epoca, null);
 });
+
+test('linha_imersiva: começa null (versão limpa), salva true/false e volta a null', { skip }, async () => {
+  const { u } = await novoUsuario();
+  assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, null);
+  let r = await PATCH('/api/eu', { linha_imersiva: true }, u);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.linha_imersiva, true);
+  assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, true);
+  assert.equal((await PATCH('/api/eu', { linha_imersiva: 'sim' }, u)).status, 422);
+  r = await PATCH('/api/eu', { linha_imersiva: null }, u);
+  assert.equal(r.json.usuario.linha_imersiva, null);
+});

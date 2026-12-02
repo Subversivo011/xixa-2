@@ -191,3 +191,47 @@ test("página inicial: 'Hoje na história' passeia pelos anos e 'Clássicos' tro
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cenário com a década, salva na conta e some sem quebrar nada", opts, async () => {
+  const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
+  await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "false");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "versão limpa por padrão");
+  await page.click("#imvBtn");
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: true }, "salvo na conta");
+  for (const d of ["90", "2000", "2010", "2020"]) {
+    await page.evaluate((d) => irDecada(d), d);
+    assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec), d);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem rolagem lateral em " + d);
+  }
+  await page.click("#imvBtn");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+  // a escolha da conta vale em outro aparelho
+  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: true } });
+  await b.page.waitForFunction(() => document.getElementById("tl").dataset.dec);
+  assert.strictEqual(await b.page.getAttribute("#imvBtn", "aria-checked"), "true");
+  await b.ctx.close();
+});
+
+test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os anos' desce para o pé da linha do tempo", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForSelector("#imvBtn");
+  const b = await page.$eval("#imvBtn", (e) => { const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, tx: getComputedStyle(e.querySelector(".tx")).display }; });
+  assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b)); assert.notStrictEqual(b.tx, "none", "mostra a palavra Imersivo");
+  assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersivo", "sem emoji");
+  assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
+  assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
+  await page.click("#imvBtn");
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ctx.close();
+});

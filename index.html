@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261212a"></script>
-<script src="cliente-economia.js?v=20261212a"></script>
+<script src="gate.js?v=20261213a"></script>
+<script src="cliente-economia.js?v=20261213a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261212a">
-<link rel="stylesheet" href="viewer.css?v=20261212a">
+<link rel="stylesheet" href="theme.css?v=20261213a">
+<link rel="stylesheet" href="viewer.css?v=20261213a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
@@ -170,7 +170,7 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261212a">
+<link rel="stylesheet" href="home.css?v=20261213a">
 </head>
 <body class="home">
 <div class="rays-wrap" aria-hidden="true"><div class="rays" id="rays"></div></div>
@@ -197,7 +197,7 @@ main{display:flex;flex-direction:column}
   </section>
 
   <section class="timeline" id="tl">
-    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><a href="linha-do-tempo.html">Ver todos os anos →</a></div>
+    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Linha do tempo imersiva: o visual muda com a década" onclick="alternarImersiva()"><span class="tx" aria-hidden="true">Imersivo</span><span class="tg" aria-hidden="true"></span></button><a href="linha-do-tempo.html">Ver todos os anos →</a></div>
     <div class="decs" id="decs" role="group" aria-label="Décadas"></div>
     <div class="years" id="years"></div>
     <div class="stage">
@@ -205,6 +205,7 @@ main{display:flex;flex-direction:column}
       <div class="cur fade" id="cur"></div>
       <div class="side" id="next"></div>
     </div>
+    <a class="vt-bottom" href="linha-do-tempo.html">Ver todos os anos →</a>
   </section>
 
   <section id="browse">
@@ -224,11 +225,11 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261212a"></script>
-<script src="data.js?v=20261212a"></script>
-<script src="player.js?v=20261212a"></script>
-<script src="viewer.js?v=20261212a"></script>
-<script src="alertas.js?v=20261212a"></script>
+<script src="common.js?v=20261213a"></script>
+<script src="data.js?v=20261213a"></script>
+<script src="player.js?v=20261213a"></script>
+<script src="viewer.js?v=20261213a"></script>
+<script src="alertas.js?v=20261213a"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -363,8 +364,12 @@ const DECADAS=[["90","Anos 90"],["2000","Anos 2000"],["2010","Anos 2010"],["2020
 const decada=k=>{const y=parseInt(k);return y<2000?"90":y<2010?"2000":y<2020?"2010":"2020"};
 const anosDaDecada=d=>KEYS.filter(k=>decada(k)===d);
 function irDecada(d){const l=anosDaDecada(d);if(l.length&&decada(cur)!==d)go(l[0])}
+// linha do tempo imersiva: escolha da pessoa (salva na conta; sem login, neste navegador). Desligada = versão limpa.
+const imersiva=()=>{try{return localStorage.getItem("ns_imersiva")==="1"}catch(e){return false}};
+function pintarImersiva(){const tl=$("tl"),on=imersiva();if(on)tl.dataset.dec=decada(cur);else delete tl.dataset.dec;$("imvBtn").setAttribute("aria-checked",String(on))}
+function alternarImersiva(){const on=!imersiva();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}pintarImersiva()}
 function renderYears(){
-  const d=decada(cur);
+  const d=decada(cur);pintarImersiva();
   const teclado=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#decs");
   $("decs").innerHTML=DECADAS.filter(([k])=>anosDaDecada(k).length).map(([k,l])=>`<button type="button" class="${k===d?"on":""}" aria-pressed="${k===d}" onclick="irDecada('${k}')">${l}</button>`).join("");
   if(teclado){const b=$("decs").querySelector("button.on");if(b)b.focus({preventScroll:true})} // innerHTML destrói o botão focado: devolve o foco à aba ativa
@@ -563,6 +568,7 @@ function renderRail(){const L=escolherClassicos();if(!L.length){$("rail").innerH
   $("rail").innerHTML=`<button class="feat" onclick="openM('${f.id}')"><div class="thumb" style="background:${grad(f.t)}">${art(f)}${PLAY}<div class="ft"><span class="yr">${f.y} · ${f.c}</span><h3>${escapeHtml(f.t)}</h3></div></div></button>
   <div class="clist">${r.map(a=>`<button class="crow" onclick="openM('${a.id}')"><span class="ct" style="background:${grad(a.t)}">${art(a)}${PLAY}</span><span class="cx"><b>${escapeHtml(a.t)}</b><small>${a.y} · ${a.c}</small><span class="tag ${a.r}">${a.r}</span></span></button>`).join("")}</div>`}
 function onAccountChange(){renderAll()}
+document.addEventListener("ns:prefs",()=>{if(typeof cur!=="undefined"&&cur)pintarImersiva()});
 
 let qT=0;$("q").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>{query=e.target.value.trim();if(query)cat="Todas";renderGrid();if(query)$("browse").scrollIntoView({behavior:"smooth"})},180)});
 document.addEventListener("keydown",e=>{
@@ -588,6 +594,6 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="/nav.js?v=20261212a"></script>
+<script src="/nav.js?v=20261213a"></script>
 </body>
 </html>

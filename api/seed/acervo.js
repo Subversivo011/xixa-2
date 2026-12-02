@@ -32,7 +32,7 @@ function lerDataJs(arquivo) {
 // index.html: CAT_IC e CAT_EMO
 const CATEGORIAS = [
   ['Vídeos', 'video', '🎞️'], ['TV', 'tv', '📺'], ['Música', 'music', '🎵'], ['Cultura', 'culture', '🌐'],
-  ['Zoeira', 'zoeira', '🤡'], ['Fotos', 'photo', '📸'], ['Esportes', 'sports', '⚽']
+  ['Zoeira', 'zoeira', '🤡'], ['Fotos', 'photo', '📸'], ['Esportes', 'sports', '⚽'], ['LGBTQIAPN+', 'star', '🏳️‍🌈']
 ];
 
 // common.js: RANKS. Permissões acumulam: cada patente herda as da anterior (ver exigePatente na Fase 2).
@@ -71,7 +71,7 @@ export async function carregarAcervo(pool, { arquivo = ARQ_DATA, log = console.l
   if (ids.size !== MEMES.length) throw new Error('data.js tem ids de meme repetidos');
   const cartasTotal = COLLECTIONS.reduce((s, c) => s + c.cards.length, 0);
   const cats = new Set(CATEGORIAS.map((c) => c[0]));
-  for (const m of MEMES) if (!cats.has(m.c)) throw new Error(`Meme ${m.id}: categoria "${m.c}" não está na lista de categorias do seed`);
+  for (const m of MEMES) for (const c of [m.c, ...(m.cs || [])]) if (!cats.has(c)) throw new Error(`Meme ${m.id}: categoria "${c}" não está na lista de categorias do seed`);
   for (const c of COLLECTIONS) for (const x of c.cards) if (x.meme && !ids.has(x.meme)) throw new Error(`Carta "${x.name}" aponta para meme inexistente: ${x.meme}`);
 
   const cli = await pool.connect();
@@ -107,6 +107,10 @@ export async function carregarAcervo(pool, { arquivo = ARQ_DATA, log = console.l
            duracao = EXCLUDED.duracao, youtube_id = EXCLUDED.youtube_id, adicionado_em = EXCLUDED.adicionado_em`,
         [m.id, m.t, m.y, nulo(m.date), m.c, m.tipo === 'foto' ? 'foto' : 'video', m.r, nulo(m.e), nulo(m.d), nulo(m.by),
           Number.isFinite(m.dur) ? m.dur : null, nulo(m.yt), nulo(m.added)]);
+
+      // categorias a mais (m.cs no data.js): recria as do meme
+      await cli.query('DELETE FROM meme_categorias WHERE meme_id = $1', [m.id]);
+      for (const c of m.cs || []) if (c !== m.c) await cli.query('INSERT INTO meme_categorias (meme_id, categoria) VALUES ($1, $2) ON CONFLICT DO NOTHING', [m.id, c]);
 
       // mídias: recria as do meme (a fonte é o data.js); credito só vale para a imagem
       await cli.query('DELETE FROM midias WHERE meme_id = $1', [m.id]);
