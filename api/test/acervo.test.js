@@ -56,11 +56,12 @@ test('GET /api/eras: todas as eras em ordem, faixa dos anos 90 fechada e a últi
   assert.equal(ultima.rotulo, '2026'); assert.equal(ultima.ano, 2026); assert.equal(ultima.ano_fim, null);
 });
 
-test('GET /api/categorias: 7 categorias, total soma todos os memes', { skip }, async () => {
+test('GET /api/categorias: 8 categorias; principais somam todos os memes; LGBTQIAPN+ conta as extras', { skip }, async () => {
   const r = await s.get('/api/categorias');
-  assert.equal(r.json.itens.length, 7);
-  assert.equal(r.json.itens.reduce((n, c) => n + c.total, 0), N.memes);
-  for (const c of r.json.itens) assert.equal(c.total, N.porCategoria[c.nome] || 0, c.nome);
+  assert.equal(r.json.itens.length, 8);
+  const principais = r.json.itens.filter((c) => c.nome !== 'LGBTQIAPN+');
+  assert.equal(principais.reduce((n, c) => n + c.total, 0), N.memes);
+  for (const c of principais) assert.equal(c.total, N.porCategoria[c.nome] || 0, c.nome);
 });
 
 test('GET /api/cartas: cartas na ordem das coleções, com imagem do painel e cache curto; público', { skip }, async () => {
@@ -74,4 +75,14 @@ test('GET /api/cartas: cartas na ordem das coleções, com imagem do painel e ca
   assert.deepEqual(Object.keys(c).sort(), ['colecao_id', 'emoji', 'id', 'imagem', 'meme_id', 'nome', 'numero', 'raridade']);
   const orkut = r.json.itens.filter((x) => x.colecao_id === 'orkut').map((x) => x.numero);
   assert.deepEqual(orkut, [...orkut].sort((a, b) => a - b));
+});
+
+test('categoria LGBTQIAPN+: existe e os memes marcados aparecem no filtro dela, sem sair da categoria principal', { skip }, async () => {
+  const cats = (await s.get('/api/categorias')).json.itens;
+  const c = cats.find((x) => x.nome === 'LGBTQIAPN+');
+  assert.ok(c, 'categoria criada'); assert.ok(c.total >= 3, 'tem memes: ' + c.total);
+  const f = (await s.get('/api/memes?categoria=' + encodeURIComponent('LGBTQIAPN+'))).json.itens.map((m) => m.id);
+  for (const id of ['vera-verao-epa-bicha-nao', 'vai-lacraia', 'clodovil-para-xuxa']) assert.ok(f.includes(id), id);
+  const v = (await s.get('/api/memes/vai-lacraia')).json;
+  assert.equal(v.categoria, 'Música'); assert.deepEqual(v.categorias, ['LGBTQIAPN+']);
 });

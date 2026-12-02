@@ -7,7 +7,8 @@ const CACHE = { 'Cache-Control': 'public, max-age=60' };
 const LIMITE_MAX = 500;
 
 const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade, m.emoji, m.descricao, m.autor,
-  m.duracao, m.youtube_id, m.adicionado_em,
+  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.adicionado_em,
+  COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias,
   COALESCE((SELECT json_agg(json_build_object('tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
       'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
     FROM midias d WHERE d.meme_id = m.id), '[]'::json) AS midias`;
@@ -24,7 +25,7 @@ export default function registrar(r) {
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
     const ano = q.get('ano'); if (ano) { val.push(inteiro(ano, 0, 0, 9999)); onde.push(`m.ano = $${val.length}`); }
-    const cat = q.get('categoria'); if (cat) { val.push(cat.slice(0, 40)); onde.push(`m.categoria = $${val.length}`); }
+    const cat = q.get('categoria'); if (cat) { val.push(cat.slice(0, 40)); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
     const rar = q.get('raridade'); if (rar) { val.push(rar.slice(0, 20)); onde.push(`m.raridade = $${val.length}`); }
     const limite = inteiro(q.get('limite'), LIMITE_MAX, 1, LIMITE_MAX), offset = inteiro(q.get('offset'), 0, 0, 1_000_000);
     const where = onde.join(' AND ');
@@ -58,9 +59,11 @@ export default function registrar(r) {
 
   r.get('/api/categorias', async ({ res, pool }) => {
     const { rows } = await pool.query(
-      `SELECT c.nome, c.icone, c.emoji, count(m.id)::int AS total
-         FROM categorias c LEFT JOIN memes m ON m.categoria = c.nome AND m.status = 'publicado'
-        GROUP BY c.nome, c.icone, c.emoji, c.ordem ORDER BY c.ordem`);
+      `SELECT c.nome, c.icone, c.emoji, count(DISTINCT m.id)::int AS total
+         FROM categorias c
+         LEFT JOIN memes m ON m.status = 'publicado'
+          AND (m.categoria = c.nome OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = c.nome))
+        GROUP BY c.nome, c.icone, c.emoji, c.ordem ORDER BY c.ordem, c.nome`);
     return send(res, 200, { itens: rows }, CACHE);
   });
 }

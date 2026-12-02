@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261209a"></script>
-<script src="cliente-economia.js?v=20261209a"></script>
+<script src="gate.js?v=20261213a"></script>
+<script src="cliente-economia.js?v=20261213a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261209a">
-<link rel="stylesheet" href="viewer.css?v=20261209a">
+<link rel="stylesheet" href="theme.css?v=20261213a">
+<link rel="stylesheet" href="viewer.css?v=20261213a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
@@ -170,7 +170,7 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261209a">
+<link rel="stylesheet" href="home.css?v=20261213a">
 </head>
 <body class="home">
 <div class="rays-wrap" aria-hidden="true"><div class="rays" id="rays"></div></div>
@@ -185,7 +185,7 @@ main{display:flex;flex-direction:column}
       <div class="btns"><a class="btn" href="linha-do-tempo.html"><i data-ic="timeline"></i>Explorar por ano</a><button class="btn ghost" data-gate="logado" onclick="openSubmit()"><i data-ic="send"></i>Enviar meme</button></div>
     </div>
     <div>
-      <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="star"></i>Clássicos da internet brasileira</span><a onclick="setView('todos')">Ver todos →</a></div>
+      <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="star"></i>Clássicos da internet brasileira</span><span class="sec-acts"><button type="button" class="sec-b" id="railOutros" onclick="trocarClassicos()"><i data-ic="random"></i>Outros</button><a onclick="setView('todos')">Ver todos →</a></span></div>
       <div class="classics" id="rail"></div>
     </div>
   </section>
@@ -197,7 +197,7 @@ main{display:flex;flex-direction:column}
   </section>
 
   <section class="timeline" id="tl">
-    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><a href="linha-do-tempo.html">Ver todos os anos →</a></div>
+    <div class="sec-title"><span role="heading" aria-level="2"><i data-ic="clock"></i>Linha do tempo da internet brasileira</span><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Linha do tempo imersiva: o visual muda com a década" onclick="alternarImersiva()"><span class="tx" aria-hidden="true">Imersivo</span><span class="tg" aria-hidden="true"></span></button><a href="linha-do-tempo.html">Ver todos os anos →</a></div>
     <div class="decs" id="decs" role="group" aria-label="Décadas"></div>
     <div class="years" id="years"></div>
     <div class="stage">
@@ -205,6 +205,7 @@ main{display:flex;flex-direction:column}
       <div class="cur fade" id="cur"></div>
       <div class="side" id="next"></div>
     </div>
+    <a class="vt-bottom" href="linha-do-tempo.html">Ver todos os anos →</a>
   </section>
 
   <section id="browse">
@@ -224,11 +225,11 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261209a"></script>
-<script src="data.js?v=20261209a"></script>
-<script src="player.js?v=20261209a"></script>
-<script src="viewer.js?v=20261209a"></script>
-<script src="alertas.js?v=20261209a"></script>
+<script src="common.js?v=20261213a"></script>
+<script src="data.js?v=20261213a"></script>
+<script src="player.js?v=20261213a"></script>
+<script src="viewer.js?v=20261213a"></script>
+<script src="alertas.js?v=20261213a"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -266,7 +267,7 @@ const addCard=y=>`<button class="card add" data-gate="logado" onclick="openSubmi
 
 const SUB_ITEMS=[
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>openPop(b,[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")},...[...new Set(ALL.map(a=>a.c))].map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>a.c===c).length+"",fn:()=>pickCat(c)}))])},
+  {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>openPop(b,[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")},...[...new Set(ALL.flatMap(catsDo))].map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)}))])},
   {k:"rand",ic:"random",label:"Aleatório",fn:()=>randomPick()},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>openRank()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
@@ -284,14 +285,39 @@ function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];go(yKey(
 const PLAY='<span class="play"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>';
 const HORNS='<svg class="horns" viewBox="0 0 60 22" aria-hidden="true"><path d="M12 21C9 14 9 7 4 1c7 2 13 8 15 18z"/><path d="M48 21c3-7 3-14 8-20-7 2-13 8-15 18z"/></svg>';
 const doy=s=>{const d=new Date(s+"T12:00:00");return Math.floor((d-new Date(d.getFullYear(),0,0))/864e5)};
+// "Hoje na história": o que aconteceu neste dia em cada ano (ou, se não teve nada perto da data, o que bombava naquele ano).
+// Cada visita abre num ano sorteado e dá para passear pelos anos.
+const HJ={i:-1,L:[]};
+function montarHoje(){
+  const t=nsToday(),td=doy(t),ty=+t.slice(0,4),porAno=new Map();
+  for(const a of ALL){if(a.mine||!a.date)continue;const y=+a.date.slice(0,4);if(!(y<ty))continue;let d=Math.abs(doy(a.date)-td);d=Math.min(d,365-d);
+    const x=porAno.get(y);if(!x||d<x.d||(d===x.d&&(b=>b.views>x.a.views)(a)))porAno.set(y,{a,d})}
+  const L=[];for(const [y,{a,d}] of porAno){if(d<=20)L.push({y,a,d,tipo:"dia"});else{
+    const top=ALL.filter(m=>!m.mine&&(+m.y)===y).sort((p,q)=>(!!(q.yt||q.img)-!!(p.yt||p.img))||(q.views||0)-(p.views||0))[0];if(top)L.push({y,a:top,d,tipo:"ano"})}}
+  L.sort((p,q)=>p.y-q.y);HJ.L=L;
+  // começa num ano sorteado, preferindo os que têm algo perto da data de hoje
+  const dia=L.map((x,i)=>x.tipo==="dia"?i:-1).filter(i=>i>=0),pool=dia.length?dia:L.map((_,i)=>i);
+  HJ.i=pool.length?pool[Math.floor(Math.random()*pool.length)]:-1;
+}
+function pintarHoje(foco){
+  const x=HJ.L[HJ.i];if(!x){$("today").innerHTML="";return}
+  const a=x.a,t=nsToday(),ty=+t.slice(0,4),ago=ty-x.y;
+  const dd=a.date?new Date(a.date+"T12:00:00"):null,mon=dd?dd.toLocaleDateString("pt-BR",{month:"short"}).replace(".",""):"";
+  const rot=x.tipo==="dia"?(x.d===0?"Neste dia":"Nesta semana"):"Em alta";
+  const anos=HJ.L.map((z,i)=>`<button type="button" class="hj-a${i===HJ.i?" on":""}${z.tipo==="dia"?" dia":""}" data-hj="${i}" aria-pressed="${i===HJ.i}" title="${z.tipo==="dia"?"Algo aconteceu perto desta data em "+z.y:"O que bombava em "+z.y}">${z.y}</button>`).join("");
+  $("today").innerHTML=`<div class="today2"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}">${art(a)}<span class="ago-b">${rot}, há ${ago} ano${ago===1?"":"s"}</span>${PLAY}</button>
+    <div class="tinfo"><div class="cal"><small>${dd?mon:"ano"}</small><b>${dd?dd.getDate():"★"}</b><em>${x.y}</em></div><div><h3>${escapeHtml(a.t)}</h3><p>${escapeHtml(a.d||"").slice(0,110)}${(a.d||"").length>110?"…":""}</p><button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div>
+    <div class="hj-nav" role="group" aria-label="Escolha o ano"><button type="button" class="hj-s" data-hjd="-1" aria-label="Ano anterior" ${HJ.i<=0?"disabled":""}>‹</button><div class="hj-anos">${anos}</div><button type="button" class="hj-s" data-hjd="1" aria-label="Próximo ano" ${HJ.i>=HJ.L.length-1?"disabled":""}>›</button></div></div>`;
+  const box=$("today");
+  box.querySelectorAll("[data-hj]").forEach(b=>b.onclick=()=>{HJ.i=+b.dataset.hj;pintarHoje(`[data-hj="${HJ.i}"]`)});
+  box.querySelectorAll("[data-hjd]").forEach(b=>b.onclick=()=>{HJ.i=Math.max(0,Math.min(HJ.L.length-1,HJ.i+(+b.dataset.hjd)));pintarHoje(`[data-hjd="${b.dataset.hjd}"]`)});
+  const on=box.querySelector(".hj-a.on"),fila=box.querySelector(".hj-anos");if(on&&fila)fila.scrollLeft=on.offsetLeft-fila.clientWidth/2+on.clientWidth/2;
+  if(foco){const f=box.querySelector(foco);(f&&!f.disabled?f:box.querySelector(".hj-a.on")).focus({preventScroll:true})}
+}
 function renderPulse(){
-  const t=nsToday(),td=doy(t),ty=+t.slice(0,4);
-  const withDiff=ALL.filter(a=>a.date&&!a.mine).map(a=>{let d=Math.abs(doy(a.date)-td);d=Math.min(d,365-d);return{a,d}}).sort((x,y)=>x.d-y.d);
-  const {a,d}=withDiff[0];const ago=ty-(+a.date.slice(0,4));
-  const dt=new Date(a.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
-  const dd=new Date(a.date+"T12:00:00"),mon=dd.toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
-  $("today").innerHTML=`<div class="today2"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}">${art(a)}<span class="ago-b">Há ${ago} anos</span>${PLAY}</button>
-    <div class="tinfo"><div class="cal"><small>${mon}</small><b>${dd.getDate()}</b><em>${dd.getFullYear()}</em></div><div><h3>${escapeHtml(a.t)}</h3><p>${escapeHtml(a.d).slice(0,110)}…</p><button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div></div>`;
+  const t=nsToday();
+  if(HJ.i<0||!HJ.L.length||HJ.dia!==t){HJ.dia=t;montarHoje()}else{const y=HJ.L[HJ.i]&&HJ.L[HJ.i].y;montarHoje();const k=HJ.L.findIndex(z=>z.y===y);if(k>=0)HJ.i=k}
+  pintarHoje();
   renderSobeDesce();
   const lat=[...ALL].sort((p,q)=>(q.added||"").localeCompare(p.added||"")).slice(0,5);
   $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":x.by?"por "+x.by:"acervo"}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
@@ -338,8 +364,12 @@ const DECADAS=[["90","Anos 90"],["2000","Anos 2000"],["2010","Anos 2010"],["2020
 const decada=k=>{const y=parseInt(k);return y<2000?"90":y<2010?"2000":y<2020?"2010":"2020"};
 const anosDaDecada=d=>KEYS.filter(k=>decada(k)===d);
 function irDecada(d){const l=anosDaDecada(d);if(l.length&&decada(cur)!==d)go(l[0])}
+// linha do tempo imersiva: escolha da pessoa (salva na conta; sem login, neste navegador). Desligada = versão limpa.
+const imersiva=()=>{try{return localStorage.getItem("ns_imersiva")==="1"}catch(e){return false}};
+function pintarImersiva(){const tl=$("tl"),on=imersiva();if(on)tl.dataset.dec=decada(cur);else delete tl.dataset.dec;$("imvBtn").setAttribute("aria-checked",String(on))}
+function alternarImersiva(){const on=!imersiva();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}pintarImersiva()}
 function renderYears(){
-  const d=decada(cur);
+  const d=decada(cur);pintarImersiva();
   const teclado=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#decs");
   $("decs").innerHTML=DECADAS.filter(([k])=>anosDaDecada(k).length).map(([k,l])=>`<button type="button" class="${k===d?"on":""}" aria-pressed="${k===d}" onclick="irDecada('${k}')">${l}</button>`).join("");
   if(teclado){const b=$("decs").querySelector("button.on");if(b)b.focus({preventScroll:true})} // innerHTML destrói o botão focado: devolve o foco à aba ativa
@@ -375,10 +405,10 @@ function renderGrid(){
   let list=ALL,title="Todos os registros";
   if(view==="ano"&&!query){list=ALL.filter(a=>yKey(a.y)===cur);title="Registros de "+yLab(cur)}
   if(query){const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}
-  if(cat!=="Todas")list=list.filter(a=>a.c===cat);
+  if(cat!=="Todas")list=list.filter(a=>temCat(a,cat));
   list=[...list].sort((a,b)=>a.y-b.y||b.views-a.views);
   $("browseTitle").textContent=title;
-  const cats=["Todas",...new Set(ALL.map(a=>a.c))];
+  const cats=["Todas",...new Set(ALL.flatMap(catsDo))];
   $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';renderGrid()">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   $("grid").innerHTML=list.length?list.map(a=>card(a,true)).join(""):`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`;
 }
@@ -521,10 +551,24 @@ function openRank(){
 }
 
 function renderAll(){SUB=SUB_ITEMS;renderNav();renderPulse();renderYears();renderCur();renderGrid();renderRail()}
-function renderRail(){const [f,...r]=ALL.filter(a=>a.r==="Mítico").sort((a,b)=>(!!b.yt-!!a.yt)||b.views-a.views).slice(0,4);
+// Clássicos: sorteio entre os memes Míticos, Lendários e Clássicos, um de cada década quando dá; muda a cada visita e no "Outros"
+let RAIL_SEED=Math.floor(Math.random()*2**31);
+const sorteador=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function escolherClassicos(){
+  const rnd=sorteador(RAIL_SEED),dec=a=>{const y=+a.y||2020;return y<2000?"90":y<2010?"00":y<2020?"10":"20"};
+  const P=ALL.filter(a=>!a.mine&&["Mítico","Lendário","Clássico"].includes(a.r)&&(a.yt||a.img||a.fb||a.rede));
+  const emb=P.map(a=>({a,k:rnd()+(a.r==="Mítico"?.35:0)+(a.yt||a.img?.2:0)})).sort((p,q)=>q.k-p.k).map(x=>x.a);
+  const out=[],usadas=new Set();
+  for(const a of emb){if(out.length>=4)break;if(!usadas.has(dec(a))){out.push(a);usadas.add(dec(a))}}
+  for(const a of emb){if(out.length>=4)break;if(!out.includes(a))out.push(a)}
+  return out;
+}
+function trocarClassicos(){RAIL_SEED=(RAIL_SEED+7919)%2**31;renderRail();const b=$("railOutros");b&&b.focus()}
+function renderRail(){const L=escolherClassicos();if(!L.length){$("rail").innerHTML="";return}const [f,...r]=L;
   $("rail").innerHTML=`<button class="feat" onclick="openM('${f.id}')"><div class="thumb" style="background:${grad(f.t)}">${art(f)}${PLAY}<div class="ft"><span class="yr">${f.y} · ${f.c}</span><h3>${escapeHtml(f.t)}</h3></div></div></button>
   <div class="clist">${r.map(a=>`<button class="crow" onclick="openM('${a.id}')"><span class="ct" style="background:${grad(a.t)}">${art(a)}${PLAY}</span><span class="cx"><b>${escapeHtml(a.t)}</b><small>${a.y} · ${a.c}</small><span class="tag ${a.r}">${a.r}</span></span></button>`).join("")}</div>`}
 function onAccountChange(){renderAll()}
+document.addEventListener("ns:prefs",()=>{if(typeof cur!=="undefined"&&cur)pintarImersiva()});
 
 let qT=0;$("q").addEventListener("input",e=>{clearTimeout(qT);qT=setTimeout(()=>{query=e.target.value.trim();if(query)cat="Todas";renderGrid();if(query)$("browse").scrollIntoView({behavior:"smooth"})},180)});
 document.addEventListener("keydown",e=>{
@@ -550,6 +594,6 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="/nav.js?v=20261209a"></script>
+<script src="/nav.js?v=20261213a"></script>
 </body>
 </html>

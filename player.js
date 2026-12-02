@@ -38,16 +38,35 @@ function playerHTML(m,bare){
   if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo</span><button class="sub4">Inscrever-se <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>👍 ${fmt(likes)}</span><span>👎 ${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
   if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrever-se</button><span class="pill">👍 ${fmt(likes)} │ 👎</span><span class="pill">↗ Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
   if(bare)under="";
-  const tem=!!(m.yt||m.fb);
+  const tem=!!(m.yt||m.fb||m.rede);
   return `<div class="vp vp-e${e.id}${bare?" bare":""}${tem?"":" vp-noyt"}${m.vert?" vp-vert":""}">
    ${e.id===0&&!bare?`<div class="vp-title"><span><i class="vp-ti">${VPI.play}</i>Reproduzindo: ${slug}.wmv</span><span>_ □ ×</span></div>`:""}
    <div class="vp-stage">
-    <div class="vp-screen" style="background:${vpGrad(m.t)}">${m.img?`<img class="vp-thumb" src="${escapeHtml(m.img)}" alt="" onerror="this.remove()">`:m.yt?`<img class="vp-thumb" src="https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg" alt="" onerror="this.remove()">`:""}${m.yt||m.img||m.fb?"":`<span class="vp-emo">${m.e}</span>`}<div class="vp-noise"></div>
+    <div class="vp-screen" style="background:${vpGrad(m.t)}">${m.img?`<img class="vp-thumb" src="${escapeHtml(m.img)}" alt="" onerror="this.remove()">`:m.yt?`<img class="vp-thumb" src="https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg" alt="" onerror="this.remove()">`:""}${m.yt||m.img||m.fb||m.rede?"":`<span class="vp-emo">${m.e}</span>`}<div class="vp-noise"></div>
       ${tem?`<button class="vp-big" data-a="play" aria-label="Assistir">${VPI.play}</button>`:`<div class="vp-off"><b>Vídeo original fora do ar</b><small>Conhece o link no YouTube? Mande pelo campo abaixo do vídeo.</small></div>`}<div class="vp-buf"><span></span>${e.id<=1?"Carregando… (conexão discada?)":"Carregando…"}</div><div class="vp-end"></div></div>
     <div class="vp-bar">${tem?`<button class="vp-pp" data-a="play" aria-label="Assistir">${VPI.play}</button>`:""}<div class="vp-track"><i class="vp-load"></i><i class="vp-prog"></i><b class="vp-knob"></b></div>
       <span class="vp-time">${tem?"0:00 / --:--":"--:--"}</span>${q?`<span class="vp-q">${q}</span>`:""}${tem?`<span class="vp-vol"><button class="vp-ic vp-mute" title="Som" aria-label="Tirar o som">${VPI.vol}</button><input class="vp-vs" type="range" min="0" max="100" step="5" value="100" aria-label="Volume" title="Volume"></span>`:""}${e.id>=4?`<span class="vp-ic" aria-hidden="true">${VPI.gear}</span>`:''}${m.yt?`<button class="vp-ic vp-fs" title="Tela cheia" aria-label="Tela cheia">${VPI.fs}</button>`:""}</div>
    </div>${under}
-   ${bare?"":`<div class="vp-era">📼 ${e.name} · ${e.note}${m.yt?` · <a class="vp-ytl" href="https://www.youtube.com/watch?v=${m.yt}" target="_blank" rel="noopener">Assistir no YouTube ↗</a>`:m.fb?` · <a class="vp-ytl vp-fbl" href="${escapeHtml(m.fb)}" target="_blank" rel="noopener">Assistir no Facebook ↗</a>`:" · vídeo original ainda não encontrado"}</div>`}</div>`;
+   ${bare?"":`<div class="vp-era">📼 ${e.name} · ${e.note}${m.yt?` · <a class="vp-ytl" href="${ytLink(m)}" target="_blank" rel="noopener">Assistir no YouTube ↗</a>`:m.fb?` · <a class="vp-ytl vp-fbl" href="${escapeHtml(m.fb)}" target="_blank" rel="noopener">Assistir no Facebook ↗</a>`:m.rede?` · <a class="vp-ytl" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`:" · vídeo original ainda não encontrado"}</div>`}</div>`;
+}
+
+// link do YouTube no minuto certo (o meme pode começar no meio do vídeo)
+const ytLink=m=>`https://www.youtube.com/watch?v=${m.yt}${m.ini?"&t="+m.ini+"s":""}`;
+// vídeos do X (Twitter), Instagram e TikTok: tocam pelo player público de cada rede (sem precisar de conta lá)
+const REDE_NOME={x:"X (Twitter)",instagram:"Instagram",tiktok:"TikTok"};
+function redeEmbed(r){
+  let x;
+  if(r.tipo==="x"&&(x=/\/status\/(\d+)/.exec(r.url)))return`https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&dnt=true&hideThread=true&hideCard=false&lang=pt&theme=dark`;
+  if(r.tipo==="instagram"&&(x=/instagram\.com\/(p|reel|tv)\/([\w-]+)/.exec(r.url)))return`https://www.instagram.com/${x[1]}/${x[2]}/embed/`;
+  if(r.tipo==="tiktok"&&(x=/\/video\/(\d+)/.exec(r.url)))return`https://www.tiktok.com/player/v1/${x[1]}?autoplay=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`;
+  return null;
+}
+// por que o YouTube não deixa tocar aqui (códigos do onError do player embutido)
+function motivoYT(c){c=Number(c);
+  if(c===100)return"Este vídeo foi removido ou ficou privado no YouTube.";
+  if(c===101||c===150)return"O YouTube não deixa este vídeo tocar fora do site dele: o dono desligou a incorporação ou o vídeo tem restrição de idade (aí o YouTube pede login para confirmar a idade).";
+  if(c===2)return"O link deste vídeo do YouTube está quebrado.";
+  return"Este vídeo não pode ser reproduzido fora do YouTube.";
 }
 
 // SDK do Facebook: carregado só quando alguém dá play num vídeo que só existe lá (uma vez por página)
@@ -67,7 +86,7 @@ function carregarFB(){
 // reprodução: vídeo real do YouTube dentro do visual da época (quando o meme tem link).
 // Sem link não há o que tocar: o player fica parado com o aviso "fora do ar".
 function initPlayer(root,m,related,onPick,hooks){
-  if(!m.yt&&!m.fb)return {stop:()=>{}};
+  if(!m.yt&&!m.fb&&!m.rede)return {stop:()=>{}};
   hooks=hooks||{};
   const e=eraOf(m.y),$q=s=>root.querySelector(s);
   const prog=$q(".vp-prog"),knob=$q(".vp-knob"),time=$q(".vp-time"),scr=$q(".vp-screen"),pp=$q(".vp-pp"),load=$q(".vp-load");
@@ -79,9 +98,9 @@ function initPlayer(root,m,related,onPick,hooks){
   const setPlaying=v=>{playing=v;scr.classList.toggle("playing",v);const k=v?"pause":(scr.classList.contains("ended")?"replay":"play");pp.innerHTML=VPI[k];pp.setAttribute("aria-label",v?"Pausar":k==="replay"?"Assistir de novo":"Assistir")};
   function endScreen(){setPlaying(false);scr.classList.add("ended");pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
     const rel=(related||[]).slice(0,4);
-    $q(".vp-end").innerHTML=(rel.length&&e.id>=2?`<div class="vp-rel-t">${e.id>=5?"A seguir":"Vídeos relacionados"}</div><div class="vp-rel">${rel.map(r=>`<button data-id="${r.id}"><span style="background:${vpGrad(r.t)}">${r.e}</span>${escapeHtml(r.t)}</button>`).join("")}</div>`:"")+`<button class="vp-again" data-a="play">${VPI.replay}Assistir novamente</button>`;
+    $q(".vp-end").innerHTML=(rel.length&&e.id>=2?`<div class="vp-rel-t">${e.id>=5?"A seguir":"Vídeos relacionados"}</div><div class="vp-rel">${rel.map(r=>{const th=r.img?escapeHtml(r.img):r.yt?`https://i.ytimg.com/vi/${r.yt}/mqdefault.jpg`:"";return`<button data-id="${r.id}"><span style="background:${vpGrad(r.t)}">${th?`<img src="${th}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${String(r.e||"").replace(/[\\'"<>&]/g,"")}'))">`:r.e}</span>${escapeHtml(r.t)}</button>`}).join("")}</div>`:"")+`<button class="vp-again" data-a="play">${VPI.replay}Assistir novamente</button>`;
     $q(".vp-end").querySelectorAll("[data-id]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();onPick&&onPick(b.dataset.id)});
-    $q(".vp-end [data-a]").onclick=ev=>{ev.stopPropagation();scr.classList.remove("ended");api.seek(0);api.play()};
+    $q(".vp-end [data-a]").onclick=ev=>{ev.stopPropagation();scr.classList.remove("ended");api.seek(m.ini||0);api.play()};
   }
   let api;
   if(m.yt){
@@ -89,11 +108,11 @@ function initPlayer(root,m,related,onPick,hooks){
     let ifr=null,ready=false,timer=0,poke=0,capOff=0;
     const send=(func,args=[])=>{try{ifr&&ifr.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")}catch(x){}};
     const fail=msg=>{clearInterval(poke);scr.classList.remove("buffering");scr.classList.add("ytfail");
-      $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="https://www.youtube.com/watch?v=${m.yt}" target="_blank" rel="noopener">${VPI.play}Assistir no YouTube ↗</a>`;scr.classList.add("ended")};
+      $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${ytLink(m)}" target="_blank" rel="noopener">${VPI.play}Assistir no YouTube ↗</a><small class="vp-fail-d">Conhece outro link deste vídeo que toca? Mande pelo campo abaixo do player.</small>`;scr.classList.add("ended")};
     const onMsg=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d;try{d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data}catch(x){return}
       if(!d||!d.event)return;
       if(!ready){ready=true;clearTimeout(timer);clearInterval(poke);scr.classList.remove("buffering");send("addEventListener",["onStateChange"]);send("unloadModule",["captions"]);send("unloadModule",["cc"]);send("setVolume",[vol||50]);if(muted)send("mute")}
-      if(d.event==="onError")return fail("Este vídeo não pode ser reproduzido fora do YouTube.");
+      if(d.event==="onError")return fail(motivoYT(d.info));
       const info=d.info||{};
       if(typeof info.duration==="number"&&info.duration>0)dur=info.duration;
       if(typeof info.currentTime==="number")t=info.currentTime;
@@ -109,7 +128,7 @@ function initPlayer(root,m,related,onPick,hooks){
     const start=()=>{started=true;scr.classList.add("buffering","yt");
       ifr=document.createElement("iframe");
       const origin=/^https?:/.test(location.origin)?"&origin="+encodeURIComponent(location.origin):"";
-      ifr.src=`https://www.youtube-nocookie.com/embed/${m.yt}?enablejsapi=1&autoplay=1&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${origin}`;
+      ifr.src=`https://www.youtube-nocookie.com/embed/${m.yt}?enablejsapi=1&autoplay=1${m.ini?"&start="+m.ini:""}&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${origin}`;
       ifr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";ifr.title=m.t;ifr.className="vp-yt";
       scr.prepend(ifr);
       ifr.addEventListener("load",()=>{let n=0;poke=setInterval(()=>{if(ready||++n>20)return clearInterval(poke);try{ifr.contentWindow.postMessage(JSON.stringify({event:"listening",id:m.yt,channel:"widget"}),"*")}catch(x){}},250)});
@@ -119,6 +138,23 @@ function initPlayer(root,m,related,onPick,hooks){
       mute:v=>send(v?"mute":"unMute"),
       volume:v=>send("setVolume",[v]),
       stop:()=>{removeEventListener("message",onMsg);clearTimeout(timer);clearInterval(poke);send("pauseVideo");if(ifr){ifr.remove();ifr=null}}};
+  }
+  else if(m.rede){
+    // ---- X, Instagram e TikTok: o player da rede dentro da tela da época (os controles são os da própria rede) ----
+    let ifr=null,timer=0;
+    const fail=msg=>{scr.classList.remove("buffering");scr.classList.add("ytfail","ended");
+      $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
+    const start=()=>{started=true;const src=redeEmbed(m.rede);if(!src)return fail("Não deu para abrir este vídeo aqui.");
+      scr.classList.add("buffering","yt","rdv","rd-"+m.rede.tipo);
+      ifr=document.createElement("iframe");ifr.src=src;ifr.className="vp-yt vp-rede";ifr.title=m.t;
+      ifr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";ifr.setAttribute("allowfullscreen","");ifr.referrerPolicy="strict-origin-when-cross-origin";
+      ifr.addEventListener("load",()=>{clearTimeout(timer);scr.classList.remove("buffering");setPlaying(true);hooks.onPlay&&hooks.onPlay()});
+      scr.prepend(ifr);
+      timer=setTimeout(()=>{if(scr.classList.contains("buffering"))fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)},12000);
+    };
+    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}},
+      pause:()=>{},seek:()=>{},mute:()=>{},volume:()=>{},
+      stop:()=>{clearTimeout(timer);if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}}};
   }
   else if(m.fb){
     // ---- vídeo que só existe no Facebook: toca dentro do mesmo player da época, controlado pelo SDK do Facebook ----
@@ -181,7 +217,7 @@ function initPlayer(root,m,related,onPick,hooks){
       volume:v=>{try{fp&&fp.setVolume(v/100)}catch(x){}},
       stop:()=>{clearTimeout(timer);clearInterval(tick);ro&&ro.disconnect();fbOuvinte&&fbOuvinte();subs.forEach(x=>{try{x.release()}catch(y){}});subs=[];try{fp&&fp.pause()}catch(x){}scr.querySelectorAll(".vp-fbw").forEach(w=>w.remove());wrap=null;fp=null}};
   }
-  const toggle=()=>{if(scr.classList.contains("ended")&&!scr.classList.contains("ytfail")){scr.classList.remove("ended");api.seek(0);api.play();return}playing?api.pause():api.play()};
+  const toggle=()=>{if(scr.classList.contains("ended")&&!scr.classList.contains("ytfail")){scr.classList.remove("ended");api.seek(m.ini||0);api.play();return}playing?api.pause():api.play()};
   root.querySelectorAll(".vp-big,.vp-pp").forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggle()});
   scr.onclick=()=>{if(scr.classList.contains("ended"))return;toggle()};
   $q(".vp-track").onclick=ev=>{if(!dur)return;const r=ev.currentTarget.getBoundingClientRect();const s=Math.max(0,Math.min(dur,(ev.clientX-r.left)/r.width*dur));scr.classList.remove("ended");api.seek(s);if(!playing)api.play()};
@@ -220,10 +256,13 @@ const PLAYER_CSS=`
 .vp-screen.buffering .vp-buf{display:flex}
 .vp-end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
 .vp-screen.ended .vp-end{display:flex}
+.vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3}
+.vp-screen.rdv~.vp-bar,.vp-stage:has(.rdv) .vp-bar{opacity:.55;pointer-events:none}
+.vp-fail-d{display:block;margin-top:8px;color:#ddd;font-size:12px;max-width:42ch;text-align:center}
 .vp-rel-t{color:#ddd;font-size:12px;align-self:flex-start}
 .vp-rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
 .vp-rel button{background:none;border:0;color:#ddd;font-size:11px;text-align:left;cursor:pointer;line-height:1.2}
-.vp-rel button span{display:grid;place-items:center;aspect-ratio:16/9;font-size:28px;margin-bottom:4px;border:1px solid #fff2}
+.vp-rel button span{display:grid;place-items:center;aspect-ratio:16/9;font-size:28px;margin-bottom:4px;border:1px solid #fff2;overflow:hidden}.vp-rel button span img{width:100%;height:100%;object-fit:cover;display:block}
 .vp-rel button:hover{color:#fff}
 .vp-again{background:#fff2;border:1px solid #fff5;color:#fff;border-radius:4px;padding:6px 12px;cursor:pointer;font-size:12px}
 .vp-bar{display:flex;align-items:center;gap:10px;padding:0 10px;height:32px;font-size:11px;color:#fff;user-select:none}

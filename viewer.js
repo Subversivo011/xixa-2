@@ -71,8 +71,12 @@ function relHTML(e,rel){
   if(e===4)return`<div class="rel4"><h5>A seguir <em>REPRODUÇÃO AUTOMÁTICA <i></i></em></h5>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)}</small><small>${fmt(r.views)} visualizações</small></span></a>`).join("")}</div>`;
   return`<div class="rel5"><div class="chipsr"><b>Tudo</b><span>Do ${CANAL}</span><span>Relacionados</span></div>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)} ${icon("check","vf")}</small><small>${short(r.views)} visualizações · ${ago(r.y)}</small></span></a>`).join("")}</div>`;
 }
-const headBar=e=>{
-  const logo=`<span class="yl ylt" role="img" aria-label="YouTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>YouTube</b></span>`,snd=`<button class="snd" data-act="snd" title="Sons da época">${icon(SND.on?"volume":"mute")}<span>Sons da época</span></button>`,x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
+// botões do topo dos players: sons da época e alertas da época (os dois ficam salvos na conta)
+const sndBtn=()=>`<button class="snd" data-act="snd" aria-pressed="${SND.on}" title="Sons da época: ${SND.on?"ligados":"desligados"}">${icon(SND.on?"volume":"mute")}<span>Sons da época</span></button>`;
+const alrBtn=m=>{const on=typeof alertasLigados==="function"?alertasLigados(m):true;return`<button class="snd alr" data-act="alr" aria-pressed="${on}" title="Alertas da época: ${on?"ligados":"desligados"}">${icon(on?"bell":"bellOff")}<span>Alertas</span></button>`};
+const ctlBtns=m=>sndBtn()+alrBtn(m);
+const headBar=(e,m)=>{
+  const logo=`<span class="yl ylt" role="img" aria-label="YouTube"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" class="tela"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg><b>YouTube</b></span>`,snd=ctlBtns(m),x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(e===1)return`<header class="yh1"><div class="t1">${logo}<div class="lk"><a>Cadastre-se</a> | <a>Login</a> | <a>Ajuda</a>${snd}${x}</div></div><nav><a class="on">Vídeos</a><a>Categorias</a><a>Canais</a><a>Comunidade</a></nav><div class="sr"><input placeholder=""><button>Pesquisar</button><a>Enviar vídeos</a></div></header>`;
   if(e===2)return`<header class="yh2">${logo}<div class="sr"><input><button>Pesquisar</button></div><a class="up">Enviar</a><div class="lk">${snd}${x}</div></header>`;
   if(e===3)return`<header class="yh3">${logo}<div class="sr"><input><button>${icon("search")}</button></div><a class="up">Enviar</a><div class="lk">${snd}${x}</div></header>`;
@@ -102,7 +106,7 @@ function videoPage(m,rel){
   const vw=`<span class="vwc" data-views></span>`;
   if(e===0)return`<div class="xp">
     <div class="xpw wmp"><div class="xtb"><span>${icon("video","xi")}${escapeHtml(m.id)}.wmv - Reprodutor de Mídia</span><span class="xc"><i>_</i><i>□</i><b data-act="close">✕</b></span></div>
-      <div class="xmn"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span></div>
+      <div class="xmn"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span><span class="xctl">${ctlBtns(m)}</span></div>
       <div class="xbody">${pl}</div>
       <div class="xinfo"><h2>${T}</h2><p>${descTxt(m)}</p><div class="xmeta">Recebido por e-mail em ${dNum(m.date)} · ${escapeHtml(m.c)} · ${vw}</div>
         <div class="xrt"><b>Gostou? Dê sua nota antes de encaminhar para 10 amigos:</b><div data-rt></div><button class="xsh" data-act="share">${icon("mail","in")}Encaminhar link</button></div>${linkBox(m)}${btns(m.y)}</div></div>
@@ -111,21 +115,21 @@ function videoPage(m,rel){
     if(k===1)return`<div class="cb1"><img src="${avSrc(m)}" alt=""><div><small>De:</small> <a>${canal(m)}</a><br><small>Adicionado: ${dExt(m.date)}</small><br><span class="vs1">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p><dl><dt>Categoria:</dt><dd><a>${escapeHtml(m.c)}</a></dd><dt>Tags:</dt><dd><a>meme</a> <a>${m.y}</a> <a>viral</a> <a>naosalvo</a></dd></dl></div>`;
     if(k===2)return`<div class="cb2"><div class="r"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a><small>${dNum(m.date)}</small></div><span class="vs2">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p></div>`;
   };
-  if(e===1)return`<div class="ytp e1">${headBar(1)}<div class="yc"><main><h1>${T}</h1>${pl}
+  if(e===1)return`<div class="ytp e1">${headBar(1,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub1"><div data-rt></div><div class="vw1">Exibições: <b>${vw}</b></div></div>
     <div class="tabs1"><a data-act="share">Compartilhar</a><a>Favoritos</a><a>Adicionar a listas</a><a>Sinalizar</a></div>${chan(1)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
-  if(e===2)return`<div class="ytp e2">${headBar(2)}<div class="yc"><main><h1>${T}</h1>${pl}
+  if(e===2)return`<div class="ytp e2">${headBar(2,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub2"><div data-rt></div><div class="vw2">${vw}</div></div>
     <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
-  if(e===3)return`<div class="ytp e3">${headBar(3)}<div class="yc"><main><h1>${T}</h1>${pl}
+  if(e===3)return`<div class="ytp e3">${headBar(3,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub3"><div class="cr"><img src="${avSrc(m)}" alt=""><a>${canal(m)}</a><span class="vs3">${icon("check","in")}Inscrito</span></div><div class="vw3">${vw}</div></div>
     <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share">Compartilhar</span></div>
     <div class="ds3"><b>Enviado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
-  if(e===4)return`<div class="ytp e4">${headBar(4)}<div class="yc"><main>${pl}<h1>${T}</h1>
+  if(e===4)return`<div class="ytp e4">${headBar(4,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub4"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a></div><span class="vs4">${icon("check","in")}Inscrito</span></div><div class="vw4">${vw}</div></div>
     <div class="ac4"><span data-act="share">${icon("share","in")}Compartilhar</span><span>${icon("more","in")}Mais</span><div data-rt></div></div>
     <div class="ds4"><b>Publicado em ${dExt(m.date)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
-  return`<div class="ytp e5">${headBar(5)}<div class="yc"><main>${pl}<h1>${T}</h1>
+  return`<div class="ytp e5">${headBar(5,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub5"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)} ${icon("check","vf")}</a></div><span class="vs5">${icon("bell","in")}Inscrito</span></div><div class="ac5"><div data-rt></div><span class="p" data-act="share">${icon("share","in")}Compartilhar</span><span class="p">${icon("more","in")}</span></div></div>
     <div class="ds5"><b>${vw} ${ago(m.y)}</b> <span class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y}</span><p>${descTxt(m)}</p></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
 }
@@ -135,24 +139,37 @@ function videoPage(m,rel){
 // Lista conferida em /shorts/<id> (200 = é Short); vídeos novos são detectados na hora pela miniatura em proporção original.
 const YT_VERTICAIS=new Set(["-3eGe6azSOA", "-GwuMvoEjBc", "0IWjopqBkIQ", "0KoFxC7BhRk", "0Kt6FPWTMEQ", "0YbwuCyX1OM", "2tqljFkY-BE", "4UGBvNHcOm4", "8A0urVkQisk", "8xuiT9cDLOo", "9FskwvMUrWQ", "A9W_fSG-ELA", "J1nSi5_W_8I", "LvDxCC4_jyY", "MUSYpLp1kas", "Nu1cge6dt2E", "OATq8YrIz-c", "PaQEmE0R8PA", "RHJ1wFUzHaM", "RKdQavGLvXU", "X6oC-BKHFLA", "b6q3d75osGE", "b7pXupS6T9c", "glM4VqA2LIs", "j-WjW9XjK04", "k4-eoo-V2jQ", "mgNIqM77Llo", "oodMuQ6rq-8", "rlXUSm_Y8BU", "vJZn983p_ow", "yRa8hzfj9_0", "zU85gkaX9-E"]);
 const VERT_CACHE=(()=>{try{return JSON.parse(localStorage.getItem("ns_vert")||"{}")||{}}catch(e){return{}}})();
-function marcarVertical(m){if(m&&m.yt&&!m.fb&&m.tipo!=="foto"&&(YT_VERTICAIS.has(m.yt)||VERT_CACHE[m.yt]===1))m.vert=true;return m}
+// vertical escolhido no painel (vertFixo true/false) manda; sem escolha: Shorts conhecidos, cache da detecção e,
+// para TikTok e Reels do Instagram, sempre em pé
+function marcarVertical(m){if(!m||m.tipo==="foto")return m;
+  if(m.vertFixo===true){m.vert=true;return m}if(m.vertFixo===false){delete m.vert;return m}
+  if(m.rede&&(m.rede.tipo==="tiktok"||(m.rede.tipo==="instagram"&&/\/reel\//.test(m.rede.url)))){m.vert=true;return m}
+  if(m.yt&&!m.fb&&(YT_VERTICAIS.has(m.yt)||VERT_CACHE[m.yt]===1))m.vert=true;return m}
 // a miniatura "oardefault" só existe para Shorts e vem em pé (1080×1920); vídeo comum dá 404
 function detectarVertical(yt){return new Promise(ok=>{const i=new Image();let fim=false;const r=v=>{if(fim)return;fim=true;ok(v)};
   i.onload=()=>r(i.naturalHeight>i.naturalWidth);i.onerror=()=>r(false);setTimeout(()=>r(null),2500);i.src=`https://i.ytimg.com/vi/${yt}/oardefault.jpg`}).then(v=>{
   if(v===true){VERT_CACHE[yt]=1;try{localStorage.setItem("ns_vert",JSON.stringify(VERT_CACHE))}catch(e){}}return v})}
 if(typeof MEMES!=="undefined")MEMES.forEach(marcarVertical);
 // cada vídeo curto abre com a cara de um app: antes de 2020 é o Shorts (o vídeo é um Short do YouTube); depois, TikTok, Reels, Shorts ou Kwai
+// cada vídeo em pé abre com a cara de um app que existia no ano dele (e que já aceitava vídeo em pé):
+// até 2013 o vídeo chegava encaminhado no WhatsApp; Snapchat (2014+), musical.ly (2016–2017), Stories do Instagram (2016+),
+// TikTok (2018+), Kwai (2019+), Reels (2020+) e Shorts (2021+). Quem assiste já segue o perfil (Inscrito/Seguindo).
 const APPS_CURTOS={
-  tiktok:{top:`<span class="tkt"><b>Para você</b><span>Seguindo</span></span>`,seguir:"Seguir",tag:"#fyp"},
-  reels:{top:`<span class="tkt tkt-logo"><b>Reels</b></span>`,seguir:"Seguir",tag:"#reels"},
-  shorts:{top:`<span class="tkt tkt-logo"><i class="tk-yt" aria-hidden="true"></i><b>Shorts</b></span>`,seguir:"Inscrever-se",tag:"#shorts"},
-  kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguir",tag:"#kwai"}
+  zap:{top:`<span class="tkt tkt-logo"><b>WhatsApp</b><span class="tkz">Família ❤</span></span>`,seguir:"Contato salvo",tag:"#encaminhado"},
+  snap:{top:`<span class="tkt tkt-logo"><i class="tk-fant" aria-hidden="true"></i><b>Stories</b></span>`,seguir:"Amigo",tag:"#snap"},
+  musically:{top:`<span class="tkt tkt-logo"><b>musical.ly</b></span>`,seguir:"Seguindo",tag:"#musically"},
+  stories:{top:`<span class="tkt tkt-logo"><b>Instagram</b><span class="tkz">Stories</span></span>`,seguir:"Seguindo",tag:"#stories"},
+  tiktok:{top:`<span class="tkt"><b>Para você</b><span>Seguindo</span></span>`,seguir:"Seguindo",tag:"#fyp"},
+  reels:{top:`<span class="tkt tkt-logo"><b>Reels</b></span>`,seguir:"Seguindo",tag:"#reels"},
+  shorts:{top:`<span class="tkt tkt-logo"><i class="tk-yt" aria-hidden="true"></i><b>Shorts</b></span>`,seguir:"Inscrito",tag:"#shorts"},
+  kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguindo",tag:"#kwai"}
 };
-function appCurto(m){if((m.y|0)<2020)return"shorts";let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return["tiktok","reels","shorts","kwai"][h%4]}
+const APPS_DO_ANO=y=>y<2014?["zap"]:y<2016?["snap"]:y<2018?["snap","musically","stories"]:y<2019?["tiktok","stories"]:y<2020?["tiktok","kwai","stories"]:y<2021?["tiktok","kwai","reels"]:["tiktok","reels","shorts","kwai"];
+function appCurto(m){const L=APPS_DO_ANO(parseInt(m.y)||2021);let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
 function shortPage(m){
   const T=escapeHtml(m.t),pl=playerHTML(m,true),c=canal(m),h="@"+(("naosalvo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_.]+/g,""));
   const ak=appCurto(m),A=APPS_CURTOS[ak];
-  const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`,snd=`<button class="snd" data-act="snd" title="Sons da época">${icon(SND.on?"volume":"mute")}<span>Sons da época</span></button>`;
+  const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`,snd=ctlBtns(m);
   return`<div class="tkp tk-${ak}"><header class="tkh">${A.top}<div class="lk">${snd}${x}</div></header>
     <div class="tkw"><div class="tkv">${pl}
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
@@ -277,6 +294,12 @@ function memeDoServidor(m,s){
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
   if(s.adicionado_em)m.added=String(s.adicionado_em).slice(0,10);
   if(yt)m.yt=yt;else delete m.yt;
+  if(yt&&Number.isInteger(s.inicio)&&s.inicio>0)m.ini=s.inicio;else delete m.ini;
+  // vídeo fora do YouTube: Facebook usa o player do SDK (m.fb); X, Instagram e TikTok, o embed público (m.rede)
+  const rd=typeof s.video_url==="string"?s.video_url:"";
+  delete m.rede;if(!yt&&rd){if(/^https:\/\/www\.facebook\.com\//.test(rd))m.fb=rd;else{const tp=/^https:\/\/x\.com\//.test(rd)?"x":/^https:\/\/www\.instagram\.com\//.test(rd)?"instagram":/^https:\/\/www\.tiktok\.com\//.test(rd)?"tiktok":null;if(tp)m.rede={tipo:tp,url:rd}}}
+  if(s.vertical===true||s.vertical===false)m.vertFixo=s.vertical;else delete m.vertFixo;
+  if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria);else delete m.cs;
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;
@@ -320,7 +343,7 @@ function closeViewer(){if(!VW)return;removeEventListener("resize",VW.rs);VW.play
 function openViewer(m,opt={}){
   closeViewer();marcarVertical(m);
   // vídeo que ainda não sabemos se é Short: confere pela miniatura e, se for, reabre em pé (só se o vídeo ainda não começou)
-  if(m.yt&&!m.vert&&!m.fb&&m.tipo!=="foto"&&!(m.yt in VERT_CACHE))detectarVertical(m.yt).then(v=>{if(v!==true)return;m.vert=true;
+  if(m.yt&&!m.vert&&!m.fb&&m.vertFixo===undefined&&m.tipo!=="foto"&&!(m.yt in VERT_CACHE))detectarVertical(m.yt).then(v=>{if(v!==true)return;m.vert=true;
     if(VW&&VW.m===m&&!VW.el.querySelector(".vp-screen.yt,.vp-screen.playing,.vp-screen.buffering,iframe"))openViewer(m,opt)});
   const isPhoto=m.tipo==="foto",rel=(opt.related||[]).filter(r=>r.id!==m.id);
   const cls=isPhoto?"vw-photo":m.vert?"vw-short vw-e5":`vw-e${vEra(m.y)}`;
@@ -341,7 +364,9 @@ function openViewer(m,opt={}){
     else if(act==="share")compartilharYT(m);
     else if(act==="wiki"){closeViewer();location.href="memepedia.html#"+encodeURIComponent(m.id)}
     else if(act==="reveal"){const c=el.querySelector(".cdo");if(c)c.classList.add("ok");sndClick()}
-    else if(act==="snd"){SND.on=!SND.on;try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.innerHTML=icon(SND.on?"volume":"mute")+"<span>Sons da época</span>"}
+    else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
+    else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}
+      if(!on)el.querySelectorAll(".etoast").forEach(t=>t.remove());a.outerHTML=alrBtn(m);const nb=el.querySelector('[data-act="alr"]');nb&&nb.focus()}
     else if(act==="savelink"){const u=el.querySelector(".ol").value.trim(),out=el.querySelector(".olm");const r=enviarLinkSugerido(m,u);
       if(r&&r.then){out.innerHTML='<div class="chk">Enviando…</div>';r.then(h=>{out.innerHTML=h||"";if(h&&h.includes("chk ok"))el.querySelector(".ol").value=""})}else out.innerHTML=r||""}
     else if(a.dataset.like){vote(+a.dataset.like)}
@@ -409,7 +434,7 @@ function encaixarJanela(el){
   const minH=innerWidth<=700?180:Math.min(300,Math.round(innerHeight*.42));
   // vídeo 4:3 (2005) no PC: as informações ficam numa coluna ao lado do vídeo (viewer.css), então basta o vídeo caber;
   // a janela inteira (com a folga de baixo para a plaquinha da lan house e os avisos da época) tem que caber na tela
-  const lado=media.closest(".vp-e1")&&matchMedia("(min-width: 901px)").matches;
+  const lado=(media.closest(".vp-e1")||media.closest(".xpw.wmp"))&&matchMedia("(min-width: 901px)").matches;
   const fim=()=>{const wr=w.getBoundingClientRect(),mr=media.getBoundingClientRect();return lado?wr.height+8:mr.bottom-wr.top+folga};
   for(let i=0;i<4;i++){
     const over=fim()-room;if(over<=1)return;

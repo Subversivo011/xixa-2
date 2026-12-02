@@ -118,7 +118,7 @@ test("Shorts do YouTube abrem em pé, no visual de app de vídeo curto (lista co
   assert.strictEqual(await page.evaluate(() => !!MEMES.find((m) => m.id === "o-pintinho-piu").vert), false);
   await page.evaluate(() => openViewer(MEMES.find((m) => m.id === "pedala-robinho")));
   assert.strictEqual(await page.$eval(".vw", (e) => e.className.includes("vw-short")), true);
-  assert.strictEqual(await page.$eval(".tkp", (e) => e.className), "tkp tk-shorts", "antes de 2020: cara de Shorts");
+  assert.strictEqual(await page.$eval(".tkp", (e) => e.className), "tkp tk-zap", "2005: vídeo vertical da época vira status do WhatsApp");
   assert.ok(await page.$(".vp-vert"), "player vertical");
   await page.evaluate(() => closeViewer());
   // meme novo (MCP) que é Short: abre deitado, confere a miniatura e reabre em pé; da próxima vez já abre em pé

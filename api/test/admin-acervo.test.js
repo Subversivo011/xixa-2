@@ -113,3 +113,54 @@ test('seed: com o acervo já carregado NÃO sobrescreve edições do admin; --fo
   await carregarAcervo(db.pool, { log: () => {}, forcar: true });
   assert.equal((await um("SELECT titulo FROM memes WHERE id = 'havaianas-de-pau'")).titulo, titulo);
 });
+
+test('memes: link do YouTube com minuto vira "inicio"; vertical; vídeo do X/Instagram/TikTok; inválidos dão 422', { skip }, async () => {
+  const base = { titulo: 'Com minuto', ano: 2012, categoria: 'Zoeira', raridade: 'Comum' };
+  const r = await s.post('/api/admin/memes', { ...base, id: 'com-minuto', youtube_id: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s', vertical: true }, T);
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(r.json.meme.youtube_id, 'dQw4w9WgXcQ'); assert.equal(r.json.meme.inicio, 90); assert.equal(r.json.meme.vertical, true);
+  const pub = await s.get('/api/memes/com-minuto');
+  assert.equal(pub.json.inicio, 90); assert.equal(pub.json.vertical, true); assert.deepEqual(pub.json.categorias, []);
+  // inicio explícito ganha do link; "1:05" também vale
+  const p = await s.patch('/api/admin/memes/com-minuto', { youtube_id: 'https://youtu.be/dQw4w9WgXcQ?t=200', inicio: '1:05', vertical: null }, T);
+  assert.equal(p.status, 200); assert.equal(p.json.meme.inicio, 65); assert.equal(p.json.meme.vertical, null);
+  for (const [url, canon] of [
+    ['https://twitter.com/fulano/status/1234567890123?s=20', 'https://x.com/fulano/status/1234567890123'],
+    ['https://www.instagram.com/reel/Cxyz123AB/?igsh=abc', 'https://www.instagram.com/reel/Cxyz123AB/'],
+    ['https://www.tiktok.com/@fulano/video/7234567890123456789?lang=pt', 'https://www.tiktok.com/@fulano/video/7234567890123456789']]) {
+    const x = await s.patch('/api/admin/memes/com-minuto', { video_url: url }, T);
+    assert.equal(x.status, 200, url); assert.equal(x.json.meme.video_url, canon);
+  }
+  for (const ruim of ['https://vm.tiktok.com/ZM123/', 'https://exemplo.com/video', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'javascript:alert(1)']) {
+    const x = await s.patch('/api/admin/memes/com-minuto', { video_url: ruim }, T);
+    assert.equal(x.status, 422, ruim); assert.ok(x.json.campos.video_url);
+  }
+  for (const ruim of ['abc', -1, 90000, true]) assert.equal((await s.patch('/api/admin/memes/com-minuto', { inicio: ruim }, T)).status, 422, String(ruim));
+  assert.equal((await s.patch('/api/admin/memes/com-minuto', { vertical: 'sim' }, T)).status, 422);
+});
+
+test('memes: várias categorias (extras), filtro do site inclui as extras, criar categoria nova', { skip }, async () => {
+  const c = await s.post('/api/admin/categorias', { nome: 'Novelas', emoji: '📺' }, T);
+  assert.equal(c.status, 201, JSON.stringify(c.json)); assert.equal(c.json.categoria.nome, 'Novelas');
+  assert.equal((await s.post('/api/admin/categorias', { nome: 'novelas' }, T)).status, 409, 'repetida sem diferenciar maiúsculas');
+  assert.equal((await s.post('/api/admin/categorias', { nome: '' }, T)).status, 422);
+  assert.equal((await s.post('/api/admin/categorias', { nome: 'X', cor: 'red' }, T)).status, 422, 'campo desconhecido');
+  assert.equal((await s.post('/api/admin/categorias', { nome: 'Sem token' })).status, 401);
+  const [l] = await log('categoria.criar'); assert.equal(l.alvo, 'categorias:Novelas');
+
+  const r = await s.post('/api/admin/memes', { id: 'varias-cats', titulo: 'Várias', ano: 2013, categoria: 'Zoeira', raridade: 'Comum', categorias: ['Novelas', 'Zoeira', 'Novelas'] }, T);
+  assert.equal(r.status, 201, JSON.stringify(r.json)); assert.deepEqual(r.json.meme.categorias, ['Novelas'], 'principal não repete e sem duplicadas');
+  const filtrado = await s.get('/api/memes?categoria=Novelas');
+  assert.ok(filtrado.json.itens.some((m) => m.id === 'varias-cats'), 'aparece no filtro da categoria extra');
+  const cats = (await s.get('/api/categorias')).json.itens;
+  assert.equal(cats.find((x) => x.nome === 'Novelas').total, 1);
+  assert.ok((await s.get('/api/admin/memes?categoria=Novelas', T)).json.itens.some((m) => m.id === 'varias-cats'));
+  // principal passa a ser a extra: ela sai das extras
+  const p = await s.patch('/api/admin/memes/varias-cats', { categoria: 'Novelas' }, T);
+  assert.equal(p.status, 200); assert.deepEqual(p.json.meme.categorias, []);
+  const p2 = await s.patch('/api/admin/memes/varias-cats', { categorias: ['Zoeira'] }, T);
+  assert.deepEqual(p2.json.meme.categorias, ['Zoeira']);
+  assert.equal((await s.patch('/api/admin/memes/varias-cats', { categorias: ['Não existe'] }, T)).status, 422);
+  assert.equal((await s.patch('/api/admin/memes/varias-cats', { categorias: 'Zoeira' }, T)).status, 422);
+  assert.deepEqual((await s.get('/api/admin/memes/varias-cats', T)).json.categorias, ['Zoeira'], 'falha não mexeu');
+});

@@ -1,0 +1,237 @@
+// Player e página inicial: alertas da época (padrão por ano e escolha salva na conta), vídeo do YouTube começando no minuto
+// do link, vídeos do X/TikTok/Instagram, vertical escolhido no painel, várias categorias, "Hoje na história" e "Clássicos".
+// Roda com arquivo explícito: node --test tests/front-player-prefs.test.js (precisa do Playwright; sem ele os testes são pulados).
+const test = require("node:test");
+const assert = require("node:assert");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) {
+  if (!m) continue;
+  try { ({ chromium } = require(m)); break; } catch { /* tenta o próximo */ }
+}
+const RAIZ = path.join(__dirname, "..");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
+const servidor = () => new Promise((ok) => {
+  const s = http.createServer((req, res) => {
+    const arq = path.join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" });
+    fs.createReadStream(arq).pipe(res);
+  }).listen(0, "127.0.0.1", () => ok(s));
+});
+const ctxData = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.M=MEMES;this.Y=YEAR_INFO", ctxData);
+const MEMES = ctxData.M;
+
+// o que o banco devolve: o acervo do data.js, com o link do Pintinho trocado, Havaianas com o vídeo novo
+// (a imagem antiga era captura do vídeo anterior), Cala Boca Galvão oculto e um meme novo cadastrado pelo MCP
+function acervoDoBanco() {
+  const itens = MEMES.filter((m) => m.id !== "cala-boca-galvao").map((m) => ({
+    id: m.id, titulo: m.t, ano: m.y, data: m.date ? m.date + "T03:00:00.000Z" : null, categoria: m.c, tipo: m.tipo === "foto" ? "foto" : "video", raridade: m.r,
+    emoji: m.e, descricao: m.d, autor: m.by || null, duracao: m.dur || null, youtube_id: m.yt || null, adicionado_em: m.added || null,
+    midias: m.img ? [{ tipo: "imagem", caminho: m.img, origem_url: m.srcImg || null, credito_por: m.credit ? m.credit.by : null, credito_url: m.credit ? m.credit.url : ("https://www.youtube.com/watch?v=" + m.yt) }] : []
+  }));
+  itens.find((m) => m.id === "o-pintinho-piu").youtube_id = "AAAAAAAAAAA";
+  itens.find((m) => m.id === "havaianas-de-pau").youtube_id = "BBBBBBBBBBB";
+  itens.push({ id: "meme-do-mcp", titulo: "Meme Novo do MCP", ano: 2012, data: "2012-05-10T03:00:00.000Z", categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🤖", descricao: "Cadastrado pelo MCP.", autor: null, duracao: null, youtube_id: "CCCCCCCCCCC", adicionado_em: "2026-11-27", midias: [] });
+  return itens;
+}
+// acervo do banco com os campos novos: minuto de início, vídeo de rede social, vertical escolhido e categorias extras
+function acervo() {
+  const it = acervoDoBanco();
+  const m = it.find((x) => x.id === "o-pintinho-piu"); m.inicio = 90; m.categorias = ["Zoeira"];
+  it.push({ id: "tiktok-teste", titulo: "Vídeo do TikTok", ano: 2021, data: "2021-03-02T03:00:00.000Z", categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🎵", descricao: "Teste.", youtube_id: null,
+    video_url: "https://www.tiktok.com/@fulano/video/7234567890123456789", vertical: null, categorias: [], midias: [] });
+  it.push({ id: "x-teste", titulo: "Vídeo do X", ano: 2010, data: "2010-06-02T03:00:00.000Z", categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🐦", descricao: "Teste.", youtube_id: null,
+    video_url: "https://x.com/fulano/status/1234567890123", vertical: false, categorias: ["Esportes"], midias: [] });
+  it.push({ id: "recente-teste", titulo: "Meme Recente", ano: new Date().getFullYear() - 1, data: null, categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🆕", descricao: "Teste.", youtube_id: "DDDDDDDDDDD", vertical: false, categorias: [], midias: [] });
+  return it;
+}
+const opts = { skip: chromium ? false : "playwright não instalado" };
+let srv, browser, base;
+test.before(async () => {
+  if (!chromium) return;
+  srv = await servidor(); base = `http://127.0.0.1:${srv.address().port}`;
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+
+async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt-it" } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript((l) => { try { for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); } catch (e) { /* sem storage */ } }, local);
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
+  const patches = [];
+  await ctx.route("**/api/**", (route) => {
+    const req = route.request(), u = new URL(req.url()), p = u.pathname;
+    if (p === "/api/memes") { const it = acervo(); return json(route, 200, { total: it.length, itens: it }); }
+    if (p === "/api/eu" && req.method() === "PATCH") { const c = JSON.parse(req.postData() || "{}"); patches.push(c); return json(route, 200, { usuario: { id: 1, apelido: "teste", ...prefs, ...c } }); }
+    if (p === "/api/eu") return logado ? json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: null, avatar_url: null, cadastro_completo: true, sons_epoca: null, alertas_epoca: null, ...prefs }, patente: { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" }, proxima_patente: null, papel: "usuario", moedas: 10, xp: 200, csrf: "t" }) : json(route, 401, { erro: "não autenticado" });
+    if (p === "/api/links/aprovados") return json(route, 200, {});
+    if (p === "/api/visita") return json(route, 200, { dia: "2026-11-27", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
+    return json(route, 404, { erro: "não mockado" });
+  });
+  const page = await ctx.newPage();
+  const erros = [];
+  page.on("pageerror", (e) => erros.push("pageerror: " + e.message));
+  await page.goto(base + url);
+  await page.waitForSelector(espera);
+  await page.waitForFunction(() => typeof MEMES !== "undefined" && MEMES.some((m) => m.id === "x-teste"));
+  return { ctx, page, erros, patches };
+}
+const abrirMeme = (page, id) => page.evaluate((id) => openViewer(MEMES.find((m) => m.id === id)), id);
+
+test("alertas da época: ligados nos antigos e desligados nos últimos 3 anos; o botão desliga, salva na conta e vale em todos", opts, async () => {
+  const { ctx, page, erros, patches } = await abrir("/linha-do-tempo.html#2012");
+  await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
+  await abrirMeme(page, "meme-do-mcp");
+  assert.strictEqual(await page.getAttribute('.vw [data-act="alr"]', "aria-pressed"), "true", "2012: ligados");
+  assert.ok(await page.$('.vw [data-act="snd"]'), "sons da época continuam do lado");
+  await page.evaluate(() => closeViewer());
+  await abrirMeme(page, "recente-teste");
+  assert.strictEqual(await page.getAttribute('.vw [data-act="alr"]', "aria-pressed"), "false", "últimos 3 anos: desligados por padrão");
+  assert.strictEqual(await page.evaluate(() => alertaDaEpoca(document.querySelector(".vw"), MEMES.find((m) => m.id === "recente-teste"), false)), null);
+  await page.evaluate(() => closeViewer());
+  await abrirMeme(page, "meme-do-mcp");
+  await page.click('.vw [data-act="alr"]');
+  assert.strictEqual(await page.getAttribute('.vw [data-act="alr"]', "aria-pressed"), "false");
+  assert.strictEqual(await page.evaluate(() => document.activeElement && document.activeElement.dataset.act), "alr", "foco fica no botão");
+  await page.waitForFunction((n) => true, patches.length);
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { alertas_epoca: false }, "salvo na conta");
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem("ns_alertas")), "0");
+  assert.strictEqual(await page.evaluate(() => alertasLigados(MEMES.find((m) => m.id === "pedala-robinho"))), false, "vale para todos os players");
+  // sons da época também vão para a conta
+  await page.click('.vw [data-act="snd"]');
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { sons_epoca: false });
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("alertas: a escolha da conta vale em outro aparelho (até nos vídeos recentes); sem login fica neste navegador", opts, async () => {
+  const a = await abrir("/linha-do-tempo.html#2012", { prefs: { alertas_epoca: true, sons_epoca: false }, local: { ns_alertas: "0", ns_snd: "1" } });
+  await a.page.waitForFunction(() => localStorage.getItem("ns_alertas") === "1");
+  assert.strictEqual(await a.page.evaluate(() => alertasLigados(MEMES.find((m) => m.id === "recente-teste"))), true);
+  assert.strictEqual(await a.page.evaluate(() => SND.on), false, "sons desligados pela conta");
+  await a.ctx.close();
+  // conta sem escolha + escolha feita antes de entrar: leva para a conta
+  const b = await abrir("/linha-do-tempo.html#2012", { local: { ns_alertas: "0" } });
+  await b.page.waitForTimeout(400);
+  assert.deepStrictEqual(b.patches, [{ alertas_epoca: false }]);
+  await b.ctx.close();
+  const c = await abrir("/linha-do-tempo.html#2012", { logado: false, local: { ns_alertas: "1", ns_convidado: "1" } });
+  assert.strictEqual(await c.page.evaluate(() => alertasLigados(MEMES.find((m) => m.id === "recente-teste"))), true);
+  assert.deepStrictEqual(c.patches, []);
+  await c.ctx.close();
+});
+
+test("YouTube com minuto: o vídeo começa no segundo do link, o 'Assistir no YouTube' abre no mesmo ponto e o erro explica o motivo", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2012");
+  await page.waitForFunction(() => MEMES.find((m) => m.id === "o-pintinho-piu").ini === 90);
+  await abrirMeme(page, "o-pintinho-piu");
+  assert.strictEqual(await page.evaluate(() => ytLink(MEMES.find((m) => m.id === "o-pintinho-piu"))), "https://www.youtube.com/watch?v=AAAAAAAAAAA&t=90s");
+  await page.click(".vw .vp-big");
+  assert.match(await page.getAttribute(".vw iframe.vp-yt", "src"), /\/embed\/AAAAAAAAAAA\?[^#]*&start=90&/);
+  assert.match(await page.evaluate(() => motivoYT(150)), /restrição de idade/);
+  assert.match(await page.evaluate(() => motivoYT(100)), /removido ou ficou privado/);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("vídeo do TikTok e do X: toca pelo player da rede, TikTok abre em pé; o X marcado como deitado no painel fica deitado", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2012");
+  const tk = await page.evaluate(() => { const m = MEMES.find((x) => x.id === "tiktok-teste"); return { rede: m.rede, vert: !!m.vert }; });
+  assert.deepStrictEqual(tk, { rede: { tipo: "tiktok", url: "https://www.tiktok.com/@fulano/video/7234567890123456789" }, vert: true });
+  await abrirMeme(page, "tiktok-teste");
+  assert.ok(await page.$(".vw.vw-short"), "TikTok abre no player vertical");
+  await page.click(".vw .vp-big");
+  assert.match(await page.getAttribute(".vw iframe.vp-rede", "src"), /^https:\/\/www\.tiktok\.com\/player\/v1\/7234567890123456789\?/);
+  await page.evaluate(() => closeViewer());
+  await abrirMeme(page, "x-teste");
+  assert.strictEqual(await page.$(".vw.vw-short"), null, "deitado pelo painel");
+  await page.click(".vw .vp-big");
+  assert.match(await page.getAttribute(".vw iframe.vp-rede", "src"), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?id=1234567890123&/);
+  await page.evaluate(() => closeViewer());
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("várias categorias: o meme aparece no filtro da categoria extra (linha do tempo e categorias da home)", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2010");
+  await page.waitForSelector('.lt-ab[data-id="x-teste"]');
+  await page.click('.lt-chips [data-c="Esportes"]');
+  assert.ok(await page.$('.lt-ab[data-id="x-teste"]'), "aparece em Esportes (categoria extra)");
+  assert.ok(await page.evaluate(() => temCat(MEMES.find((m) => m.id === "x-teste"), "Vídeos")), "e continua na principal");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("página inicial: 'Hoje na história' passeia pelos anos e 'Clássicos' troca com o botão Outros", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-a" });
+  const anos = await page.$$eval("#today .hj-a", (l) => l.map((b) => b.textContent));
+  assert.ok(anos.length >= 10, "vários anos: " + anos.length);
+  const antes = await page.textContent("#today h3");
+  const outro = await page.$$eval("#today .hj-a:not(.on)", (l) => l[0].dataset.hj);
+  await page.click(`#today .hj-a[data-hj="${outro}"]`);
+  assert.notStrictEqual(await page.textContent("#today h3"), antes, "trocou de ano");
+  assert.strictEqual(await page.getAttribute(`#today .hj-a[data-hj="${outro}"]`, "aria-pressed"), "true");
+  await page.click('#today [data-hjd="1"]:not([disabled]), #today [data-hjd="-1"]:not([disabled])');
+  const r1 = await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join());
+  let mudou = false;
+  for (let i = 0; i < 4 && !mudou; i++) { await page.click("#railOutros"); mudou = (await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join())) !== r1; }
+  assert.ok(mudou, "Outros troca os clássicos");
+  assert.strictEqual(await page.$$eval("#rail .feat, #rail .crow", (l) => l.length), 4);
+  const decadas = await page.evaluate(() => new Set(escolherClassicos().map((a) => Math.floor(a.y / 10))).size);
+  assert.ok(decadas >= 3, "mistura décadas: " + decadas);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cenário com a década, salva na conta e some sem quebrar nada", opts, async () => {
+  const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
+  await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "false");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "versão limpa por padrão");
+  await page.click("#imvBtn");
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: true }, "salvo na conta");
+  for (const d of ["90", "2000", "2010", "2020"]) {
+    await page.evaluate((d) => irDecada(d), d);
+    assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec), d);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem rolagem lateral em " + d);
+  }
+  await page.click("#imvBtn");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+  // a escolha da conta vale em outro aparelho
+  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: true } });
+  await b.page.waitForFunction(() => document.getElementById("tl").dataset.dec);
+  assert.strictEqual(await b.page.getAttribute("#imvBtn", "aria-checked"), "true");
+  await b.ctx.close();
+});
+
+test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os anos' desce para o pé da linha do tempo", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForSelector("#imvBtn");
+  const b = await page.$eval("#imvBtn", (e) => { const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, tx: getComputedStyle(e.querySelector(".tx")).display }; });
+  assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b)); assert.notStrictEqual(b.tx, "none", "mostra a palavra Imersivo");
+  assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersivo", "sem emoji");
+  assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
+  assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
+  await page.click("#imvBtn");
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ctx.close();
+});

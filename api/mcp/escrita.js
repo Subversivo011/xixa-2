@@ -3,11 +3,11 @@
 import { auditar } from '../lib/auditoria.js';
 import {
   ID_MEME, ID_CARTA, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA,
-  lerCampos, diff, corta, ehoDia
+  lerCampos, diff, corta, ehoDia, prepararMeme
 } from '../lib/acervo-validacao.js';
+import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 
-const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, adicionado_em, status';
 
 async function emTransacao(pool, fn) {
   const cli = await pool.connect();
@@ -28,7 +28,7 @@ async function emTransacao(pool, fn) {
 export async function criar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'categoria', 'raridade',
-    'tipo', 'data', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id',
+    'tipo', 'data', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url',
     'publicar', 'forcar'
   ]);
 
@@ -50,7 +50,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
     throw new ErroArgumento('falta o escopo publicar');
   }
 
-  const lido = lerCampos(resto, ESQUEMA_MEME, OBRIGATORIOS_MEME);
+  const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME, OBRIGATORIOS_MEME);
   if (Object.keys(lido.erros).length > 0) {
     const primeiroCampo = Object.keys(lido.erros)[0];
     throw new ErroArgumento(`campo "${primeiroCampo}" inválido: ${lido.erros[primeiroCampo]}`);
@@ -81,16 +81,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
 
   try {
     const novo = await emTransacao(pool, async (cli) => {
-      const { rows: [m] } = await cli.query(
-        `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, status)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING ${COLUNAS_MEME}`,
-        [
-          id, d.titulo, d.ano, d.data ?? null, d.categoria, d.tipo, d.raridade,
-          d.emoji ?? null, d.descricao ?? null, d.autor ?? null, d.duracao ?? null,
-          d.youtube_id ?? null, d.status
-        ]
-      );
-      return m;
+      return inserirMeme(cli, id, d);
     });
 
     await auditar({ ...ctx, pool }, 'meme.criar', 'memes:' + id, {
@@ -118,7 +109,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
 export async function editar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'data', 'categoria', 'raridade',
-    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id',
+    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url',
     'status', 'midias'
   ]);
 
@@ -134,7 +125,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
   }
 
   const { id, ...resto } = args;
-  const lido = lerCampos(resto, ESQUEMA_MEME);
+  const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME);
   if (Object.keys(lido.erros).length > 0) {
     const primeiroCampo = Object.keys(lido.erros)[0];
     throw new ErroArgumento(`campo "${primeiroCampo}" inválido: ${lido.erros[primeiroCampo]}`);

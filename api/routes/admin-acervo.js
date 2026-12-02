@@ -10,14 +10,21 @@ import {
   ID_MEME, ID_CARTA, RARIDADES_CARTA, RARIDADES_MEME, STATUS, TIPOS_MEME, TIPOS_MIDIA,
   Erro422, falha, texto, textoOuNulo, inteiro, inteiroOuNulo, um, dataOuNula, youtubeOuNulo,
   urlOuNula, caminhoDeMidia, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA, ESQUEMA_COLECAO,
-  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia
+  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras
 } from '../lib/acervo-validacao.js';
+import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
 
 async function emTransacao(pool, fn) {
   const cli = await pool.connect();
   try { await cli.query('BEGIN'); const r = await fn(cli); await cli.query('COMMIT'); return r; }
   catch (e) { await cli.query('ROLLBACK').catch(() => {}); throw e; }
   finally { cli.release(); }
+}
+
+/** `categorias` (extras) do corpo: undefined quando não veio; { erro } quando inválida. */
+function lerExtras(b) {
+  if (!('categorias' in b)) return { extras: undefined };
+  try { return { extras: lerCategoriasExtras(b.categorias) }; } catch (e) { if (e instanceof Erro422) return { erro: e.message }; throw e; }
 }
 
 /** Erros de banco que são do usuário (referência, duplicidade, regra): viram 409/422 em vez de 500. */
@@ -38,7 +45,6 @@ const rejeitar = (res, { erros, desconhecidos }) => {
   return false;
 };
 
-const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, adicionado_em, status';
 const MIDIAS_DO_MEME = `COALESCE((SELECT json_agg(json_build_object('id', d.id, 'tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
     'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
   FROM midias d WHERE d.meme_id = m.id), '[]'::json) AS midias`;
@@ -63,18 +69,21 @@ export default function registrar(r) {
     const busca = (q.get('busca') || '').trim();
     if (busca && busca.length <= 60) add("lower(m.titulo) LIKE lower(?) ESCAPE '\\'", '%' + busca.replace(/[\\%_]/g, (c) => '\\' + c) + '%');
     if (/^\d{4}$/.test(q.get('ano') || '')) add('m.ano = ?', Number(q.get('ano')));
-    if ((q.get('categoria') || '').length && q.get('categoria').length <= 40) add('m.categoria = ?', q.get('categoria'));
+    if ((q.get('categoria') || '').length && q.get('categoria').length <= 40) {
+      val.push(q.get('categoria')); const n = '$' + val.length;
+      onde.push(`(m.categoria = ${n} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = ${n}))`);
+    }
     if (STATUS.includes(q.get('status'))) add('m.status = ?', q.get('status'));
     const where = onde.length ? 'WHERE ' + onde.join(' AND ') : '';
     const [{ rows }, { rows: [{ total }] }] = await Promise.all([
-      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')} FROM memes m ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
+      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
       pool.query(`SELECT count(*)::int AS total FROM memes m ${where}`, val)
     ]);
     return send(res, 200, { total, itens: rows });
   });
 
   r.get(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async ({ res, pool, params }) => {
-    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${MIDIAS_DO_MEME} FROM memes m WHERE m.id = $1`, [params[0]]);
+    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
     return m ? send(res, 200, m) : send(res, 404, { erro: 'meme não encontrado' });
   });
 
@@ -83,22 +92,21 @@ export default function registrar(r) {
     const { req, res, pool } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
     if (!ID_MEME.test(String(b.id || ''))) return send(res, 422, { erro: 'campos inválidos', campos: { id: 'slug a-z, 0-9 e hífen, até 80' }, desconhecidos: [] });
-    const { id, midias: midiasBrutas, ...resto } = b;
-    const lido = lerCampos(resto, ESQUEMA_MEME, OBRIGATORIOS_MEME);
+    const { id, midias: midiasBrutas, categorias: _c, ...resto } = b;
+    const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME, OBRIGATORIOS_MEME);
+    const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
     if (rejeitar(res, lido)) return;
     let midias = [];
     if (midiasBrutas !== undefined) { const m = lerMidias(midiasBrutas, []); if (m.erro) return send(res, 422, { erro: m.erro }); midias = m.midias; }
     const d = { tipo: 'video', status: 'publicado', ...lido.dados };
     try {
       const novo = await emTransacao(pool, async (cli) => {
-        const { rows: [m] } = await cli.query(
-          `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, status)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING ${COLUNAS_MEME}`,
-          [id, d.titulo, d.ano, d.data ?? null, d.categoria, d.tipo, d.raridade, d.emoji ?? null, d.descricao ?? null, d.autor ?? null, d.duracao ?? null, d.youtube_id ?? null, d.status]);
+        const m = await inserirMeme(cli, id, d);
         await gravarMidias(cli, id, midias);
+        m.categorias = ex.extras ? await gravarCategorias(cli, id, ex.extras) : [];
         return m;
       });
-      await auditar(ctx, 'meme.criar', 'memes:' + id, { titulo: corta(d.titulo), midias: midias.length });
+      await auditar(ctx, 'meme.criar', 'memes:' + id, { titulo: corta(d.titulo), midias: midias.length, ...(novo.categorias.length ? { categorias: novo.categorias } : {}) });
       return send(res, 201, { ok: true, meme: novo });
     } catch (e) { return erroDeBanco(res, e); }
   });
@@ -107,15 +115,16 @@ export default function registrar(r) {
   r.patch(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async (ctx) => {
     const { req, res, pool, params } = ctx;
     const b = await corpoJson(req, res); if (!b) return;
-    const { midias: midiasBrutas, ...resto } = b;
-    const lido = lerCampos(resto, ESQUEMA_MEME);
+    const { midias: midiasBrutas, categorias: _c, ...resto } = b;
+    const lido = lerCampos(prepararMeme(resto), ESQUEMA_MEME);
+    const ex = lerExtras(b); if (ex.erro) lido.erros.categorias = ex.erro;
     if (rejeitar(res, lido)) return;
     let midias = null;
     if (midiasBrutas !== undefined) {
       const { rows: vids } = await pool.query("SELECT caminho FROM midias WHERE meme_id = $1 AND tipo = 'video_arquivo'", [params[0]]);
       const m = lerMidias(midiasBrutas, vids.map((v) => v.caminho)); if (m.erro) return send(res, 422, { erro: m.erro }); midias = m.midias;
     }
-    if (!Object.keys(lido.dados).length && midias === null) return send(res, 400, { erro: 'nada para alterar' });
+    if (!Object.keys(lido.dados).length && midias === null && ex.extras === undefined) return send(res, 400, { erro: 'nada para alterar' });
     try {
       const resultado = await emTransacao(pool, async (cli) => {
         const { rows: [antes] } = await cli.query('SELECT * FROM memes WHERE id = $1 FOR UPDATE', [params[0]]);
@@ -128,12 +137,42 @@ export default function registrar(r) {
           ({ rows: [novo] } = await cli.query(`UPDATE memes SET ${sets} WHERE id = $1 RETURNING ${COLUNAS_MEME}`, [params[0], ...campos.map((c) => lido.dados[c])]));
         }
         if (midias !== null) await gravarMidias(cli, params[0], midias);
-        return { antes, novo };
+        const { rows: cs } = await cli.query('SELECT categoria FROM meme_categorias WHERE meme_id = $1 ORDER BY categoria', [params[0]]);
+        const catsAntes = cs.map((x) => x.categoria);
+        // trocar a principal para uma que era extra: ela sai das extras
+        novo.categorias = ex.extras !== undefined ? await gravarCategorias(cli, params[0], ex.extras)
+          : lido.dados.categoria ? await gravarCategorias(cli, params[0], catsAntes) : catsAntes;
+        return { antes, novo, catsAntes };
       });
       if (!resultado) return send(res, 404, { erro: 'meme não encontrado' });
       const mudou = diff(resultado.antes, lido.dados);
+      if (ex.extras !== undefined && resultado.catsAntes.join() !== resultado.novo.categorias.join()) mudou.categorias = { de: resultado.catsAntes, para: resultado.novo.categorias };
       if (Object.keys(mudou).length || midias !== null) await auditar(ctx, 'meme.editar', 'memes:' + params[0], { campos: mudou, ...(midias !== null ? { midias: midias.length } : {}) });
       return send(res, 200, { ok: true, meme: resultado.novo });
+    } catch (e) { return erroDeBanco(res, e); }
+  });
+
+  // ---------- categorias ----------
+  // cria categoria nova: { nome, emoji?, icone? }. Entra no fim da ordem. Nome repetido (sem diferenciar maiúsculas) = 409.
+  r.post('/api/admin/categorias', async (ctx) => {
+    const { req, res, pool } = ctx;
+    const b = await corpoJson(req, res); if (!b) return;
+    const lido = lerCampos(b, { nome: texto(1, 40), emoji: textoOuNulo(16), icone: textoOuNulo(40) }, ['nome']);
+    if (rejeitar(res, lido)) return;
+    const d = lido.dados;
+    try {
+      const nova = await emTransacao(pool, async (cli) => {
+        await cli.query('LOCK TABLE categorias IN SHARE ROW EXCLUSIVE MODE');
+        const { rows: igual } = await cli.query('SELECT nome FROM categorias WHERE lower(nome) = lower($1)', [d.nome]);
+        if (igual.length) return { existe: igual[0].nome };
+        const { rows: [c] } = await cli.query(
+          'INSERT INTO categorias (nome, emoji, icone, ordem) VALUES ($1, $2, $3, (SELECT COALESCE(max(ordem), 0) + 1 FROM categorias)) RETURNING nome, emoji, icone, ordem',
+          [d.nome, d.emoji ?? null, d.icone ?? null]);
+        return c;
+      });
+      if (nova.existe) return send(res, 409, { erro: `já existe a categoria "${nova.existe}"`, campos: { nome: 'já existe' } });
+      await auditar(ctx, 'categoria.criar', 'categorias:' + d.nome, { nome: d.nome });
+      return send(res, 201, { ok: true, categoria: nova });
     } catch (e) { return erroDeBanco(res, e); }
   });
 

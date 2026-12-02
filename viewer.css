@@ -661,3 +661,40 @@ body.vw-open{overflow:hidden}
   .vw-win .e1 .vbs{flex-wrap:wrap;margin-top:10px}
   .vw-win .e1 .yc{padding-bottom:64px}
 }
+
+/* anos 90 até 2004 (Reprodutor de Mídia) no PC: vídeo à esquerda e as informações ao lado, como no 4:3 de 2005;
+   a janela inteira cabe na tela e sobra lugar embaixo da coluna para a lan house e os avisos */
+@media(min-width:901px){
+  .vw-win.vw-e0{max-width:1040px}
+  .vw-win .xpw.wmp{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr)}
+  .vw-win .xpw.wmp>.xtb,.vw-win .xpw.wmp>.xmn{grid-column:1/-1}
+  .vw-win .xpw.wmp>.xbody{grid-column:1;grid-row:3}
+  .vw-win .xpw.wmp>.xinfo{grid-column:2;grid-row:3;align-self:start;padding-bottom:150px}
+  .vw-win .xpw.wmp .xrt .xsh{margin-top:6px}
+}
+
+/* vídeo curto: quem assiste já segue o perfil (Inscrito/Seguindo), botão neutro e sem o "+" no avatar */
+.tkp .tkf{background:#ffffff1f!important;color:#fff!important;border:0!important}
+.tk-shorts .tkf{background:#ffffff1f!important}
+.tkp .tka i{display:none}
+.tkz{font-size:13px;font-weight:600;opacity:.75;margin-left:8px}
+/* apps de vídeo em pé de antes do TikTok */
+.tk-zap{--tk:#00a884;background:#0b141a}
+.tk-zap .tkh{background:#202c33;border-color:#2a3942}
+.tk-zap .tkt-logo b{color:#e9edef;font-size:17px}
+.tk-snap{--tk:#fffc00;--tk-on:#111;background:#111}
+.tk-snap .tk-fant{display:inline-block;width:22px;height:22px;border-radius:7px;background:#fffc00;margin-right:8px}
+.tk-snap .tkt-logo{align-items:center}
+.tk-musically{--tk:#ff2d74;background:#121212}
+.tk-musically .tkt-logo b{background:linear-gradient(90deg,#25f4ee,#fe2c55);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:20px}
+.tk-stories{--tk:#c13584;background:#000}
+.tk-stories .tkt-logo b{font-family:"Grand Hotel","Brush Script MT",cursive;font-weight:400;font-size:24px}
+/* celular: o aviso desce do topo, como notificação de celular, e não cobre os botões do player */
+@media(max-width:600px){.vw .etoast{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:10px!important;right:10px!important;max-width:none!important;min-width:0!important;animation:tdown .35s ease}}
+@keyframes tdown{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+/* sons e alertas da época no topo de todos os players (no WMP, na barra de menu) */
+.vw .lk .alr{margin-left:2px}
+.vw .snd[aria-pressed="false"]{opacity:.6}
+.xmn .xctl{margin-left:auto;display:inline-flex;gap:10px;align-items:center}
+.xmn .xctl .snd{background:none;border:0;color:inherit;font:inherit;padding:0 2px;min-height:0}
+@media(max-width:600px){.xmn>span:nth-child(4),.xmn>span:nth-child(5){display:none}}

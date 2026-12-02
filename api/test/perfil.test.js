@@ -368,3 +368,34 @@ test('apelido ocupado (409) não gasta a janela do usuário', { skip }, async ()
   assert.equal(await alteradoEm(b.id), null);
   assert.equal((await PATCH('/api/eu', { apelido: 'Livre2_' + n }, b.u)).status, 200);          // ainda tem a 1ª troca
 });
+
+// ---------- preferências do player (sons e alertas da época) ----------
+test('sons_epoca e alertas_epoca: começam null (padrão do site), salvam true/false, voltam a null; outros valores dão 422', { skip }, async () => {
+  const { u } = await novoUsuario();
+  let e = (await GET('/api/eu', u)).json.usuario;
+  assert.equal(e.sons_epoca, null); assert.equal(e.alertas_epoca, null);
+  let r = await PATCH('/api/eu', { alertas_epoca: false }, u);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.alertas_epoca, false); assert.equal(r.json.usuario.sons_epoca, null);
+  r = await PATCH('/api/eu', { sons_epoca: false, alertas_epoca: true }, u);
+  assert.equal(r.status, 200);
+  e = (await GET('/api/eu', u)).json.usuario;
+  assert.equal(e.sons_epoca, false); assert.equal(e.alertas_epoca, true);
+  assert.equal(e.cadastro_completo, false, 'preferência não completa o cadastro');
+  for (const v of ['sim', 1, 0, {}, []]) {
+    const x = await PATCH('/api/eu', { alertas_epoca: v }, u);
+    assert.equal(x.status, 422, JSON.stringify(v)); assert.equal(x.json.campo, 'alertas_epoca');
+  }
+  r = await PATCH('/api/eu', { sons_epoca: null, alertas_epoca: null }, u);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.sons_epoca, null); assert.equal(r.json.usuario.alertas_epoca, null);
+});
+
+test('linha_imersiva: começa null (versão limpa), salva true/false e volta a null', { skip }, async () => {
+  const { u } = await novoUsuario();
+  assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, null);
+  let r = await PATCH('/api/eu', { linha_imersiva: true }, u);
+  assert.equal(r.status, 200); assert.equal(r.json.usuario.linha_imersiva, true);
+  assert.equal((await GET('/api/eu', u)).json.usuario.linha_imersiva, true);
+  assert.equal((await PATCH('/api/eu', { linha_imersiva: 'sim' }, u)).status, 422);
+  r = await PATCH('/api/eu', { linha_imersiva: null }, u);
+  assert.equal(r.json.usuario.linha_imersiva, null);
+});
