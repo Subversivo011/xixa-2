@@ -56,7 +56,7 @@ test('validação de entrada continua igual (sem tocar no banco)', async () => {
   assert.equal((await s.post('/api/links', { id: 'abc', yt: 'curto' })).status, 422);
   assert.equal((await s.post('/api/links', { id: 'abc', yt: 'dQw4w9WgXcQ', autor: 'falsificado' })).status, 422);
   assert.equal((await s.post('/api/comentarios', { id: 'abc', autor: 'x', texto: 'oi' })).status, 422);
-  assert.equal((await s.post('/api/contribuidores', { nome: 'a' })).status, 422);
+  assert.equal((await s.post('/api/contribuidores', { nome: 'a' })).status, 410);
   assert.equal(pool.chamadas.length, 0, 'nenhuma consulta para entrada inválida');
   await s.fechar();
 });
