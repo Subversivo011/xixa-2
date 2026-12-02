@@ -81,3 +81,24 @@ for (const tema of ["light", "dark"]) {
     await ctx.close();
   });
 }
+
+test("chave Imersivo com a cara de cada década; desligada volta ao visual normal", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", "light"); } catch (e) { /* */ } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForSelector("#imvBtn");
+  const estilo = () => page.$eval("#imvBtn", (b) => { const s = getComputedStyle(b); return [s.backgroundColor + s.backgroundImage, s.borderRadius, s.fontFamily].join("|"); });
+  const vistos = new Set();
+  for (const d of ["90", "2000", "2010", "2020"]) { await page.evaluate((d) => irDecada(d), d); vistos.add(await estilo()); }
+  assert.strictEqual(vistos.size, 4, "cada década tem o seu botão");
+  await page.click("#imvBtn");
+  const off = await estilo();
+  assert.ok(!vistos.has(off), "desligado: visual normal");
+  assert.match(off, /Inter/);
+  const h = await page.$eval("#imvBtn", (b) => b.getBoundingClientRect().height);
+  assert.ok(h >= 36);
+  await ctx.close();
+});
