@@ -37,6 +37,8 @@
 .lg li{margin:4px 0}
 .lg a{color:var(--brand-ink,#0a6a9a);font-weight:600}
 .lg button.lk{font:inherit;font-weight:600;color:var(--brand-ink,#0a6a9a);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer}
+/* no toque, a área clicável do link no meio da frase cresce para 44 px de altura sem mexer no texto */
+@media(pointer:coarse){.lg button.lk{position:relative}.lg button.lk::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:44px;transform:translateY(-50%)}}
 .lg .outro{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;padding-top:18px;border-top:1px solid var(--line2);font-size:15px}
 .lg .outro a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:560px){.lg{padding:24px 16px 56px}}
