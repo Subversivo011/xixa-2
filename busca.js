@@ -119,9 +119,9 @@ function ativar(i,rolar=true){
 function escolher(i){const fn=BZ_OPC[i];if(!fn)return;fecharBuscaToda();fn()}
 // fecha as sugestões e o campo de busca do topo (no celular ele cobre a página)
 function fecharBuscaToda(){fecharSugestoes();const t=document.querySelector(".search-toggle");const s=document.querySelector(".hd .srch");if(s&&t&&!s.hidden){s.hidden=true;t.setAttribute("aria-expanded","false")}}
-function verTodosBusca(q){PESSOA=null;query=q.trim();cat="Todas";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+function verTodosBusca(q){PESSOA=null;query=q.trim();cat="Todas";formato="todos";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
 let PESSOA=null;
-function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";view="pessoa";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";formato="todos";view="pessoa";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
 // cabeçalho da pessoa em cima da lista (chamado pelo renderGrid)
 function cabecalhoPessoa(L){
   const anos=L.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos);
@@ -135,12 +135,12 @@ function cabecalhoPessoa(L){
   inp.setAttribute("placeholder","Busque um meme, ano ou pessoa…");inp.setAttribute("autocomplete","off");
   srch.insertAdjacentHTML("beforeend",`<div class="bz" id="qSug" role="listbox" aria-label="Sugestões da busca" hidden></div>`);
   let t=0;
-  inp.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>pintarSugestoes(inp.value),110)});
+  inp.addEventListener("input",()=>{clearTimeout(t);BZ_ATIVO=-1;BZ_OPC=[];t=setTimeout(()=>pintarSugestoes(inp.value),110)});
   inp.addEventListener("focus",()=>{if(inp.value.trim())pintarSugestoes(inp.value)});
   inp.addEventListener("keydown",e=>{
     const n=BZ_OPC.length;
     if(e.key==="ArrowDown"&&n){e.preventDefault();ativar((BZ_ATIVO+1)%n)}
-    else if(e.key==="ArrowUp"&&n){e.preventDefault();ativar((BZ_ATIVO-1+n)%n)}
+    else if(e.key==="ArrowUp"&&n){e.preventDefault();ativar(BZ_ATIVO<=0?n-1:BZ_ATIVO-1)}
     else if(e.key==="Enter"){e.preventDefault();if(BZ_ATIVO>=0)escolher(BZ_ATIVO);else if(inp.value.trim()){fecharBuscaToda();verTodosBusca(inp.value)}}
     else if(e.key==="Escape"&&!caixaBusca().hidden){e.preventDefault();e.stopPropagation();fecharSugestoes()}
   });
