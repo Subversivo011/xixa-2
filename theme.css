@@ -642,3 +642,5 @@ body.ala .lt-stage{box-shadow:0 0 0 2px transparent}
 /* contraste: o subtítulo do topo fica em cima dos raios coloridos, então usa o cinza mais forte (5.4:1 no pior raio) */
 body.ala .hero p{color:var(--mut-strong)}
 :root[data-theme="dark"] body.ala .hero p{color:var(--mut)}
+/* ícone dentro do texto (rodapés das telas de época, players antigos): acompanha a cor e o tamanho da letra */
+.ico.fi{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:.25em}

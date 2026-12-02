@@ -26,17 +26,21 @@ const mmss=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 const VP_GRADS=["#1d3a8a,#0b0f2a","#5b1d8a,#14061f","#8a3a1d,#2a0f06","#1d8a6e,#06241d","#8a1d4a,#240614","#1d6e8a,#06202a","#7a8a1d,#1f2406"];
 const vpGrad=s=>"linear-gradient(135deg,"+VP_GRADS[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%VP_GRADS.length]+")";
 
+// ícone desenhado no texto dos players de época (o player também roda isolado nos testes, sem o common.js)
+const pic=k=>typeof icon==="function"?icon(k,"fi"):"";
 function playerHTML(m,bare){
   const e=eraOf(m.y),slug=m.id||"video",views=fmt(m.views||1000),likes=Math.round((m.saves||100)*4.2),dis=Math.round(likes*.06);
   const q=["","240p","HQ","360p","720p","1080p"][e.id]||"";
   const yearsAgo=Math.max(1,new Date().getFullYear()-(parseInt(m.y)||2020));
+  // avatar do canal nos players antigos: o gatinho do site (antes era emoji)
+  const AV4=typeof catSVG==="function"?catSVG({fur:1,pat:1,eye:0,acc:0,clo:1,bg:0}):"";
   let under="";
   if(e.id===0) under=`<div class="u0">Arquivo: ${slug}.wmv · 3,2 MB · recebido por e-mail (FW: FW: FW: olha isso kkkk)</div>`;
   if(e.id===1) under=`<div class="u1"><h4>${escapeHtml(m.t)}</h4><div><span class="st">★★★★★</span> <small>(${fmt(Math.round(likes/9))} avaliações)</small></div><div class="ul">Exibições: <b>${views}</b> · <a>Adicionar aos favoritos</a> · <a>Compartilhar</a> · <a>Sinalizar</a></div></div>`;
   if(e.id===2) under=`<div class="u2"><h4>${escapeHtml(m.t)}</h4><div class="u2r"><span class="st">★★★★½</span><span>${views} exibições</span><span class="hq">Assistir em alta qualidade</span></div></div>`;
-  if(e.id===3) under=`<div class="u3"><h4>${escapeHtml(m.t)}</h4><div class="u3r"><span class="ch">acervo_naosalvo</span><button class="sub3 on">✓ Inscrito</button><b class="vw">${views}</b></div><div class="u3l"><span>👍 Gostei</span><span>👎</span><i><s style="width:94%"></s></i><small>${fmt(likes)} curtidas, ${fmt(dis)} não curtiram</small></div></div>`;
-  if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo</span><button class="sub4 on">Inscrito <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>👍 ${fmt(likes)}</span><span>👎 ${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
-  if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrito</button><span class="pill">👍 ${fmt(likes)} │ 👎</span><span class="pill">↗ Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
+  if(e.id===3) under=`<div class="u3"><h4>${escapeHtml(m.t)}</h4><div class="u3r"><span class="ch">acervo_naosalvo</span><button class="sub3 on">✓ Inscrito</button><b class="vw">${views}</b></div><div class="u3l"><span>${pic("thumbUp")}Gostei</span><span>${pic("thumbDown")}</span><i><s style="width:94%"></s></i><small>${fmt(likes)} curtidas, ${fmt(dis)} não curtiram</small></div></div>`;
+  if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">${AV4}</span><span class="ch">acervo_naosalvo</span><button class="sub4 on">Inscrito <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>${pic("thumbUp")}${fmt(likes)}</span><span>${pic("thumbDown")}${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
+  if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">${AV4}</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrito</button><span class="pill">${pic("thumbUp")}${fmt(likes)} │ ${pic("thumbDown")}</span><span class="pill">${pic("share")}Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
   if(bare)under="";
   const tem=!!(m.yt||m.fb||m.rede);
   return `<div class="vp vp-e${e.id}${bare?" bare":""}${tem?"":" vp-noyt"}${m.vert?" vp-vert":""}">
@@ -47,7 +51,7 @@ function playerHTML(m,bare){
     <div class="vp-bar">${tem?`<button class="vp-pp" data-a="play" aria-label="Assistir">${VPI.play}</button>`:""}<div class="vp-track"><i class="vp-load"></i><i class="vp-prog"></i><b class="vp-knob"></b></div>
       <span class="vp-time">${tem?"0:00 / --:--":"--:--"}</span>${q?`<span class="vp-q">${q}</span>`:""}${tem?`<span class="vp-vol"><button class="vp-ic vp-mute" title="Som" aria-label="Tirar o som">${VPI.vol}</button><input class="vp-vs" type="range" min="0" max="100" step="5" value="100" aria-label="Volume" title="Volume"></span>`:""}${e.id>=4?`<span class="vp-ic" aria-hidden="true">${VPI.gear}</span>`:''}${m.yt?`<button class="vp-ic vp-fs" title="Tela cheia" aria-label="Tela cheia">${VPI.fs}</button>`:""}</div>
    </div>${under}
-   ${bare?"":`<div class="vp-era">📼 ${e.name} · ${e.note}${m.yt?` · <a class="vp-ytl" href="${ytLink(m)}" target="_blank" rel="noopener">Assistir no YouTube ↗</a>`:m.fb?` · <a class="vp-ytl vp-fbl" href="${escapeHtml(m.fb)}" target="_blank" rel="noopener">Assistir no Facebook ↗</a>`:m.rede?` · <a class="vp-ytl" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`:" · vídeo original ainda não encontrado"}</div>`}</div>`;
+   ${bare?"":`<div class="vp-era">${pic("vhs")}${e.name} · ${e.note}${m.yt?` · <a class="vp-ytl" href="${ytLink(m)}" target="_blank" rel="noopener">Assistir no YouTube ↗</a>`:m.fb?` · <a class="vp-ytl vp-fbl" href="${escapeHtml(m.fb)}" target="_blank" rel="noopener">Assistir no Facebook ↗</a>`:m.rede?` · <a class="vp-ytl" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`:" · vídeo original ainda não encontrado"}</div>`}</div>`;
 }
 
 // link do YouTube no minuto certo (o meme pode começar no meio do vídeo)
@@ -341,7 +345,7 @@ a.vp-again{text-decoration:none}
 .vp-e4 .vp-track{position:absolute;left:10px;right:10px;top:2px;height:3px;background:#fff4}.vp-e4 .vp-load{background:#fff6}.vp-e4 .vp-prog{background:#e52d27}.vp-e4 .vp-knob{background:#e52d27;width:12px;height:12px}
 .vp-e4 .vp-bar{padding-top:10px}.vp-e4 .vp-time{margin-right:auto}
 .vp-e4 .vp-big{background:#1f1f1fe6;border-radius:12px}.vp-e4 .vp-screen:hover .vp-big,.vp-e4 .vp-big:focus-visible{background:#111}
-.u4{padding:10px 12px 0}.u4 h4{font-size:18px;font-weight:400}.u4r{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.av4{width:30px;height:30px;border-radius:50%;background:#eee;display:grid;place-items:center}
+.u4{padding:10px 12px 0}.u4 h4{font-size:18px;font-weight:400}.u4r{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.av4{width:30px;height:30px;border-radius:50%;background:#eee;display:grid;place-items:center}.av4{overflow:hidden}.av4 svg{display:block;width:100%;height:100%}
 .sub4{background:#f1f1f1;color:#606060;border:0;border-radius:2px;padding:6px 10px;font:500 12px Roboto,Arial}.sub4 em{font-style:normal;background:#fff;color:#666;padding:2px 6px;margin-left:6px;border-radius:2px}
 .u4 .vw{margin-left:auto;font-size:16px;font-weight:400;color:#666}
 .u4l{display:flex;gap:14px;align-items:center;font-size:12px;color:#666;justify-content:flex-end}.u4l i{width:150px;height:2px;background:#ccc;display:block}.u4l s{display:block;height:100%;background:#167ac6}

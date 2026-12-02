@@ -230,15 +230,18 @@ test("'Clássicos' troca com o botão Outros e mistura décadas", opts, async ()
   await ctx.close();
 });
 
-test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cenário com a década, salva na conta e some sem quebrar nada", opts, async () => {
+test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão");
+  await page.click("#imvBtn");
   assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "false");
-  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "versão limpa por padrão");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "desligou: versão limpa");
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: false }, "salvo na conta");
   await page.click("#imvBtn");
   assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
-  await page.waitForTimeout(200);
-  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: true }, "salvo na conta");
   for (const d of ["90", "2000", "2010", "2020"]) {
     await page.evaluate((d) => irDecada(d), d);
     assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec), d);
@@ -248,10 +251,10 @@ test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cen�
   assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
-  // a escolha da conta vale em outro aparelho
-  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: true } });
-  await b.page.waitForFunction(() => document.getElementById("tl").dataset.dec);
-  assert.strictEqual(await b.page.getAttribute("#imvBtn", "aria-checked"), "true");
+  // a escolha da conta vale em outro aparelho (quem desligou continua com a versão limpa)
+  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: false } });
+  await b.page.waitForFunction(() => document.getElementById("imvBtn").getAttribute("aria-checked") === "false");
+  assert.strictEqual(await b.page.$eval("#tl", (e) => e.dataset.dec || null), null);
   await b.ctx.close();
 });
 
@@ -268,8 +271,7 @@ test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os 
   assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersivo", "sem emoji");
   assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
   assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
-  await page.click("#imvBtn");
-  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão também no celular");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 });
