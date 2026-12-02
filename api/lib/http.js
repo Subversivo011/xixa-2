@@ -1,5 +1,5 @@
 // Utilidades HTTP compartilhadas pelas rotas: resposta JSON, corpo, limpeza de texto, rate limit.
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, createHash } from 'node:crypto';
 import { saltosDeProxy } from './config.js';
 
 export const send = (res, code, body, headers = {}) => {
@@ -11,6 +11,20 @@ export const send = (res, code, body, headers = {}) => {
     ...headers
   });
   res.end(isStr ? body : JSON.stringify(body));
+};
+
+/**
+ * Como `send`, mas para GET público cacheável: calcula um ETag fraco do corpo e responde 304 quando o cliente
+ * (ou o Cloudflare, ao revalidar) já tem a mesma versão. Poupa o download do JSON; a consulta ao banco ainda roda.
+ */
+export const sendCacheavel = (req, res, body, headers = {}) => {
+  const texto = JSON.stringify(body);
+  const etag = 'W/"' + createHash('sha1').update(texto).digest('base64url') + '"';
+  const h = { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', ETag: etag, ...headers };
+  const inm = req.headers['if-none-match'];
+  if (inm && inm.split(',').some((v) => v.trim() === etag)) { res.writeHead(304, h); return res.end(); }
+  res.writeHead(200, h);
+  res.end(texto);
 };
 
 export const readBody = (req, max = 20_000) => new Promise((resolve, reject) => {

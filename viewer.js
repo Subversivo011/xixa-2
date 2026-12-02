@@ -316,21 +316,28 @@ function memeDoServidor(m,s){
 }
 async function sincronizarAcervo(){
   if(typeof MEMES==="undefined")return false;
-  const itens=[];let total=Infinity;
-  for(let off=0;off<total&&off<20000;off+=500){
-    const d=await apiGet(`/api/memes?limite=500&offset=${off}`);
-    if(!d||!Array.isArray(d.itens)||!Number.isFinite(d.total))return false;
-    total=d.total;itens.push(...d.itens);if(!d.itens.length)break}
+  // 1ª página já diz o total; as demais saem juntas (antes eram uma de cada vez, cada uma esperando a anterior)
+  const TAM=500,p0=await apiGet(`/api/memes?limite=${TAM}&offset=0`);
+  if(!p0||!Array.isArray(p0.itens)||!Number.isFinite(p0.total))return false;
+  const total=p0.total,paginas=[p0.itens];
+  if(p0.itens.length&&total>p0.itens.length){
+    const offs=[];for(let off=TAM;off<total&&off<20000;off+=TAM)offs.push(off);
+    const resto=await Promise.all(offs.map(off=>apiGet(`/api/memes?limite=${TAM}&offset=${off}`)));
+    for(const d of resto){if(!d||!Array.isArray(d.itens)||!Number.isFinite(d.total))return false;paginas.push(d.itens)}
+  }
+  const itens=paginas.flat();
   if(!itens.length||itens.length<total)return false;           // banco vazio ou resposta pela metade: fica o data.js
   const porId=new Map(MEMES.map(m=>[m.id,m])),vistos=new Set();
   for(const s of itens){if(!s||!s.id)continue;let m=porId.get(s.id);if(!m){m={id:s.id};MEMES.push(m);porId.set(s.id,m)}vistos.add(s.id);memeDoServidor(m,s)}
   for(let i=MEMES.length-1;i>=0;i--)if(!vistos.has(MEMES[i].id))MEMES.splice(i,1);   // oculto ou removido no painel sai do site
   return true;
 }
-const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(ok=>{
-  return apiGet("/api/links/aprovados").then(d=>{
-    if(d&&typeof d==="object")for(const [id,yt] of Object.entries(d))if(/^[\w-]{11}$/.test(yt))LINKS_OK[id]=yt;
-    const n=aplicarLinks();if(ok||n)avisarAcervo();return ok});
+// os links aprovados saem junto com o acervo (não esperam ele terminar)
+const LINKS_PEDIDO=apiGet("/api/links/aprovados");
+const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(async ok=>{
+  const d=await LINKS_PEDIDO;
+  if(d&&typeof d==="object")for(const [id,yt] of Object.entries(d))if(/^[\w-]{11}$/.test(yt))LINKS_OK[id]=yt;
+  const n=aplicarLinks();if(ok||n)avisarAcervo();return ok;
 });
 
 // compartilhar: sempre o link do vídeo original no YouTube (desligado em memes com selo de cuidado)
