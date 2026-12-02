@@ -193,7 +193,7 @@ function nsSave(){try{localStorage.setItem(NS_KEY,JSON.stringify(NS))}catch(e){}
 function nsToday(){return new Date().toISOString().slice(0,10)}
 
 // ---- Carteira (vem de GET /api/carteira) ----
-let ECO={convidado:false,pronto:false,moedas:0,xp:0,patente:null,proxima_patente:null,pacotes:[],cartas:null,valor_das_repetidas:0};
+let ECO={convidado:false,pronto:false,moedas:0,xp:0,patente:null,proxima_patente:null,pacotes:[],cartas:null};
 const economiaPronta=(acao)=>{if(ECO.pronto)return true;if(ECO.convidado){avisoLogin(acao||"usar a sua conta");return false}toast(ECO.indisponivel?"Servidor indisponível. Use “Tentar de novo” e espere carregar.":"Carregando a sua conta… tente de novo em instantes.");return false};
 const nivelPatente=()=>{const i=ECO.patente?RANKS.findIndex(k=>k.id===ECO.patente.id):0;return i<0?0:i};
 async function atualizarCarteira(){
@@ -237,6 +237,12 @@ function avisoEconomiaOff(on){
   b.querySelector("button").onclick=()=>iniciarEconomia();
   document.body.appendChild(b);
 }
+// login diário: quando o servidor paga moeda e informa a sequência, avisa ("Login de hoje · +5 moedas · sequência de 6 dias")
+function avisoLoginDiario(v){
+  const lg=v&&v.login;if(!lg||!lg.pago)return;
+  const g=Number(lg.moedas||0)+Number(lg.bonus_sequencia&&lg.bonus_sequencia.moedas||0),d=Number(lg.sequencia);if(!(g>0))return;
+  setTimeout(()=>toast(`Login de hoje · +${g} moedas${d>1?` · sequência de ${d} dias`:""}`,4200),900);
+}
 async function iniciarEconomia(){
   if(economiaEmCurso)return;economiaEmCurso=true;
   try{
@@ -246,10 +252,11 @@ async function iniciarEconomia(){
     }
     if(!SESSAO)throw {status:0};
     renderSub();
-    try{await Api.visita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
+    let visita=null;
+    try{visita=await Api.visita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
     await atualizarCarteira();
     ECO.indisponivel=false;avisoEconomiaOff(false);
-    renderWallet();
+    renderWallet();avisoLoginDiario(visita);
     // cadastro_completo=false: abre o criador de gato (pode fechar; reabre no próximo carregamento até salvar)
     if(SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)openSignup();
     if(typeof onEconomiaPronta==="function")await onEconomiaPronta();
@@ -299,7 +306,7 @@ const meuApelido=()=>(SESSAO&&SESSAO.usuario&&SESSAO.usuario.apelido)||"";
 // Ranking, Álbum, Moderação e Enviar meme só para quem tem sessão; Moderação só para moderador/admin. Sem sessão (ou convidado) nada disso aparece.
 const nsLogado=()=>!!(SESSAO&&SESSAO.usuario);
 const nsEhModerador=()=>!!SESSAO&&(SESSAO.papel==="moderador"||SESSAO.papel==="admin");
-const SO_LOGADO=["rank","album","mod","send"];
+const SO_LOGADO=["rank","album","trocas","mod","send"];
 const subVisivel=x=>x.sp||(x.k==="mod"?nsEhModerador():SO_LOGADO.includes(x.k)?nsLogado():true);
 // marca <html data-papel="logado moderador"> e esconde [data-gate="logado"|"moderador"] fora disso (enquanto a sessão não chega, tudo escondido)
 function aplicarGates(){

@@ -51,12 +51,12 @@ function criarApi(over = {}) {
   const st = {
     moedas: 123, xp: 200, patente: PAT, proxima: PROX,
     pacotes: [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }],
-    qtd: {}, valorRepetidas: 0, comprar402: false, abrir402: false, euStatus: 200, carteiraStatus: 200, log: [], ...over
+    qtd: {}, comprar402: false, abrir402: false, euStatus: 200, carteiraStatus: 200, log: [], ...over
   };
   const n = (k) => st.log.filter((x) => x === k).length;
   const carteira = () => ({
     usuario: { id: 1, apelido: "teste" }, moedas: st.moedas, xp: st.xp, patente: st.patente, proxima_patente: st.proxima,
-    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: st.valorRepetidas
+    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
     colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
@@ -87,13 +87,7 @@ function criarApi(over = {}) {
         const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: true }));
         cartas.forEach((c) => { st.qtd[c.id] = (st.qtd[c.id] || 0) + 1; });
         st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = [];
-        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], valor_das_repetidas: 0, carteira: { xp: st.xp, moedas: st.moedas } });
-      }
-      if (p === "/api/album/reciclar") {
-        st.corpoReciclar = JSON.parse(req.postData() || "{}");
-        st.moedas += st.valorRepetidas; const ganhas = st.valorRepetidas; st.valorRepetidas = 0;
-        Object.keys(st.qtd).forEach((k) => { st.qtd[k] = 1; });
-        return json(route, 200, { convertidas: 3, cartas_afetadas: 2, moedas_ganhas: ganhas, carteira: { xp: st.xp, moedas: st.moedas } });
+        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
       }
       if (p === "/api/eventos") return json(route, 202, { ok: true });
       return json(route, 404, { erro: "não mockado" });
@@ -328,10 +322,10 @@ test("expandir: fechar no meio da virada termina a virada (sem folha sobrando) e
   await ctx.close();
 });
 
-test("menu do álbum: só Coleções, Loja, Converter, Ranking e o botão diferente “Voltar ao site”; Expandir com ícone de 4 setas", opts, async () => {
+test("menu do álbum: só Coleções, Loja, Trocas, Ranking e o botão diferente “Voltar ao site”; Expandir com ícone de 4 setas", opts, async () => {
   const { ctx, page, erros } = await abrirAlbum();
   const itens = await page.$$eval("#sub a,#sub button", (l) => l.map((e) => e.textContent.trim()));
-  assert.deepStrictEqual(itens, ["Coleções", "Loja", "Converter repetidas", "Ranking", "Voltar ao site"]);
+  assert.deepStrictEqual(itens, ["Coleções", "Loja", "Trocas", "Ranking", "Voltar ao site"]);
   const volta = await page.$eval("#sub a.back", (a) => ({ href: a.getAttribute("href"), borda: getComputedStyle(a).borderStyle }));
   assert.deepStrictEqual(volta, { href: "index.html", borda: "dashed" });
   assert.match(await page.$eval("#btExp .ico", (s) => s.innerHTML), /M9 4H4v5/);

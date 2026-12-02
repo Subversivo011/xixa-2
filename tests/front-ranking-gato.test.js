@@ -76,7 +76,7 @@ function criarApi(over = {}) {
         if (st.rankingStatus !== 200) return json(route, st.rankingStatus, { erro: "falhou" });
         return json(route, 200, st.ranking[u.searchParams.get("metrica")] || { itens: [] });
       }
-      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: st.usuario.apelido }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: st.boasVindas ? [] : [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: st.usuario.apelido }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: st.boasVindas ? [] : [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }], cartas: { distintas: 0 } });
       if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
       if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
       if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
