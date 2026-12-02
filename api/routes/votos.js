@@ -2,6 +2,7 @@
 // Um voto por usuário e por meme (votos_usuario, migração 016). O total mostrado = base antiga congelada
 // (votos_legado, do tempo do voto anônimo: não some) + votos dos usuários. Votar exige login.
 import { send, lerJson, limited } from '../lib/http.js';
+import { transacao, travarUsuario, carregarRegras, criarRazao, diaNoFuso, regrasAtividade, ganharComTeto } from '../economia/servico.js';
 
 export const VOTE_ID = /^[a-z0-9-]{1,80}$/;
 const A = { autenticada: true };
@@ -53,11 +54,30 @@ export default function registrar(r) {
     const temV = 'v' in b || 'to' in b, temS = 's' in b || 'starTo' in b;
     if (!temV && !temS) return send(res, 400, { erro: 'envie v (-1, 0 ou 1) e/ou s (0 a 5)' });
     const v = temV ? clampV('v' in b ? b.v : b.to) : null, s = temS ? clampS('s' in b ? b.s : b.starTo) : null;
-    const { rows: [m] } = await pool.query(
-      `INSERT INTO votos_usuario (usuario_id, meme_id, voto, estrelas) VALUES ($1, $2, COALESCE($3, 0), COALESCE($4, 0))
-       ON CONFLICT (usuario_id, meme_id) DO UPDATE SET voto = COALESCE($3, votos_usuario.voto), estrelas = COALESCE($4, votos_usuario.estrelas), atualizado_em = now()
-       RETURNING voto, estrelas`, [usuario.id, b.id, v, s]);
+    // O voto e o ganho de moeda andam juntos na mesma transação (com a trava do usuário o teto diário não estoura em corrida).
+    // Só o PRIMEIRO voto do meme paga (linha nova em votos_usuario); trocar o voto ou as estrelas depois não paga.
+    const { m, moedas } = await transacao(pool, async (cli) => {
+      await travarUsuario(cli, usuario.id);
+      const { rows: [m] } = await cli.query(
+        `INSERT INTO votos_usuario (usuario_id, meme_id, voto, estrelas) VALUES ($1, $2, COALESCE($3, 0), COALESCE($4, 0))
+         ON CONFLICT (usuario_id, meme_id) DO UPDATE SET voto = COALESCE($3, votos_usuario.voto), estrelas = COALESCE($4, votos_usuario.estrelas), atualizado_em = now()
+         RETURNING voto, estrelas, (xmax = 0) AS inserido`, [usuario.id, b.id, v, s]);
+      let ganhas = 0;
+      if (m.inserido && (m.voto !== 0 || m.estrelas > 0)) {
+        let regras = null;
+        try { regras = await carregarRegras(cli); } catch { /* sem regras a votação segue, só não paga */ }
+        if (regras) {
+          const ativ = regrasAtividade(regras);
+          const razao = criarRazao(cli, usuario.id);
+          const dia = diaNoFuso(new Date(), regras.limites.fuso);
+          await ganharComTeto(cli, razao, usuario.id, { motivo: 'voto_meme', ref: b.id, valor: ativ.voto, max: ativ.voto_max_dia, dia, fuso: regras.limites.fuso });
+          await razao.aplicar();
+          ganhas = razao.soma.moedas;
+        }
+      }
+      return { m, moedas: ganhas };
+    });
     const t = (await totaisDe(pool, [b.id]))[b.id];
-    return send(res, 200, { ...t, meu: { v: m.voto, s: m.estrelas } });
+    return send(res, 200, { ...t, meu: { v: m.voto, s: m.estrelas }, moedas_ganhas: moedas });
   }, A);
 }
