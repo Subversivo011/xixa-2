@@ -28,7 +28,7 @@ export default function registrar(r) {
     let rows;
     try {
       ({ rows } = await pool.query(
-        'INSERT INTO comentarios (meme_id, autor, texto) VALUES ($1,$2,$3) RETURNING id, criado_em', [id, autor, texto]));
+        'INSERT INTO comentarios (meme_id, autor, texto, usuario_id) VALUES ($1,$2,$3,$4) RETURNING id, criado_em', [id, autor, texto, usuario.id]));
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' }); // FK: meme_id inexistente
       throw e;
