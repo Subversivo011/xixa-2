@@ -54,7 +54,7 @@ function criarApi(over = {}) {
       if (auth && !st.logado) return json(route, 401, { erro: "não autenticado" });
       if (p === "/api/eu" && m === "GET") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true }, patente: PAT, proxima_patente: null, papel: st.papel || "usuario", moedas: 10, xp: 200, csrf: "tok" });
       if (p === "/api/eu" && m === "PATCH") return json(route, st.patchStatus, st.patchErro || { erro: "falhou" });
-      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 } });
       if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
       if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
       if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
@@ -230,15 +230,9 @@ test("erro de rede em /api/eu não trava a página (gate.js)", opts, async () =>
   await ctx.close();
 });
 
-test("nits do #37: regex da foto é ancorada; 429 de apelido sem tente_em_segundos não inventa prazo", opts, async () => {
+test("nits do #37: 429 de apelido sem tente_em_segundos não inventa prazo", opts, async () => {
   const { ctx, page } = await abrir("/index.html", { convidado: false, logado: true, patchStatus: 429, patchErro: { erro: "troca recente", campo: "apelido" } });
   await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
-  const r = await page.evaluate(() => [
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png?size=128"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png?x=1\"onerror=\"alert(1)"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png.evil.com/x")]);
-  assert.deepStrictEqual(r, [true, true, false, false]);
   await page.evaluate(() => openSignup());
   await page.fill("#sgU", "Bia");
   await page.click("#sgGo");

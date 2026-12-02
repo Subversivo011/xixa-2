@@ -754,3 +754,9 @@ button.pf-semfav:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .pf-conta-erro{min-height:20px;margin:6px 0 0;color:var(--bad);font-size:13px;font-weight:700}
 .pf-conta-acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
 @media(max-width:640px){.pf-conta-cols{grid-template-columns:1fr}.pf-conta-acts .pf-bt{flex:1 1 100%}}
+
+/* ===== trocas: "Propor troca" / "Suas trocas" na barra do perfil ===== */
+a.pf-tb{text-decoration:none}
+.pf-tb[disabled]{opacity:.55;cursor:not-allowed;transform:none;filter:none}
+.pf-tnota{margin:-4px 0 10px;text-align:right;font:600 13px/1.4 Inter,sans-serif;color:var(--mut)}
+@media(max-width:640px){.pf-tnota{text-align:left}}

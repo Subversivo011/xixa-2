@@ -1,5 +1,5 @@
 // Front ligado à economia da API (API mockada com page.route): visita 1x, cabeçalho vindo da carteira,
-// pacote sem spoiler, compra sem moedas (402), reciclar, 401 redireciona, limpeza do localStorage antigo.
+// pacote sem spoiler, compra sem moedas (402), repetida com Trocar (sem converter), 401 redireciona, limpeza do localStorage antigo.
 // Roda com arquivo explícito: node --test tests/front-economia.test.js
 // Precisa do Playwright (npm i playwright; npx playwright install chromium). Sem ele os testes são pulados.
 // Se estiver instalado fora do projeto: PLAYWRIGHT_MODULE=/caminho/node_modules/playwright
@@ -55,12 +55,12 @@ function criarApi(over = {}) {
   const st = {
     moedas: 123, xp: 200, patente: PAT, proxima: PROX,
     pacotes: [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }],
-    qtd: {}, valorRepetidas: 0, comprar402: false, abrir402: false, euStatus: 200, carteiraStatus: 200, log: [], ...over
+    qtd: {}, comprar402: false, abrir402: false, euStatus: 200, carteiraStatus: 200, log: [], ...over
   };
   const n = (k) => st.log.filter((x) => x === k).length;
   const carteira = () => ({
     usuario: { id: 1, apelido: "teste" }, moedas: st.moedas, xp: st.xp, patente: st.patente, proxima_patente: st.proxima,
-    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: st.valorRepetidas
+    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
     colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
@@ -89,13 +89,7 @@ function criarApi(over = {}) {
         const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: true }));
         cartas.forEach((c) => { st.qtd[c.id] = (st.qtd[c.id] || 0) + 1; });
         st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = [];
-        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], valor_das_repetidas: 0, carteira: { xp: st.xp, moedas: st.moedas } });
-      }
-      if (p === "/api/album/reciclar") {
-        st.corpoReciclar = JSON.parse(req.postData() || "{}");
-        st.moedas += st.valorRepetidas; const ganhas = st.valorRepetidas; st.valorRepetidas = 0;
-        Object.keys(st.qtd).forEach((k) => { st.qtd[k] = 1; });
-        return json(route, 200, { convertidas: 3, cartas_afetadas: 2, moedas_ganhas: ganhas, carteira: { xp: st.xp, moedas: st.moedas } });
+        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
       }
       if (p === "/api/publicacoes" && m === "POST") { st.corpoPublicar = JSON.parse(req.postData() || "{}"); return json(route, 201, { id: "f1", tipo: "figurinha", em: "2026-11-25T10:00:00Z", legenda: st.corpoPublicar.legenda || null, carta: { id: st.corpoPublicar.carta_id }, pode_apagar: true }); }
       if (p === "/api/eventos") return json(route, 202, { ok: true });
@@ -217,14 +211,19 @@ test("comprar sem moedas (402) mostra aviso e não guarda pacote", opts, async (
   await ctx.close();
 });
 
-test("reciclar repetidas chama a API e atualiza moedas", opts, async () => {
-  const { ctx, page, api, erros } = await abrirPagina("/album.html", { pacotes: [], valorRepetidas: 77, qtd: { [`${COLECOES[0].id}-0`]: 3 } });
+test("repetida mostra “Trocar” no lugar de converter, avisa carta única e reservada em oferta", opts, async () => {
+  const livres = COLECOES[0].cards.map((c, i) => [c, i]).filter(([c]) => c.r !== "Mítico").map(([, i]) => `${COLECOES[0].id}-${i}`);
+  const id0 = livres[0], id1 = livres[1];
+  const { ctx, page, erros } = await abrirPagina("/album.html", { pacotes: [], qtd: { [id0]: 3, [id1]: 1 } });
   await esperarEconomia(page);
-  await page.waitForFunction(() => !document.getElementById("convBtn").disabled);
-  await page.click("#convBtn");
-  await page.waitForFunction(() => document.getElementById("coins").textContent.replace(/\D/g, "") === "200");
-  assert.deepStrictEqual(api.st.corpoReciclar, { todas: true });
-  assert.ok(await page.evaluate(() => document.getElementById("convBtn").disabled), "sem repetidas depois de converter");
+  assert.strictEqual(await page.$("#convBtn"), null, "o botão de converter não existe mais");
+  assert.ok(await page.evaluate(() => typeof convertAll === "undefined" && typeof convertOne === "undefined"), "convertAll/convertOne removidos");
+  await page.waitForSelector(".trk .trbtn");
+  assert.match(await page.$eval(".trk", (e) => e.textContent), /dá pra trocar: 2/);
+  assert.match(await page.$eval(".trk .trbtn", (e) => e.textContent), /Trocar 1 repetida/);
+  await page.evaluate((id) => pick(id), id1);
+  assert.match(await page.$eval(".trk", (e) => e.textContent), /Carta única/);
+  assert.strictEqual(await page.$(".trk .trbtn"), null, "carta única não tem botão");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

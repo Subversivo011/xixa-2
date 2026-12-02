@@ -1,0 +1,253 @@
+// Tela de trocas (trocas.html) e "Propor troca" no perfil, com a API mockada (page.route).
+// Roda com arquivo explícito: node --test tests/front-trocas.test.js
+// Precisa do Playwright (npm i playwright; npx playwright install chromium). Sem ele os testes são pulados.
+// Se estiver instalado fora do projeto: PLAYWRIGHT_MODULE=/caminho/node_modules/playwright · CHROMIUM_PATH=/caminho/chrome
+const test = require("node:test");
+const assert = require("node:assert");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) {
+  if (!m) continue;
+  try { ({ chromium } = require(m)); break; } catch { /* tenta o próximo */ }
+}
+
+const RAIZ = path.join(__dirname, "..");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
+const servidor = () => new Promise((ok) => {
+  const s = http.createServer((req, res) => {
+    const arq = path.join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" });
+    fs.createReadStream(arq).pipe(res);
+  }).listen(0, "127.0.0.1", () => ok(s));
+});
+const ctxData = vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.C=COLLECTIONS", ctxData);
+const COL = ctxData.C;
+const doRar = (r) => COL.flatMap((c) => c.cards.map((x, i) => ({ id: `${c.id}-${i}`, r: x.r, nome: x.name }))).filter((x) => x.r === r);
+const RAROS = doRar("Raro");
+const carta = (r) => ({ id: r.id, nome: r.nome, emoji: "⭐", raridade: "Raro", colecao_id: r.id.split("-")[0], meme_id: null });
+
+const opts = { skip: chromium ? false : "playwright não instalado" };
+let srv, browser, base;
+test.before(async () => {
+  if (!chromium) return;
+  srv = await servidor(); base = `http://127.0.0.1:${srv.address().port}`;
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+
+const PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" };
+const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
+
+function criarApi(over = {}) {
+  const st = {
+    // eu tenho RAROS[0] x3 (repetida) e nada mais; RAROS[1] e RAROS[2] me faltam
+    qtd: { [RAROS[0].id]: 3 }, trocasStatus: 200,
+    limites: { dia: "2026-12-02", ativa: true, trocas: { feitas_hoje: 2, max_por_dia: 3, restantes: 1 }, ofertas_abertas: { usadas: 1, max: 5 }, conta_apta: { apta: true, motivos: [], idade_minima_dias: 3 }, reservadas: {}, moedas_hoje: { total: 18, por_motivo: {}, comentario: { max: 3, restantes: 2 }, voto: { max: 5, restantes: 4 } }, sequencia: { dias: 5, proximo_bonus: { em_dias: 2, moedas: 15 } } },
+    mural: [{ id: 11, status: "aberta", minha: false, para_mim: false, mural: true, proponente: "ana_flogueira", destinatario: null, oferecida: carta(RAROS[1]), pedida: carta(RAROS[0]), expira_em: new Date(Date.now() + 31 * 36e5).toISOString(), moedas_por_lado: 5, pode_aceitar: true, bloqueio: null }],
+    recebidas: [{ id: 12, status: "aberta", minha: false, para_mim: true, mural: false, proponente: "gato_do_icq", destinatario: "teste", oferecida: carta(RAROS[2]), pedida: carta(RAROS[0]), expira_em: new Date(Date.now() + 6 * 36e5).toISOString(), moedas_por_lado: 5, pode_aceitar: true, bloqueio: null }],
+    minhas: [], log: [], bodies: {}, aceitarErro: null, perfilMatch: undefined, ...over
+  };
+  const album = () => ({ colecoes: COL.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0, reservada: (st.reservadas || {})[`${c.id}-${i}`] || 0 })) })) });
+  async function instalar(ctx) {
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.route("**/api/**", async (route) => {
+      const req = route.request(), p = new URL(req.url()).pathname, m = req.method();
+      st.log.push(`${m} ${p}`);
+      if (m !== "GET") st.bodies[`${m} ${p}`] = JSON.parse(req.postData() || "{}");
+      if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: null, perfil_layout: "orkut", cadastro_completo: true }, patente: PAT, proxima_patente: null, moedas: 50, xp: 200, csrf: "tok" });
+      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 1, total_no_album: 109, quantidade_total: 3, repetidas: 2 } });
+      if (p === "/api/visita") return json(route, 200, { dia: "2026-12-02", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [] });
+      if (p === "/api/album") return json(route, 200, album());
+      if (p === "/api/cartas") return json(route, 404, {});
+      if (p === "/api/trocas/limites") return json(route, 200, st.limites);
+      if (p === "/api/trocas" && m === "GET") { const v = new URL(req.url()).searchParams.get("vista"); return st.trocasStatus === 200 ? json(route, 200, { vista: v, itens: st[v] }) : json(route, st.trocasStatus, { erro: "fora" }); }
+      if (p === "/api/trocas" && m === "POST") {
+        const b = st.bodies["POST /api/trocas"];
+        if (st.criarErro) return json(route, 422, st.criarErro);
+        const t = { id: 99, status: "aberta", minha: true, para_mim: false, mural: !b.destinatario, proponente: "teste", destinatario: b.destinatario || null, oferecida: carta({ id: b.carta_oferecida, nome: "x" }), pedida: carta({ id: b.carta_pedida, nome: "y" }), expira_em: new Date(Date.now() + 48 * 36e5).toISOString(), moedas_por_lado: 5 };
+        st.minhas.unshift(t);
+        return json(route, 201, { troca: t });
+      }
+      let mt = p.match(/^\/api\/trocas\/(\d+)\/(aceitar|recusar|cancelar)$/);
+      if (mt) {
+        if (mt[2] === "aceitar") {
+          if (st.aceitarErro) return json(route, st.aceitarErro.status, st.aceitarErro.corpo);
+          st.mural = []; st.recebidas = [];
+          return json(route, 200, { troca: { id: 11, status: "aceita" }, recebeu: carta(RAROS[1]), entregou: carta(RAROS[0]), moedas_ganhas: 5, xp_ganho: 10, colecoes_completas: [], carteira: { moedas: 55, xp: 210 } });
+        }
+        st.minhas = st.minhas.filter((o) => String(o.id) !== mt[1]); st.recebidas = st.recebidas.filter((o) => String(o.id) !== mt[1]);
+        return json(route, 200, { troca: { id: Number(mt[1]), status: mt[2] === "recusar" ? "recusada" : "cancelada" } });
+      }
+      if (/^\/api\/perfil\/[^/]+$/.test(p)) {
+        const ap = decodeURIComponent(p.split("/").pop()), col = COL[0];
+        return json(route, 200, {
+          perfil: { apelido: ap, layout: "orkut", eh_meu: ap === "teste", membro_desde: "2026-01-01T00:00:00Z", avatar_gato: null }, patente: PAT, proxima_patente: null, xp: 200,
+          album: { tenho: 1, total: 109, colecoes_completas: 0, colecoes: [], cartas: st.cartasDela || [{ id: RAROS[1].id, colecao_id: RAROS[1].id.split("-")[0], numero: 1, nome: RAROS[1].nome, emoji: "⭐", raridade: "Raro" }] }, carta_favorita: null, publicacoes: [],
+          album_dela: 1
+        });
+      }
+      if (/^\/api\/perfil\/[^/]+\/recados$/.test(p)) return json(route, 200, { itens: [] });
+      return json(route, 404, { erro: "não mockado" });
+    });
+  }
+  return { st, instalar, n: (k) => st.log.filter((x) => x === k).length };
+}
+
+async function abrir(pagina, over, vp = { width: 1280, height: 900 }) {
+  const api = criarApi(over);
+  const ctx = await browser.newContext({ viewport: vp });
+  await api.instalar(ctx);
+  const page = await ctx.newPage();
+  const erros = [];
+  page.on("pageerror", (e) => erros.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.g/.test(m.text())) erros.push("console: " + m.text()); });
+  await page.goto(base + pagina);
+  return { ctx, page, api, erros };
+}
+const semRolagemLateral = (page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+
+test("trocas: contador do dia, mural com Aceitar e aba Recebidas com número", opts, async () => {
+  const { ctx, page, erros } = await abrir("/trocas.html");
+  await page.waitForSelector(".of");
+  const hoje = await page.$eval("#hoje", (e) => e.innerText.replace(/\s+/g, " "));
+  assert.match(hoje, /Trocas hoje 2 de 3/);
+  assert.match(hoje, /Moedas hoje 18/);
+  assert.match(hoje, /Ofertas abertas 1 de 5/);
+  assert.match(hoje, /5 dias seguidos/);
+  assert.strictEqual(await page.$$eval(".of", (l) => l.length), 1);
+  assert.match(await page.$eval(".of", (e) => e.textContent), /ana_flogueira/);
+  assert.strictEqual(await page.$eval("#nRec", (e) => e.textContent), "1");
+  assert.strictEqual(await page.$("#convBtn"), null);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("trocas: aceitar confirma, mostra o resultado e atualiza a lista", opts, async () => {
+  const { ctx, page, api, erros } = await abrir("/trocas.html");
+  await page.waitForSelector("[data-aceitar]");
+  await page.click("[data-aceitar]");
+  const resumo = await page.$eval(".tr-dlg .tr-resumo", (e) => e.textContent);
+  assert.match(resumo, /fica com 2/);
+  assert.match(resumo, /que é nova/);
+  await page.click("#trOk");
+  await page.waitForFunction(() => /Troca feita/.test(document.querySelector(".tr-dlg")?.textContent || ""));
+  assert.match(await page.$eval(".tr-dlg", (e) => e.textContent), /\+5 moedas/);
+  assert.strictEqual(api.n("POST /api/trocas/11/aceitar"), 1);
+  await page.click(".tr-dlg button[type=submit]");
+  await page.waitForSelector(".tr-vazio");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("trocas: erro de limite aparece em palavras, sem fechar a confirmação", opts, async () => {
+  const { ctx, page } = await abrir("/trocas.html", { aceitarErro: { status: 422, corpo: { erro: "x", codigo: "limite_diario" } } });
+  await page.waitForSelector("[data-aceitar]");
+  await page.click("[data-aceitar]");
+  await page.click("#trOk");
+  await page.waitForFunction(() => /3 trocas hoje/.test(document.getElementById("trErro")?.textContent || ""));
+  assert.ok(await page.$eval("#trOk", (b) => !b.disabled), "dá para tentar de novo ou voltar");
+  await ctx.close();
+});
+
+test("trocas: recusar tem desfazer por 5 s e só envia depois", opts, async () => {
+  const { ctx, page, api } = await abrir("/trocas.html");
+  await page.waitForSelector(".of");
+  await page.click("#tab-recebidas");
+  await page.click("[data-recusar]");
+  await page.waitForSelector("#trDesfaz");
+  await page.click("#trDesfaz button");
+  await page.waitForSelector("[data-recusar]");
+  assert.strictEqual(api.n("POST /api/trocas/12/recusar"), 0);
+  await page.click("[data-recusar]");
+  await page.waitForFunction(() => !document.getElementById("trDesfaz"), null, { timeout: 8000 });
+  for (let i = 0; i < 50 && api.n("POST /api/trocas/12/recusar") < 1; i++) await new Promise((r) => setTimeout(r, 100));
+  assert.strictEqual(api.n("POST /api/trocas/12/recusar"), 1);
+  await ctx.close();
+});
+
+test("trocas: criar oferta em 3 passos publica no mural e abre a aba Minhas", opts, async () => {
+  const { ctx, page, api, erros } = await abrir("/trocas.html");
+  await page.waitForSelector(".of");
+  await page.click("#btCriar");
+  await page.click(`input[name=dar][value="${RAROS[0].id}"]`, { force: true });
+  await page.click("#trOk");
+  await page.click(`input[name=quero][value="${RAROS[1].id}"]`, { force: true });
+  assert.strictEqual(await page.$$eval("input[name=quero]", (l) => l.length), RAROS.length - 1, "só cartas Raras que faltam");
+  await page.click("#trOk");
+  assert.match(await page.$eval(".tr-resumo", (e) => e.textContent), /reservada por 48 h/);
+  await page.click("#trOk");
+  await page.waitForFunction(() => document.getElementById("tab-minhas").getAttribute("aria-selected") === "true");
+  assert.deepStrictEqual(api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[0].id, carta_pedida: RAROS[1].id, destinatario: null });
+  await page.waitForSelector("[data-cancelar]");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("trocas: ?dar= abre a criação já no passo 2; limite de ofertas explica o motivo", opts, async () => {
+  const a = await abrir(`/trocas.html?dar=${RAROS[0].id}`);
+  await a.page.waitForSelector(".tr-dlg input[name=quero]");
+  assert.match(await a.page.$eval(".tr-dlg", (e) => e.textContent), /Dando/);
+  await a.ctx.close();
+  const b = await abrir("/trocas.html", { limites: { ativa: true, trocas: { feitas_hoje: 0, max_por_dia: 3 }, ofertas_abertas: { usadas: 5, max: 5 }, conta_apta: { apta: true, motivos: [] }, moedas_hoje: { total: 0 }, sequencia: { dias: 0, proximo_bonus: { em_dias: 7, moedas: 15 } } } });
+  await b.page.waitForSelector(".of");
+  await b.page.click("#btCriar");
+  assert.match(await b.page.$eval(".tr-dlg", (e) => e.textContent), /5 ofertas abertas/);
+  await b.ctx.close();
+});
+
+test("trocas: servidor fora mostra aviso e Tentar de novo; conta nova mostra quando libera", opts, async () => {
+  const a = await abrir("/trocas.html", { trocasStatus: 503 });
+  await a.page.waitForSelector("#btTentar");
+  assert.match(await a.page.$eval("#painel", (e) => e.textContent), /Nenhuma carta saiu do seu álbum/);
+  await a.ctx.close();
+  const b = await abrir("/trocas.html", { limites: { ativa: true, trocas: { feitas_hoje: 0, max_por_dia: 3 }, ofertas_abertas: { usadas: 0, max: 5 }, conta_apta: { apta: false, motivos: ["a conta precisa ter pelo menos 3 dias"], idade_minima_dias: 3 }, moedas_hoje: { total: 0 }, sequencia: { dias: 0, proximo_bonus: { em_dias: 7, moedas: 15 } } } });
+  await b.page.waitForSelector(".tr-aviso");
+  assert.match(await b.page.$eval(".tr-aviso", (e) => e.textContent), /pelo menos 3 dias/);
+  assert.ok(await b.page.$eval("#btCriar", (e) => e.disabled));
+  await b.ctx.close();
+});
+
+test("trocas: celular 360px sem rolagem lateral, com os três contadores e o cartão da oferta inteiro", opts, async () => {
+  const { ctx, page, erros } = await abrir("/trocas.html", {}, { width: 360, height: 740 });
+  await page.waitForSelector(".of");
+  assert.ok(await semRolagemLateral(page), "rolagem lateral");
+  const caixa = await page.$eval(".of", (e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right }; });
+  assert.ok(caixa.l >= 0 && caixa.r <= 360, JSON.stringify(caixa));
+  const alvo = await page.$eval("[data-aceitar]", (b) => b.getBoundingClientRect().height);
+  assert.ok(alvo >= 44, "botão com 44px ou mais");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("perfil de outra pessoa: Propor troca abre as duas listas e envia a proposta", opts, async () => {
+  const { ctx, page, api, erros } = await abrir("/perfil.html?u=ana_flogueira");
+  await page.waitForSelector("#btTroca");
+  await page.click("#btTroca");
+  await page.click(`input[name=pedir][value="${RAROS[1].id}"]`, { force: true });
+  await page.click(`input[name=dar][value="${RAROS[0].id}"]`, { force: true });
+  await page.click("#trEnvia");
+  await page.waitForFunction(() => !document.querySelector(".tr-dlg[open]"));
+  assert.deepStrictEqual(api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[0].id, carta_pedida: RAROS[1].id, destinatario: "ana_flogueira" });
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("perfil: sem o que trocar avisa; no próprio perfil vira Suas trocas", opts, async () => {
+  // ela só tem uma carta que eu já tenho: nada que me falte pra trocar
+  const a = await abrir("/perfil.html?u=ana_flogueira", { cartasDela: [{ id: RAROS[0].id, colecao_id: RAROS[0].id.split("-")[0], numero: 1, nome: RAROS[0].nome, emoji: "⭐", raridade: "Raro" }] });
+  await a.page.waitForSelector("#btTroca");
+  await a.page.click("#btTroca");
+  await a.page.waitForFunction(() => /ainda não têm o que trocar/.test(document.getElementById("toast")?.textContent || ""));
+  assert.strictEqual(await a.page.$(".tr-dlg[open]"), null);
+  await a.ctx.close();
+  const c = await abrir("/perfil.html?u=teste");
+  await c.page.waitForSelector(".pf-tools a[href='trocas.html']");
+  assert.strictEqual(await c.page.$("#btTroca"), null);
+  await c.ctx.close();
+});

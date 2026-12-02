@@ -24,7 +24,7 @@ Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, 
 
 ## Economia (servidor é a autoridade)
 
-Moedas, XP e cartas só mudam por chamadas da API, dentro de uma transação que trava a linha do usuário. Saldo e XP são a **soma do razão** (`movimentos_moeda`, `eventos_xp`); `usuarios.moedas` e `usuarios.xp` são cache atualizado na mesma transação. Valores de recompensa e de repetidas vêm de `regras_economia`; preço, chances e garantia de cada pacote vêm de `pacotes_tipo`. Regras de negócio: `docs/subversivo011/economia-e-escassez.md`.
+Moedas, XP e cartas só mudam por chamadas da API, dentro de uma transação que trava a linha do usuário. Saldo e XP são a **soma do razão** (`movimentos_moeda`, `eventos_xp`); `usuarios.moedas` e `usuarios.xp` são cache atualizado na mesma transação. Valores de recompensa, limites e raridades da troca vêm de `regras_economia`; preço, chances e garantia de cada pacote vêm de `pacotes_tipo`. Regras de negócio: `docs/subversivo011/economia-e-escassez.md`.
 
 Sem o acervo carregado (seed não rodou) ou sem as regras de economia, `abrir` e a carteira respondem `503 { erro: "serviço indisponível, tente mais tarde" }`; o detalhe (o que falta e o que rodar) vai só para o log do servidor. Nada é gravado.
 
@@ -32,16 +32,56 @@ Rotas marcadas com 🔒 exigem usuário (ver **Login com Discord e sessão**). E
 
 | Rota | Descrição |
 |---|---|
-| 🔒 `GET /api/carteira` | `moedas`, `xp` (do razão), `patente` e `proxima_patente`, `pacotes` no estoque, resumo das `cartas` e `valor_das_repetidas` |
-| 🔒 `GET /api/album` | Coleções com todas as cartas e a `quantidade` que o usuário tem; `tenho`, `total`, `completa` |
-| 🔒 `POST /api/visita` | Visita do dia (fuso de `regras_economia.limites`): +XP e pacote diário (acumula até 7). **Não dá mais o pacote de boas-vindas** (ele vem ao salvar o gato pela primeira vez: `PATCH /api/eu`). Idempotente por dia. Resposta: `{ dia, primeira_visita_do_dia, xp_ganho, pacotes_ganhos: ["diario"] \| [], carteira }` |
+| 🔒 `GET /api/carteira` | `moedas`, `xp` (do razão), `patente` e `proxima_patente`, `pacotes` no estoque e resumo das `cartas` (`distintas`, `quantidade_total`, `repetidas`) |
+| 🔒 `GET /api/album` | Coleções com todas as cartas e a `quantidade` que o usuário tem; cada carta traz também `reservada` (quantas cópias estão em ofertas de troca abertas); `tenho`, `total`, `completa` |
+| 🔒 `POST /api/visita` | Visita do dia (fuso de `regras_economia.limites`): +XP, pacote diário (acumula até 7), **login diário (+5 moedas)**, **sequência** (+15 aos 7 dias, +50 aos 30, com 1 dia de tolerância) e liquida os **comentários pendentes**. **Não dá o pacote de boas-vindas** (vem ao salvar o gato: `PATCH /api/eu`). Idempotente por dia. Resposta: `{ dia, primeira_visita_do_dia, xp_ganho, moedas_ganhas, pacotes_ganhos, login: { pago, moedas, sequencia, bonus_sequencia: { dias, moedas } \| null }, comentarios_pagos, carteira }` |
 | 🔒 `GET /api/pacotes/tipos` | Catálogo para a loja (só tipos ativos, na ordem de `pacotes_tipo.ordem`). `{ itens: [{ id, nome, descricao, preco, cartas, chances, garantia, escopo, gratis, comprar, icone, gradiente }] }`. `chances` = peso por raridade (`{ "Comum": 44, "Relevante": 26, … }`, soma 100; raridade ausente = 0); `garantia` = raridade mínima garantida ou `null`; `escopo` = `"todas"` (qualquer coleção) ou `"colecao"` (o comprador escolhe a coleção em `colecao_id` ao comprar); `gratis` = `preco === 0` (diário e boas-vindas: vêm do estoque, não se compram); `comprar` = `true` só se estiver à venda (`preco > 0`). Sem seed: `503` genérico |
 | 🔒 `POST /api/pacotes/comprar` | `{ tipo, colecao_id? }` (`colecao_id` só no pacote da coleção). Cobra no razão e guarda no estoque. `402` sem moedas; pacote grátis não se compra |
 | 🔒 `POST /api/pacotes/abrir` | `{ estoque_id }` ou `{ tipo, colecao_id? }` (abre o mais antigo). Sorteia no servidor, grava em `pacotes_abertos` (com a `semente`, que reproduz o sorteio) e credita cartas, XP e o bônus de coleção completa numa só transação. Devolve `cartas[]` (com `nova`), `xp_ganho`, `moedas_ganhas`, `colecoes_completas`, `carteira` |
-| 🔒 `POST /api/album/reciclar` | `{ carta_id }` ou `{ todas: true }`. **É o único jeito de uma repetida virar moeda**: abrir pacote só soma a carta ao inventário (`quantidade`) e informa `valor_das_repetidas`, sem pagar. Converte repetidas em moedas (sempre fica 1 de cada). `409` se não houver repetida |
-| `GET /api/ranking?metrica=xp\|cartas&limite=50` | Público. `xp` soma os eventos do razão; `cartas` conta cartas distintas. Banidos ficam de fora. Cada item: `{ posicao, apelido, avatar_gato, avatar_url, valor, patente }`; **`avatar_url` só vem preenchido quando a pessoa escolheu usar a foto** (`usar_foto`), senão `null` (use o gato) |
+| 🔒 `POST /api/album/reciclar` | **Desligada (410 `{ erro, codigo: "reciclar_desativado" }`).** Repetida não vira mais moeda: serve para trocar (ver **Troca de figurinhas**). A rota existe só para clientes em cache |
+| `GET /api/ranking?metrica=xp\|cartas&limite=50` | Público. `xp` soma os eventos do razão; `cartas` conta cartas distintas. Banidos ficam de fora. Cada item: `{ posicao, apelido, avatar_gato, valor, patente }`; a foto do Discord não é exposta (o avatar é sempre o gato) |
 
-Idempotência do razão: visita do dia, carta nova e coleção completa têm índice único por usuário e referência, então retry ou corrida nunca pagam duas vezes.
+Idempotência do razão: visita do dia, carta nova, coleção completa, login diário, sequência, comentário (ref = meme), voto (ref = meme) e troca (ref = id da troca) têm índice único por usuário e referência, então retry ou corrida nunca pagam duas vezes.
+
+### Moeda por participação (issue #159)
+
+Todo ganho tem teto diário (dia no fuso de `regras_economia.limites`), calculado por um único helper (`ganharComTeto`, `api/economia/servico.js`). Números em `regras_economia.moedas_atividade`:
+
+| Ação | Moedas | Teto e anti-abuso |
+|---|---|---|
+| Login diário | 5 | 1 por dia, pago em `POST /api/visita` |
+| Sequência | +15 (7 dias), +50 (30 dias) | conta dias de login; 1 dia sem entrar não quebra (2 seguidos quebram); repete a cada múltiplo de 7 / 30 |
+| Comentário | 2 | 3 por dia; texto com 20+ caracteres; 1 por meme; **paga na visita seguinte**, 12 h depois e só se não foi ocultado (sem estorno) |
+| Voto em meme | 1 | 5 por dia; só o **primeiro** voto do meme (trocar voto ou estrelas depois não paga). `POST /api/votos` devolve `moedas_ganhas` |
+| Troca concluída | 2 / 3 / 5 / 8 / 12 por lado (Comum / Relevante / Raro / Relíquia / Lendário) | só dentro das 3 trocas do dia |
+
+Pontos de política: `comentarios.usuario_id` agora é gravado pela rota (antes ficava nulo), e só comentários com `usuario_id` pagam.
+
+### Troca de figurinhas (issue #159)
+
+Só as **repetidas**, 1 por 1, **mesma raridade**. Regras, todas em `regras_economia.troca` e `troca_moedas` (ajustáveis sem deploy):
+
+- Elegível para oferecer: `quantidade - 1 - reservada` (carta única nunca sai). Cartas **Mítico** ficam fora (`raridades_bloqueadas`).
+- Quem recebe **não pode ter** a carta que vai receber (nos dois lados), então a troca dá carta nova para ambos.
+- Até **3 trocas concluídas por dia** por pessoa, **5 ofertas abertas**, oferta vale **48 h** (expira na leitura e libera a reserva), mesmo par: **1 por dia e 3 por semana** (7 dias corridos).
+- Conta apta: 3 dias de idade, gato salvo (`cadastro_completo_em`), sem banimento nem exclusão. Vale para quem propõe e para quem aceita.
+- Modos: proposta direta (`destinatario` = apelido) e mural (sem destinatário; qualquer conta apta aceita).
+- Aceitar é uma transação: trava os dois usuários em ordem de id, trava as linhas de `inventario_cartas`, **revalida tudo**, troca as cartas e paga pelo razão (moeda por raridade, +5 XP, XP de carta nova e bônus de coleção completa). Fica em `log_auditoria` (`troca.aceitar`).
+
+Erros de regra saem como `{ erro, codigo }` (o `codigo` é estável): `conta_inapta`, `carta_unica`, `sem_a_carta`, `carta_reservada`, `ja_tem_a_carta`, `raridade_bloqueada`, `raridade_diferente`, `mesma_carta`, `carta_inexistente`, `limite_ofertas`, `limite_diario`, `limite_diario_outro`, `limite_par`, `destinatario_invalido`, `destinatario_inapto`, `destinatario_sem_a_carta`, `destinatario_carta_unica`, `destinatario_ja_tem`, `oferta_inexistente`, `oferta_encerrada`, `oferta_expirada`, `propria_oferta`, `proponente_sem_repetida`, `proponente_ja_tem`, `proponente_inapto`, `troca_desativada`, `dados_invalidos`.
+
+| Rota | Descrição |
+|---|---|
+| 🔒 `POST /api/trocas` | `{ carta_oferecida, carta_pedida, destinatario? }`. Cria a oferta e reserva a carta. `201 { troca }` |
+| 🔒 `GET /api/trocas?vista=minhas\|mural\|recebidas` | `minhas` (padrão): minhas ofertas e trocas, qualquer status, até 60. `mural`: ofertas abertas de outras pessoas sem destinatário. `recebidas`: propostas diretas abertas para mim. `{ vista, itens: [troca] }`; em `mural` e `recebidas` cada item traz `pode_aceitar` e `bloqueio: { codigo, erro } \| null` |
+| 🔒 `POST /api/trocas/:id/aceitar` | `200 { troca, recebeu, entregou, moedas_ganhas, xp_ganho, colecoes_completas, carteira }` |
+| 🔒 `POST /api/trocas/:id/recusar` | Só o destinatário. `200 { troca }` |
+| 🔒 `POST /api/trocas/:id/cancelar` | Só quem fez a oferta; libera a reserva. `200 { troca }` |
+| 🔒 `GET /api/trocas/limites` | Contador do dia: `{ dia, fuso, ativa, trocas: { feitas_hoje, max_por_dia, restantes }, ofertas_abertas: { usadas, max }, validade_horas, par: { por_dia, por_semana }, raridades_bloqueadas, moedas_por_troca, conta_apta: { apta, motivos, idade_minima_dias }, reservadas: { carta_id: n }, moedas_hoje: { total, por_motivo, comentario: { max, restantes }, voto: { max, restantes } }, sequencia: { dias, proximo_bonus: { em_dias, moedas } } }` |
+
+Formato de `troca`: `{ id, status (aberta\|aceita\|recusada\|cancelada\|expirada), criado_em, expira_em, decidido_em, minha, para_mim, mural, proponente, destinatario, aceito_por, oferecida: carta, pedida: carta, moedas_por_lado }` com `carta = { id, nome, emoji, raridade, colecao_id, meme_id }`. `oferecida` é a carta de quem propôs; `pedida` é a que ele quer receber.
+
+Exclusão de conta (LGPD): as ofertas abertas da pessoa e as propostas diretas para ela são canceladas; as trocas já feitas ficam (só ids).
 
 ## Login com Discord e sessão
 
@@ -52,9 +92,9 @@ OAuth2 do Discord (scope `identify`). Quem usa: o site abre `/api/auth/discord?v
 | `GET /api/auth/discord?voltar=/caminho` | Gera um `state` aleatório, guarda no cookie `ns_oauth` (httpOnly, 10 min, só viaja para `/api/auth`) e redireciona (302) ao Discord. `voltar` só aceita **caminho relativo do próprio site**; qualquer outra coisa (`https://…`, `//…`, `/\\…`, `javascript:`) vira `/` |
 | `GET /api/auth/discord/callback` | Confere o `state` com o cookie (`400` se faltar ou divergir), troca o `code`, lê `/users/@me`, cria ou atualiza `usuarios` + `contas_oauth`, abre a sessão e redireciona para `voltar` (revalidado). Falhas voltam para a mesma página com `?login=` **`negado`** (cancelou no Discord), **`erro`** (Discord recusou o code), **`banido`** (conta suspensa: não abre sessão), **`nao_membro`** (só se `DISCORD_EXIGIR_MEMBRO=1`) |
 | `POST /api/auth/sair` | Apaga a sessão no banco e limpa o cookie. Exige `X-CSRF`. Sem sessão, só limpa o cookie |
-| 🔒 `GET /api/eu` | `{ usuario: { id, apelido, avatar_gato, avatar_url, usar_foto, cadastro_completo }, patente, proxima_patente, moedas, xp, csrf }`. Detalhes de cada campo em **Perfil e cadastro**. `401` se não estiver logado. **O `csrf` daqui vai no header `X-CSRF` das chamadas que alteram dados** |
+| 🔒 `GET /api/eu` | `{ usuario: { id, apelido, avatar_gato, cadastro_completo }, patente, proxima_patente, moedas, xp, csrf }`. Detalhes de cada campo em **Perfil e cadastro**. `401` se não estiver logado. **O `csrf` daqui vai no header `X-CSRF` das chamadas que alteram dados** |
 
-**Foto de perfil.** A cada login o servidor lê `id` e `avatar` (hash) de `/users/@me` e grava em `contas_oauth.avatar_url` (migração 012) a URL **montada por ele**: `https://cdn.discordapp.com/avatars/<id>/<hash>.png?size=128`. Sempre `.png` (inclusive avatar animado, hash `a_…`), nunca o avatar padrão do Discord. `id` precisa casar `^[0-9]{5,25}$` e o hash `^[a-f0-9_]{1,64}$`; qualquer outra coisa (ou ausência de foto) grava `null`. Nenhuma URL crua do Discord e nenhum parâmetro do cliente entram na coluna. Quem trocou ou removeu a foto no Discord tem a URL atualizada (ou zerada) no login seguinte, no mesmo `UPDATE` do nome de exibição. Usuários sem conta Discord (stub de teste) têm `avatar_url: null`. **A foto é opcional**: o padrão é o gato; ver `usar_foto` em **Perfil e cadastro**.
+**Foto de perfil.** A cada login o servidor lê `id` e `avatar` (hash) de `/users/@me` e grava em `contas_oauth.avatar_url` (migração 012) a URL **montada por ele**: `https://cdn.discordapp.com/avatars/<id>/<hash>.png?size=128`. Sempre `.png` (inclusive avatar animado, hash `a_…`), nunca o avatar padrão do Discord. `id` precisa casar `^[0-9]{5,25}$` e o hash `^[a-f0-9_]{1,64}$`; qualquer outra coisa (ou ausência de foto) grava `null`. Nenhuma URL crua do Discord e nenhum parâmetro do cliente entram na coluna. Quem trocou ou removeu a foto no Discord tem a URL atualizada (ou zerada) no login seguinte, no mesmo `UPDATE` do nome de exibição. **A foto não é mais exposta nem é opção de perfil** (migração 039): nenhuma resposta da API traz `avatar_url`/`usar_foto`, e o avatar é sempre o gato. A coluna continua guardada, sem uso.
 
 **State assinado.** O cookie `ns_oauth` é `<state>.<destino>.<emitido em>.<hmac>`: HMAC-SHA256 com chave derivada do client secret. O servidor recusa (`400`) assinatura inválida, destino adulterado, cookie com mais de 10 minutos (validado no servidor, não só pelo `Max-Age`) ou emitido "no futuro". O `state` também precisa bater com o da URL de volta.
 
@@ -76,8 +116,6 @@ Estado do perfil (todos em `usuario` de `GET /api/eu`):
 |---|---|---|
 | `apelido` | string | 3 a 20 caracteres de `A-Z a-z 0-9 _ . -`. Único sem diferenciar maiúsculas, não pode ser reservado e só muda 1 vez a cada 24 h (a 1ª troca é livre): ver **Apelido: reservados e limite de troca** |
 | `avatar_gato` | objeto | O gato (**avatar padrão**), sempre completo: `{ fur, pat, eye, acc, clo, bg }`, inteiros (lista fechada abaixo) |
-| `avatar_url` | string \| null | Foto do Discord (CDN, montada no servidor) ou `null` se a conta não tem foto |
-| `usar_foto` | bool | `true` = mostrar a foto em vez do gato. **Só é `true` se existir `avatar_url`** (se a pessoa tirar a foto no Discord, volta a `false` sozinho). Padrão `false` |
 | `cadastro_completo` | bool | `false` até o gato ser salvo pela primeira vez (fim do criador de gato) |
 
 **Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 7 (8 roupas), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
@@ -94,13 +132,13 @@ Corpo `{ confirmar: "<seu apelido>" }` (sem diferenciar maiúsculas, com `trim`)
 
 ### `PATCH /api/eu` 🔒 (exige `X-CSRF`)
 
-Corpo JSON com **pelo menos um** de: `{ apelido?, avatar_gato?, usar_foto? }`. Chave desconhecida = erro. As mudanças valem juntas (tudo ou nada). `avatar_url` **não** é aceito do cliente (vem só do login Discord).
+Corpo JSON com **pelo menos um** de: `{ apelido?, avatar_gato?, perfil_layout?, carta_favorita?, ... }`. Chave desconhecida = erro. As mudanças valem juntas (tudo ou nada). `avatar_url` **não** é aceito do cliente. `usar_foto` é legado: ainda é aceito (para clientes em cache), mas ignorado e nunca devolvido.
 
 Resposta `200`:
 
 ```json
 {
-  "usuario": { "id": 7, "apelido": "Ana", "avatar_gato": { "fur": 1, "pat": 0, "eye": 2, "acc": 3, "clo": 0, "bg": 4 }, "avatar_url": "https://cdn.discordapp.com/avatars/…png?size=128", "usar_foto": false, "cadastro_completo": true },
+  "usuario": { "id": 7, "apelido": "Ana", "avatar_gato": { "fur": 1, "pat": 0, "eye": 2, "acc": 3, "clo": 0, "bg": 4 }, "cadastro_completo": true },
   "pacote_boas_vindas": { "estoque_id": 123 }
 }
 ```
@@ -112,7 +150,7 @@ Resposta `200`:
 | `400` `{ erro }` | JSON inválido, corpo vazio ou sem nenhum dos campos, chave desconhecida (inclusive `avatar_url`), corpo que não é objeto |
 | `401` / `403` | Sem login / sem `X-CSRF` válido ou conta suspensa |
 | `409` `{ erro: "apelido já está em uso" }` | Apelido ocupado por **outra** pessoa (sem diferenciar maiúsculas). Trocar só a caixa do próprio apelido (`ana` → `Ana`) é permitido |
-| `422` `{ erro, campo }` | Valor inválido: `campo` é `"apelido"` (fora da regra **ou reservado**), `"avatar_gato"` (faltou chave, chave extra, não inteiro ou fora da faixa) ou `"usar_foto"` (não é booleano, ou `true` sem `avatar_url`) |
+| `422` `{ erro, campo }` | Valor inválido: `campo` é `"apelido"` (fora da regra **ou reservado**), `"avatar_gato"` (faltou chave, chave extra, não inteiro ou fora da faixa) |
 | `429` `{ erro }` | Mais de 30 alterações de perfil em 10 min |
 | `429` `{ erro, campo: "apelido", tente_em_segundos }` | Apelido trocado há menos de 24 h. `tente_em_segundos` (inteiro, ≥ 1) diz quanto falta; o mesmo valor vai no header `Retry-After`. Como o PATCH é tudo ou nada, **nada** do corpo é gravado (nem o gato, nem as boas-vindas): reenvie sem o apelido |
 | `503` | Pacote de boas-vindas não cadastrado (sem seed): **nada é gravado** |
@@ -126,12 +164,12 @@ O perfil que outras pessoas visitam (`perfil.html?u=<apelido>`). Tudo exige logi
 | Campo | Tipo | Regra |
 |---|---|---|
 | `perfil_layout` | string | Visual do perfil, as mesmas redes da linha do tempo: `homepage` (anos 90), `icq`, `orkut` (padrão), `fotolog`, `msn`, `twitter`, `facebook`, `ask`, `whatsapp`, `vine`, `snapchat`, `instagram` ou `tiktok` (`kwai` e `bluesky` saíram na migração 018; quem usava foi para `tiktok` e `twitter`). Outro valor = `422 { campo: "perfil_layout" }` |
-| `carta_favorita` | string \| null | Id da carta em destaque. **Só uma carta que a pessoa tem** (`quantidade > 0`), senão `422 { campo: "carta_favorita" }`. `null` tira a favorita. Se a pessoa reciclar a carta depois, ela some do perfil (conferido na leitura) |
+| `carta_favorita` | string \| null | Id da carta em destaque. **Só uma carta que a pessoa tem** (`quantidade > 0`), senão `422 { campo: "carta_favorita" }`. `null` tira a favorita. Se a pessoa perder a carta depois (por exemplo, trocando), ela some do perfil (conferido na leitura) |
 
 | Rota | Resposta |
 |---|---|
-| `GET /api/perfil/:apelido` | `{ perfil: { apelido, avatar_gato, avatar_url, layout, membro_desde, eh_meu }, patente: { id, nome, cor }, proxima_patente: { nome, faltam } \| null, xp, carta_favorita: carta \| null, album: { total, tenho, colecoes_completas, colecoes: [{ id, nome, icone, cor, total, tenho, completa }], cartas: [carta] }, recados: <quantidade>, publicacoes: [publicação] }`. `carta` = `{ id, colecao_id, numero, nome, emoji, raridade, meme_id }`. Apelido sem diferenciar maiúsculas. **Não vaza** id, moedas, csrf nem banido. Inexistente, banido ou apelido fora da regra = `404` |
-| `GET /api/perfil/:apelido/recados` | `{ itens: [{ id, texto, em, autor: { apelido, avatar_gato, avatar_url }, pode_apagar }] }`, os 50 mais recentes primeiro. Recado de autor banido não aparece. `pode_apagar` = você é o dono do perfil ou quem escreveu |
+| `GET /api/perfil/:apelido` | `{ perfil: { apelido, avatar_gato, layout, membro_desde, eh_meu }, patente: { id, nome, cor }, proxima_patente: { nome, faltam } \| null, xp, carta_favorita: carta \| null, album: { total, tenho, colecoes_completas, colecoes: [{ id, nome, icone, cor, total, tenho, completa }], cartas: [carta] }, recados: <quantidade>, publicacoes: [publicação] }`. `carta` = `{ id, colecao_id, numero, nome, emoji, raridade, meme_id }`. Apelido sem diferenciar maiúsculas. **Não vaza** id, moedas, csrf nem banido. Inexistente, banido ou apelido fora da regra = `404` |
+| `GET /api/perfil/:apelido/recados` | `{ itens: [{ id, texto, em, autor: { apelido, avatar_gato }, pode_apagar }] }`, os 50 mais recentes primeiro. Recado de autor banido não aparece. `pode_apagar` = você é o dono do perfil ou quem escreveu |
 | `POST /api/perfil/:apelido/recados` (exige `X-CSRF`) | Corpo `{ texto }`: 1 a 300 caracteres depois de limpar (controle e caracteres invisíveis viram espaço, espaços repetidos juntos). `201` com o recado. `422` texto vazio/longo ou recado no próprio perfil; `404` perfil inexistente; `429` mais de 10 recados em 10 min |
 | `DELETE /api/recados/:id` (exige `X-CSRF`) | `200 { ok: true }`. Só o dono do perfil ou o autor; qualquer outro caso (inclusive id inválido) = `404`, para não revelar nada |
 | `POST /api/publicacoes` (exige `X-CSRF`) | Compartilhar figurinha do álbum no próprio perfil. Corpo `{ carta_id, legenda? }` (legenda 1 a 140 caracteres, mesma limpeza do recado; vazia = sem legenda). Só carta que a pessoa tem (`quantidade > 0`), senão `422`. Compartilhar a mesma de novo sobe a publicação (não duplica). `201` com a publicação. `429` mais de 20 em 10 min. Migração 018 |
@@ -194,12 +232,12 @@ Regras: só a **aprovação** tira a carta da lista; vários envios pendentes po
 
 ### Fechadas
 
-1. **Repetida fica no inventário e só vira moeda via `POST /api/album/reciclar`.** Abrir pacote soma a carta em `inventario_cartas.quantidade` e informa `valor_das_repetidas`, sem pagar. Assim a repetida continua existindo como carta, o que deixa espaço para **troca de figurinhas** no futuro. Consequência: `docs/subversivo011/economia-e-escassez.md` ("toda repetida vira moeda na hora") está **desatualizado** nesse ponto; a nota foi registrada no topo daquele arquivo. Os números da simulação valem como referência de ritmo, não como descrição exata.
+1. **Repetida não vira mais moeda: serve para trocar (issue #159).** Abrir pacote soma a carta em `inventario_cartas.quantidade`; a repetida só sai do inventário numa troca entre usuários (`POST /api/trocas`), e `POST /api/album/reciclar` responde `410`. A moeda vem de participação (login, sequência, comentário, voto, troca, envio), com teto diário. Consequência: `docs/subversivo011/economia-e-escassez.md` ("toda repetida vira moeda na hora") está **desatualizado** e a simulação precisa rodar de novo.
 
 2. **Exigir membro do servidor do Discord em produção: ligar `DISCORD_EXIGIR_MEMBRO=1`.** O código já suporta (testado com mock): quem não está no servidor volta para a página com `?login=nao_membro`, sem sessão; o pedido de autorização passa a incluir o scope `guilds` (a tela de consentimento mostra "ver seus servidores"). **Ainda não está ligado em nenhuma stack**: para ligar, acrescentar `DISCORD_EXIGIR_MEMBRO: "1"` ao `environment` da api em `docker-stack.yml` e `deploy/auto/stack.main.yml` (o `DISCORD_GUILD_ID_FILE` já está montado) e rebuild do deployer. Em dev, deixar desligado para testar com contas avulsas.
 
 3. **Boas-vindas no fim da criação do gato** (decisão do dono), não na primeira visita: o servidor entrega o pacote na primeira vez que o `avatar_gato` é salvo em `PATCH /api/eu`, uma única vez por conta. O texto "no cadastro" de `economia-e-escassez.md` passa a valer.
-4. **O gato é o avatar padrão; a foto do Discord é opção** (`usar_foto`, desligado por padrão). **O apelido é editável** (único, sem diferenciar maiúsculas). **Dados do `localStorage` do protótipo são descartados**: não há importação.
+4. **O gato é o único avatar** (a opção de usar a foto do Discord foi removida na migração 039). **O apelido é editável** (único, sem diferenciar maiúsculas). **Dados do `localStorage` do protótipo são descartados**: não há importação.
 
 ### Em aberto (implementado como no protótipo; confirmar com o grupo antes de divulgar)
 

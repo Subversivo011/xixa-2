@@ -27,6 +27,7 @@
 <link rel="stylesheet" href="theme.css?v=20261214a">
 <link rel="stylesheet" href="viewer.css?v=20261214a">
 <link rel="stylesheet" href="perfil.css?v=20261214a">
+<link rel="stylesheet" href="trocas.css?v=20261214a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,12 +59,14 @@
 <script src="player.js?v=20261214a"></script>
 <script src="viewer.js?v=20261214a"></script>
 <script src="alertas.js?v=20261214a"></script>
+<script src="trocas.js?v=20261214a"></script>
 <script>
 renderHeader("perfil",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
+  {k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"},
   {sp:1},
   {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
 ]});
@@ -303,12 +306,47 @@ async function apagarPub(id){
 // confirmação sem diálogo do navegador (que trava a página): 2 cliques em 4 s
 let confirmT=0;function confirmar(){const a=Date.now();if(a-confirmT<4000){confirmT=0;return true}confirmT=a;toast("Clique de novo em “apagar” para confirmar.",3500);return false}
 
+// ---- troca de figurinhas: "Propor troca" ----
+// O perfil traz as cartas que ela tem; o álbum de quem visita diz o que sobra para trocar. O servidor confere tudo de novo
+// (repetida dela, limites, par) e devolve o motivo em palavras se a proposta não passar.
+let MEU_ALBUM=null;
+async function meuAlbum(){
+  const a=await Api.album(),q={};
+  (a.colecoes||[]).forEach(k=>(k.cartas||[]).forEach(c=>{q[c.id]={n:c.quantidade||0,res:Number(c.reservada)||0}}));
+  MEU_ALBUM=q;return q;
+}
+function matchTroca(q){
+  const ela=new Set((P.album.cartas||[]).map(c=>c.id)),pode=(c)=>c.raridade!=="Mítico";
+  const elaTem=(P.album.cartas||[]).filter(c=>pode(c)&&!(q[c.id]&&q[c.id].n>0));
+  const voceTem=Object.keys(q).filter(id=>q[id].n-1-q[id].res>0&&!ela.has(id)).map(id=>Trocas.info(id)).filter(c=>pode(c));
+  return{ela_tem:elaTem,voce_tem:voceTem};
+}
+function trocaBtn(eu){
+  if(eu)return `<a class="pf-tb" href="trocas.html">${icon("convert")}<span>Suas trocas</span></a>`;
+  if(!nsLogado())return `<button type="button" class="pf-tb" id="btTroca">${icon("convert")}<span>Entre para propor trocas</span></button>`;
+  return `<button type="button" class="pf-tb" id="btTroca">${icon("convert")}<span>Propor troca</span></button>`;
+}
+function trocaNota(){return ""}
+async function proporTroca(){
+  if(!nsLogado())return avisoLogin("propor trocas");
+  const bt=$("btTroca");bt.disabled=true;
+  try{
+    const [q]=await Promise.all([meuAlbum(),Trocas.sincronizar()]);
+    const m=matchTroca(q);
+    if(!m.ela_tem.length||!m.voce_tem.length){toast("Vocês ainda não têm o que trocar: precisa ter repetida que falte pra ela e carta dela que falte pra você.",4200);return}
+    Trocas.propor(P.perfil.apelido,m,()=>carregar(P.perfil.apelido));
+  }catch(e){toast(Trocas.textoMotivo(e),3600)}
+  finally{const b=$("btTroca");if(b)b.disabled=false}
+}
+// a sessão pode chegar depois do perfil: redesenha só a barra para o botão certo (Propor troca / Entre para propor)
+function onEconomiaPronta(){if(P)barra()}
 // ---- botões em cima do perfil: copiar link (todos) e trocar visual (dono), no estilo da rede escolhida ----
 function barra(){
   const b=$("barra");if(!P){b.innerHTML="";return}
   const eu=P.perfil.eh_meu,lay=LAYOUTS[P.perfil.layout]?P.perfil.layout:"orkut";
-  b.innerHTML=`<div class="pf-tools t-${lay}"><button type="button" class="pf-tb" id="btCopiar" aria-live="polite">${icon("link")}<span>Copiar link</span></button>${eu?`<button type="button" class="pf-tb" data-ed="visual" title="Trocar o visual do perfil">${icon("edit")}<span>Trocar visual</span></button>`:""}</div>`;
+  b.innerHTML=`<div class="pf-tools t-${lay}"><button type="button" class="pf-tb" id="btCopiar" aria-live="polite">${icon("link")}<span>Copiar link</span></button>${eu?`<button type="button" class="pf-tb" data-ed="visual" title="Trocar o visual do perfil">${icon("edit")}<span>Trocar visual</span></button>`:""}${trocaBtn(eu)}</div>${trocaNota(eu)}`;
   $("btCopiar").onclick=copiarLink;
+  const bt=$("btTroca");if(bt)bt.onclick=proporTroca;
   contaLgpd();
 }
 // ---- LGPD: "Excluir minha conta" (só no perfil do próprio usuário). Duas etapas na própria página, sem confirm():

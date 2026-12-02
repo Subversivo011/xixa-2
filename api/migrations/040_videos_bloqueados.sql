@@ -1,4 +1,4 @@
--- 038 · Vídeos do YouTube que não tocam no site (o player embutido devolveu erro).
+-- 040 · Vídeos do YouTube que não tocam no site (o player embutido devolveu erro).
 -- O site avisa sozinho quando o YouTube recusa o vídeo (removido, privado, incorporação desligada ou restrição de idade),
 -- e o painel lista esses memes para a equipe trocar o link por outro upload que toque.
 -- Uma linha por meme + vídeo: se o link do meme mudar, o aviso antigo deixa de valer (o painel só mostra o do link atual).

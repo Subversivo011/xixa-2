@@ -80,7 +80,7 @@ function criarApi(over = {}) {
       }
       if ((mm = /^\/api\/perfil\/([^/]+)$/.exec(p))) { const x = perfil(mm[1]); return x ? json(route, 200, x) : json(route, 404, { erro: "perfil não encontrado" }); }
       if ((mm = /^\/api\/recados\/(\d+)$/.exec(p)) && m === "DELETE") { st.deletes.push(mm[1]); for (const k in st.recados) st.recados[k] = st.recados[k].filter((r) => String(r.id) !== mm[1]); return json(route, 200, { ok: true }); }
-      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 2, total_no_album: 120, quantidade_total: 2, repetidas: 0 }, valor_das_repetidas: 0 });
+      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 2, total_no_album: 120, quantidade_total: 2, repetidas: 0 } });
       if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
       if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
       if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });

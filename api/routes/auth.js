@@ -115,7 +115,7 @@ export default function registrar(r) {
     });
   }, { autenticada: true });
 
-  // edita o perfil: apelido, gato (avatar padrão) e usar_foto. A 1ª vez que o gato é salvo completa o cadastro e dá o pacote de boas-vindas.
+  // edita o perfil: apelido, gato (avatar padrão). A 1ª vez que o gato é salvo completa o cadastro e dá o pacote de boas-vindas.
   r.patch('/api/eu', async ({ req, res, pool, usuario }) => {
     if (limited('perfil:' + usuario.id, 30)) return send(res, 429, { erro: 'Muitas alterações. Aguarde um pouco.' });
     const corpo = await lerJson(req);

@@ -189,6 +189,7 @@
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
 <link rel="stylesheet" href="album.css?v=20261214a">
+<link rel="stylesheet" href="trocas.css?v=20261214a">
 </head>
 <body>
 
@@ -206,8 +207,9 @@
     </div>
     <div class="wallet">
       <h6 style="margin:0 0 6px">Moedas</h6>
-      <div class="c"><span id="coinIc"></span><span id="coins">0</span><small id="dupInfo"></small></div>
-      <button class="ghost go ib" id="convBtn" onclick="convertAll()"><i data-ic="convert"></i>Converter repetidas</button>
+      <div class="c"><span id="coinIc"></span><span id="coins">0</span></div>
+      <div class="hoje-tr" id="hojeTr" aria-live="polite"></div>
+      <a class="ghost go ib" id="trocasBtn" href="trocas.html"><i data-ic="convert"></i>Ver trocas</a>
       <button class="ghost go ib" onclick="openShop()"><i data-ic="shop"></i>Loja de pacotes</button>
       
     </div>
@@ -244,11 +246,12 @@
 <script src="player.js?v=20261214a"></script>
 <script src="viewer.js?v=20261214a"></script>
 <script src="alertas.js?v=20261214a"></script>
+<script src="trocas.js?v=20261214a"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
   {k:"shop",ic:"shop",label:"Loja",fn:()=>openShop()},
-  {k:"conv",ic:"convert",label:"Converter repetidas",fn:()=>convertAll()},
+  {k:"trocas",ic:"convert",label:"Trocas",href:"trocas.html"},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>openRank()},
   {sp:1},
   {k:"site",ic:"back",label:"Voltar ao site",href:"index.html",cls:"back"}
@@ -277,8 +280,20 @@ let ci=0,page=0,sel=CARDS[0].id,packOpen=false;
 // quantidade por carta e coleções completas: vêm de GET /api/album (nada é guardado no navegador)
 let QTD={},COLOK={};
 const owned=c=>QTD[c.id]||0;
-const dupsTotal=()=>ECO.valor_das_repetidas||0;
-async function carregarAlbum(){const a=await Api.album();QTD={};COLOK={};(a.colecoes||[]).forEach(k=>{COLOK[k.id]=!!k.completa;(k.cartas||[]).forEach(c=>{QTD[c.id]=c.quantidade})})}
+// repetida: quantidade-1 cópias extras; "reservada" (do servidor) = cópias em oferta aberta; livres = quantidade-1-reservada
+let RES={};
+const reservada=c=>RES[c.id]||0;
+const disponivel=c=>Math.max(0,owned(c)-1-reservada(c));
+async function carregarAlbum(){const a=await Api.album();QTD={};COLOK={};RES={};(a.colecoes||[]).forEach(k=>{COLOK[k.id]=!!k.completa;(k.cartas||[]).forEach(c=>{QTD[c.id]=c.quantidade;RES[c.id]=Number(c.reservada)||0})})}
+// contador do dia na carteira (silencioso: se a API de trocas não responder, a carteira só não mostra a linha)
+async function carregarHojeTr(){
+  const el=$("hojeTr");if(!el)return;
+  try{const l=Trocas.normLimites(await Api.trocasLimites({silencioso:true}));
+    const t=typeof l.trocas_hoje==="number"&&typeof l.trocas_max==="number"?`Trocas hoje: <b>${l.trocas_hoje} de ${l.trocas_max}</b>`:"";
+    const m=typeof l.moedas_hoje==="number"?`Moedas hoje: <b>${fmt(l.moedas_hoje)}</b>`:"";
+    const s=typeof l.sequencia_dias==="number"&&l.sequencia_dias>0?`Sequência de login: <b>${l.sequencia_dias} dia${l.sequencia_dias>1?"s":""}</b>`:"";
+    el.innerHTML=[t,m,s].filter(Boolean).map(x=>`<div>${x}</div>`).join("")}catch(e){el.innerHTML=""}
+}
 
 function cardHTML(c,opt={}){
   const has=owned(c)>0||opt.force,col=COLLECTIONS[c.ci],rc=`var(--${c.r})`;
@@ -298,15 +313,14 @@ function renderCols(){
   $("tn").textContent=tot.length;$("tt").textContent=CARDS.length;
   $("rar").innerHTML=RARITIES.map(r=>`<span title="${r}"><i style="background:var(--${r})"></i>${tot.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</span>`).join("");
   renderFab();
-  $("coins").textContent=fmt(ECO.moedas);const d=dupsTotal();
-  $("dupInfo").textContent=d?`+${fmt(d)} em repetidas`:"";$("convBtn").disabled=!d;$("convBtn").style.opacity=d?1:.45;
+  $("coins").textContent=fmt(ECO.moedas);
 }
 // ---- página do álbum (visual de álbum de banca dos anos 90/2000): vagas numeradas e figurinhas de borda amarela ----
 function slotHTML(c,sel){
   const has=owned(c)>0,col=COLLECTIONS[c.ci],yt=cardArt(c),n=owned(c);
   const rot=((c.i*37+c.ci*11)%5-2)*.6;
   return `<div class="slot"><button type="button" class="vaga${sel?" sel":""}" onclick="pick('${c.id}')" aria-label="${has?`${escapeHtml(c.name)}, ${c.r}, número ${c.num}${n>1?`, ${n} cópias`:""}`:`Carta ${c.num}: você ainda não tem`}">
-   <b class="nv">${c.num}</b>${has?`<span class="fig${FOIL.has(c.r)?" foil":""}" style="--bg:linear-gradient(150deg,${col.bg[0]},${col.bg[1]});--rc:var(--${c.r});--rot:${rot}deg"><span class="art">${yt?`<img src="${yt}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()">`:""}<span class="emo"${yt?" hidden":""}>${c.e}</span></span><span class="tag">${+c.num}</span><span class="rar">${c.r}</span>${n>1?`<span class="cp">x${n}</span>`:""}${favId()===c.id?'<span class="star" aria-hidden="true">⭐</span>':""}</span>`:""}
+   <b class="nv">${c.num}</b>${has?`<span class="fig${FOIL.has(c.r)?" foil":""}" style="--bg:linear-gradient(150deg,${col.bg[0]},${col.bg[1]});--rc:var(--${c.r});--rot:${rot}deg"><span class="art">${yt?`<img src="${yt}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()">`:""}<span class="emo"${yt?" hidden":""}>${c.e}</span></span><span class="tag">${+c.num}</span><span class="rar">${c.r}</span>${n>1?`<span class="cp">x${n}</span>`:""}${reservada(c)>0?`<span class="oferta" title="${reservada(c)} em oferta">em oferta</span>`:""}${favId()===c.id?'<span class="star" aria-hidden="true">⭐</span>':""}</span>`:""}
   </button><div class="nm">${has?escapeHtml(c.name):"???"}</div></div>`;
 }
 const premioHTML=(col,list)=>`Complete do nº ${list[0].num} ao nº ${list[list.length-1].num} e ganhe um <b>bônus de moedas e XP!</b>`;
@@ -439,10 +453,22 @@ function renderDet(){
   <div class="kv"><span>Raridade</span><b style="color:var(--${c.r})">⬢ ${c.r}</b></div>${odds}
   ${c.meme?`<button class="play" onclick="watch('${c.meme}')"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg> ASSISTIR NO PLAYER DE ${c.y}</button>`:""}
   <button class="bigbtn" onclick="setFav()">${favId()===c.id?'★ É A SUA FAVORITA':'☆ DEFINIR COMO FAVORITA'}</button>
-  ${n>1?`<button class="sm" style="color:var(--gold)" onclick="convertOne('${c.id}')">♻ CONVERTER AS REPETIDAS DESTA CARTA</button>`:""}
+  ${trocaHTML(c,n)}
   <button class="shrbtn" onclick="share()"><span class="ci">${icon("share")}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>
   <div class="copies">Você possui ${n} cópia${n>1?'s':''} desta carta</div>`;
 }
+// bloco "Trocar" do detalhe: o motivo aparece no lugar do botão (nada de botão cinza sem explicação)
+function trocaHTML(c,n){
+  if(ECO.convidado)return "";
+  if(c.r==="Mítico")return `<div class="trk lock"><b>Mítico não troca</b><small>Cartas Míticas não entram em troca por enquanto. Elas são as mais raras do álbum.</small></div>`;
+  if(n<2)return `<div class="trk"><small>Carta única: ela fica no seu álbum. Só dá pra trocar cópia repetida.</small></div>`;
+  const d=disponivel(c),r=reservada(c);
+  const etq=r>0?`<span class="etq res">${r} em oferta (48 h)</span>`:"";
+  const info=`<div class="trk-n">Você tem ${n} cópias · dá pra trocar: <b>${d}</b></div>`;
+  if(d>0)return `<div class="trk">${info}${etq}<button class="bigbtn trbtn" onclick="irTrocar('${c.id}')">${icon("convert")} Trocar 1 repetida</button><small>Troca só por outra carta ${escapeHtml(c.r)} que você ainda não tem.</small>${r>0?`<a class="trlink" href="trocas.html#minhas">Ver oferta</a>`:""}</div>`;
+  return `<div class="trk">${info}${etq}<a class="bigbtn trbtn" href="trocas.html#minhas">Ver oferta</a></div>`;
+}
+function irTrocar(id){if(ECO.convidado)return avisoLogin("trocar figurinhas");location.href="trocas.html?dar="+encodeURIComponent(id)}
 const renderAll=()=>{renderCols();renderAlbum();renderDet()};
 function pick(id){sel=id;renderAlbum();renderDet()}
 function setCol(k){ci=k;page=0;sel=CARDS.find(c=>c.ci===k).id;renderAll()}
@@ -486,24 +512,6 @@ function settlePack(){
 }
 function closeModal(){vpl&&vpl.stop();$("modal").classList.remove("open");settlePack()}
 function watch(id){const m=MEMES.find(x=>x.id===id);if(!m)return;closeModal();const rel=MEMES.filter(x=>x.id!==m.id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));openViewer(m,{related:rel,onPick:watch,onYear:y=>{location.href="linha-do-tempo.html#"+y}})}
-
-// ---- moedas: repetida vira moeda (o servidor converte e paga) ----
-async function reciclarRepetidas(corpo){
-  if(packOpen||abrindo)return;
-  if(ECO.convidado)return avisoLogin("converter repetidas");
-  try{
-    const r=await Api.reciclar(corpo);
-    toast(`+${fmt(r.moedas_ganhas)} 🪙 (${r.convertidas} repetida${r.convertidas>1?"s":""} convertida${r.convertidas>1?"s":""})`);
-  }catch(e){
-    if(e.status===409)toast(e.erro||"Você não tem repetidas para converter");
-    else if(e.status===0)toast("Sem conexão. Tente de novo.");
-    else if(e.status===400||e.status===404)toast(e.erro||"Não foi possível converter");
-  }
-  try{await Promise.all([atualizarCarteira(),carregarAlbum()])}catch(e){}
-  renderWallet();renderAll();
-}
-const convertOne=id=>reciclarRepetidas({carta_id:id});
-const convertAll=()=>reciclarRepetidas({todas:true});
 
 // ---- pacotes (estoque vem de /api/carteira; sorteio e resultado vêm do servidor) ----
 const invCount=()=>(ECO.pacotes||[]).reduce((n,p)=>n+p.quantidade,0);
@@ -569,12 +577,12 @@ function mostrarPacote(r,colecaoId){
   const a=artDe(r.tipo,r.nome);
   const got=(r.cartas||[]).map(x=>{const c=byId[x.id]||{id:x.id,name:x.nome,e:x.emoji,r:x.raridade,ci:Math.max(0,COLLECTIONS.findIndex(k=>k.id===x.colecao_id)),num:"???"};return{c,isNew:!!x.nova}});
   const done=(r.colecoes_completas||[]).map(id=>COLLECTIONS.find(k=>k.id===id)).filter(Boolean);
-  const nNew=typeof r.novas==="number"?r.novas:got.filter(g=>g.isNew).length,dupVal=r.valor_das_repetidas||0;
+  const nNew=typeof r.novas==="number"?r.novas:got.filter(g=>g.isNew).length,nRep=got.filter(g=>!g.isNew).length;
   packOpen=true;
   openModal(`<div class="stage-rays"></div><div class="pk-head"><h3>${escapeHtml(a.name)}</h3><p id="pkP">Clique no pacote para rasgar</p></div>
    <div class="pk-wrap" id="pkW" onclick="tear(this.firstElementChild)">${packArt(a,colecaoId)}</div>
    <div id="pkC" style="display:none"><div class="pack">${got.map((g,i)=>{const ri=RARITIES.indexOf(g.c.r);return`<div class="slot" style="--d:${i*110}ms;--rc:var(--${g.c.r})">${g.isNew?'<span class="new">NOVA!</span>':''}<div class="flip r${ri}" onclick="flipOne(this)"><div class="back ${ri>=3?'glow':''}"><img src="logo-word.png" alt=""><span>${icon("star")}</span></div><div class="front">${cardHTML(g.c,{force:true})}</div></div></div>`}).join("")}</div>
-   <div class="sum" id="pkS" style="visibility:hidden"><span class="nw">${icon("new")}${nNew} nova${nNew!==1?"s":""}</span><span class="cp">+${fmt(r.xp_ganho||0)} XP</span>${dupVal?`<span class="gd">${icon("convert")}repetidas valem ${fmt(dupVal)} moedas (converta no álbum)</span>`:""}${done.map(c=>`<span class="gd">${icon("ranking")}${escapeHtml(c.n)} completa!${done.length===1&&r.moedas_ganhas?` +${fmt(r.moedas_ganhas)} moedas`:""}</span>`).join("")}</div>
+   <div class="sum" id="pkS" style="visibility:hidden"><span class="nw">${icon("new")}${nNew} nova${nNew!==1?"s":""}</span><span class="cp">+${fmt(r.xp_ganho||0)} XP</span>${nRep?`<span class="gd">${icon("convert")}${nRep} repetida${nRep>1?"s":""}: dá pra trocar em Trocas</span>`:""}${done.map(c=>`<span class="gd">${icon("ranking")}${escapeHtml(c.n)} completa!${done.length===1&&r.moedas_ganhas?` +${fmt(r.moedas_ganhas)} moedas`:""}</span>`).join("")}</div>
    <div class="pk-btns"><button class="mclose" id="pkB" onclick="revealAll(this)">Revelar tudo</button></div></div>`,"pkstage");
 }
 function tear(el){if(!el||!el.isConnected||el.classList.contains("torn"))return;el.classList.add("torn");burst($("pkW"),"#fff",26);$("pkP").textContent="Toque nas cartas para revelar. As que brilham são Relíquia ou melhor";setTimeout(()=>{const w=$("pkW"),c=$("pkC");if(w&&c){w.style.display="none";c.style.display="block"}},700)}
@@ -591,13 +599,13 @@ async function openShop(){
   const lojaTipos=TIPOS.filter(p=>p.comprar);
   if(!lojaTipos.length){openModal(`<h3>Loja de pacotes</h3><p>A loja não está disponível agora. Tente de novo daqui a pouco.</p><button class="mclose" onclick="closeModal()">FECHAR</button>`);return}
   const bar=o=>{o=o||{};return `<div class="odds">${RARITIES.map(r=>o[r]?`<i style="width:${o[r]}%;background:var(--${r})" title="${r} ${o[r]}%"></i>`:"").join("")}</div><div class="ol">${RARITIES.filter(r=>o[r]).map(r=>`<span style="color:var(--${r})">${r} ${o[r]}%</span>`).join("")}</div>`};
-  openModal(`<h3>Loja de pacotes</h3><p>Você tem <b style="color:var(--gold)">🪙 ${fmt(ECO.moedas)}</b>${dupsTotal()?` e mais <b style="color:var(--gold)">🪙 ${fmt(dupsTotal())}</b> em repetidas para converter`:""}. Cada pacote vai pro seu estoque, para abrir quando quiser.</p>
+  openModal(`<h3>Loja de pacotes</h3><p>Você tem <b style="color:var(--gold)">🪙 ${fmt(ECO.moedas)}</b>. Cada pacote vai pro seu estoque, para abrir quando quiser.</p>
   <div class="shop">${lojaTipos.map(p=>`<div class="sp" style="--pg:${escapeHtml(p.gradiente||GRAD_PADRAO)}"><div class="ph">${icon(p.icone||"pack")}</div><h4>${escapeHtml(p.nome)}</h4><p>${escapeHtml(p.descricao||"")}</p>
    ${p.escopo==="colecao"?`<select id="shopCol">${COLLECTIONS.map((c,k)=>`<option value="${escapeHtml(c.id)}" ${k===ci?"selected":""}>${escapeHtml(c.n)}</option>`).join("")}</select>`:""}
    ${bar(p.chances)}<button ${ECO.moedas<p.preco?"disabled":""} onclick="buyPack(${escapeHtml(JSON.stringify(p.id))})">${icon("coin")}Comprar · ${fmt(p.preco)}</button></div>`).join("")}</div>
   <table class="tbl"><tr><th>Como ganhar moedas</th></tr>
-   <tr><td>Converter cartas repetidas (sempre fica 1 de cada)</td></tr><tr><td>Completar uma coleção</td></tr></table>
-  <div style="display:flex;gap:10px;justify-content:center"><button class="mclose" style="margin:16px 0 0" onclick="closeModal()">FECHAR</button>${dupsTotal()?`<button class="mclose" style="margin:16px 0 0;background:var(--sunk);color:var(--gold);box-shadow:none;border:1px solid var(--gold)" onclick="convertAll().then(openShop)">♻ CONVERTER REPETIDAS</button>`:""}</div>`);
+   <tr><td>Entrar todo dia, comentar e votar nos memes (com teto por dia)</td></tr><tr><td>Trocar cartas repetidas com outros colecionadores</td></tr><tr><td>Ter um envio aprovado ou completar uma coleção</td></tr></table>
+  <div style="display:flex;gap:10px;justify-content:center"><button class="mclose" style="margin:16px 0 0" onclick="closeModal()">FECHAR</button></div>`);
 }
 function openRank(){
   if(barrarSemPapel("ver o ranking"))return;
@@ -619,7 +627,7 @@ function onConvidado(){location.replace("index.html")}
 // sessão, visita e carteira prontas (common.js): busca álbum e tipos e desenha
 async function onEconomiaPronta(){
   let albumOk=true;
-  await Promise.all([carregarAlbum().catch(()=>{albumOk=false}),carregarTipos()]);
+  await Promise.all([carregarAlbum().catch(()=>{albumOk=false}),carregarTipos(),carregarHojeTr()]);
   if(!albumOk){ECO.indisponivel=true;avisoEconomiaOff(true)}
   const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
   renderAll();

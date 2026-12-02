@@ -26,7 +26,12 @@ const logado=()=>typeof SESSAO!=="undefined"&&!!(SESSAO&&SESSAO.usuario);
 async function loadMeuVoto(id){if(!logado()||typeof Api==="undefined"||!Api.meusVotos)return null;try{const d=await Api.meusVotos([id],{silencioso:true});if(d&&d[id]){VOTOS_MEUS[id]={v:d[id].v|0,s:d[id].s|0};return VOTOS_MEUS[id]}}catch(e){}return null}
 async function loadVotes(id){const d=await apiGet(API.votos+"?ids="+encodeURIComponent(id));return d&&d[id]?d[id]:null}
 function localTotals(id){return{up:0,down:0,sum:0,n:0,local:true}} // enquanto os totais do servidor não chegam
-async function sendVote(id,patch){return Api.votar({id,...patch},{silencioso:true})} // exige login (CSRF pelo cliente da API)
+async function sendVote(id,patch){
+  const r=await Api.votar({id,...patch},{silencioso:true});
+  // o servidor paga 1 moeda no primeiro voto do meme (até o teto do dia): avisa o ganho
+  if(r&&r.moedas_ganhas>0&&typeof toast==="function"){toast(`Voto contado · +${r.moedas_ganhas} moeda${r.moedas_ganhas>1?"s":""}`,2800);if(typeof atualizarCarteira==="function")atualizarCarteira().then(()=>renderWallet()).catch(()=>{})}
+  return r;
+} // exige login (CSRF pelo cliente da API)
 
 // ---- formatos de data e números por época ----
 const ago=y=>{const n=Math.max(1,new Date().getFullYear()-(parseInt(y)||2020));return`há ${n} ano${n>1?"s":""}`};

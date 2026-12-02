@@ -76,7 +76,7 @@ function criarApi(over = {}) {
         if (st.rankingStatus !== 200) return json(route, st.rankingStatus, { erro: "falhou" });
         return json(route, 200, st.ranking[u.searchParams.get("metrica")] || { itens: [] });
       }
-      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: st.usuario.apelido }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: st.boasVindas ? [] : [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+      if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: st.usuario.apelido }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: st.boasVindas ? [] : [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }], cartas: { distintas: 0 } });
       if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
       if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
       if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
@@ -103,7 +103,7 @@ const toastTxt = (page) => page.evaluate(() => document.getElementById("toast")?
 const modalAberto = (page) => page.evaluate(() => document.getElementById("sgm").classList.contains("open"));
 
 for (const pg of ["/index.html", "/album.html"]) {
-  test(`ranking ${pg}: gato, foto só quando vier, destaque da própria linha, patente e valor`, opts, async () => {
+  test(`ranking ${pg}: sempre o gato (nunca foto), destaque da própria linha, patente e valor`, opts, async () => {
     const { ctx, page, api, erros } = await abrirPagina(pg);
     await page.evaluate(() => openRank());
     await page.waitForSelector(".rkx");
@@ -113,9 +113,9 @@ for (const pg of ["/index.html", "/album.html"]) {
       await page.waitForFunction(() => document.querySelectorAll(".rkx").length === 3);
     }
     assert.strictEqual(await page.$$eval(".rkx", (l) => l.length), 3);
-    assert.strictEqual(await page.$$eval(".rkx .av svg", (l) => l.length), 2, "gato desenhado nas linhas sem foto");
+    assert.strictEqual(await page.$$eval(".rkx .av svg", (l) => l.length), 3, "gato desenhado em todas as linhas");
     const fotos = await page.$$eval(".rkx .av img", (l) => l.map((i) => i.getAttribute("src")));
-    assert.deepStrictEqual(fotos, [FOTO]);
+    assert.deepStrictEqual(fotos, [], "mesmo que a API mande avatar_url, o front ignora");
     assert.ok(await page.$eval(".rkx.me", (l) => /Ana \(você\)/.test(l.textContent)), "própria linha destacada");
     const primeira = await page.$eval(".rkx", (l) => l.textContent.replace(/\s+/g, " "));
     assert.match(primeira, /1.*Ana.*Banda larga.*900 XP/);
@@ -182,7 +182,7 @@ test("salvar manda PATCH com X-CSRF e as 6 chaves do gato; boas-vindas só quand
   assert.ok(Object.values(corpo.avatar_gato).every(Number.isInteger));
   assert.strictEqual(corpo.avatar_gato.fur, 3);
   assert.ok(!("apelido" in corpo), "apelido igual não é reenviado");
-  assert.ok(!("usar_foto" in corpo), "sem foto no Discord, sem usar_foto");
+  assert.ok(!("usar_foto" in corpo), "usar_foto não existe mais no editor");
   assert.strictEqual(await modalAberto(page), false);
   await page.waitForFunction((n) => true, cart0);
   assert.ok(api.n(/GET \/api\/carteira/) > cart0, "carteira atualizada (estoque)");
@@ -222,22 +222,15 @@ test("422 com campo=apelido mostra a mensagem no campo; apelido inválido nem ch
   await ctx.close();
 });
 
-test("Usar minha foto só aparece com avatar_url e troca o avatar do cabeçalho", opts, async () => {
-  const sem = await abrirPagina("/index.html");
-  await sem.page.evaluate(() => openSignup());
-  assert.strictEqual(await sem.page.$eval("#sgFotoRow", (e) => getComputedStyle(e).display), "none");
-  assert.strictEqual(await sem.page.$$eval("#acct .sg-av svg", (l) => l.length), 1, "gato por padrão");
-  await sem.ctx.close();
-
-  const { ctx, page, api } = await abrirPagina("/index.html", { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: FOTO, usar_foto: false, cadastro_completo: true } });
-  assert.strictEqual(await page.$$eval("#acct .sg-av img", (l) => l.length), 0, "foto só com usar_foto=true");
+test("a foto do Discord não é mais opção: sem checkbox e o cabeçalho mostra sempre o gato", opts, async () => {
+  const { ctx, page, api } = await abrirPagina("/index.html", { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: FOTO, usar_foto: true, cadastro_completo: true } });
+  assert.strictEqual(await page.$$eval("#acct .sg-av img", (l) => l.length), 0, "nunca foto");
+  assert.strictEqual(await page.$$eval("#acct .sg-av svg", (l) => l.length), 1, "gato");
   await page.evaluate(() => openSignup());
-  assert.notStrictEqual(await page.$eval("#sgFotoRow", (e) => getComputedStyle(e).display), "none");
-  await page.check("#sgFoto", { force: true });
+  assert.strictEqual(await page.$$eval("#sgFotoRow,#sgFoto", (l) => l.length), 0, "sem a opção de foto");
   await page.click("#sgGo");
-  await page.waitForSelector("#acct .sg-av img");
-  assert.strictEqual(api.st.patches[0].corpo.usar_foto, true);
-  assert.strictEqual(await page.$eval("#acct .sg-av img", (i) => i.getAttribute("src")), FOTO);
+  await page.waitForFunction(() => document.getElementById("sgm").classList.contains("open") === false);
+  assert.ok(!("usar_foto" in api.st.patches[0].corpo));
   await ctx.close();
 });
 
