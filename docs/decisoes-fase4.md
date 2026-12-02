@@ -6,8 +6,13 @@ Registro das decisões do dono do projeto em 2026-11-19, tomadas ao planejar a l
 
 1. **Dados locais são descartados.** XP, moedas, cartas e pacotes guardados no `localStorage` não são importados para o servidor. O servidor é a autoridade da economia, e importar estado do navegador abriria brecha de fraude. Ainda não há usuários reais, então nada se perde.
 2. **Boas-vindas no fim da criação do gato.** O pacote de boas-vindas é entregue na primeira vez que o gato é salvo (primeiro `PATCH /api/eu` com `avatar_gato`), e não mais na primeira visita. `POST /api/visita` segue dando XP e pacote diário.
+<<<<<<< HEAD
 3. **Apelido editável; avatar é sempre o gato.** O apelido nasce do Discord e pode ser trocado. (A opção de usar a foto do Discord, `usar_foto`, foi removida depois, na migração 039.)
 4. **Repetida fica no inventário.** Carta repetida só vira moeda ao chamar `POST /api/album/reciclar`. Isso deixa espaço para uma futura troca de figurinhas entre usuários.
+=======
+3. **Apelido editável; foto do Discord é opção.** O apelido nasce do Discord e pode ser trocado. O gato é o avatar padrão, e a foto do Discord só aparece se a pessoa escolher (`usar_foto`).
+4. **Repetida fica no inventário.** ~~Carta repetida só vira moeda ao chamar `POST /api/album/reciclar`.~~ **Revista na issue #159:** a conversão em moeda acabou (a rota responde `410`) e a repetida passa a servir para trocar figurinhas entre usuários (`POST /api/trocas`, ver `docs/API.md`). A moeda vem de participação (login, sequência, comentário, voto, troca), com teto diário.
+>>>>>>> origin/dev
 5. **Itens da economia em aberto podem esperar:** preço do pacote Clássico (150 moedas), pacote diário acumulando até 7 e tiragem numerada nos Míticos.
 
 ## Ordem de execução
@@ -15,7 +20,7 @@ Registro das decisões do dono do projeto em 2026-11-19, tomadas ao planejar a l
 | Fatia | Entrega |
 |---|---|
 | 1 | API: `GET /api/pacotes/tipos`, `PATCH /api/eu`, migração 013. Front: cliente de API, visita e cabeçalho (carteira, XP e patente do servidor) |
-| 2 | Álbum: ler do servidor, abrir pacote sem spoiler, loja e reciclar repetidas |
+| 2 | Álbum: ler do servidor, abrir pacote sem spoiler, loja e trocar repetidas (antes: reciclar) |
 | 3 | Ranking e onboarding do gato (criador salva no servidor; boas-vindas ao concluir) |
 | 4 | Remover a economia local e o painel de teste; teste e2e com Playwright |
 

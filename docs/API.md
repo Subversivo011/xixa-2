@@ -24,7 +24,7 @@ Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, 
 
 ## Economia (servidor é a autoridade)
 
-Moedas, XP e cartas só mudam por chamadas da API, dentro de uma transação que trava a linha do usuário. Saldo e XP são a **soma do razão** (`movimentos_moeda`, `eventos_xp`); `usuarios.moedas` e `usuarios.xp` são cache atualizado na mesma transação. Valores de recompensa e de repetidas vêm de `regras_economia`; preço, chances e garantia de cada pacote vêm de `pacotes_tipo`. Regras de negócio: `docs/subversivo011/economia-e-escassez.md`.
+Moedas, XP e cartas só mudam por chamadas da API, dentro de uma transação que trava a linha do usuário. Saldo e XP são a **soma do razão** (`movimentos_moeda`, `eventos_xp`); `usuarios.moedas` e `usuarios.xp` são cache atualizado na mesma transação. Valores de recompensa, limites e raridades da troca vêm de `regras_economia`; preço, chances e garantia de cada pacote vêm de `pacotes_tipo`. Regras de negócio: `docs/subversivo011/economia-e-escassez.md`.
 
 Sem o acervo carregado (seed não rodou) ou sem as regras de economia, `abrir` e a carteira respondem `503 { erro: "serviço indisponível, tente mais tarde" }`; o detalhe (o que falta e o que rodar) vai só para o log do servidor. Nada é gravado.
 
@@ -32,16 +32,61 @@ Rotas marcadas com 🔒 exigem usuário (ver **Login com Discord e sessão**). E
 
 | Rota | Descrição |
 |---|---|
-| 🔒 `GET /api/carteira` | `moedas`, `xp` (do razão), `patente` e `proxima_patente`, `pacotes` no estoque, resumo das `cartas` e `valor_das_repetidas` |
-| 🔒 `GET /api/album` | Coleções com todas as cartas e a `quantidade` que o usuário tem; `tenho`, `total`, `completa` |
-| 🔒 `POST /api/visita` | Visita do dia (fuso de `regras_economia.limites`): +XP e pacote diário (acumula até 7). **Não dá mais o pacote de boas-vindas** (ele vem ao salvar o gato pela primeira vez: `PATCH /api/eu`). Idempotente por dia. Resposta: `{ dia, primeira_visita_do_dia, xp_ganho, pacotes_ganhos: ["diario"] \| [], carteira }` |
+| 🔒 `GET /api/carteira` | `moedas`, `xp` (do razão), `patente` e `proxima_patente`, `pacotes` no estoque e resumo das `cartas` (`distintas`, `quantidade_total`, `repetidas`) |
+| 🔒 `GET /api/album` | Coleções com todas as cartas e a `quantidade` que o usuário tem; cada carta traz também `reservada` (quantas cópias estão em ofertas de troca abertas); `tenho`, `total`, `completa` |
+| 🔒 `POST /api/visita` | Visita do dia (fuso de `regras_economia.limites`): +XP, pacote diário (acumula até 7), **login diário (+5 moedas)**, **sequência** (+15 aos 7 dias, +50 aos 30, com 1 dia de tolerância) e liquida os **comentários pendentes**. **Não dá o pacote de boas-vindas** (vem ao salvar o gato: `PATCH /api/eu`). Idempotente por dia. Resposta: `{ dia, primeira_visita_do_dia, xp_ganho, moedas_ganhas, pacotes_ganhos, login: { pago, moedas, sequencia, bonus_sequencia: { dias, moedas } \| null }, comentarios_pagos, carteira }` |
 | 🔒 `GET /api/pacotes/tipos` | Catálogo para a loja (só tipos ativos, na ordem de `pacotes_tipo.ordem`). `{ itens: [{ id, nome, descricao, preco, cartas, chances, garantia, escopo, gratis, comprar, icone, gradiente }] }`. `chances` = peso por raridade (`{ "Comum": 44, "Relevante": 26, … }`, soma 100; raridade ausente = 0); `garantia` = raridade mínima garantida ou `null`; `escopo` = `"todas"` (qualquer coleção) ou `"colecao"` (o comprador escolhe a coleção em `colecao_id` ao comprar); `gratis` = `preco === 0` (diário e boas-vindas: vêm do estoque, não se compram); `comprar` = `true` só se estiver à venda (`preco > 0`). Sem seed: `503` genérico |
 | 🔒 `POST /api/pacotes/comprar` | `{ tipo, colecao_id? }` (`colecao_id` só no pacote da coleção). Cobra no razão e guarda no estoque. `402` sem moedas; pacote grátis não se compra |
 | 🔒 `POST /api/pacotes/abrir` | `{ estoque_id }` ou `{ tipo, colecao_id? }` (abre o mais antigo). Sorteia no servidor, grava em `pacotes_abertos` (com a `semente`, que reproduz o sorteio) e credita cartas, XP e o bônus de coleção completa numa só transação. Devolve `cartas[]` (com `nova`), `xp_ganho`, `moedas_ganhas`, `colecoes_completas`, `carteira` |
+<<<<<<< HEAD
 | 🔒 `POST /api/album/reciclar` | `{ carta_id }` ou `{ todas: true }`. **É o único jeito de uma repetida virar moeda**: abrir pacote só soma a carta ao inventário (`quantidade`) e informa `valor_das_repetidas`, sem pagar. Converte repetidas em moedas (sempre fica 1 de cada). `409` se não houver repetida |
 | `GET /api/ranking?metrica=xp\|cartas&limite=50` | Público. `xp` soma os eventos do razão; `cartas` conta cartas distintas. Banidos ficam de fora. Cada item: `{ posicao, apelido, avatar_gato, valor, patente }`; a foto do Discord não é exposta (o avatar é sempre o gato) |
+=======
+| 🔒 `POST /api/album/reciclar` | **Desligada (410 `{ erro, codigo: "reciclar_desativado" }`).** Repetida não vira mais moeda: serve para trocar (ver **Troca de figurinhas**). A rota existe só para clientes em cache |
+| `GET /api/ranking?metrica=xp\|cartas&limite=50` | Público. `xp` soma os eventos do razão; `cartas` conta cartas distintas. Banidos ficam de fora. Cada item: `{ posicao, apelido, avatar_gato, avatar_url, valor, patente }`; **`avatar_url` só vem preenchido quando a pessoa escolheu usar a foto** (`usar_foto`), senão `null` (use o gato) |
+>>>>>>> origin/dev
 
-Idempotência do razão: visita do dia, carta nova e coleção completa têm índice único por usuário e referência, então retry ou corrida nunca pagam duas vezes.
+Idempotência do razão: visita do dia, carta nova, coleção completa, login diário, sequência, comentário (ref = meme), voto (ref = meme) e troca (ref = id da troca) têm índice único por usuário e referência, então retry ou corrida nunca pagam duas vezes.
+
+### Moeda por participação (issue #159)
+
+Todo ganho tem teto diário (dia no fuso de `regras_economia.limites`), calculado por um único helper (`ganharComTeto`, `api/economia/servico.js`). Números em `regras_economia.moedas_atividade`:
+
+| Ação | Moedas | Teto e anti-abuso |
+|---|---|---|
+| Login diário | 5 | 1 por dia, pago em `POST /api/visita` |
+| Sequência | +15 (7 dias), +50 (30 dias) | conta dias de login; 1 dia sem entrar não quebra (2 seguidos quebram); repete a cada múltiplo de 7 / 30 |
+| Comentário | 2 | 3 por dia; texto com 20+ caracteres; 1 por meme; **paga na visita seguinte**, 12 h depois e só se não foi ocultado (sem estorno) |
+| Voto em meme | 1 | 5 por dia; só o **primeiro** voto do meme (trocar voto ou estrelas depois não paga). `POST /api/votos` devolve `moedas_ganhas` |
+| Troca concluída | 2 / 3 / 5 / 8 / 12 por lado (Comum / Relevante / Raro / Relíquia / Lendário) | só dentro das 3 trocas do dia |
+
+Pontos de política: `comentarios.usuario_id` agora é gravado pela rota (antes ficava nulo), e só comentários com `usuario_id` pagam.
+
+### Troca de figurinhas (issue #159)
+
+Só as **repetidas**, 1 por 1, **mesma raridade**. Regras, todas em `regras_economia.troca` e `troca_moedas` (ajustáveis sem deploy):
+
+- Elegível para oferecer: `quantidade - 1 - reservada` (carta única nunca sai). Cartas **Mítico** ficam fora (`raridades_bloqueadas`).
+- Quem recebe **não pode ter** a carta que vai receber (nos dois lados), então a troca dá carta nova para ambos.
+- Até **3 trocas concluídas por dia** por pessoa, **5 ofertas abertas**, oferta vale **48 h** (expira na leitura e libera a reserva), mesmo par: **1 por dia e 3 por semana** (7 dias corridos).
+- Conta apta: 3 dias de idade, gato salvo (`cadastro_completo_em`), sem banimento nem exclusão. Vale para quem propõe e para quem aceita.
+- Modos: proposta direta (`destinatario` = apelido) e mural (sem destinatário; qualquer conta apta aceita).
+- Aceitar é uma transação: trava os dois usuários em ordem de id, trava as linhas de `inventario_cartas`, **revalida tudo**, troca as cartas e paga pelo razão (moeda por raridade, +5 XP, XP de carta nova e bônus de coleção completa). Fica em `log_auditoria` (`troca.aceitar`).
+
+Erros de regra saem como `{ erro, codigo }` (o `codigo` é estável): `conta_inapta`, `carta_unica`, `sem_a_carta`, `carta_reservada`, `ja_tem_a_carta`, `raridade_bloqueada`, `raridade_diferente`, `mesma_carta`, `carta_inexistente`, `limite_ofertas`, `limite_diario`, `limite_diario_outro`, `limite_par`, `destinatario_invalido`, `destinatario_inapto`, `destinatario_sem_a_carta`, `destinatario_carta_unica`, `destinatario_ja_tem`, `oferta_inexistente`, `oferta_encerrada`, `oferta_expirada`, `propria_oferta`, `proponente_sem_repetida`, `proponente_ja_tem`, `proponente_inapto`, `troca_desativada`, `dados_invalidos`.
+
+| Rota | Descrição |
+|---|---|
+| 🔒 `POST /api/trocas` | `{ carta_oferecida, carta_pedida, destinatario? }`. Cria a oferta e reserva a carta. `201 { troca }` |
+| 🔒 `GET /api/trocas?vista=minhas\|mural\|recebidas` | `minhas` (padrão): minhas ofertas e trocas, qualquer status, até 60. `mural`: ofertas abertas de outras pessoas sem destinatário. `recebidas`: propostas diretas abertas para mim. `{ vista, itens: [troca] }`; em `mural` e `recebidas` cada item traz `pode_aceitar` e `bloqueio: { codigo, erro } \| null` |
+| 🔒 `POST /api/trocas/:id/aceitar` | `200 { troca, recebeu, entregou, moedas_ganhas, xp_ganho, colecoes_completas, carteira }` |
+| 🔒 `POST /api/trocas/:id/recusar` | Só o destinatário. `200 { troca }` |
+| 🔒 `POST /api/trocas/:id/cancelar` | Só quem fez a oferta; libera a reserva. `200 { troca }` |
+| 🔒 `GET /api/trocas/limites` | Contador do dia: `{ dia, fuso, ativa, trocas: { feitas_hoje, max_por_dia, restantes }, ofertas_abertas: { usadas, max }, validade_horas, par: { por_dia, por_semana }, raridades_bloqueadas, moedas_por_troca, conta_apta: { apta, motivos, idade_minima_dias }, reservadas: { carta_id: n }, moedas_hoje: { total, por_motivo, comentario: { max, restantes }, voto: { max, restantes } }, sequencia: { dias, proximo_bonus: { em_dias, moedas } } }` |
+
+Formato de `troca`: `{ id, status (aberta\|aceita\|recusada\|cancelada\|expirada), criado_em, expira_em, decidido_em, minha, para_mim, mural, proponente, destinatario, aceito_por, oferecida: carta, pedida: carta, moedas_por_lado }` com `carta = { id, nome, emoji, raridade, colecao_id, meme_id }`. `oferecida` é a carta de quem propôs; `pedida` é a que ele quer receber.
+
+Exclusão de conta (LGPD): as ofertas abertas da pessoa e as propostas diretas para ela são canceladas; as trocas já feitas ficam (só ids).
 
 ## Login com Discord e sessão
 
@@ -124,7 +169,7 @@ O perfil que outras pessoas visitam (`perfil.html?u=<apelido>`). Tudo exige logi
 | Campo | Tipo | Regra |
 |---|---|---|
 | `perfil_layout` | string | Visual do perfil, as mesmas redes da linha do tempo: `homepage` (anos 90), `icq`, `orkut` (padrão), `fotolog`, `msn`, `twitter`, `facebook`, `ask`, `whatsapp`, `vine`, `snapchat`, `instagram` ou `tiktok` (`kwai` e `bluesky` saíram na migração 018; quem usava foi para `tiktok` e `twitter`). Outro valor = `422 { campo: "perfil_layout" }` |
-| `carta_favorita` | string \| null | Id da carta em destaque. **Só uma carta que a pessoa tem** (`quantidade > 0`), senão `422 { campo: "carta_favorita" }`. `null` tira a favorita. Se a pessoa reciclar a carta depois, ela some do perfil (conferido na leitura) |
+| `carta_favorita` | string \| null | Id da carta em destaque. **Só uma carta que a pessoa tem** (`quantidade > 0`), senão `422 { campo: "carta_favorita" }`. `null` tira a favorita. Se a pessoa perder a carta depois (por exemplo, trocando), ela some do perfil (conferido na leitura) |
 
 | Rota | Resposta |
 |---|---|
@@ -192,7 +237,7 @@ Regras: só a **aprovação** tira a carta da lista; vários envios pendentes po
 
 ### Fechadas
 
-1. **Repetida fica no inventário e só vira moeda via `POST /api/album/reciclar`.** Abrir pacote soma a carta em `inventario_cartas.quantidade` e informa `valor_das_repetidas`, sem pagar. Assim a repetida continua existindo como carta, o que deixa espaço para **troca de figurinhas** no futuro. Consequência: `docs/subversivo011/economia-e-escassez.md` ("toda repetida vira moeda na hora") está **desatualizado** nesse ponto; a nota foi registrada no topo daquele arquivo. Os números da simulação valem como referência de ritmo, não como descrição exata.
+1. **Repetida não vira mais moeda: serve para trocar (issue #159).** Abrir pacote soma a carta em `inventario_cartas.quantidade`; a repetida só sai do inventário numa troca entre usuários (`POST /api/trocas`), e `POST /api/album/reciclar` responde `410`. A moeda vem de participação (login, sequência, comentário, voto, troca, envio), com teto diário. Consequência: `docs/subversivo011/economia-e-escassez.md` ("toda repetida vira moeda na hora") está **desatualizado** e a simulação precisa rodar de novo.
 
 2. **Exigir membro do servidor do Discord em produção: ligar `DISCORD_EXIGIR_MEMBRO=1`.** O código já suporta (testado com mock): quem não está no servidor volta para a página com `?login=nao_membro`, sem sessão; o pedido de autorização passa a incluir o scope `guilds` (a tela de consentimento mostra "ver seus servidores"). **Ainda não está ligado em nenhuma stack**: para ligar, acrescentar `DISCORD_EXIGIR_MEMBRO: "1"` ao `environment` da api em `docker-stack.yml` e `deploy/auto/stack.main.yml` (o `DISCORD_GUILD_ID_FILE` já está montado) e rebuild do deployer. Em dev, deixar desligado para testar com contas avulsas.
 

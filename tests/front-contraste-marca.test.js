@@ -265,7 +265,7 @@ async function abrirLogado({ w, h = 800, apelido, patente, tema = "light", pagin
   await ctx.route("**/api/**", (route) => {
     const p = new URL(route.request().url()).pathname;
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido, avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true }, patente: PAT, proxima_patente: null, moedas: 1234, xp: 200, csrf: "t" });
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido }, moedas: 1234, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido }, moedas: 1234, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 1234 } });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });

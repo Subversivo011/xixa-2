@@ -53,6 +53,9 @@ export async function excluirConta(ctx, confirmar) {
     await cli.query('DELETE FROM publicacoes WHERE usuario_id = $1', [id]);   // publicações do perfil
     await cli.query('DELETE FROM envios_arte_carta WHERE usuario_id = $1 AND status = \'pendente\'', [id]); // arte ainda sem decisão
     await cli.query('DELETE FROM reservas_arte_carta WHERE usuario_id = $1', [id]); // cartas reservadas voltam ao normal
+    // trocas: as ofertas abertas dela (e as propostas diretas para ela) são canceladas e a reserva das cartas some; o histórico das
+    // trocas feitas fica (só ids, sem dado pessoal), como o razão
+    await cli.query("UPDATE trocas SET status = 'cancelada', decidido_em = now() WHERE status = 'aberta' AND (proponente_id = $1 OR destinatario_id = $1)", [id]);
     await cli.query('UPDATE feedback SET contato = NULL WHERE usuario_id = $1', [id]);
 
     // conteúdo público fica, sem o nome: onde o apelido foi copiado como texto, troca pelo neutro

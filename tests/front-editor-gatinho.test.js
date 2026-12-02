@@ -49,7 +49,7 @@ async function abrir({ w, h, toque = false }) {
     const req = route.request(), p = new URL(req.url()).pathname, m = req.method();
     if (p === "/api/eu" && m === "GET") return json(route, 200, { usuario, patente: PAT, proxima_patente: null, moedas: 10, xp: 200, csrf: "tok" });
     if (p === "/api/eu" && m === "PATCH") { patches.push(JSON.parse(req.postData() || "{}")); return json(route, 200, { usuario, pacote_boas_vindas: null }); }
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });

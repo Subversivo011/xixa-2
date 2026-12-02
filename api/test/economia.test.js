@@ -60,7 +60,7 @@ test('visita: XP e pacote diário (sem boas-vindas); idempotente no mesmo dia', 
   const v2 = await POST('/api/visita', {}, 'visitante');
   assert.equal(v2.json.primeira_visita_do_dia, false); assert.equal(v2.json.xp_ganho, 0); assert.deepEqual(v2.json.pacotes_ganhos, []);
   const c = (await GET('/api/carteira', 'visitante')).json;
-  assert.equal(c.xp, 10); assert.equal(c.moedas, 0); assert.equal(c.patente.id, 'discado');
+  assert.equal(c.xp, 10); assert.equal(c.moedas, 5); /* login diário */ assert.equal(c.patente.id, 'discado');
   assert.deepEqual(c.pacotes.map((p) => [p.tipo, p.quantidade]), [['diario', 1]]);
   await conferirRazao('visitante');
 });
@@ -226,27 +226,19 @@ test('coleção completa: +moedas e +XP uma única vez', { skip }, async () => {
   await conferirRazao(u);
 });
 
-test('reciclar: repetidas viram moeda pelo valor da tabela de regras; fica 1 de cada', { skip }, async () => {
+test('reciclar desligado: 410 sem mexer em inventário nem moedas; carteira e pacote sem valor_das_repetidas', { skip }, async () => {
   const u = 'reciclador';
   const id = await uid(u);
-  const [c1, c2] = await q("SELECT id, raridade FROM cartas WHERE raridade IN ('Comum','Raro') ORDER BY raridade, id LIMIT 2");
-  await q('INSERT INTO inventario_cartas (usuario_id, carta_id, quantidade) VALUES ($1,$2,4),($1,$3,2)', [id, c1.id, c2.id]);
-  const valor = (await q("SELECT valor FROM regras_economia WHERE chave = 'valor_repetida'"))[0].valor;
-  assert.equal((await POST('/api/album/reciclar', {}, u)).status, 400);
-  assert.equal((await POST('/api/album/reciclar', { carta_id: 'nao-tem' }, u)).status, 409);
-
-  const um = await POST('/api/album/reciclar', { carta_id: c1.id }, u);
-  assert.equal(um.status, 200); assert.equal(um.json.convertidas, 3); assert.equal(um.json.moedas_ganhas, 3 * valor[c1.raridade]);
-  assert.equal((await q('SELECT quantidade FROM inventario_cartas WHERE usuario_id = $1 AND carta_id = $2', [id, c1.id]))[0].quantidade, 1);
-  assert.equal((await POST('/api/album/reciclar', { carta_id: c1.id }, u)).status, 409); // nada mais a converter
-
-  // o valor vem da tabela: dobrando a regra, dobra o pagamento
-  await q(`UPDATE regras_economia SET valor = (SELECT jsonb_object_agg(k, (v::int * 2)) FROM jsonb_each_text(valor) AS t(k, v)) WHERE chave = 'valor_repetida'`);
-  const todas = await POST('/api/album/reciclar', { todas: true }, u);
-  assert.equal(todas.json.moedas_ganhas, 1 * valor[c2.raridade] * 2);
-  const mov = await q("SELECT motivo FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'carta_reciclada'", [id]);
-  assert.equal(mov.length, 2);
-  await q(`UPDATE regras_economia SET valor = (SELECT jsonb_object_agg(k, (v::int / 2)) FROM jsonb_each_text(valor) AS t(k, v)) WHERE chave = 'valor_repetida'`);
+  const [c1] = await q("SELECT id FROM cartas WHERE raridade = 'Comum' ORDER BY id LIMIT 1");
+  await q('INSERT INTO inventario_cartas (usuario_id, carta_id, quantidade) VALUES ($1,$2,4)', [id, c1.id]);
+  for (const corpo of [{}, { carta_id: c1.id }, { todas: true }]) {
+    const r = await POST('/api/album/reciclar', corpo, u);
+    assert.equal(r.status, 410); assert.equal(r.json.codigo, 'reciclar_desativado');
+  }
+  assert.equal((await s.post('/api/album/reciclar', {})).status, 401);
+  assert.equal((await q('SELECT quantidade FROM inventario_cartas WHERE usuario_id = $1 AND carta_id = $2', [id, c1.id]))[0].quantidade, 4);
+  assert.equal((await q("SELECT count(*)::int AS n FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'carta_reciclada'", [id]))[0].n, 0);
+  assert.ok(!('valor_das_repetidas' in (await GET('/api/carteira', u)).json));
   await conferirRazao(u);
 });
 

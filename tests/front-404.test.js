@@ -66,7 +66,7 @@ async function abrir(vp, { tema = "light", logado = false, gato = null, ctxPront
     const p = new URL(route.request().url()).pathname;
     if (!logado) return json(route, 401, { erro: "não autenticado" });
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: gato, avatar_url: null, cadastro_completo: true }, patente: { id: "discado", nome: "Discado", cor: "#9aa3b2" }, moedas: 7, xp: 0, csrf: "t" });
-    if (p === "/api/carteira") return json(route, 200, { moedas: 7, xp: 0, patente: { id: "discado", nome: "Discado", cor: "#9aa3b2" }, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { moedas: 7, xp: 0, patente: { id: "discado", nome: "Discado", cor: "#9aa3b2" }, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 } });
     if (p === "/api/visita") return json(route, 200, { carteira: { xp: 0, moedas: 7 }, pacotes_ganhos: [] });
     return json(route, 200, { itens: [] });
   });

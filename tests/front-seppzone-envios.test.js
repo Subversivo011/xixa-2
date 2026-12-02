@@ -53,7 +53,7 @@ async function abrir(pagina, { papel = "usuario", envio = [201, { ok: true }], r
     const req = route.request(), p = new URL(req.url()).pathname, m = req.method();
     log.push({ m, p, corpo: req.postData() ? JSON.parse(req.postData()) : null, csrf: req.headers()["x-csrf"] || null });
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true }, patente: PAT, proxima_patente: null, papel, moedas: 10, xp: 200, csrf: "tok" });
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
