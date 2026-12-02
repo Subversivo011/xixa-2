@@ -28,7 +28,7 @@ async function emTransacao(pool, fn) {
 export async function criar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'categoria', 'raridade',
-    'tipo', 'data', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url',
+    'tipo', 'data', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'cuidado_tipo', 'cuidado_nota',
     'publicar', 'forcar'
   ]);
 
@@ -109,7 +109,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
 export async function editar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'data', 'categoria', 'raridade',
-    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url',
+    'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'cuidado_tipo', 'cuidado_nota',
     'status', 'midias'
   ]);
 

@@ -107,6 +107,9 @@ export async function carregarAcervo(pool, { arquivo = ARQ_DATA, log = console.l
         [m.id, m.t, m.y, nulo(m.date), m.c, m.tipo === 'foto' ? 'foto' : 'video', m.r, nulo(m.e), nulo(m.d), nulo(m.by),
           Number.isFinite(m.dur) ? m.dur : null, nulo(m.yt), nulo(m.added)]);
 
+      // selo de cuidado (m.cuidado no data.js)
+      if (m.cuidado) await cli.query('UPDATE memes SET cuidado_tipo = $2, cuidado_nota = $3 WHERE id = $1', [m.id, m.cuidado.tipo, nulo(m.cuidado.nota)]);
+
       // categorias a mais (m.cs no data.js): recria as do meme
       await cli.query('DELETE FROM meme_categorias WHERE meme_id = $1', [m.id]);
       for (const c of m.cs || []) if (c !== m.c) await cli.query('INSERT INTO meme_categorias (meme_id, categoria) VALUES ($1, $2) ON CONFLICT DO NOTHING', [m.id, c]);

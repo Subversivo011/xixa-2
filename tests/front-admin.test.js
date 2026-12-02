@@ -737,3 +737,34 @@ for (const tema of ["claro", "escuro"]) {
     });
   }
 }
+
+test("memes: selo de cuidado no cadastro (tema + porquê), pergunta quando o texto sugere preconceito e filtro 'Só com selo'", opts, async () => {
+  const { ctx, page, api, erros } = await abrir();
+  await irPara(page, "Memes");
+  await page.waitForSelector("#p-memes .item");
+  await page.click('#p-memes button:has-text("Novo meme")');
+  const temas = await page.$$eval('dialog select[id^="f-cuidado_tipo-"] option', (l) => l.map((o) => o.value));
+  assert.deepStrictEqual(temas, ["", "racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo"]);
+  await page.fill('dialog input[id^="f-id-"]', "piada-de-baiano");
+  await page.fill('dialog input[id^="f-titulo-"]', "Piada de baiano");
+  await page.fill('dialog input[id^="f-ano-"]', "2008");
+  await page.click('dialog button:has-text("Criar meme")');
+  // sem selo e com palavra de alerta: pergunta antes de salvar
+  await page.waitForSelector('dialog:has-text("Este meme precisa do selo de cuidado?")');
+  assert.match(await page.textContent('dialog:has-text("Este meme precisa do selo de cuidado?")'), /Xenofobia/);
+  await page.click('dialog:has-text("Este meme precisa do selo de cuidado?") button:has-text("Cancelar")');
+  assert.strictEqual(api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").length, 0, "cancelar não salva");
+  await page.selectOption('dialog select[id^="f-cuidado_tipo-"]', "xenofobia");
+  await page.fill('dialog textarea[id^="f-cuidado_nota-"]', "A piada é sobre o sotaque nordestino.");
+  await page.click('dialog button:has-text("Criar meme")');
+  await page.waitForSelector("#av-ok .aviso");
+  const post = api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").at(-1).corpo;
+  assert.strictEqual(post.cuidado_tipo, "xenofobia"); assert.strictEqual(post.cuidado_nota, "A piada é sobre o sotaque nordestino.");
+  // filtro
+  const pedido = page.waitForRequest((r) => /\/api\/admin\/memes\?.*cuidado=1/.test(r.url()));
+  await page.selectOption('#p-memes form.filtros select:has(option[value="1"]:text("Só com selo"))', "1");
+  await page.click('#p-memes button:has-text("Filtrar")');
+  await pedido;
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});

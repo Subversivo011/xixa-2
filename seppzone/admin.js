@@ -1009,10 +1009,29 @@ function camposMeme(criando) {
     { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
       dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
     { n: "descricao", r: "Descrição", t: "area", nulo: true, max: 2000 },
+    { n: "cuidado_tipo", r: "Selo de cuidado (conteúdo preconceituoso)", t: "sel", ops: TEMAS_CUIDADO,
+      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia ou etarismo. No site ele fica borrado até a pessoa escolher ver, sem nota, curtida, comentário nem compartilhamento, e aparecem sozinhos o texto, a lei e os links de ONGs e de denúncia do tema." },
+    { n: "cuidado_nota", r: "Por que este meme tem o selo (opcional)", t: "area", nulo: true, max: 600,
+      dica: "Uma ou duas frases sobre este meme. Ex.: \"A piada do vídeo é sobre a cor da pele de uma pessoa negra.\"" },
     { n: "midias", r: "Mídias (substituem a lista inteira ao salvar)", t: "midias" }
   ];
 }
-const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao"];
+const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
+// temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
+const TEMAS_CUIDADO = [["", "Não tem"], ["racismo", "Racismo"], ["lgbtfobia", "LGBTQIAPN+fobia"], ["machismo", "Machismo"], ["capacitismo", "Capacitismo"],
+  ["xenofobia", "Xenofobia (inclusive contra nordestinos e nortistas)"], ["intolerancia_religiosa", "Intolerância religiosa"], ["gordofobia", "Gordofobia"], ["etarismo", "Etarismo"]];
+const NOME_CUIDADO = Object.fromEntries(TEMAS_CUIDADO.filter(([v]) => v).map(([v, r]) => [v, r.split(" (")[0]]));
+// palavras que costumam aparecer em meme preconceituoso: ao salvar SEM selo, o painel pergunta (não marca nada sozinho)
+const PISTAS_CUIDADO = [
+  ["racismo", /\bmacac|crioul|neguinh|nega maluca|cabelo (ruim|duro|de bombril)|blackface|\bescrav/i],
+  ["lgbtfobia", /\bviad|\bbicha|boiola|baitola|sapat[aã]o|traveco|\bgay\b/i],
+  ["machismo", /\bvadia|piranh|lugar de mulher|mulher no volante|\bputa\b/i],
+  ["capacitismo", /retardad|aleijad|\bmongol|d[eé]bil mental|\bdoido varrido/i],
+  ["xenofobia", /\bbaian[oa]s?\b|\bpara[ií]ba\b|nordestin|\bnortist|\bbolivian|haitian|venezuelan/i],
+  ["intolerancia_religiosa", /macumb|chuta que [eé]|\bdemoni|\bpai de santo|m[aã]e de santo/i],
+  ["gordofobia", /\bbaleia|rolha de po[cç]o|\bgord[ao]s?\b|\bobes/i],
+  ["etarismo", /\bvelh(o|a|ote)s?\b|\bv[eé]i[oa]\b|\bcaqu[eé]tic/i]];
+const pistasCuidado = (v) => { const txt = [v.titulo, v.descricao].filter(Boolean).join(" "); return PISTAS_CUIDADO.filter(([, re]) => re.test(txt)).map(([t]) => NOME_CUIDADO[t]); };
 const simNao = (v) => (v === "true" ? true : v === "false" ? false : null);
 
 async function abrirMeme(m, aoSalvar) {
@@ -1022,14 +1041,22 @@ async function abrirMeme(m, aoSalvar) {
   if (!criando) {
     const r = await api("GET", "/api/admin/memes/" + encodeURIComponent(m.id));
     if (!r.ok) { aviso(msgErro(r), "erro"); return; }
-    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical) };
+    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "" };
   }
   const lista = (v) => { const s = [...cats]; if (v && !s.includes(v)) s.unshift(v); return s; };
   const campos = camposMeme(criando)(lista(orig && orig.categoria));
   const r = await formulario({
     titulo: criando ? "Novo meme" : "Editar meme: " + orig.titulo, campos, ok: criando ? "Criar meme" : "Salvar meme",
-    valores: criando ? { tipo: "video", status: "publicado", categoria: cats[0] || "", raridade: "Comum", midias: [], categorias: [], vertical: "" } : orig,
+    valores: criando ? { tipo: "video", status: "publicado", categoria: cats[0] || "", raridade: "Comum", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
+      // sem selo, mas com palavras que costumam vir em meme preconceituoso: pergunta antes de salvar
+      const pistas = !v.cuidado_tipo && (criando || orig.cuidado_tipo == null) && !(orig && orig._semSelo) ? pistasCuidado(v) : [];
+      if (pistas.length) {
+        const c = await confirmar({ titulo: "Este meme precisa do selo de cuidado?", ok: "Salvar sem selo",
+          texto: "O título ou a descrição têm palavras que costumam aparecer em conteúdo preconceituoso (" + pistas.join(", ") + "). Se o meme tiver preconceito, cancele e escolha o tema em \"Selo de cuidado\". Se não tiver, pode salvar assim." });
+        if (!c) { const sel = document.querySelector('dialog select[id^="f-cuidado_tipo-"]'); if (sel) sel.focus(); return null; }
+        if (orig) orig._semSelo = true;
+      }
       const extras = v.categorias.filter((c) => c !== v.categoria);
       if (criando) { const corpo = { id: v.id }; for (const k of CAMPOS_SIMPLES) if (v[k] !== undefined && v[k] !== null && v[k] !== "") corpo[k] = v[k]; if (v.midias.length) corpo.midias = v.midias;
         if (v.vertical) corpo.vertical = simNao(v.vertical); if (extras.length) corpo.categorias = extras; return api("POST", "/api/admin/memes", corpo); }
@@ -1047,7 +1074,8 @@ async function abrirMeme(m, aoSalvar) {
 }
 
 function abaMemes(p) {
-  const idB = uid("mb"), idA = uid("ma"), idC = uid("mc"), idS = uid("ms");
+  const idB = uid("mb"), idA = uid("ma"), idC = uid("mc"), idS = uid("ms"), idK = uid("mk");
+  const selo = h("select", { id: idK }, h("option", { value: "" }, "Todos"), h("option", { value: "1" }, "Só com selo"));
   const busca = h("input", { id: idB, type: "search", maxLength: 60, autocomplete: "off" });
   const ano = h("input", { id: idA, type: "text", inputmode: "numeric", maxLength: 4, autocomplete: "off" });
   const cat = h("select", { id: idC }, h("option", { value: "" }, "Todas"));
@@ -1060,7 +1088,7 @@ function abaMemes(p) {
     lp = listaPaginada(box, {
       vazio: "Nenhum meme encontrado com esses filtros.",
       buscar: async (off) => { off = off || 0; const q = new URLSearchParams({ limite: "50", offset: String(off) });
-        if (busca.value.trim()) q.set("busca", busca.value.trim()); if (a) q.set("ano", a); if (cat.value) q.set("categoria", cat.value); if (st.value) q.set("status", st.value);
+        if (busca.value.trim()) q.set("busca", busca.value.trim()); if (a) q.set("ano", a); if (cat.value) q.set("categoria", cat.value); if (st.value) q.set("status", st.value); if (selo.value) q.set("cuidado", "1");
         const r = await api("GET", "/api/admin/memes?" + q); const it = r.data.itens || []; return { ...r, itens: it, proximo: off + it.length < (r.data.total || 0) ? off + it.length : null, total: r.data.total }; },
       desenhar: linhaMeme, resumo: (r, n) => n + " de " + (r.total != null ? r.total : n) + " memes."
     });
@@ -1068,7 +1096,7 @@ function abaMemes(p) {
   function linhaMeme(m) {
     const li = h("li", { class: "item meme-lin st-" + m.status + (m.status !== "publicado" ? " feito" : "") },
       h("div", { class: "item-h" }, h("h3", null, (m.emoji ? m.emoji + " " : "") + m.titulo), chip(STATUS_MEME[m.status] || m.status, m.status === "publicado" ? "ok" : m.status === "oculto" ? "warn" : "bad")),
-      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), chip(m.raridade), h("span", { class: "chip cod" }, m.id)),
+      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), chip(m.raridade), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, h("span", { class: "chip cod" }, m.id)),
       h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme(m, (novo) => troca(novo)) } }, "Editar"),
         m.status !== "publicado" ? h("button", { class: "b ok", type: "button", on: { click: () => mudar("publicado") } }, "Publicar") : null,
         m.status === "publicado" ? h("button", { class: "b", type: "button", on: { click: () => mudar("oculto") } }, "Ocultar") : null,
@@ -1085,7 +1113,7 @@ function abaMemes(p) {
   }
   trocar(p, h("form", { class: "filtros mem-filtros", role: "search", on: { submit: (e) => { e.preventDefault(); filtrar(); } } },
     h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
-    h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st),
+    h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st), h("div", { class: "campo" }, h("label", { for: idK }, "Selo de cuidado"), selo),
     h("button", { class: "b pri", type: "submit" }, "Filtrar"),
     h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
     h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);

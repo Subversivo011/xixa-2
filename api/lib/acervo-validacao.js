@@ -9,6 +9,8 @@ export const RARIDADES_MEME = [...RARIDADES_CARTA, 'Clássico'];
 export const STATUS = ['publicado', 'oculto', 'removido'];
 export const TIPOS_MEME = ['video', 'foto'];
 export const TIPOS_MIDIA = ['imagem', 'video_arquivo'];
+// temas do selo de cuidado (o texto, a lei e as ONGs de cada um ficam no site: viewer.js, CUIDADO)
+export const TEMAS_CUIDADO = ['racismo', 'lgbtfobia', 'machismo', 'capacitismo', 'xenofobia', 'intolerancia_religiosa', 'gordofobia', 'etarismo'];
 
 export class Erro422 extends Error {}
 export const falha = (msg) => { throw new Erro422(msg); };
@@ -119,6 +121,8 @@ export const ESQUEMA_MEME = {
   inicio: inicioOuNulo,
   vertical: simNaoOuNulo,
   video_url: videoDeRedeOuNulo,
+  cuidado_tipo: (v) => (v === null || v === '' ? null : um(TEMAS_CUIDADO)(v)),
+  cuidado_nota: textoOuNulo(600),
   status: um(STATUS)
 };
 

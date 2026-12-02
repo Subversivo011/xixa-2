@@ -48,6 +48,9 @@ function acervo() {
     video_url: "https://www.tiktok.com/@fulano/video/7234567890123456789", vertical: null, categorias: [], midias: [] });
   it.push({ id: "x-teste", titulo: "Vídeo do X", ano: 2010, data: "2010-06-02T03:00:00.000Z", categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🐦", descricao: "Teste.", youtube_id: null,
     video_url: "https://x.com/fulano/status/1234567890123", vertical: false, categorias: ["Esportes"], midias: [] });
+  it.push({ id: "selo-teste", titulo: "Meme com selo", ano: 2009, data: "2009-05-02T03:00:00.000Z", categoria: "TV", tipo: "video", raridade: "Raro", emoji: "⚠️", descricao: "Teste.", youtube_id: "EEEEEEEEEEE",
+    cuidado_tipo: "xenofobia", cuidado_nota: "A piada é sobre o sotaque nordestino.", categorias: [], midias: [] });
+  { const r = it.find((x) => x.id === "cade-o-richard"); if (r) { r.cuidado_tipo = null; r.cuidado_nota = null; } }
   it.push({ id: "recente-teste", titulo: "Meme Recente", ano: new Date().getFullYear() - 1, data: null, categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🆕", descricao: "Teste.", youtube_id: "DDDDDDDDDDD", vertical: false, categorias: [], midias: [] });
   return it;
 }
@@ -268,5 +271,20 @@ test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os 
   await page.click("#imvBtn");
   assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ctx.close();
+});
+
+test("selo de cuidado vindo do banco: tema novo (xenofobia) com nota, lei e ONGs; o banco tira o selo antigo do data.js", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2009");
+  const m = await page.evaluate(() => ({ s: MEMES.find((x) => x.id === "selo-teste").cuidado, r: (MEMES.find((x) => x.id === "cade-o-richard") || {}).cuidado || null }));
+  assert.deepStrictEqual(m.s, { tipo: "xenofobia", nota: "A piada é sobre o sotaque nordestino." });
+  assert.strictEqual(m.r, null, "selo tirado no painel some do site");
+  await abrirMeme(page, "selo-teste");
+  const txt = await page.textContent(".vw .cdo-in");
+  assert.match(txt, /contém xenofobia/); assert.match(txt, /sotaque nordestino/); assert.match(txt, /procedência/);
+  assert.ok(await page.$('.vw .cdo-in a[href="https://www.missaonspaz.org"]'));
+  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo"])
+    assert.ok(await page.evaluate((t) => !!(CUIDADO[t] && CUIDADO[t].lei && CUIDADO[t].orgs.length), t), t);
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

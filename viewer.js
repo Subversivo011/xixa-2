@@ -304,6 +304,8 @@ function memeDoServidor(m,s){
   const rd=typeof s.video_url==="string"?s.video_url:"";
   delete m.rede;if(!yt&&rd){if(/^https:\/\/www\.facebook\.com\//.test(rd))m.fb=rd;else{const tp=/^https:\/\/x\.com\//.test(rd)?"x":/^https:\/\/www\.instagram\.com\//.test(rd)?"instagram":/^https:\/\/www\.tiktok\.com\//.test(rd)?"tiktok":null;if(tp)m.rede={tipo:tp,url:rd}}}
   if(s.vertical===true||s.vertical===false)m.vertFixo=s.vertical;else delete m.vertFixo;
+  // selo de cuidado: o banco manda (painel/MCP); resposta antiga, sem o campo, mantém o do data.js
+  if("cuidado_tipo" in s){if(s.cuidado_tipo&&CUIDADO[s.cuidado_tipo])m.cuidado={tipo:s.cuidado_tipo,nota:s.cuidado_nota||""};else delete m.cuidado}
   if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria);else delete m.cs;
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
@@ -459,14 +461,22 @@ function encaixarJanela(el){
 
 // ---- selo de cuidado: memes com preconceito ficam borrados até a pessoa escolher ver ----
 const CUIDADO={
-  racismo:{nome:"racismo",lei:"Racismo é crime inafiançável e imprescritível (Constituição, art. 5º, XLII). Lei 7.716/1989: praticar, induzir ou incitar discriminação de raça ou cor dá reclusão de 2 a 5 anos e multa (redação da Lei 14.532/2023). Injúria racial (art. 2º-A): reclusão de 2 a 5 anos e multa.",
+  racismo:{nome:"racismo",lei:"Racismo é crime inafiançável e imprescritível (Constituição, art. 5º, XLII). Lei 7.716/1989, art. 20: praticar, induzir ou incitar discriminação de raça ou cor dá reclusão de 1 a 3 anos e multa, e de 2 a 5 anos se for pela internet ou por meios de comunicação. Injúria racial (art. 2º-A): reclusão de 2 a 5 anos e multa. Quando é “piada”, a pena aumenta de 1/3 até a metade (art. 20-A, Lei 14.532/2023).",
     orgs:[["Geledés – Instituto da Mulher Negra","https://www.geledes.org.br"],["Educafro","https://www.educafro.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
-  lgbtfobia:{nome:"LGBTfobia",lei:"Desde 2019 o STF enquadra homofobia e transfobia na Lei do Racismo (ADO 26 e MI 4.733): reclusão de 2 a 5 anos e multa. Ofensa direta a uma pessoa LGBTQIA+ pode ser injúria racial (art. 2º-A da Lei 7.716/1989).",
-    orgs:[["ANTRA – Associação Nacional de Travestis e Transexuais","https://antrabrasil.org"],["Grupo Gay da Bahia","https://grupogaydabahia.com.br"],["Denuncie: Disque 100","https://www.gov.br/mdh/pt-br/ondh"]]},
-  machismo:{nome:"machismo",lei:"Violência psicológica contra a mulher é crime (Código Penal, art. 147-B, Lei 14.188/2021): reclusão de 6 meses a 2 anos e multa. Em março de 2026 o Senado aprovou projeto que inclui a misoginia na Lei do Racismo (pena de 2 a 5 anos); confira se já virou lei.",
+  lgbtfobia:{nome:"LGBTQIAPN+fobia",lei:"Desde 2019 o STF enquadra homofobia e transfobia na Lei do Racismo (ADO 26 e MI 4.733): reclusão de 1 a 3 anos e multa, e de 2 a 5 anos se for pela internet. Ofensa direta a uma pessoa LGBTQIAPN+ pode ser injúria racial (art. 2º-A da Lei 7.716/1989).",
+    orgs:[["ANTRA – Associação Nacional de Travestis e Transexuais","https://antrabrasil.org"],["Grupo Gay da Bahia","https://grupogaydabahia.com.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  machismo:{nome:"machismo",lei:"Violência psicológica contra a mulher é crime (Código Penal, art. 147-B, Lei 14.188/2021): reclusão de 6 meses a 2 anos e multa. Em março de 2026 o Senado aprovou o projeto que inclui a misoginia na Lei do Racismo (PL 896/2023, pena de 2 a 5 anos); confira se a Câmara já aprovou.",
     orgs:[["Instituto Maria da Penha","https://www.institutomariadapenha.org.br"],["Think Olga","https://thinkolga.com"],["Denuncie: Ligue 180","https://www.gov.br/mulheres/pt-br/ligue180"]]},
   capacitismo:{nome:"capacitismo",lei:"Discriminar pessoa com deficiência é crime (Lei 13.146/2015, art. 88): reclusão de 1 a 3 anos e multa, aumentada se for pela internet.",
-    orgs:[["Instituto Jô Clemente","https://www.ijc.org.br"],["Denuncie: Disque 100","https://www.gov.br/mdh/pt-br/ondh"]]}
+    orgs:[["Instituto Jô Clemente","https://www.ijc.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  xenofobia:{nome:"xenofobia",lei:"Discriminar alguém pela procedência — de outro país ou de outra região do Brasil, como nordestinos e nortistas — é crime (Lei 7.716/1989, art. 20): reclusão de 1 a 3 anos e multa, e de 2 a 5 anos se for pela internet. Injúria por procedência nacional (art. 2º-A): reclusão de 2 a 5 anos e multa.",
+    orgs:[["Missão Paz","https://www.missaonspaz.org"],["IMDH – Instituto Migrações e Direitos Humanos","https://www.migrante.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  intolerancia_religiosa:{nome:"intolerância religiosa",lei:"Discriminar por religião é crime (Lei 7.716/1989, art. 20): reclusão de 1 a 3 anos e multa, e de 2 a 5 anos se for pela internet. Zombar publicamente de alguém por causa da crença ou ofender um culto também é crime (Código Penal, art. 208).",
+    orgs:[["KOINONIA – Presença Ecumênica e Serviço","https://www.koinonia.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  gordofobia:{nome:"gordofobia",lei:"Ainda não há um crime específico (o PL 1.786/2022, que inclui a gordofobia na Lei do Racismo, está na Câmara), mas ofender alguém pelo corpo pode ser injúria (Código Penal, art. 140) e dá indenização por dano moral.",
+    orgs:[["Gorda na Lei","https://www.instagram.com/gordanalei"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  etarismo:{nome:"etarismo",lei:"Desdenhar, humilhar, menosprezar ou discriminar pessoa idosa é crime (Estatuto da Pessoa Idosa, Lei 10.741/2003, art. 96): reclusão de 6 meses a 1 ano e multa.",
+    orgs:[["SBGG – Sociedade Brasileira de Geriatria e Gerontologia","https://sbgg.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]}
 };
 function cuidadoHTML(m,curto){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo;
   return`<div class="cdo-selo">${icon("care","in")}<b>Selo de cuidado</b><span>contém ${c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
