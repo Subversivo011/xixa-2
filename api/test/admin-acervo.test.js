@@ -164,3 +164,18 @@ test('memes: várias categorias (extras), filtro do site inclui as extras, criar
   assert.equal((await s.patch('/api/admin/memes/varias-cats', { categorias: 'Zoeira' }, T)).status, 422);
   assert.deepEqual((await s.get('/api/admin/memes/varias-cats', T)).json.categorias, ['Zoeira'], 'falha não mexeu');
 });
+
+test('selo de cuidado: tema e nota pelo painel, aparece no site, filtro do painel; tema inválido dá 422; null tira', { skip }, async () => {
+  const r = await s.post('/api/admin/memes', { id: 'com-selo', titulo: 'Com selo', ano: 2008, categoria: 'Zoeira', raridade: 'Comum', cuidado_tipo: 'xenofobia', cuidado_nota: 'A piada é sobre o sotaque nordestino.' }, T);
+  assert.equal(r.status, 201, JSON.stringify(r.json)); assert.equal(r.json.meme.cuidado_tipo, 'xenofobia');
+  const pub = (await s.get('/api/memes/com-selo')).json;
+  assert.equal(pub.cuidado_tipo, 'xenofobia'); assert.equal(pub.cuidado_nota, 'A piada é sobre o sotaque nordestino.');
+  const f = (await s.get('/api/admin/memes?cuidado=1&limite=200', T)).json.itens.map((m) => m.id);
+  assert.ok(f.includes('com-selo')); assert.ok(f.includes('veja-os-cabelos-dela'), 'selo do data.js veio para o banco');
+  assert.ok(!f.includes('havaianas-de-pau'));
+  for (const t of ['nazismo', 'RACISMO', 1]) assert.equal((await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: t }, T)).status, 422, String(t));
+  assert.equal((await s.patch('/api/admin/memes/com-selo', { cuidado_nota: 'x'.repeat(601) }, T)).status, 422);
+  const p = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: null, cuidado_nota: null }, T);
+  assert.equal(p.status, 200); assert.equal(p.json.meme.cuidado_tipo, null);
+  const [l] = (await log('meme.editar')).slice(-1); assert.ok(l.detalhe.campos.cuidado_tipo, 'a troca do selo fica no log');
+});

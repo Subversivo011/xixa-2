@@ -48,6 +48,9 @@ function acervo() {
     video_url: "https://www.tiktok.com/@fulano/video/7234567890123456789", vertical: null, categorias: [], midias: [] });
   it.push({ id: "x-teste", titulo: "Vídeo do X", ano: 2010, data: "2010-06-02T03:00:00.000Z", categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🐦", descricao: "Teste.", youtube_id: null,
     video_url: "https://x.com/fulano/status/1234567890123", vertical: false, categorias: ["Esportes"], midias: [] });
+  it.push({ id: "selo-teste", titulo: "Meme com selo", ano: 2009, data: "2009-05-02T03:00:00.000Z", categoria: "TV", tipo: "video", raridade: "Raro", emoji: "⚠️", descricao: "Teste.", youtube_id: "EEEEEEEEEEE",
+    cuidado_tipo: "xenofobia", cuidado_nota: "A piada é sobre o sotaque nordestino.", categorias: [], midias: [] });
+  { const r = it.find((x) => x.id === "cade-o-richard"); if (r) { r.cuidado_tipo = null; r.cuidado_nota = null; } }
   it.push({ id: "recente-teste", titulo: "Meme Recente", ano: new Date().getFullYear() - 1, data: null, categoria: "Vídeos", tipo: "video", raridade: "Raro", emoji: "🆕", descricao: "Teste.", youtube_id: "DDDDDDDDDDD", vertical: false, categorias: [], midias: [] });
   return it;
 }
@@ -60,7 +63,7 @@ test.before(async () => {
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 
-async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt-it" } = {}) {
+async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt-it", relogio = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.addInitScript((l) => { try { for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); } catch (e) { /* sem storage */ } }, local);
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
@@ -79,6 +82,7 @@ async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt
   const page = await ctx.newPage();
   const erros = [];
   page.on("pageerror", (e) => erros.push("pageerror: " + e.message));
+  if (relogio) await page.clock.setFixedTime(relogio);
   await page.goto(base + url);
   await page.waitForSelector(espera);
   await page.waitForFunction(() => typeof MEMES !== "undefined" && MEMES.some((m) => m.id === "x-teste"));
@@ -176,16 +180,45 @@ test("várias categorias: o meme aparece no filtro da categoria extra (linha do 
   await ctx.close();
 });
 
-test("página inicial: 'Hoje na história' passeia pelos anos e 'Clássicos' troca com o botão Outros", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-a" });
-  const anos = await page.$$eval("#today .hj-a", (l) => l.map((b) => b.textContent));
-  assert.ok(anos.length >= 10, "vários anos: " + anos.length);
-  const antes = await page.textContent("#today h3");
-  const outro = await page.$$eval("#today .hj-a:not(.on)", (l) => l[0].dataset.hj);
-  await page.click(`#today .hj-a[data-hj="${outro}"]`);
-  assert.notStrictEqual(await page.textContent("#today h3"), antes, "trocou de ano");
-  assert.strictEqual(await page.getAttribute(`#today .hj-a[data-hj="${outro}"]`, "aria-pressed"), "true");
-  await page.click('#today [data-hjd="1"]:not([disabled]), #today [data-hjd="-1"]:not([disabled])');
+// um dia (mês-dia) com vários memes no acervo, para testar o carrossel do "Hoje na história"
+const DIA_CHEIO = (() => { const n = {}; for (const m of acervo()) { const d = m.data && String(m.data).slice(0, 10); if (d && d.slice(8) !== "01") (n[d.slice(5)] ||= []).push(m.id); }
+  return Object.entries(n).sort((a, b) => b[1].length - a[1].length)[0]; })();
+
+test("página inicial: 'Hoje na história' só com memes do dia exato, um por slide, passando sozinho, com bolinhas", opts, async () => {
+  const [md, ids] = DIA_CHEIO;
+  assert.ok(ids.length >= 2, "o acervo de teste tem um dia com vários memes");
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide", relogio: new Date(`2026-${md}T15:00:00`) });
+  const dots = await page.$$eval("#today .hj-dot", (l) => l.length);
+  assert.strictEqual(dots, ids.length, "uma bolinha por meme deste dia");
+  assert.strictEqual(await page.$("#today .hj-a, #today .hj-nav"), null, "sem botões de ano");
+  const ehDoDia = () => page.evaluate((md) => { const id = HJ.L[HJ.i].id; return MEMES.find((m) => m.id === id).date.slice(5) === md; }, md);
+  assert.ok(await page.evaluate((md) => HJ.L.every((a) => a.date.slice(5) === md), md), "todos do mesmo dia e mês");
+  assert.match(await page.textContent("#today .ago-b"), /^(Neste dia, há \d+ anos?|Hoje)$/);
+  // clicar na bolinha leva ao slide dela
+  const alvo = await page.$$eval("#today .hj-dot:not(.on)", (l) => l[0].dataset.hj);
+  await page.click(`#today .hj-dot[data-hj="${alvo}"]`);
+  await page.waitForTimeout(400);
+  assert.strictEqual(await page.getAttribute(`#today .hj-dot[data-hj="${alvo}"]`, "aria-current"), "true");
+  assert.ok(await ehDoDia());
+  const tam = await page.$eval("#today .hj-dot", (b) => b.getBoundingClientRect().height);
+  assert.ok(tam >= 44, "toque de 44 px na bolinha: " + tam);
+  // passa sozinho (com o mouse e o foco fora)
+  await page.evaluate(() => { document.activeElement && document.activeElement.blur(); });
+  await page.mouse.move(1, 1);
+  const i0 = await page.evaluate(() => HJ.i);
+  await page.waitForFunction((i0) => HJ.i !== i0, i0, { timeout: 9000 });
+  // dia sem meme: mostra o dia mais próximo, com a data no selo
+  const perto = await page.evaluate((md) => { const L = ALL; ALL = L.filter((a) => !a.date || a.date.slice(5) !== md); montarHoje();
+    const r = { exato: HJ.exato, n: HJ.L.length, mesmoDia: new Set(HJ.L.map((a) => a.date.slice(5))).size }; ALL = L; renderPulse(); return r; }, md);
+  assert.deepStrictEqual({ exato: perto.exato, mesmoDia: perto.mesmoDia }, { exato: false, mesmoDia: 1 }); assert.ok(perto.n >= 1);
+  await page.evaluate(() => { HJ.exato = false; pintarHoje(); });
+  assert.match(await page.textContent("#today .ago-b"), /^Em \d+ de \w+, há \d+ anos?$/);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("'Clássicos' troca com o botão Outros e mistura décadas", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#rail .feat" });
   const r1 = await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join());
   let mudou = false;
   for (let i = 0; i < 4 && !mudou; i++) { await page.click("#railOutros"); mudou = (await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join())) !== r1; }
@@ -238,5 +271,20 @@ test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os 
   await page.click("#imvBtn");
   assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await ctx.close();
+});
+
+test("selo de cuidado vindo do banco: tema novo (xenofobia) com nota, lei e ONGs; o banco tira o selo antigo do data.js", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2009");
+  const m = await page.evaluate(() => ({ s: MEMES.find((x) => x.id === "selo-teste").cuidado, r: (MEMES.find((x) => x.id === "cade-o-richard") || {}).cuidado || null }));
+  assert.deepStrictEqual(m.s, { tipo: "xenofobia", nota: "A piada é sobre o sotaque nordestino." });
+  assert.strictEqual(m.r, null, "selo tirado no painel some do site");
+  await abrirMeme(page, "selo-teste");
+  const txt = await page.textContent(".vw .cdo-in");
+  assert.match(txt, /contém xenofobia/); assert.match(txt, /sotaque nordestino/); assert.match(txt, /procedência/);
+  assert.ok(await page.$('.vw .cdo-in a[href="https://www.missaonspaz.org"]'));
+  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo"])
+    assert.ok(await page.evaluate((t) => !!(CUIDADO[t] && CUIDADO[t].lei && CUIDADO[t].orgs.length), t), t);
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
