@@ -218,19 +218,6 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   await ctx.close();
 });
 
-test("'Clássicos' troca com o botão Outros e mistura décadas", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html", { espera: "#rail .feat" });
-  const r1 = await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join());
-  let mudou = false;
-  for (let i = 0; i < 4 && !mudou; i++) { await page.click("#railOutros"); mudou = (await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join())) !== r1; }
-  assert.ok(mudou, "Outros troca os clássicos");
-  assert.strictEqual(await page.$$eval("#rail .feat, #rail .crow", (l) => l.length), 4);
-  const decadas = await page.evaluate(() => new Set(escolherClassicos().map((a) => Math.floor(a.y / 10))).size);
-  assert.ok(decadas >= 3, "mistura décadas: " + decadas);
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
-});
-
 test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);

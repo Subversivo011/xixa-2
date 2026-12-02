@@ -300,6 +300,7 @@ const fmt=n=>Number(n).toLocaleString("pt-BR");
 const compactCoins=new Intl.NumberFormat("pt-BR",{notation:"compact",maximumSignificantDigits:3});
 
 function renderWallet(){
+  if(typeof renderRankHome==="function")try{renderRankHome()}catch(e){} // página inicial: o rodapé do ranking mostra o XP de quem entrou
   if(walletHold)return;
   const el=document.getElementById("wallet");if(!el)return;
   if(ECO.convidado){

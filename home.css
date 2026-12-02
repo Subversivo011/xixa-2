@@ -22,7 +22,6 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 
 /* Clássicos */
-.classics{display:grid;grid-template-columns:1.45fr 1fr;gap:14px}
 .feat{display:block;border-radius:18px;overflow:hidden;position:relative;box-shadow:0 10px 30px #0000002a;transition:transform .2s,box-shadow .2s;text-align:left}
 .feat:hover{transform:translateY(-4px);box-shadow:0 18px 40px var(--glow)}
 .feat .thumb{aspect-ratio:auto;height:100%;min-height:270px;border-radius:0}
@@ -140,7 +139,7 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
 
 @media(max-width:1000px){.sd-logo{font-size:34px}}
 @media(max-width:860px){
-  .classics{grid-template-columns:1fr}.feat .thumb{min-height:210px;aspect-ratio:16/9}
+  .feat .thumb{min-height:210px;aspect-ratio:16/9}
   .feat h3{font-size:19px}
   .stage{grid-template-columns:1fr}.cur{grid-template-columns:1fr;padding:14px}.cur h2{font-size:42px}
 }
@@ -537,3 +536,28 @@ body:has(main .facts) .nsft2{margin-top:22px}
 /* "Ver todos os anos" no pé (celular) em cima do cenário: pílula sólida para ler bem em qualquer década */
 #tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
+/* "Hoje na história" ao lado do logo (no lugar dos Clássicos): vídeo grande à esquerda, texto à direita */
+.hoje-top .hj-slide{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center}
+.hoje-top .tthumb{aspect-ratio:16/10}
+.hoje-top .tinfo{grid-template-columns:62px 1fr}
+.hoje-top .tinfo h3{font-size:22px;line-height:1.15}
+.hoje-top .tinfo p{font-size:14px}
+.hoje-top .hj-nota{font-size:14px}
+@media(max-width:1100px){.hoje-top .hj-slide{grid-template-columns:1fr}.hoje-top .tinfo h3{font-size:19px}}
+.cal b.a4{font-size:21px;padding:9px 0 10px}
+/* Ranking de XP na página inicial: top 5 */
+.rkh{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.rkh-i{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:48px;padding:6px;border-radius:12px;color:inherit;text-decoration:none}
+.rkh-i:hover{background:var(--sunk)}
+.rkh-i:focus-visible{outline:3px solid #ffbf00;outline-offset:1px}
+.rkh-i.me{background:var(--brand-soft)}
+.rkh-n1{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 14px Rajdhani,Inter,sans-serif;color:var(--mut-strong);background:var(--sunk)}
+.rkh-i:nth-child(1) .rkh-n1{background:linear-gradient(145deg,#ffe27a,#e0a800);color:#4a3300}
+.rkh-i:nth-child(2) .rkh-n1{background:linear-gradient(145deg,#f1f4f8,#aab4c0);color:#2c3a48}
+.rkh-i:nth-child(3) .rkh-n1{background:linear-gradient(145deg,#f3c49a,#b86b2f);color:#3d1f05}
+.rkh-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink);font-weight:800}.rkh-av svg{display:block;width:100%;height:100%}
+.rkh-nm{min-width:0}.rkh-nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkh-nm small{display:inline-block;margin-top:2px;font:700 11px Inter,sans-serif;padding:2px 8px;border-radius:99px}
+.rkh-xp{text-align:right;font:800 15px Rajdhani,Inter,sans-serif;color:var(--txt)}.rkh-xp small{display:block;font:600 11px Inter,sans-serif;color:var(--mut-strong)}
+.rkh-eu{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px;line-height:1.4;color:var(--txt)}
+.rkh-st{font-size:13px;color:var(--mut-strong)}
