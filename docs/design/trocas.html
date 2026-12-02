@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trocas de figurinhas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday: um plano de telas para o dev, no tom do próprio site
+   IDEA   a página de um álbum de figurinhas de banca: papel pautado, vagas numeradas, figurinha de borda amarela
+   PICTURE o cartão de troca "Dou → Quero" em tamanho grande, com o contador do dia ao lado
+   COLOUR papel claro, azul do Não Salvo, amarelo de figurinha, coral para bloqueio, verde para moeda ganha
+   TYPE   Lilita One nos títulos (como o álbum) + Inter no texto + Rajdhani nos números
+   LAYOUT cada tela: mock de PC e de celular lado a lado, regras e estados embaixo; no celular tudo empilha */
+:root{color-scheme:light dark;--bg:light-dark(#eaf6fd,#060d18);--papel:light-dark(#fbfdff,#0b1626);--ink:light-dark(#0f2233,#e7f1fb);--mut:light-dark(#4a5f73,#a7bccf);--line:light-dark(#cfe4f3,#1d3a58);--brand:light-dark(#0a6a9a,#5cc8f5);--brandf:light-dark(#0a6a9a,#25aae3);--onb:light-dark(#fff,#03212f);--soft:light-dark(#e3f3fc,#0e2a44);--gold:light-dark(#a86b00,#ffcf4a);--gold2:#ffd23f;--ok:light-dark(#1d7a3e,#5fdc8c);--okbg:light-dark(#e3f6ea,#0d2a1a);--no:light-dark(#b3341f,#ff8a73);--nobg:light-dark(#fde9e4,#2e1210);--res:light-dark(#9a5a00,#ffb347);--resbg:light-dark(#fff1dc,#2e1e08);--sunk:light-dark(#f1f8fd,#081120)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Inter,sans-serif;font-weight:400;line-height:1.05;letter-spacing:.2px;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);color:var(--brand)}
+h2{font-size:clamp(28px,3.4vw,38px);color:var(--brand);margin-bottom:6px}
+h3{font-size:22px;margin:18px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+a{color:var(--brand)}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{font-size:17px;color:var(--mut);max-width:62ch}
+nav.idx{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.idx .wrap{display:flex;gap:6px;overflow-x:auto;padding:8px max(4vw,16px);scrollbar-width:none}
+nav.idx a{flex:none;padding:8px 12px;border-radius:99px;font:600 13px Inter;text-decoration:none;color:var(--mut)}
+nav.idx a:hover{background:var(--soft);color:var(--brand)}
+@media(max-width:900px){nav.idx{position:static}}
+.sheet{background:var(--papel);border-radius:22px;box-shadow:0 0 0 1px var(--line),0 10px 30px #0a2a4a14;padding:clamp(18px,3vw,32px);background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in srgb,var(--line) 55%,transparent) 31px 32px)}
+.g2{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.g2,.g3{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font:700 12px Inter;padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--brand)}
+/* moldura de PC e de celular */
+.pc{border-radius:14px;background:var(--papel);box-shadow:0 0 0 1px var(--line),0 14px 34px #0a2a4a1f;overflow:hidden}
+.pc .bar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:var(--sunk);border-bottom:1px solid var(--line);font:600 12px Inter;color:var(--mut)}
+.pc .bar i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.fone{width:100%;max-width:330px;margin:0 auto;border-radius:34px;padding:12px;background:light-dark(#1b2633,#000);box-shadow:0 14px 34px #0a2a4a33}
+.fone .tela{border-radius:24px;overflow:hidden;background:var(--papel);min-height:520px}
+.cap{font:600 13px Inter;color:var(--mut);margin:8px 2px 0;text-align:center}
+/* figurinha de banca */
+.fig{position:relative;width:96px;flex:none;aspect-ratio:3/4;border-radius:7px;border:4px solid var(--gold2);background:linear-gradient(150deg,var(--c1,#7a1d5a),var(--c2,#22071a));box-shadow:0 3px 8px #0003;display:grid;place-items:center;color:#fff;font:400 34px "Lilita One"}
+.fig .n{position:absolute;top:4px;right:4px;background:#fff;color:#111;font:800 11px Inter;padding:1px 5px;border-radius:3px}
+.fig .r{position:absolute;left:4px;bottom:5px;background:#000b;color:#fff;font:800 9px Inter;letter-spacing:.4px;padding:2px 5px;border-radius:3px}
+.fig.sm{width:64px;border-width:3px;font-size:22px}.fig.sm .r{display:none}
+.fig.vaga{background:var(--papel);border:2px solid #b3134f;color:#b3134f;box-shadow:none;font:400 22px "Lilita One"}
+.qt{position:absolute;top:-9px;left:-9px;background:#b3134f;color:#fff;font:800 12px Inter;padding:2px 7px;border-radius:99px;box-shadow:0 0 0 2px var(--papel)}
+.qt.dis{background:var(--brandf);color:var(--onb)}
+.lock{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--resbg);color:var(--res);border:1px solid currentColor;font:800 10.5px Inter;padding:2px 7px;border-radius:99px}
+/* botões e chips */
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 14px Inter;cursor:pointer;background:var(--brandf);color:var(--onb)}
+.bt.sec{background:var(--papel);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.bt.ghost{background:transparent;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.bt.no{background:var(--nobg);color:var(--no)}
+.bt[disabled]{opacity:.5;cursor:not-allowed}
+.bt:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);font:600 13px Inter;color:var(--mut);white-space:nowrap}
+.chip.on{background:var(--soft);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.chip b{font:700 15px Rajdhani;color:var(--ink)}
+/* contador do dia */
+.hoje{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mt{background:var(--sunk);border-radius:14px;padding:10px 12px;box-shadow:inset 0 0 0 1px var(--line)}
+.mt small{display:block;font:600 12.5px Inter;color:var(--mut)}
+.mt b{font:700 24px/1.1 Rajdhani;color:var(--ink)}.mt b span{font-size:15px;color:var(--mut)}
+.meter{height:7px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;border-radius:99px;background:var(--brandf)}
+.meter.gd i{background:linear-gradient(90deg,#e8a317,#ffd23f)}
+@media(max-width:600px){.hoje{grid-template-columns:minmax(0,1fr)}}
+/* cartão de troca */
+.oferta{display:grid;grid-template-columns:auto auto auto minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--papel);box-shadow:0 0 0 1px var(--line),0 4px 12px #0a2a4a0f}
+.seta{font:400 26px "Lilita One";color:var(--brand)}
+.oferta .tx{display:grid;gap:4px}
+.oferta .tx b{font-size:15px}.oferta .tx small{color:var(--mut);font-size:13px}
+.oferta .ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.big .fig{width:clamp(110px,14vw,150px);font-size:46px}
+.big{grid-template-columns:auto auto auto;justify-content:start;padding:20px;gap:14px 18px}.big .tx{grid-column:1/-1}
+.big .seta{font-size:40px}
+@media(max-width:600px){.oferta,.big{grid-template-columns:auto auto auto;}.oferta .tx{grid-column:1/-1}.big .fig{width:96px;font-size:32px}}
+.who{display:flex;align-items:center;gap:8px;font:600 13px Inter;color:var(--mut)}
+.av{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffb15c 0 38%,#e8892e 39% 60%,#1c5f8c 61%);flex:none}
+.pill{display:inline-flex;align-items:center;gap:5px;font:700 12px Inter;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.no{background:var(--nobg);color:var(--no)}.pill.res{background:var(--resbg);color:var(--res)}.pill.in{background:var(--soft);color:var(--brand)}
+.nota{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;font-size:14px;line-height:1.45}
+.nota.no{background:var(--nobg);color:var(--no)}.nota.ok{background:var(--okbg);color:var(--ok)}.nota.in{background:var(--soft);color:var(--brand)}
+.nota svg{flex:none;margin-top:2px}
+/* abas da tela de trocas */
+.abas{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:12px 0}
+.abas span{padding:9px 12px;font:700 14px Inter;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.abas span.on{color:var(--brand);border-color:var(--brand)}
+.abas em{font-style:normal;background:#b3134f;color:#fff;font-size:11px;padding:1px 6px;border-radius:99px;margin-left:4px}
+.lista{display:grid;gap:10px}
+.mini .oferta{grid-template-columns:auto auto auto;padding:10px;gap:8px}.mini .oferta .tx{grid-column:1/-1}
+.mini .fig{width:64px;font-size:22px;border-width:3px}.mini .fig .r{display:none}
+/* passos */
+.passos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.passos span{padding:8px 10px;border-radius:10px;background:var(--sunk);font:700 13px Inter;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.passos span.on{background:var(--soft);color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--brand)}
+.passos span.ok{color:var(--ok)}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:16px 10px;padding-top:10px}
+.grade>div{display:grid;justify-items:center;gap:6px;text-align:center;font:600 12px Inter;color:var(--mut)}
+.grade .fig{width:72px;font-size:24px}.grade .fig .r{display:none}
+.grade .off{opacity:.45}
+.sel{outline:3px solid var(--brandf);outline-offset:3px}
+/* sequência */
+.seq{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.seq div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;font:700 14px Rajdhani;background:var(--sunk);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+.seq .f{background:linear-gradient(160deg,#ffd23f,#e8a317);color:#3a2a00;box-shadow:none}
+.seq .t{background:var(--resbg);color:var(--res);box-shadow:inset 0 0 0 1.5px dashed}
+.seq .h{box-shadow:inset 0 0 0 2px var(--brand);color:var(--brand)}
+/* toast */
+.toast{display:flex;gap:10px;align-items:center;padding:10px 14px;border-radius:14px;background:light-dark(#0f2233,#e7f1fb);color:light-dark(#fff,#0f2233);font:600 14px Inter;box-shadow:0 8px 20px #0003;max-width:420px}
+.toast b{color:var(--gold2)}
+:root[data-theme=light] .toast b{color:#ffd23f}
+/* tabela */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;background:var(--papel)}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font:700 13px Inter;color:var(--mut);background:var(--sunk)}
+td code{font:600 12.5px ui-monospace,Menlo,monospace;background:var(--sunk);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 10px}.stack td::before{content:attr(data-l);font-weight:700;color:var(--mut);font-size:12.5px}}
+details{background:var(--papel);border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:4px 16px;margin-bottom:8px}
+summary{cursor:pointer;font:700 15.5px Inter;padding:12px 0;min-height:44px;list-style-position:outside}
+.dec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:900px){.dec{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.dec{grid-template-columns:minmax(0,1fr)}}
+.dec div{background:var(--papel);border-radius:16px;padding:14px;box-shadow:0 0 0 1px var(--line)}
+.dec b{display:block;font:400 19px/1.15 "Lilita One";color:var(--brand);margin:6px 0}
+.dec p{font-size:14px;color:var(--mut);margin:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.sub{font-size:14px;color:var(--mut)}
+ul.reg{margin:6px 0 0;padding-left:20px}ul.reg li{margin:4px 0}
+.det{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.det h4{margin:0;font:400 22px "Lilita One"}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--mut);padding:3px 0}.kv b{color:var(--ink);font-weight:600}
+.vagas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 12px;justify-items:center;padding:16px 4px 22px}
+.vagas>div{display:grid;justify-items:center;gap:8px;text-align:center;font:700 12px Inter;color:var(--mut)}
+@media(max-width:600px){.vagas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<nav class="idx" aria-label="Seções"><div class="wrap">
+<a href="#resumo">Resumo</a><a href="#album">Álbum</a><a href="#trocas">Tela de trocas</a><a href="#criar">Criar oferta</a><a href="#perfil">Perfil público</a><a href="#economia">Limites e moedas</a><a href="#bloqueios">Motivos de bloqueio</a><a href="#ajuda">Textos de ajuda</a><a href="#api">O que a tela pede da API</a>
+</div></nav>
+
+<header class="band" id="resumo"><div class="wrap hero">
+<div>
+<span class="tag">Issue #159 · pedido de design</span>
+<h1 style="margin-top:10px">Trocas de figurinhas: plano das telas</h1>
+<p class="lead" style="margin-top:12px">A troca vira o único destino da repetida, então ela precisa estar onde a repetida aparece: na carta do álbum, numa tela própria de trocas e no perfil de quem tem a carta que falta. Cada tela abaixo tem a versão de PC e de celular, os estados (vazio, erro, bloqueado) e os textos prontos.</p>
+<p class="sub">Tudo segue o visual que o álbum já tem: papel pautado, vaga numerada, figurinha de borda amarela, título em Lilita One e números em Rajdhani. Nomes de cartas e pessoas são exemplos.</p>
+</div>
+<div class="sheet">
+<div class="oferta big" aria-label="Exemplo de oferta">
+<div class="fig" style="--c1:#7a1d5a;--c2:#22071a"><span class="n">7</span>👑<span class="r">RARO</span><span class="qt">×3</span></div>
+<span class="seta" aria-hidden="true">→</span>
+<div class="fig" style="--c1:#1d4a8a;--c2:#0b1a3a"><span class="n">22</span>🎤<span class="r">RARO</span></div>
+<div class="tx"><b>Dou Bruno Duque, quero Mara Maravilha</b><small>Lendas do Orkut · Grupinhos e Criadores</small><span class="who"><span class="av"></span>ana_flogueira · expira em 31 h</span>
+<div class="ac"><button class="bt" type="button">Aceitar troca</button></div><span class="pill ok">+5 moedas pra cada um</span></div>
+</div>
+<div class="hoje" style="margin-top:14px">
+<div class="mt"><small>Trocas hoje</small><b>2 <span>de 3</span></b><div class="meter"><i style="width:66%"></i></div></div>
+<div class="mt"><small>Moedas hoje</small><b>18 <span>de 31</span></b><div class="meter gd"><i style="width:58%"></i></div></div>
+<div class="mt"><small>Ofertas abertas</small><b>3 <span>de 5</span></b><div class="meter"><i style="width:60%"></i></div></div>
+</div>
+</div>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Minha resposta aos pontos em aberto</h2>
+<div class="dec">
+<div><span class="pill ok">Sim</span><b>Quem recebe não pode ter a carta</b><p>É o que torna a troca justa e fácil de explicar: "você só recebe carta nova". A tela já filtra; só mostramos a regra quando alguém tenta pedir a carta direto.</p></div>
+<div><span class="pill ok">Sim</span><b>Mítico fora na fase 1</b><p>Na carta Mítica, o lugar do botão "Trocar" vira um selo "Mítico não troca" com o porquê. Tiragem numerada fica para a fase 2.</p></div>
+<div><span class="pill ok">Com tolerância</span><b>Sequência de login</b><p>Mostrar a sequência como 7 casinhas, com a casa de "folga" tracejada. Perder 1 dia não zera, e a tela diz isso antes de a pessoa perder.</p></div>
+<div><span class="pill in">Fase 2</span><b>3 repetidas viram 1 pacote</b><p>Vale incluir: dá saída à repetida parada sem virar fábrica de moeda. Na tela, entra como um botão na aba "Minhas repetidas".</p></div>
+</div>
+</div></section>
+
+<section class="band" id="album" style="background:var(--sunk)"><div class="wrap">
+<h2>1. Álbum: repetida com "×N" e botão Trocar</h2>
+<p class="lead">O "×N" que já existe na vaga continua. A diferença é que o detalhe da carta mostra quantas dá para trocar e o botão "Trocar" toma o lugar de "Converter repetidas". Carta reservada em oferta ganha uma etiqueta laranja embaixo da vaga.</p>
+<div class="g2" style="margin-top:16px">
+<div>
+<div class="pc"><div class="bar"><i></i><i></i><i></i><span style="margin-left:6px">album.html · PC</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:16px">
+<div class="sheet" style="padding:14px;border-radius:14px">
+<h3 style="margin:0;color:#c2185b;font-size:24px">lendas do orkut</h3>
+<div class="vagas">
+<div><span class="fig sm" style="position:relative;--c1:#7a1d5a;--c2:#22071a">👑<span class="qt">×3</span></span>Repetida</div>
+<div><span class="fig sm" style="position:relative;--c1:#7a1d5a;--c2:#22071a">🤓<span class="qt">×2</span><span class="lock">1 em oferta</span></span>Reservada</div>
+<div><span class="fig sm" style="position:relative;--c1:#7a1d5a;--c2:#22071a">🗿</span>Única</div>
+<div><span class="fig vaga sm">008</span>Falta</div>
+</div>
+</div>
+<div class="sheet" style="padding:14px;border-radius:14px">
+<div class="det"><span class="fig" style="width:110px;--c1:#7a1d5a;--c2:#22071a"><span class="n">7</span>👑<span class="r">RARO</span></span>
+<div><h4>Bruno Duque</h4><div class="kv"><span>Você tem</span><b>3 cópias</b></div><div class="kv"><span>Dá pra trocar</span><b>2</b></div><div class="kv"><span>Raridade</span><b>Raro</b></div></div></div>
+<button class="bt" type="button" style="width:100%;margin-top:12px">Trocar 1 repetida</button>
+<p class="sub" style="margin:8px 0 0">Troca só por outra carta Rara que você ainda não tem.</p>
+</div>
+</div></div>
+<h3>Estados do botão no detalhe da carta</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Situação</th><th>O que aparece</th></tr></thead><tbody>
+<tr><td data-l="Situação">Repetida livre (×3)</td><td data-l="Aparece">Botão <b>Trocar 1 repetida</b> + "Dá pra trocar: 2"</td></tr>
+<tr><td data-l="Situação">Uma cópia reservada</td><td data-l="Aparece">Etiqueta "1 em oferta até sex 18h" + botão <b>Ver oferta</b>; se ainda sobra cópia livre, o "Trocar" continua</td></tr>
+<tr><td data-l="Situação">Todas as cópias extras reservadas</td><td data-l="Aparece">Só <b>Ver oferta</b> (o "Trocar" some; sem botão cinza sem explicação)</td></tr>
+<tr><td data-l="Situação">Carta única</td><td data-l="Aparece">Nenhum botão. Linha discreta: "Carta única: ela fica no seu álbum"</td></tr>
+<tr><td data-l="Situação">Mítico</td><td data-l="Aparece">Selo "Mítico não troca" e, ao tocar, o texto de ajuda da regra</td></tr>
+<tr><td data-l="Situação">Limite do dia atingido</td><td data-l="Aparece">Botão vira <b>Criar oferta para amanhã</b>? Não: criar oferta continua liberado (o limite é de troca concluída), só o aceite bloqueia</td></tr>
+</tbody></table></div>
+</div>
+<div>
+<div class="fone"><div class="tela" style="padding:12px">
+<div class="chips" style="flex-wrap:nowrap;overflow:hidden"><span class="chip on">Lendas do Orkut</span><span class="chip">Lendas da Web</span></div>
+<div class="vagas" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px">
+<div><span class="fig sm" style="position:relative;--c1:#7a1d5a;--c2:#22071a">👑<span class="qt">×3</span></span>001</div>
+<div><span class="fig sm" style="position:relative;--c1:#7a1d5a;--c2:#22071a">🤓<span class="qt">×2</span><span class="lock">em oferta</span></span>004</div>
+<div><span class="fig vaga sm">005</span>???</div>
+</div>
+<div class="sheet" style="padding:12px;border-radius:14px">
+<div class="det" style="grid-template-columns:84px minmax(0,1fr)"><span class="fig" style="width:84px;font-size:28px;--c1:#7a1d5a;--c2:#22071a">👑</span>
+<div><h4 style="font-size:19px">Bruno Duque</h4><div class="kv"><span>Dá pra trocar</span><b>2 de 3</b></div><span class="pill in">Raro</span></div></div>
+<button class="bt" type="button" style="width:100%;margin-top:10px">Trocar 1 repetida</button>
+</div>
+<div class="mt" style="margin-top:10px"><small>Moedas</small><b>320</b><div class="kv"><span>Trocas hoje</span><b>2 de 3</b></div><button class="bt sec" type="button" style="width:100%;margin-top:6px">Ver trocas</button></div>
+</div></div>
+<p class="cap">Celular: a carteira troca "Converter repetidas" por "Ver trocas" + o contador do dia.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="trocas"><div class="wrap">
+<h2>2. Tela de trocas</h2>
+<p class="lead">Uma página nova (<code>trocas.html</code>) entra no menu do álbum, ao lado de Coleções, Loja e Ranking. No topo fica o contador do dia; embaixo, três abas: <b>Mural</b> (ofertas de todo mundo), <b>Recebidas</b> (propostas feitas pra você, com número) e <b>Minhas</b> (o que você ofereceu).</p>
+<div class="g2" style="margin-top:16px">
+<div class="pc"><div class="bar"><i></i><i></i><i></i><span style="margin-left:6px">trocas.html · PC · aba Mural</span></div>
+<div style="padding:16px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0;font-size:28px;color:var(--brand)">Trocas</h3><button class="bt" type="button">+ Criar oferta</button></div>
+<div class="hoje" style="margin-top:10px"><div class="mt"><small>Trocas hoje</small><b>2 <span>de 3</span></b><div class="meter"><i style="width:66%"></i></div></div><div class="mt"><small>Moedas hoje</small><b>18 <span>de 31</span></b><div class="meter gd"><i style="width:58%"></i></div></div><div class="mt"><small>Ofertas abertas</small><b>3 <span>de 5</span></b><div class="meter"><i style="width:60%"></i></div></div></div>
+<div class="abas"><span class="on">Mural</span><span>Recebidas<em>2</em></span><span>Minhas</span></div>
+<div class="chips" style="margin-bottom:10px"><span class="chip on">Que me faltam</span><span class="chip">Que eu posso dar</span><span class="chip">Todas</span><span class="chip">Raridade: todas ▾</span><span class="chip">Coleção: todas ▾</span></div>
+<div class="lista">
+<div class="oferta"><span class="fig sm" style="--c1:#1d4a8a;--c2:#0b1a3a">🎤</span><span class="seta">→</span><span class="fig sm" style="--c1:#7a1d5a;--c2:#22071a">👑</span><div class="tx"><b>Ela dá Mara Maravilha (falta pra você) e quer Bruno Duque (você tem ×3)</b><span class="who"><span class="av"></span>ana_flogueira · Raro · expira em 31 h</span><div class="ac"><button class="bt" type="button">Aceitar troca</button><span class="pill ok">+5 moedas</span></div></div></div>
+<div class="oferta"><span class="fig sm" style="--c1:#1d6e5a;--c2:#06241d">💬</span><span class="seta">→</span><span class="fig vaga sm">041</span><div class="tx"><b>Ele dá MSN Messenger e quer Kboing</b><span class="who"><span class="av"></span>gato_do_icq · Lendário · expira em 6 h</span><div class="ac"><button class="bt" type="button" disabled>Aceitar troca</button><span class="pill no">Você não tem Kboing repetida</span></div></div></div>
+</div>
+</div></div>
+<div>
+<div class="fone"><div class="tela" style="padding:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0;font-size:24px;color:var(--brand)">Trocas</h3><button class="bt" type="button" style="min-height:40px;padding:0 12px">+ Oferta</button></div>
+<div class="chips" style="margin:10px 0 0"><span class="chip">Trocas <b>2/3</b></span><span class="chip">Moedas <b>18/31</b></span><span class="chip">Ofertas <b>3/5</b></span></div>
+<div class="abas"><span class="on">Mural</span><span>Recebidas<em>2</em></span><span>Minhas</span></div>
+<div class="lista mini">
+<div class="oferta"><span class="fig" style="--c1:#1d4a8a;--c2:#0b1a3a">🎤</span><span class="seta">→</span><span class="fig" style="--c1:#7a1d5a;--c2:#22071a">👑</span><div class="tx"><b>Dá Mara Maravilha · quer Bruno Duque</b><span class="who"><span class="av"></span>ana_flogueira · 31 h</span><button class="bt" type="button" style="width:100%">Aceitar · +5 moedas</button></div></div>
+</div>
+</div></div>
+<p class="cap">Celular: o contador vira 3 chips; cada oferta é um cartão com o botão de largura total.</p>
+</div>
+</div>
+
+<h3>Aceitar, recusar e cancelar</h3>
+<div class="g3">
+<div class="sheet" style="padding:16px"><span class="pill in">Aceitar (mural ou recebida)</span><p style="margin-top:8px">Abre uma confirmação com as duas figurinhas e o resultado: <b>"Você dá 1 Bruno Duque (fica com 2) e ganha Mara Maravilha, que é nova. +5 moedas, 3ª troca do dia."</b> Botões <b>Confirmar troca</b> e <b>Voltar</b>. Depois: as duas cartas giram e a nova cai no álbum com o brilho de "nova".</p></div>
+<div class="sheet" style="padding:16px"><span class="pill no">Recusar (só recebidas)</span><p style="margin-top:8px">Sem confirmação extra, com desfazer por 5 s no aviso de baixo ("Proposta recusada · Desfazer"). Quem propôs vê "Recusada" na aba Minhas, sem o nome de quem recusou em destaque.</p></div>
+<div class="sheet" style="padding:16px"><span class="pill res">Cancelar (minhas)</span><p style="margin-top:8px">Confirmação curta: "Cancelar a oferta e liberar 1 Bruno Duque?" A etiqueta "em oferta" some do álbum na hora. Ofertas vencidas mudam para "Expirou" e também liberam a carta.</p></div>
+</div>
+
+<h3>Estados vazios e de erro</h3>
+<div class="g3">
+<div class="nota in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Mural vazio:</b> "Ninguém está oferecendo carta que falta pra você agora. Que tal criar a sua oferta?" + botão Criar oferta.</span></div>
+<div class="nota in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Sem repetidas:</b> "Você ainda não tem carta repetida para trocar. Abra pacotes e volte aqui." + botão Abrir pacote.</span></div>
+<div class="nota in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><span><b>Recebidas vazia:</b> "Nenhuma proposta por enquanto. Quem visita seu perfil pode propor uma troca."</span></div>
+<div class="nota no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Oferta já foi:</b> "Essa troca acabou de ser aceita por outra pessoa." A oferta some da lista sozinha.</span></div>
+<div class="nota no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Servidor fora:</b> "Não consegui falar com o servidor. Nenhuma carta saiu do seu álbum." + Tentar de novo.</span></div>
+<div class="nota no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l10 18H2z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Conta nova:</b> "As trocas liberam no 3º dia de conta. Faltam 2 dias." (com o gato e sem tom de bronca).</span></div>
+</div>
+</div></section>
+
+<section class="band" id="criar" style="background:var(--sunk)"><div class="wrap">
+<h2>3. Criar oferta em 3 passos</h2>
+<p class="lead">Dar → Pedir → Para quem. A tela só mostra o que é possível: no passo 2 aparecem apenas cartas da mesma raridade que você não tem. As que estão fora ficam no fim da lista, apagadas, com o motivo embaixo, em vez de simplesmente sumirem.</p>
+<div class="g2" style="margin-top:16px">
+<div class="pc"><div class="bar"><i></i><i></i><i></i><span style="margin-left:6px">Criar oferta · passo 2 de 3</span></div>
+<div style="padding:16px">
+<div class="passos"><span class="ok">✓ 1. Você dá</span><span class="on">2. Você quer</span><span>3. Para quem</span></div>
+<div class="nota in" style="margin-bottom:8px"><span>Dando <b>Bruno Duque</b> (Raro). Escolha uma carta <b>Rara</b> que você ainda não tem.</span></div>
+<div class="chips"><span class="chip on">Que alguém tem repetida</span><span class="chip">Todas que me faltam</span></div>
+<div class="grade">
+<div><span class="fig sel" style="--c1:#1d4a8a;--c2:#0b1a3a">🎤</span>Mara Maravilha<span class="pill ok">4 têm</span></div>
+<div><span class="fig" style="--c1:#8a461d;--c2:#2a1306">📝</span>Brog<span class="pill ok">2 têm</span></div>
+<div><span class="fig" style="--c1:#1d6e8a;--c2:#06202a">🌐</span>Kit.net<span class="pill in">ninguém</span></div>
+<div class="off"><span class="fig" style="--c1:#e83a3a;--c2:#2a0606">▶️</span>Galo Cego<span>Você já tem</span></div>
+<div class="off"><span class="fig" style="--c1:#7a1d5a;--c2:#22071a">💜</span>Senhor Orkut<span>Mítico não troca</span></div>
+</div>
+<div style="display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap"><button class="bt ghost" type="button">Voltar</button><button class="bt" type="button">Continuar</button></div>
+</div></div>
+<div>
+<div class="sheet" style="padding:16px">
+<h3 style="margin-top:0">Passo 3: para quem</h3>
+<div class="chips"><span class="chip on">Mural (qualquer pessoa)</span><span class="chip">Uma pessoa</span></div>
+<p class="sub" style="margin-top:10px">Em "Uma pessoa" aparecem só quem tem Mara Maravilha repetida e ainda não tem Bruno Duque.</p>
+<div class="oferta" style="margin-top:8px"><span class="fig sm" style="--c1:#7a1d5a;--c2:#22071a">👑</span><span class="seta">→</span><span class="fig sm" style="--c1:#1d4a8a;--c2:#0b1a3a">🎤</span><div class="tx" style="grid-column:1/-1"><b>Resumo</b><small>1 Bruno Duque fica reservada por 48 h (você continua com 2). Se ninguém aceitar, ela volta sozinha.</small></div></div>
+<button class="bt" type="button" style="width:100%;margin-top:12px">Publicar oferta</button>
+<p class="sub" style="margin:8px 0 0">Ofertas abertas: 3 de 5. Criar oferta não conta como troca do dia.</p>
+</div>
+<div class="nota no" style="margin-top:12px"><span><b>Bloqueio no passo 1:</b> "Você já tem 5 ofertas abertas. Cancele uma ou espere alguém aceitar."</span></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="perfil"><div class="wrap">
+<h2>4. Perfil público: propor troca</h2>
+<p class="lead">No perfil de outra pessoa, um botão <b>Propor troca</b> fica ao lado da figurinha favorita. Ele abre direto no "match": o que ela tem repetido e falta pra você, e o que você tem repetido e falta pra ela. Escolher um de cada lado preenche a proposta.</p>
+<div class="g2" style="margin-top:16px">
+<div class="pc"><div class="bar"><i></i><i></i><i></i><span style="margin-left:6px">perfil.html?u=ana_flogueira · janela Propor troca</span></div>
+<div style="padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px">
+<div><h3 style="margin-top:0;font-size:19px">Ela tem e falta pra você</h3><div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))"><div><span class="fig sel" style="--c1:#1d4a8a;--c2:#0b1a3a">🎤</span>Mara M. · Raro</div><div><span class="fig" style="--c1:#8a461d;--c2:#2a1306">📝</span>Brog · Raro</div><div><span class="fig" style="--c1:#1d6e5a;--c2:#06241d">💬</span>MSN · Lend.</div></div></div>
+<div><h3 style="margin-top:0;font-size:19px">Você tem e falta pra ela</h3><div class="grade" style="grid-template-columns:repeat(auto-fill,minmax(76px,1fr))"><div><span class="fig sel" style="--c1:#7a1d5a;--c2:#22071a">👑</span>Bruno D. · Raro</div><div class="off"><span class="fig" style="--c1:#8a6a1d;--c2:#2a1f06">⭐</span>Katylene · Lend.</div></div></div>
+<div style="grid-column:1/-1;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span class="pill ok">Mesma raridade: Raro ✓</span><button class="bt" type="button">Enviar proposta</button></div>
+</div></div>
+<div>
+<div class="sheet" style="padding:16px">
+<h3 style="margin-top:0">Quando o botão não aparece</h3>
+<ul class="reg">
+<li>No próprio perfil: no lugar, "Suas trocas" (atalho).</li>
+<li>Visitante sem conta: "Entre para propor trocas".</li>
+<li>Sem nenhum match: botão vira texto "Vocês ainda não têm o que trocar".</li>
+<li>Par já trocou hoje: "Vocês já trocaram hoje. Amanhã tem mais."</li>
+<li>Par chegou a 3 na semana: "Vocês já fizeram 3 trocas esta semana. Libera na segunda."</li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="economia" style="background:var(--sunk)"><div class="wrap">
+<h2>5. Limites do dia e moedas</h2>
+<p class="lead">O mesmo contador aparece em três lugares: no topo da tela de trocas, na carteira do álbum e num aviso depois de cada ganho. Nada pune: quando bate o teto, o texto diz o que ainda dá para fazer e quando volta.</p>
+<div class="g2" style="margin-top:16px">
+<div class="sheet">
+<h3 style="margin-top:0">Moedas de hoje: 18 de 31</h3>
+<div class="scroll"><table><thead><tr><th>Fonte</th><th>Hoje</th><th style="text-align:right">Moedas</th></tr></thead><tbody id="fontes"></tbody></table></div>
+<p class="sub" style="margin-top:10px">Abre ao tocar no medidor "Moedas hoje". Fontes sem teto (envio aprovado, link antigo, coleção completa) aparecem numa linha "Extras" e não contam no "de 31".</p>
+</div>
+<div>
+<div class="sheet" style="padding:16px">
+<h3 style="margin-top:0">Sequência de login</h3>
+<div class="seq" id="seq"></div>
+<p style="margin:10px 0 0;font-size:14.5px"><b>5 dias seguidos.</b> Mais 2 para ganhar +15 moedas. Se faltar um dia, a sequência espera (a casinha laranja é a sua folga).</p>
+</div>
+<h3>Avisos depois de cada ganho</h3>
+<div style="display:grid;gap:10px">
+<div class="toast">Troca concluída · <b>+5 moedas</b> · 3 de 3 trocas hoje</div>
+<div class="toast">Voto contado · <b>+1 moeda</b> · 5 de 5 votos que pagam hoje</div>
+<div class="toast">Login de hoje · <b>+5 moedas</b> · sequência de 6 dias</div>
+<div class="toast">Teto de trocas do dia · trocas ainda valem cartas, só não pagam moeda até amanhã</div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="bloqueios"><div class="wrap">
+<h2>6. Quando a troca é bloqueada</h2>
+<p class="lead">Regra de ouro: o motivo aparece no lugar do botão, em uma frase, com o que fazer em seguida. A API manda um código; a tela tem o texto.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Código</th><th>Texto na tela</th><th>O que oferecer</th></tr></thead><tbody id="bloq"></tbody></table></div>
+</div></section>
+
+<section class="band" id="ajuda" style="background:var(--sunk)"><div class="wrap">
+<h2>7. Textos de ajuda</h2>
+<p class="lead">Ficam num "Como funcionam as trocas" no topo da tela de trocas e aparecem pedaço por pedaço quando a pessoa toca no ⓘ de cada regra.</p>
+<div id="faq"></div>
+</div></section>
+
+<section class="band" id="api"><div class="wrap">
+<h2>8. O que a tela pede da API</h2>
+<p class="lead">Para as telas acima funcionarem sem cálculo no navegador, estes campos ajudam. São sugestões para o backend; os nomes podem mudar.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Onde</th><th>Campo</th><th>Para quê</th></tr></thead><tbody id="campos"></tbody></table></div>
+<h3>Ordem sugerida de entrega</h3>
+<ul class="reg">
+<li>Álbum com "Dá pra trocar" e etiqueta de reserva + contador na carteira (sai junto com o fim do "Converter").</li>
+<li>Tela de trocas com Mural e Minhas, e o passo a passo de criar oferta.</li>
+<li>Recebidas e "Propor troca" no perfil.</li>
+<li>Detalhe de "Moedas hoje" e a sequência de login.</li>
+</ul>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap"><p class="sub">Plano de design para a issue #159 do xixa-2, escrito a partir das regras propostas na issue. Exemplos de cartas, nomes de usuário e números são ilustrativos.</p></div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fontes=[["Login diário","1 de 1",5],["Sequência (7 e 30 dias)","faltam 2 dias",0],["Trocas (Raro +5)","2 de 3",8],["Comentários","2 de 3",4],["Votos","1 de 5",1]];
+document.getElementById("fontes").innerHTML=fontes.map(f=>`<tr><td>${esc(f[0])}</td><td>${esc(f[1])}</td><td style="text-align:right;font:700 16px Rajdhani">+${f[2]}</td></tr>`).join("");
+const seq=["S","T","Q","Q","S","S","D"];const st=["f","f","t","f","f","h",""];
+document.getElementById("seq").innerHTML=seq.map((d,i)=>`<div class="${st[i]}" title="${st[i]==="t"?"folga usada":""}">${d}</div>`).join("");
+const bloq=[
+["carta_unica","Carta única: ela fica no seu álbum. Só dá pra trocar cópia repetida.","Mostrar as repetidas que você tem"],
+["mitico","Cartas Míticas não entram em troca por enquanto. Elas são as mais raras do álbum.","Link para a ajuda da regra"],
+["raridade_diferente","A troca é sempre entre cartas da mesma raridade.","Filtrar pela raridade certa"],
+["destino_ja_tem","Essa pessoa já tem essa carta. Troca só vale quando os dois recebem carta nova.","Sugerir outra carta que ela não tem"],
+["voce_ja_tem","Você já tem essa carta.","Voltar para a lista do que falta"],
+["limite_dia","Você já fez 3 trocas hoje. Volta amanhã à meia-noite (horário de Brasília).","Criar oferta para depois (continua liberado)"],
+["limite_ofertas","Você tem 5 ofertas abertas. Cancele uma ou espere alguém aceitar.","Ir para Minhas ofertas"],
+["par_dia","Vocês dois já trocaram hoje. Amanhã tem mais.","Ver o mural"],
+["par_semana","Vocês dois já fizeram 3 trocas esta semana. Libera na segunda.","Ver o mural"],
+["reservada","Essa cópia já está numa oferta sua.","Ver a oferta"],
+["conta_nova","As trocas liberam no 3º dia de conta. Faltam X dias.","Explorar o álbum"],
+["sem_gato","Crie seu gato para liberar as trocas.","Abrir o criador de gato"],
+["oferta_indisponivel","Essa troca acabou de ser aceita, cancelada ou venceu.","Atualizar o mural"],
+["banido","Sua conta não pode trocar no momento.","Link para falar com a equipe"]];
+document.getElementById("bloq").innerHTML=bloq.map(b=>`<tr><td data-l="Código"><code>${esc(b[0])}</code></td><td data-l="Texto">${esc(b[1])}</td><td data-l="Ação">${esc(b[2])}</td></tr>`).join("");
+const faq=[
+["Como funciona a troca?","Você oferece uma figurinha repetida e pede outra da mesma raridade que ainda não tem. Quando alguém aceita, as duas trocam de álbum na hora e cada um ganha moedas."],
+["Quais cartas posso trocar?","Só as cópias extras. A primeira cópia de cada carta nunca sai do seu álbum. Cartas Míticas ficam fora das trocas por enquanto."],
+["Por que não posso pedir qualquer carta?","A troca é 1 por 1, entre cartas da mesma raridade, e quem recebe precisa ainda não ter a carta. Assim os dois sempre ganham figurinha nova."],
+["Quantas trocas posso fazer?","3 trocas concluídas por dia (o dia vira à meia-noite de Brasília), até 5 ofertas abertas ao mesmo tempo e, com a mesma pessoa, 1 troca por dia e 3 por semana."],
+["O que acontece com a carta que ofereci?","Ela fica reservada até alguém aceitar, até você cancelar ou até a oferta vencer em 48 horas. Depois volta a ficar livre no seu álbum."],
+["Quanto ganho com uma troca?","Nas 3 primeiras trocas do dia, cada lado ganha moedas pela raridade: Comum 2, Relevante 3, Raro 5, Relíquia 8, Lendário 12."],
+["De onde mais vêm as moedas?","Login diário (5), sequência de 7 e 30 dias (+15 e +50), comentários (2, até 3 por dia), votos (1, até 5 por dia), envio aprovado (25), link antigo e coleção completa. O contador \"Moedas hoje\" mostra quanto falta para o teto."],
+["E se eu esquecer um dia de entrar?","A sequência tem um dia de folga: perder um dia não zera. Perder dois seguidos recomeça a contagem, mas nada do que você já ganhou é tirado."],
+["Quem pode trocar?","Contas com 3 dias ou mais, com o gato criado e sem bloqueio."]];
+document.getElementById("faq").innerHTML=faq.map((f,i)=>`<details ${i===0?"open":""}><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");
+const campos=[
+["GET /api/album","disponivel_troca, reservada (por carta)","Mostrar \"Dá pra trocar: 2\" e a etiqueta \"em oferta\" sem calcular no navegador"],
+["GET /api/album","reserva_expira_em","\"1 em oferta até sex 18h\""],
+["GET /api/trocas/limites","trocas_hoje, trocas_max, moedas_hoje, moedas_max, ofertas_abertas, ofertas_max, vira_em","Contador do dia e o \"volta à meia-noite\""],
+["GET /api/trocas/limites","sequencia_dias, folga_usada, proxima_meta, proxima_recompensa","Casinhas da sequência de login"],
+["GET /api/trocas/limites","apta, motivo_inapta, dias_para_liberar","Estado de conta nova e sem gato"],
+["GET /api/trocas?aba=mural","para cada oferta: eu_posso_aceitar + motivo","Botão Aceitar ativo ou o motivo no lugar"],
+["GET /api/trocas?aba=mural","me_falta (bool) e eu_tenho_repetida (bool)","Filtros \"Que me faltam\" e \"Que eu posso dar\""],
+["POST /api/trocas/:id/aceitar","moedas_ganhas, trocas_hoje, carta_nova","Aviso \"+5 moedas · 3 de 3\" e o brilho de carta nova"],
+["Erros 4xx","{ motivo: \"limite_dia\", ... }","Texto da tabela de bloqueios"],
+["GET /api/perfil/:u","match_troca: { ela_tem: [...], voce_tem: [...] }","Janela Propor troca já preenchida"]];
+document.getElementById("campos").innerHTML=campos.map(c=>`<tr><td data-l="Onde"><code>${esc(c[0])}</code></td><td data-l="Campo">${esc(c[1])}</td><td data-l="Para quê">${esc(c[2])}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
