@@ -44,7 +44,7 @@ test('GET /api/perfil/:apelido: dados públicos, álbum e layout padrão orkut; 
   assert.equal(r.json.album.tenho, 3); assert.equal(r.json.album.cartas.length, 3); assert.ok(r.json.album.total >= 3);
   assert.ok(Array.isArray(r.json.album.colecoes)); assert.equal(r.json.carta_favorita, null);
   assert.equal(typeof r.json.xp, 'number'); assert.ok(r.json.patente && r.json.patente.nome);
-  assert.equal(r.json.perfil.avatar_url, null);
+  assert.ok(!('avatar_url' in r.json.perfil) && !('usar_foto' in r.json.perfil), 'sem foto do Discord');
   for (const k of ['moedas', 'csrf', 'banido', 'id']) assert.ok(!(k in r.json.perfil) && !(k in r.json), 'não vaza ' + k);
   assert.equal((await GET('/api/perfil/' + a.u, a.u)).json.perfil.eh_meu, true);
   assert.equal((await GET('/api/perfil/naoexiste_zz', b.u)).status, 404);

@@ -10,7 +10,7 @@ import { RARIDADES, criarRng, novaSemente, sortearPacote } from './sorteio.js';
 import { equipeDoUsuario, comPatenteFixa, PATENTE_FIXA_SQL } from '../lib/equipe.js';
 
 export class ErroNegocio extends Error {
-  constructor(status, mensagem) { super(mensagem); this.status = status; }
+  constructor(status, mensagem, codigo = null) { super(mensagem); this.status = status; this.codigo = codigo; }
 }
 
 /** Falta de acervo/regras: o cliente vê uma mensagem genérica; o detalhe (que cita seed e tabelas) só vai para o log. */
@@ -39,7 +39,7 @@ export async function transacao(pool, fn) {
 async function carregarRegras(db) {
   const { rows } = await db.query('SELECT chave, valor FROM regras_economia');
   const r = Object.fromEntries(rows.map((x) => [x.chave, x.valor]));
-  for (const k of ['valor_repetida', 'recompensa_moedas', 'xp_ganho', 'limites']) {
+  for (const k of ['recompensa_moedas', 'xp_ganho', 'limites']) {
     if (!r[k]) throw indisponivel(`regras_economia sem a chave "${k}" (rode as migrações e o seed)`);
   }
   return r;
@@ -95,11 +95,65 @@ async function cartasDoEscopo(cli, colecaoId) {
   return rows;
 }
 
-const diaNoFuso = (data, fuso) => new Intl.DateTimeFormat('en-CA', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).format(data);
+export const diaNoFuso = (data, fuso) => new Intl.DateTimeFormat('en-CA', { timeZone: fuso, year: 'numeric', month: '2-digit', day: '2-digit' }).format(data);
+
+/** Coleções (entre as citadas) que o usuário acabou de completar: paga XP e moedas uma vez por coleção (índice único do razão). Devolve os ids pagos agora. */
+export async function pagarColecoesCompletas(cli, razao, usuarioId, colecaoIds, regras) {
+  const completas = [];
+  for (const colId of [...new Set(colecaoIds)]) {
+    const { rows: [q] } = await cli.query(
+      `SELECT (SELECT count(*) FROM cartas WHERE colecao_id = $2)::int AS total,
+              (SELECT count(*) FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id
+                WHERE i.usuario_id = $1 AND c.colecao_id = $2 AND i.quantidade > 0)::int AS tenho`, [usuarioId, colId]);
+    if (q.total > 0 && q.tenho === q.total) {
+      const pagou = await razao.xp(regras.xp_ganho.colecao_completa, 'colecao_completa', colId);
+      await razao.moedas(regras.recompensa_moedas.colecao_completa, 'colecao_completa', colId);
+      if (pagou) completas.push(colId);
+    }
+  }
+  return completas;
+}
+
+// ---- moeda por participação: teto diário em um só lugar ----
+/** Valores padrão (a tabela regras_economia.moedas_atividade manda; isto só cobre chave ausente). */
+export const ATIVIDADE_PADRAO = {
+  login_diario: 5, streak_7: 15, streak_30: 50, streak_tolerancia_dias: 1,
+  comentario: 2, comentario_max_dia: 3, comentario_min_caracteres: 20, comentario_espera_horas: 12,
+  voto: 1, voto_max_dia: 5
+};
+export const regrasAtividade = (regras) => ({ ...ATIVIDADE_PADRAO, ...(regras.moedas_atividade || {}) });
+
+/** Quantas moedas desse motivo ainda cabem hoje (dia no fuso das regras). Conta as linhas do razão do dia. */
+export async function restanteDoDia(cli, usuarioId, motivo, dia, fuso, max) {
+  const { rows: [q] } = await cli.query(
+    `SELECT count(*)::int AS n FROM movimentos_moeda
+      WHERE usuario_id = $1 AND motivo = $2 AND to_char(criado_em AT TIME ZONE $3, 'YYYY-MM-DD') = $4`, [usuarioId, motivo, fuso, dia]);
+  return Math.max(0, max - q.n);
+}
+
+/** Paga `valor` moedas pelo razão se o teto diário do motivo ainda tem espaço. false = teto atingido ou já pago (mesmo ref). */
+export async function ganharComTeto(cli, razao, usuarioId, { motivo, ref, valor, max, dia, fuso }) {
+  if (!(valor > 0)) return false;
+  if (max != null && !(await restanteDoDia(cli, usuarioId, motivo, dia, fuso, max))) return false;
+  return razao.moedas(valor, motivo, ref);
+}
+
+/** Sequência de dias de login (conta os dias pagos no razão; um dia sem entrar é tolerado). Inclui o dia de hoje. */
+export async function sequenciaDeLogin(db, usuarioId, tolerancia = 1) {
+  const { rows } = await db.query(
+    "SELECT ref FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'login_diario' ORDER BY ref DESC LIMIT 400", [usuarioId]);
+  const dias = rows.map((r) => Date.parse(r.ref + 'T00:00:00Z') / 86400000);
+  if (!dias.length) return 0;
+  let n = 1;
+  for (let i = 1; i < dias.length; i++) {
+    if (dias[i - 1] - dias[i] <= 1 + tolerancia) n++; else break;
+  }
+  return n;
+}
 
 // ---- leitura ----
 export async function carteira(pool, usuario) {
-  const regras = await carregarRegras(pool);
+  await carregarRegras(pool); // sem as regras a economia está indisponível (503), como nas outras operações
   const [{ rows: [u] }, { rows: [m] }, { rows: [x] }, pats, { rows: est }, { rows: inv }, eq] = await Promise.all([
     pool.query('SELECT id, apelido, xp, moedas FROM usuarios WHERE id = $1', [usuario.id]),
     pool.query('SELECT COALESCE(sum(valor),0)::bigint AS saldo FROM movimentos_moeda WHERE usuario_id = $1', [usuario.id]),
@@ -126,19 +180,24 @@ export async function carteira(pool, usuario) {
       distintas: inv.length, total_no_album: totalAlbum,
       quantidade_total: inv.reduce((n, i) => n + i.quantidade, 0),
       repetidas: inv.reduce((n, i) => n + Math.max(0, i.quantidade - 1), 0)
-    },
-    valor_das_repetidas: inv.reduce((s, i) => s + Math.max(0, i.quantidade - 1) * (regras.valor_repetida[i.raridade] || 0), 0)
+    }
   };
 }
 
 export async function album(pool, usuario) {
-  const [{ rows: cols }, { rows: cartas }] = await Promise.all([
+  const [{ rows: cols }, { rows: cartas }, { rows: reservas }] = await Promise.all([
     pool.query('SELECT id, nome, icone, cor, cores_fundo, sobre FROM colecoes ORDER BY ordem'),
     pool.query(
       `SELECT c.id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id, COALESCE(i.quantidade, 0)::int AS quantidade
          FROM cartas c LEFT JOIN inventario_cartas i ON i.carta_id = c.id AND i.usuario_id = $1
-        ORDER BY c.colecao_id, c.numero`, [usuario.id])
+        ORDER BY c.colecao_id, c.numero`, [usuario.id]),
+    // repetidas reservadas em ofertas de troca abertas (não podem ser oferecidas de novo)
+    pool.query(
+      `SELECT carta_oferecida AS carta_id, count(*)::int AS n FROM trocas
+        WHERE proponente_id = $1 AND status = 'aberta' AND expira_em > now() GROUP BY carta_oferecida`, [usuario.id])
   ]);
+  const reservada = Object.fromEntries(reservas.map((r) => [r.carta_id, r.n]));
+  for (const c of cartas) c.reservada = reservada[c.id] || 0;
   const porColecao = {};
   for (const c of cartas) (porColecao[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -187,9 +246,39 @@ export async function visita(pool, usuario, { agora = new Date() } = {}) {
         ganhos.push('diario');
       }
     }
+    // moeda por participação: login diário, sequência e comentários que já passaram da espera sem ser ocultados
+    const ativ = regrasAtividade(regras);
+    const fuso = regras.limites.fuso;
+    const loginPago = await razao.moedas(ativ.login_diario, 'login_diario', dia);
+    const sequencia = await sequenciaDeLogin(cli, usuario.id, ativ.streak_tolerancia_dias);
+    let bonus = null;
+    if (loginPago) {
+      const valor = sequencia % 30 === 0 ? ativ.streak_30 : sequencia % 7 === 0 ? ativ.streak_7 : 0;
+      if (valor > 0 && await razao.moedas(valor, 'streak', dia)) bonus = { dias: sequencia, moedas: valor };
+    }
+    let resta = await restanteDoDia(cli, usuario.id, 'comentario', dia, fuso, ativ.comentario_max_dia);
+    let comentariosPagos = 0;
+    if (resta > 0) {
+      const { rows: pend } = await cli.query(
+        `SELECT meme_id FROM (
+           SELECT DISTINCT ON (c.meme_id) c.meme_id, c.criado_em FROM comentarios c
+            WHERE c.usuario_id = $1 AND NOT c.oculto AND char_length(c.texto) >= $2
+              AND c.criado_em <= now() - ($3::float8 * interval '1 hour')
+              AND NOT EXISTS (SELECT 1 FROM movimentos_moeda m WHERE m.usuario_id = c.usuario_id AND m.motivo = 'comentario' AND m.ref = c.meme_id)
+            ORDER BY c.meme_id, c.criado_em) x
+          ORDER BY criado_em LIMIT 20`, [usuario.id, ativ.comentario_min_caracteres, ativ.comentario_espera_horas]);
+      for (const p of pend) {
+        if (resta <= 0) break;
+        if (await razao.moedas(ativ.comentario, 'comentario', p.meme_id)) { resta--; comentariosPagos++; }
+      }
+    }
     const saldo = await razao.aplicar();
     await cli.query('UPDATE usuarios SET ultimo_acesso = now() WHERE id = $1', [usuario.id]);
-    return { dia, primeira_visita_do_dia: nova, xp_ganho: razao.soma.xp, pacotes_ganhos: ganhos, carteira: saldo };
+    return {
+      dia, primeira_visita_do_dia: nova, xp_ganho: razao.soma.xp, moedas_ganhas: razao.soma.moedas, pacotes_ganhos: ganhos,
+      login: { pago: loginPago, moedas: loginPago ? ativ.login_diario : 0, sequencia, bonus_sequencia: bonus },
+      comentarios_pagos: comentariosPagos, carteira: saldo
+    };
   });
 }
 
@@ -280,73 +369,35 @@ export async function abrirPacote(pool, usuario, { estoque_id = null, tipo = nul
     }
 
     // coleções que acabaram de ficar completas (uma vez por coleção: índice único no razão)
-    const completas = [];
-    for (const colId of [...new Set(sorteadas.map((c) => c.colecao_id))]) {
-      const { rows: [q] } = await cli.query(
-        `SELECT (SELECT count(*) FROM cartas WHERE colecao_id = $2)::int AS total,
-                (SELECT count(*) FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id
-                  WHERE i.usuario_id = $1 AND c.colecao_id = $2 AND i.quantidade > 0)::int AS tenho`, [usuario.id, colId]);
-      if (q.total > 0 && q.tenho === q.total) {
-        const pagou = await razao.xp(regras.xp_ganho.colecao_completa, 'colecao_completa', colId);
-        await razao.moedas(regras.recompensa_moedas.colecao_completa, 'colecao_completa', colId);
-        if (pagou) completas.push(colId);
-      }
-    }
+    const completas = await pagarColecoesCompletas(cli, razao, usuario.id, sorteadas.map((c) => c.colecao_id), regras);
 
     const saldo = await razao.aplicar();
-    const valorRepetidas = resultado.filter((c) => !c.nova).reduce((s, c) => s + (regras.valor_repetida[c.raridade] || 0), 0);
     return {
       pacote_id: Number(aberto.id), tipo: pk.id, nome: pk.nome, aberto_em: aberto.aberto_em, cartas: resultado,
       novas: resultado.filter((c) => c.nova).length,
       xp_ganho: razao.soma.xp, moedas_ganhas: razao.soma.moedas,
-      colecoes_completas: completas, valor_das_repetidas: valorRepetidas, carteira: saldo
+      colecoes_completas: completas, carteira: saldo
     };
   });
 }
 
-/** Converte repetidas em moedas (fica 1 de cada carta). Uma carta (carta_id) ou todas. */
-export async function reciclar(pool, usuario, { carta_id = null, todas = false }) {
-  if (!todas && !carta_id) throw new ErroNegocio(400, 'informe carta_id ou todas: true');
-  return transacao(pool, async (cli) => {
-    await travarUsuario(cli, usuario.id);
-    const regras = await carregarRegras(cli);
-    const { rows } = await cli.query(
-      `SELECT i.carta_id, i.quantidade, c.raridade FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id
-        WHERE i.usuario_id = $1 AND i.quantidade > 1 AND ($2::text IS NULL OR i.carta_id = $2) FOR UPDATE OF i`,
-      [usuario.id, todas ? null : String(carta_id)]);
-    if (!rows.length) throw new ErroNegocio(409, 'você não tem repetidas para converter');
-    const razao = criarRazao(cli, usuario.id);
-    let convertidas = 0;
-    for (const r of rows) {
-      const extra = r.quantidade - 1;
-      await cli.query('UPDATE inventario_cartas SET quantidade = 1 WHERE usuario_id = $1 AND carta_id = $2', [usuario.id, r.carta_id]);
-      await razao.moedas(extra * (regras.valor_repetida[r.raridade] || 0), 'carta_reciclada', r.carta_id);
-      convertidas += extra;
-    }
-    const saldo = await razao.aplicar();
-    return { convertidas, cartas_afetadas: rows.length, moedas_ganhas: razao.soma.moedas, carteira: saldo };
-  });
-}
-
 // ---- ranking (público) ----
-// A foto do Discord só aparece quando a pessoa escolheu usá-la (usar_foto); senão null e o front mostra o gato.
-const FOTO_DO_RANKING = `CASE WHEN u.usar_foto THEN (SELECT c.avatar_url FROM contas_oauth c WHERE c.usuario_id = u.id AND c.provedor = 'discord' LIMIT 1) END AS avatar_url`;
 export async function ranking(pool, { metrica = 'xp', limite = 50 } = {}) {
   const lim = Math.max(1, Math.min(100, limite));
   const pats = await patentes(pool);
   if (metrica === 'cartas') {
     const { rows } = await pool.query(
-      `SELECT u.id, u.apelido, u.avatar_gato, count(*)::int AS valor, u.xp, u.papel, ${FOTO_DO_RANKING}, ${PATENTE_FIXA_SQL}
+      `SELECT u.id, u.apelido, u.avatar_gato, count(*)::int AS valor, u.xp, u.papel, ${PATENTE_FIXA_SQL}
          FROM inventario_cartas i JOIN usuarios u ON u.id = i.usuario_id
         WHERE i.quantidade > 0 AND NOT u.banido AND u.removida_em IS NULL GROUP BY u.id ORDER BY valor DESC, u.xp DESC, u.id LIMIT $1`, [lim]);
-    return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, avatar_url: r.avatar_url, valor: r.valor, patente: comPatenteFixa(pats, Number(r.xp), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
+    return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: r.valor, patente: comPatenteFixa(pats, Number(r.xp), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
   }
   // xp: soma do razão (eventos reais), não o cache
   const { rows } = await pool.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, sum(e.valor)::bigint AS valor, u.papel, ${FOTO_DO_RANKING}, ${PATENTE_FIXA_SQL}
+    `SELECT u.id, u.apelido, u.avatar_gato, sum(e.valor)::bigint AS valor, u.papel, ${PATENTE_FIXA_SQL}
        FROM eventos_xp e JOIN usuarios u ON u.id = e.usuario_id
       WHERE NOT u.banido AND u.removida_em IS NULL GROUP BY u.id HAVING sum(e.valor) > 0 ORDER BY valor DESC, u.id LIMIT $1`, [lim]);
-  return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, avatar_url: r.avatar_url, valor: Number(r.valor), patente: comPatenteFixa(pats, Number(r.valor), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
+  return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: Number(r.valor), patente: comPatenteFixa(pats, Number(r.valor), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
 }
 
 export { RARIDADES, indisponivel, criarRazao, carregarRegras, travarUsuario };

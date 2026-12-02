@@ -30,7 +30,7 @@ function instalarApi(ctx, { logado = true, papel = "admin" } = {}) {
     const p = decodeURIComponent(new URL(route.request().url()).pathname);
     if (!logado) return json(route, 401, { erro: "não autenticado" });
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true, perfil_layout: "orkut", carta_favorita: null }, patente: PAT, proxima_patente: null, moedas: 7, xp: 200, papel, csrf: "tok" });
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 7, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 7, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 } });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 7 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/eventos") return json(route, 202, { ok: true });

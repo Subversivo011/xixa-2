@@ -25,7 +25,7 @@ const POST = (c, corpo, u) => s.post(c, corpo, como(u));
 const PATCH = (c, corpo, u) => s.patch(c, corpo, como(u));
 const novoUsuario = async () => { const u = 'perfil' + (++n) + 'x'; const e = await GET('/api/eu', u); return { u, id: e.json.usuario.id }; };
 const boasDe = async (id) => (await q("SELECT id, usado_em FROM pacotes_estoque WHERE usuario_id = $1 AND tipo = 'boas'", [id]));
-/** conta Discord de mentira para o usuário (para testar usar_foto) */
+/** conta Discord de mentira para o usuário (a foto dela nunca pode aparecer em resposta nenhuma) */
 const comFoto = (id, url = 'https://cdn.discordapp.com/avatars/12345/abc123.png?size=128') =>
   q("INSERT INTO contas_oauth (usuario_id, provedor, provedor_id, avatar_url) VALUES ($1, 'discord', $2, $3)", [id, 'dc' + id + Math.random().toString(36).slice(2, 8), url]);
 
@@ -33,7 +33,7 @@ const comFoto = (id, url = 'https://cdn.discordapp.com/avatars/12345/abc123.png?
 test('GET /api/eu de conta nova: gato provisório, sem foto, cadastro incompleto', { skip }, async () => {
   const { u } = await novoUsuario();
   const e = (await GET('/api/eu', u)).json.usuario;
-  assert.equal(e.usar_foto, false); assert.equal(e.cadastro_completo, false); assert.equal(e.avatar_url, null);
+  assert.ok(!('usar_foto' in e) && !('avatar_url' in e), 'sem foto do Discord'); assert.equal(e.cadastro_completo, false);
   assert.equal(typeof e.apelido, 'string'); assert.equal(typeof e.id, 'number'); assert.equal(typeof e.avatar_gato, 'object');
 });
 
@@ -169,31 +169,16 @@ test('POST /api/visita não dá mais boas-vindas, nem na 1ª visita; segue com X
   assert.equal((await boasDe(id)).length, 1);
 });
 
-// ---------- usar_foto ----------
-test('usar_foto sem avatar_url: 422 e continua false; com foto liga e desliga', { skip }, async () => {
+// ---------- foto do Discord (removida: usar_foto é ignorado e avatar_url nunca sai) ----------
+test('usar_foto legado é aceito e ignorado; a foto do Discord nunca aparece', { skip }, async () => {
   const { u, id } = await novoUsuario();
-  const r = await PATCH('/api/eu', { usar_foto: true }, u);
-  assert.equal(r.status, 422); assert.equal(r.json.campo, 'usar_foto'); assert.match(r.json.erro, /foto/);
-  assert.equal((await q('SELECT usar_foto FROM usuarios WHERE id = $1', [id]))[0].usar_foto, false);
-  assert.equal((await PATCH('/api/eu', { usar_foto: false }, u)).status, 200);                // desligar sempre pode
-
   await comFoto(id, 'https://cdn.discordapp.com/avatars/777/hash999.png?size=128');
-  const on = await PATCH('/api/eu', { usar_foto: true }, u);
-  assert.equal(on.status, 200); assert.equal(on.json.usuario.usar_foto, true);
-  assert.equal(on.json.usuario.avatar_url, 'https://cdn.discordapp.com/avatars/777/hash999.png?size=128');
-  assert.equal((await GET('/api/eu', u)).json.usuario.usar_foto, true);
-  const off = await PATCH('/api/eu', { usar_foto: false }, u);
-  assert.equal(off.json.usuario.usar_foto, false); assert.ok(off.json.usuario.avatar_url, 'a foto continua disponível');
-});
-
-test('usar_foto efetivo: se a foto some do Discord, /api/eu devolve false sozinho', { skip }, async () => {
-  const { u, id } = await novoUsuario();
-  await comFoto(id);
-  await PATCH('/api/eu', { usar_foto: true }, u);
-  assert.equal((await GET('/api/eu', u)).json.usuario.usar_foto, true);
-  await q("UPDATE contas_oauth SET avatar_url = NULL WHERE usuario_id = $1", [id]);          // próximo login trouxe avatar null
+  const r = await PATCH('/api/eu', { usar_foto: true }, u);
+  assert.equal(r.status, 200); assert.ok(!('usar_foto' in r.json.usuario) && !('avatar_url' in r.json.usuario));
+  assert.equal((await q('SELECT usar_foto FROM usuarios WHERE id = $1', [id]))[0].usar_foto, false);
+  assert.equal((await PATCH('/api/eu', { usar_foto: 'sim', avatar_gato: GATO }, u)).status, 200);
   const e = (await GET('/api/eu', u)).json.usuario;
-  assert.equal(e.avatar_url, null); assert.equal(e.usar_foto, false);
+  assert.ok(!JSON.stringify(e).includes('cdn.discordapp'));
 });
 
 test('avatar_url nunca é aceito do cliente', { skip }, async () => {
@@ -206,30 +191,21 @@ test('avatar_url nunca é aceito do cliente', { skip }, async () => {
 });
 
 // ---------- ranking ----------
-test('ranking devolve avatar_gato sempre e avatar_url só quando usar_foto', { skip }, async () => {
+test('ranking devolve avatar_gato e nunca a foto do Discord', { skip }, async () => {
   const { u, id } = await novoUsuario();
   await comFoto(id, 'https://cdn.discordapp.com/avatars/42/rankhash.png?size=128');
+  await q('UPDATE usuarios SET usar_foto = true WHERE id = $1', [id]); // mesmo com o legado ligado
   await PATCH('/api/eu', { avatar_gato: GATO2 }, u);
   await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1, 999999, 'teste', 'rk')", [id]);
-  const pega = async (m) => (await s.get(`/api/ranking?metrica=${m}&limite=100`)).json.itens.find((i) => i.apelido === (apelidoDe[id]));
-  const apelidoDe = { [id]: (await GET('/api/eu', u)).json.usuario.apelido };
-
-  let xp = await pega('xp');
-  assert.ok(xp, 'aparece no ranking de xp'); assert.deepEqual(xp.avatar_gato, GATO2); assert.equal(xp.avatar_url, null);
-  assert.ok(!JSON.stringify(xp).includes('cdn.discordapp'), 'a foto não vaza sem usar_foto');
-
-  await PATCH('/api/eu', { usar_foto: true }, u);
-  xp = await pega('xp');
-  assert.equal(xp.avatar_url, 'https://cdn.discordapp.com/avatars/42/rankhash.png?size=128'); assert.deepEqual(xp.avatar_gato, GATO2);
-
-  // ranking de cartas: abre o pacote de boas-vindas para ter cartas
+  const apelido = (await GET('/api/eu', u)).json.usuario.apelido;
+  const pega = async (m) => (await s.get(`/api/ranking?metrica=${m}&limite=100`)).json.itens.find((i) => i.apelido === apelido);
+  const xp = await pega('xp');
+  assert.ok(xp, 'aparece no ranking de xp'); assert.deepEqual(xp.avatar_gato, GATO2);
+  assert.ok(!('avatar_url' in xp) && !JSON.stringify(xp).includes('cdn.discordapp'));
   const est = (await boasDe(id))[0];
   await POST('/api/pacotes/abrir', { estoque_id: Number(est.id) }, u);
   const cartas = await pega('cartas');
-  assert.ok(cartas); assert.equal(cartas.avatar_url, 'https://cdn.discordapp.com/avatars/42/rankhash.png?size=128');
-  await PATCH('/api/eu', { usar_foto: false }, u);
-  assert.equal((await pega('cartas')).avatar_url, null);
-  assert.equal((await pega('xp')).avatar_url, null);
+  assert.ok(cartas); assert.ok(!('avatar_url' in cartas));
 });
 
 // ---------- catálogo de pacotes ----------

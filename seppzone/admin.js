@@ -1087,9 +1087,33 @@ function abaMemes(p) {
     h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
     h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st),
     h("button", { class: "b pri", type: "submit" }, "Filtrar"),
-    h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme")), box);
+    h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
+    h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
   filtrar();
+}
+
+/** Memes cujo vídeo do YouTube não toca no site (avisos do player e, se pedir, conferência na API do YouTube). */
+async function videosQueNaoTocam(box, voltar) {
+  async function carregar(conferir) {
+    trocar(box, carregando(conferir ? "Conferindo todos os vídeos no YouTube…" : "Carregando…"));
+    const r = await api("GET", "/api/admin/videos-bloqueados" + (conferir ? "?conferir=1" : ""));
+    if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregar(conferir)));
+    const it = r.data.itens || [];
+    trocar(box, h("div", { class: "sec" },
+      h("h2", null, "Vídeos que não tocam no site"),
+      h("p", { class: "mini" }, "O YouTube recusa estes vídeos fora do site dele: removidos, privados, com a incorporação desligada pelo dono ou com restrição de idade. Troque o link por outro upload do mesmo vídeo que toque."),
+      r.data.erro ? h("p", { class: "mini aviso-txt", role: "status" }, r.data.erro) : r.data.conferido ? h("p", { class: "mini", role: "status" }, "Conferido agora no YouTube.") : null,
+      h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
+        h("button", { class: "b", type: "button", on: { click: voltar } }, "Voltar à lista de memes")),
+      it.length ? h("ul", { class: "lista" }, it.map((x) => h("li", { class: "item" },
+        h("div", { class: "item-h" }, h("h3", null, x.titulo), chip(x.motivo, "bad")),
+        h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
+          h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(x.youtube_id), target: "_blank", rel: "noopener" }, "Abrir no YouTube ↗")),
+        h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Trocar o link"))))) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
+    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus(); }
+  }
+  carregar(false);
 }
 
 // ---------- Cartas e coleções ----------
@@ -1209,6 +1233,7 @@ function listaCliente(box, cfg) {
   const idT = uid("ct"), tipo = cfg.filtro ? h("select", { id: idT, value: cfg.filtro.padrao || "" }) : null;
   const filtros = h("div", { class: "filtros com-filtros" }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar"), busca),
     tipo ? h("div", { class: "campo" }, h("label", { for: idT }, cfg.filtro.rotulo), tipo) : null, cfg.extra ? cfg.extra() : null);
+  const resumo = h("div", { class: "com-resumo" });
   const ctx = {
     async apagar(item, txt) {
       const c = await confirmar({ titulo: "Excluir?", texto: txt + " Não dá para desfazer.", ok: "Excluir", perigo: true }); if (!c) return;
@@ -1225,7 +1250,8 @@ function listaCliente(box, cfg) {
   function desenhar() {
     const q = busca.value.trim().toLowerCase();
     const lista = itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!q || cfg.texto(i).toLowerCase().includes(q)));
-    cont.textContent = lista.length + " de " + itens.length + " " + cfg.rotulo + ".";
+    cont.textContent = lista.length + " de " + itens.length + " " + cfg.rotulo + "." + (itens.length >= (cfg.limite || 1000) ? " Atenção: o servidor entrega no máximo " + (cfg.limite || 1000) + " itens, os mais recentes; os mais antigos não aparecem aqui." : "");
+    if (cfg.resumo) trocar(resumo, itens.length ? cfg.resumo(itens) : null);
     if (!itens.length) return trocar(area, vazio(cfg.vazio));
     if (!lista.length) return trocar(area, vazio("Nada encontrado com esse filtro."));
     trocar(area, h("ul", { class: "lista com-lista" }, lista.map((i) => cfg.desenhar(i, ctx))));
@@ -1239,10 +1265,32 @@ function listaCliente(box, cfg) {
     desenhar();
   }
   busca.addEventListener("input", desenhar); if (tipo) tipo.addEventListener("change", desenhar);
-  trocar(box, filtros, cont, area); carregar();
+  trocar(box, cfg.resumo ? resumo : null, filtros, cont, area); carregar();
 }
 
+// Resumo dos cadastros (o antigo /dashboard mostrava totais e distribuições): contadores e barras por área, experiência, horas e dia.
+function contar(lista) { const m = new Map(); lista.forEach((k) => m.set(k, (m.get(k) || 0) + 1)); return [...m].sort((a, b) => b[1] - a[1]); }
+function ranking(titulo, pares) {
+  const max = pares.length ? pares[0][1] : 1;
+  return h("div", { class: "card com-rk" }, h("h3", null, titulo), pares.length
+    ? h("ul", { class: "rk" }, pares.map(([n, v]) => h("li", null, h("span", { class: "rk-n" }, n), h("span", { class: "rk-v" }, String(v)),
+      h("span", { class: "rk-b", "aria-hidden": "true" }, h("span", { style: "width:" + Math.max(2, Math.round((v / max) * 100)) + "%" })))))
+    : h("p", { class: "mini" }, "Sem dados."));
+}
+function resumoContribuidores(it) {
+  const horas = it.reduce((s, i) => s + (Number(i.horas_semana) || 0), 0), sete = it.filter((i) => Date.now() - new Date(i.criado_em) < 7 * 864e5).length;
+  const kpi = (n, r) => h("div", { class: "card com-kpi" }, h("span", { class: "num" }, String(n)), h("span", { class: "mini" }, r));
+  const areas = []; it.forEach((i) => { (i.areas || []).forEach((a) => areas.push(a)); if (i.area_outros) areas.push("Outros"); });
+  const faixa = (x) => { const v = Number(x) || 0; return v <= 5 ? "Até 5 h" : v <= 10 ? "6 a 10 h" : v <= 20 ? "11 a 20 h" : "Mais de 20 h"; };
+  return h("div", { class: "com-res" },
+    h("div", { class: "grid g4" }, kpi(it.length, "Cadastros"), kpi(sete, "Nos últimos 7 dias"), kpi(horas, "Horas por semana somadas"), kpi(it.length ? Math.round(horas / it.length) : 0, "Média de horas")),
+    h("details", { class: "com-det" }, h("summary", null, "Distribuição dos cadastros"),
+      h("div", { class: "grid g3" }, ranking("Por área", contar(areas)), ranking("Experiência", contar(it.map((i) => i.experiencia || "Não informou"))),
+        ranking("Disponibilidade semanal", contar(it.map((i) => faixa(i.horas_semana)))),
+        ranking("Cadastros por dia (últimos 7)", contar(it.map((i) => new Date(i.criado_em).toLocaleDateString("pt-BR"))).slice(0, 7)))));
+}
 const cfgContribuidores = () => ({
+  resumo: resumoContribuidores, limite: 5000,
   url: "/api/admin/contribuidores", rotulo: "cadastros", vazio: "Ninguém se cadastrou como contribuidor ainda.",
   texto: (i) => [i.nome, i.nick, i.discord, (i.areas || []).join(" "), i.area_outros, i.ferramentas, i.experiencia].join(" "),
   extra: () => h("button", { class: "b", type: "button", on: { click: exportarCsv } }, "Exportar CSV"),

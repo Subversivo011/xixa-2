@@ -114,7 +114,7 @@ Dentro da mesma raridade, todas as cartas têm a mesma chance. A chance de uma c
 **Economia e escassez:** a análise da economia do álbum (chances, preço do pacote, simulação de quanto tempo cada perfil leva para completar, diagnóstico e recomendações de game design) está em [`docs/subversivo011/economia-e-escassez.md`](docs/subversivo011/economia-e-escassez.md), com o simulador em [`docs/subversivo011/simulacao.js`](docs/subversivo011/simulacao.js). Ela foi feita com o catálogo antigo (109 cartas e 8 coleções, hoje são 603 cartas e 11 coleções) e supõe um único pacote comprado a 150 moedas; o Pacote Clássico custa 150 e o Ouro, 450. Os números do simulador precisam ser refeitos para o catálogo atual.
 
 ### 🐱 5. Criador de Gatinho (Avatar) e Conta
-A entrada é **só pelo Discord** (OAuth2, em `entrar.html`; não existe cadastro por e-mail e senha nem login com Google). A sessão fica num cookie `httpOnly`, com proteção CSRF. Na primeira vez a pessoa escolhe o apelido (3 a 20 caracteres: letras, números, `_`, `.`, `-`) e monta o **gatinho** (prévia grande, raça e botão *Embaralhar tudo*); salvar o gato pela primeira vez completa o cadastro e dá o pacote de boas-vindas. O gato é um SVG gerado na hora e é o mesmo no cabeçalho, no ranking e no perfil. Quem quiser pode mostrar a foto do Discord no lugar do gato.
+A entrada é **só pelo Discord** (OAuth2, em `entrar.html`; não existe cadastro por e-mail e senha nem login com Google). A sessão fica num cookie `httpOnly`, com proteção CSRF. Na primeira vez a pessoa escolhe o apelido (3 a 20 caracteres: letras, números, `_`, `.`, `-`) e monta o **gatinho** (prévia grande, raça e botão *Embaralhar tudo*); salvar o gato pela primeira vez completa o cadastro e dá o pacote de boas-vindas. O gato é um SVG gerado na hora e é o mesmo no cabeçalho, no ranking e no perfil.
 
 O criador tem 4 abas (os limites são `OPCOES_GATO` em `api/auth/perfil.js`; opções novas entram sempre no fim, porque o gato salvo guarda o índice):
 1. **Pelo:** 15 cores de pelo (a **Rosa** vira um gato **Sphynx**, sem pelo, com orelhas grandes e rugas), 9 padrões (Liso, Tigrado, Pintado, Smoking, Máscara, Tartaruga, Tricolor, Siamês e Peludo; os padrões ficam desativados no Sphynx) e 8 cores de olhos (inclui heterocromia).
@@ -180,7 +180,6 @@ flowchart TD
     Home -->|Menu Album de figurinhas| Album["album.html: Album"]:::main
     Home -->|Criar conta / Entrar| Signup["Modal: Conta e criador do gatinho"]:::auth
     Home -->|Rodape| Feedback["Modal: Feedback"]:::modal
-    Home -->|Rodape: Quero contribuir| Contribuir["contribuir/: Formulario de contribuidores"]:::ext
     Dashboard["dashboard/: Painel admin com token"]:::ext
 
     subgraph Modais_Home ["Modais da Home"]
@@ -209,7 +208,7 @@ flowchart TD
     Feedback -->|POST| ApiFeed["API: /api/feedback"]:::ext
 ```
 
-> Rotas: não há roteador. A home aceita âncoras (`index.html#2012`, `#2020mais`, `#rank`, `#mod`, `#send`, `#rand`, `#tl`, `#todos`), usadas pelos links do rodapé e do álbum. `/contribuir/`, `/dashboard/` e `/admin/` são páginas separadas.
+> Rotas: não há roteador. A home aceita âncoras (`index.html#2012`, `#2020mais`, `#rank`, `#mod`, `#send`, `#rand`, `#tl`, `#todos`), usadas pelos links do rodapé e do álbum. `/dashboard/` e `/admin/` são páginas separadas (`/contribuir/` foi removida e redireciona para a home).
 
 ---
 
@@ -445,7 +444,7 @@ erDiagram
 ### 🚀 Stack em uso hoje
 | Componente | Tecnologia | Papel Principal |
 | :--- | :--- | :--- |
-| **Front-end** | HTML, CSS e JavaScript puro (sem build, sem framework) | Páginas estáticas: `index.html`, `album.html`, `linha-do-tempo.html`, `memepedia.html`, `perfil.html`, `entrar.html`, `404.html`, `contribuir/`, `dashboard/` e o painel `seppzone/`. Fontes Rajdhani, Inter e Baloo 2 (Google Fonts) |
+| **Front-end** | HTML, CSS e JavaScript puro (sem build, sem framework) | Páginas estáticas: `index.html`, `album.html`, `linha-do-tempo.html`, `memepedia.html`, `perfil.html`, `entrar.html`, `404.html`, `dashboard/` e o painel `seppzone/`. Fontes Rajdhani, Inter e Baloo 2 (Google Fonts) |
 | **Dados do acervo e do álbum** | Postgres (fonte) e `data.js` (`MEMES`, `YEAR_INFO`, `COLLECTIONS`) | O site lê do banco (`/api/memes`, `/api/cartas`) com o `data.js` como base e fallback; capas em `memes/` e imagens do painel no S3 (WebP) |
 | **Estado do usuário** | Servidor (Postgres) | Conta, avatar, XP, moedas, cartas, pacotes, envios e votos. O `localStorage` guarda só preferências (`ns_theme`, `ns_snd`) |
 | **Player** | YouTube iframe (`player.js`) e YouTube Data API v3 | Reprodução oficial e visualizações reais (via `/api/yt-stats`, chave `YT_API_KEY` opcional) |
@@ -516,7 +515,6 @@ naosalvo-2/
 ├── logo-hero.png / .webp, logo-word.png, avatar-ns.png, boneco.png   # Marca e imagens
 ├── memes/                  # Capas locais dos registros
 ├── memes_data.json         # Dados auxiliares do acervo (fora da imagem Docker)
-├── contribuir/index.html   # Formulário de contribuidores
 ├── dashboard/index.html    # Dashboard de contribuidores (token de admin)
 ├── api/
 │   ├── server.js / app.js  # API Node + pg (sem framework), roteador em lib/router.js
@@ -536,7 +534,7 @@ naosalvo-2/
 ├── docker-stack.yml        # Stack Swarm: web + api, Traefik, secrets
 ├── .dockerignore / .gitignore
 ├── docs/
-│   ├── index.html          # Página do GitHub Pages que redireciona para /contribuir/
+│   ├── index.html          # Página do GitHub Pages que redireciona para o site
 │   ├── references/         # Protótipos de referência (HTML)
 │   │   ├── riba_main.html, riba_album.html, cid_ideia.html
 │   │   └── index-v1-nosso.html   # Nossa home antiga, substituída pelo layout do @Subversivo011
@@ -583,7 +581,7 @@ Resumo fiel do que o código faz hoje (detalhes nas seções 1.1 a 1.8 (itens nu
 
 **Arquitetura do front-end**
 - Páginas estáticas multi-arquivo, sem build e sem roteador. `common.js` é carregado em todas as telas e guarda o estado compartilhado (`NS`) em `localStorage`; `data.js` traz o conteúdo; `viewer.js` e `player.js` mostram o vídeo.
-- Telas: `index.html` (início), `album.html` (álbum), `contribuir/` e `dashboard/`. Todo o resto são modais dentro dessas páginas: registro (viewer), enviar vídeo, moderação, ranking, conta e gatinho, perfil e modo teste, feedback, loja, seus pacotes, abertura de pacote e ranking de colecionadores.
+- Telas: `index.html` (início), `album.html` (álbum) e `dashboard/`. Todo o resto são modais dentro dessas páginas: registro (viewer), enviar vídeo, moderação, ranking, conta e gatinho, perfil e modo teste, feedback, loja, seus pacotes, abertura de pacote e ranking de colecionadores.
 - Âncoras da home: `#AAAA` (ano), `#2020mais`, `#rank`, `#mod`, `#send`, `#rand`, `#tl`, `#todos`.
 
 **Sistema visual** (`theme.css`)
@@ -632,16 +630,16 @@ Cadastro de quem quer ajudar o projeto, mais as rotas de votos, visualizações 
 
 | Peça | Onde | O que faz |
 |---|---|---|
-| Página GitHub Pages | `docs/index.html` → `https://willianjack0.github.io/xixa-2/` | Redireciona para o formulário hospedado |
-| Formulário | `/contribuir/` | Nome, nick, usuário do Discord, áreas (caixas + "Outros"), horas/semana, experiência, linguagens/ferramentas, mensagem, consentimento |
+| Página GitHub Pages | `docs/index.html` → `https://willianjack0.github.io/xixa-2/` | Redireciona para o site |
+| Formulário | removido | O "Quero contribuir" foi encerrado; `/contribuir/` redireciona para a home e as rotas públicas respondem `410`. Os cadastros antigos continuam no dashboard e no seppzone |
 | Dashboard | `/dashboard/` | KPIs, gráficos por área/experiência/horas/dia, busca, exportar CSV, excluir. Pede token de admin |
 | API | `api/server.js` (Node + `pg`) em `/api` | Rotas abaixo |
 
 | Rota | Método | Quem usa | O que faz |
 |---|---|---|---|
 | `/api/health` | GET | Monitoramento | `{ ok: true }` |
-| `/api/contribuidores` | POST | `/contribuir/` | Cadastra um contribuidor (rate limit 8 envios por 10 min por IP) |
-| `/api/contribuidores/meta` | GET | `/contribuir/` | Total de cadastros e opções do formulário (áreas e experiência) |
+| `/api/contribuidores` | POST | (nenhum) | Encerrada: responde `410` |
+| `/api/contribuidores/meta` | GET | (nenhum) | Encerrada: responde `410` |
 | `/api/votos?ids=a,b` | GET | `viewer.js` | Totais `up`, `down`, `sum` e `n` por registro (até 60 ids) |
 | `/api/votos` | POST | `viewer.js` | Aplica o voto (`from`/`to` para curtidas, `starFrom`/`starTo` para estrelas) e devolve os totais (120 ações por 10 min por IP) |
 | `/api/yt-stats?ids=a,b` | GET | `viewer.js` | Visualizações e likes do YouTube (até 50 ids de 11 caracteres, cache de 6 horas). Sem `YT_API_KEY` devolve `{}` |

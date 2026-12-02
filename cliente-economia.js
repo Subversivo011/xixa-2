@@ -54,6 +54,7 @@
     var e = erro(r.status, texto);
     if (r.json && typeof r.json.campo === 'string') e.campo = r.json.campo; // 422 do PATCH /api/eu: qual campo falhou
     if (r.json && r.json.campos && typeof r.json.campos === 'object') e.campos = r.json.campos; // 422 de envio/remoção: qual campo falhou
+    if (r.json && typeof r.json.codigo === 'string') e.codigo = r.json.codigo; // erro de regra (troca): código estável (limite_diario, carta_unica...)
     if (r.json && typeof r.json.tente_em_segundos === 'number') e.tente_em_segundos = r.json.tente_em_segundos; // 429 do apelido: quanto falta
     var quieto = opcoes && opcoes.silencioso;
     if (r.status === 401) { irParaEntrar(); throw e; }
@@ -91,7 +92,14 @@
     perfil: function (p, o) { return pedir('PATCH', '/api/eu', p, o); },
     // LGPD: exclui (anonimiza) a própria conta; confirmar = apelido digitado. A API encerra a sessão e limpa o cookie
     excluirConta: function (confirmar, o) { return pedir('POST', '/api/eu/excluir', { confirmar: confirmar }, o); },
-    reciclar: function (p, o) { return pedir('POST', '/api/album/reciclar', p, o); },
+    // trocas de figurinhas repetidas (trocas.html, album.html, perfil.html)
+    // vista: 'minhas' | 'mural' | 'recebidas' -> { vista, itens }
+    trocas: function (vista, o) { return pedir('GET', '/api/trocas?vista=' + encodeURIComponent(vista || 'minhas'), undefined, o); },
+    trocasLimites: function (o) { return pedir('GET', '/api/trocas/limites', undefined, o); },
+    trocaCriar: function (p, o) { return pedir('POST', '/api/trocas', p, o); },
+    trocaAceitar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', {}, o); },
+    trocaRecusar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/recusar', {}, o); },
+    trocaCancelar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/cancelar', {}, o); },
     // votos: um por pessoa e por meme (POST exige login); meusVotos marca o botão de curtir/as estrelas
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)

@@ -408,3 +408,18 @@ body.mesa-on{overflow:hidden}
   .mesa-nav span{position:absolute;left:8px;top:12px;font-size:12px;max-width:52px;line-height:1.25}
   .livro{width:min(calc(100vw - 136px),calc((100vh - 16px)*1.48));width:min(calc(100vw - 136px),calc((100dvh - 16px)*1.48))}
 }
+
+/* ===== trocas: carta reservada em oferta, bloco "Trocar" do detalhe e contador do dia na carteira ===== */
+.fig .oferta{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);z-index:3;white-space:nowrap;background:var(--tr-resbg);color:var(--tr-res);border:1px solid currentColor;font:800 10.5px/1 Inter,sans-serif;padding:3px 7px;border-radius:99px}
+.trk{margin-top:12px;display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line)}
+.trk small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.trk-n{font-size:13px}
+.trk-n b{font:700 17px Rajdhani,sans-serif}
+.trk .bigbtn{margin-top:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;text-decoration:none;text-align:center}
+.trk .ico{width:16px;height:16px}
+.trk.lock b{color:var(--Mítico);font-size:13px}
+.trlink{font:700 13px Inter,sans-serif;color:var(--brand-text);min-height:44px;display:flex;align-items:center}
+.trk .etq{justify-self:start}
+.hoje-tr{display:grid;gap:2px;margin:2px 0 4px;font-size:12.5px;color:var(--mut)}
+.hoje-tr b{color:var(--txt)}
+.hoje-tr:empty{display:none}
