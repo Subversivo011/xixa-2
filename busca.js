@@ -6,34 +6,35 @@
 // Roda depois do script da página inicial (usa ALL, KEYS, yKey, pickCat, openM, renderGrid, art, grad...).
 
 // Pessoas (e grupos/personagens) dos memes. "a" = jeitos de escrever o nome (sem acento, minúsculo); "x" = nomes
-// parecidos que NÃO são a pessoa. Só aparece quem tem meme no acervo; o acervo do banco entra sozinho.
+// parecidos que NÃO são a pessoa; o 5º item (1) = nome que também é palavra comum ou de outra pessoa (latino,
+// ratinho, lacraia, Ronaldo…): só vale no TÍTULO do meme, nunca na descrição. Só aparece quem tem meme no acervo.
 const PESSOAS=[
  ["Gretchen",["gretchen"]],["Silvio Santos",["silvio santos"],["silvio santos do ceara"]],["Silvio Santos do Ceará",["silvio santos do ceara"]],
  ["Faustão",["faustao","fausto silva"]],["Xuxa",["xuxa"]],["Gugu",["gugu"]],["Hebe Camargo",["hebe"]],["Jô Soares",["jo soares","programa do jo"]],
- ["Galvão Bueno",["galvao bueno","galvao"]],["Datena",["datena"]],["Ratinho",["ratinho"]],["Marcelo Rezende",["marcelo rezende"]],
+ ["Galvão Bueno",["galvao bueno","galvao"]],["Datena",["datena"]],["Ratinho",["ratinho"],null,"pessoa",1],["Marcelo Rezende",["marcelo rezende"]],
  ["Boris Casoy",["boris casoy"]],["Chico Pinheiro",["chico pinheiro"]],["Sandra Annenberg",["sandra annenberg"]],["Lasier Martins",["lasier martins","lasier"]],
  ["Clodovil",["clodovil"]],["Vera Verão",["vera verao"]],["João Kleber",["joao kleber"]],["Gilberto Barros",["gilberto barros"]],["Rodrigo Faro",["rodrigo faro"]],
- ["Marcos Mion",["marcos mion","mion"]],["Repórter Vesgo",["vesgo"]],["Alborghetti",["alborghetti"]],["Ana Maria Braga",["ana maria braga"]],
- ["Luciana Gimenez",["luciana gimenez"]],["Sabrina Sato",["sabrina sato"]],["Narcisa",["narcisa"]],["Márcia Sensitiva",["marcia sensitiva"]],
- ["Inês Brasil",["ines brasil"]],["Luisa Marilac",["luisa marilac"]],["Kleber Bambam",["bambam"]],["Lumena",["lumena"]],["Gil do Vigor",["gil do vigor"]],
- ["Fred Nicácio",["fred nicacio"]],["Solange",["solange"]],["Zina",["zina"]],["Yudi",["yudi"]],["Toguro",["toguro"]],["Charlinho",["charlinho"]],
+ ["Marcos Mion",["marcos mion"]],["Repórter Vesgo",["vesgo"]],["Alborghetti",["alborghetti"]],["Ana Maria Braga",["ana maria braga"]],
+ ["Luciana Gimenez",["luciana gimenez"]],["Sabrina Sato",["sabrina sato"]],["Narcisa",["narcisa"],null,"pessoa",1],["Márcia Sensitiva",["marcia sensitiva"]],
+ ["Inês Brasil",["ines brasil"]],["Luisa Marilac",["luisa marilac"]],["Kleber Bambam",["bambam"]],["Lumena",["lumena"],null,"pessoa",1],["Gil do Vigor",["gil do vigor"]],
+ ["Fred Nicácio",["fred nicacio"]],["Solange",["solange"],null,"pessoa",1],["Zina",["zina"],null,"pessoa",1],["Yudi",["yudi"],null,"pessoa",1],["Toguro",["toguro"],null,"pessoa",1],["Charlinho",["charlinho"],null,"pessoa",1],
  ["Tiririca",["tiririca"]],["Dilma Rousseff",["dilma"]],["Lula",["lula"]],["Jair Bolsonaro",["bolsonaro"]],["Cabo Daciolo",["daciolo"]],["Eymael",["eymael"]],
  ["Pablo Marçal",["pablo marcal"]],["Sargento Fahur",["fahur"]],["Padre Marcelo Rossi",["padre marcelo"]],["Lady Kate",["lady kate"]],
- ["Tati Quebra Barraco",["tati quebra barraco"]],["MC Serginho",["mc serginho"]],["Lacraia",["lacraia"]],["MC Brinquedo",["mc brinquedo"]],
- ["Latino",["latino"]],["Wanessa Camargo",["wanessa camargo","wanessa"]],["Joelma",["joelma"]],["Mallu Magalhães",["mallu magalhaes"]],
+ ["Tati Quebra Barraco",["tati quebra barraco"]],["MC Serginho",["mc serginho"]],["Lacraia",["lacraia"],null,"pessoa",1],["MC Brinquedo",["mc brinquedo"]],
+ ["Latino",["latino"],null,"pessoa",1],["Wanessa Camargo",["wanessa camargo"]],["Joelma",["joelma"],null,"pessoa",1],["Mallu Magalhães",["mallu magalhaes"]],
  ["Clarice Falcão",["clarice falcao"]],["Caetano Veloso",["caetano"]],["Gil Brother Away",["gil brother"]],["Cleiton Rasta",["cleiton rasta"]],
  ["Serjão Berranteiro",["serjao berranteiro"]],["Felipe Smith",["felipe smith"]],["Nissim Ourfali",["nissim ourfali","nissim"]],
  ["Fabio do Pé de Fava",["fabio do pe de fava"]],["Galo Cego",["galo cego"]],["Jailson Mendes",["jailson mendes","jailson"]],
  ["Paulinho Gogó",["paulinho gogo"]],["Nego Bam",["nego bam"]],["Luva de Pedreiro",["luva de pedreiro"]],["Bruna Marquezine",["bruna marquezine"]],
  ["Fernanda Torres",["fernanda torres"]],["Erick Jacquin",["jacquin"]],["Daniel Zukerman",["zukerman"]],
- ["Neymar",["neymar"]],["Ronaldo",["ronaldo"]],["Zagallo",["zagallo"]],["Craque Neto",["craque neto"]],["Tite",["tite"]],["Richarlison",["richarlison"]],
+ ["Neymar",["neymar"]],["Ronaldo",["ronaldo"],["sorrizo ronaldo","zina: ronaldo"],"pessoa",1],["Zagallo",["zagallo"]],["Craque Neto",["craque neto"]],["Tite",["tite"],null,"pessoa",1],["Richarlison",["richarlison"]],
  ["Bruno Henrique",["bruno henrique"]],["Carlitos Tevez",["tevez"]],["Vanderlei Luxemburgo",["luxemburgo"]],
  ["Hermes e Renato",["hermes e renato"],null,"g"],["Mamonas Assassinas",["mamonas"],null,"g"],["É o Tchan",["e o tchan"],null,"g"],
- ["Bonde do Tigrão",["bonde do tigrao"],null,"g"],["Rouge",["rouge"],null,"g"],["Banda Uó",["banda uo"],null,"g"],["Bonde da Stronda",["bonde da stronda"],null,"g"],
+ ["Bonde do Tigrão",["bonde do tigrao"],null,"g"],["Rouge",["rouge"],null,"g",1],["Banda Uó",["banda uo"],null,"g"],["Bonde da Stronda",["bonde da stronda"],null,"g"],
  ["Os Avassaladores",["avassaladores"],null,"g"],["Bonde das Maravilhas",["bonde das maravilhas"],null,"g"],
  ["Professor Girafales",["girafales"],null,"p"],["Caco Antibes",["caco antibes"],null,"p"],["Carminha",["carminha"],null,"p"],
  ["Nazaré Tedesco",["nazare tedesco","nazare confusa"],null,"p"],["Joseph Climber",["joseph climber"],null,"p"],["Dollynho",["dollynho"],null,"p"],["Fofão",["fofao"],null,"p"]
-].map(([n,a,x,t])=>({n,a,x:x||[],t:t||"pessoa"}));
+].map(([n,a,x,t,st])=>({n,a,x:x||[],t:t||"pessoa",st:!!st}));
 const TIPO_PESSOA={pessoa:"Pessoa",g:"Grupo",p:"Personagem"};
 
 const foldB=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -46,7 +47,7 @@ function memesDaPessoa(p){
   bzIndice();if(BZ_PES.has(p.n))return BZ_PES.get(p.n);
   const sim=p.a.map(palavra);
   // nomes parecidos que não são a pessoa (ex.: Silvio Santos ≠ Silvio Santos do Ceará) saem do texto antes de procurar
-  const out=ALL.filter(m=>{const t=BZ_TXT.get(m);if(!t)return false;let s=t.t+" · "+t.d;for(const x of p.x)s=s.split(x).join(" ");return sim.some(r=>r.test(s))}).sort((a,b)=>a.y-b.y);
+  const out=ALL.filter(m=>{const t=BZ_TXT.get(m);if(!t)return false;let s=p.st?t.t:t.t+" · "+t.d;for(const x of p.x)s=s.split(x).join(" ");return sim.some(r=>r.test(s))}).sort((a,b)=>a.y-b.y);
   BZ_PES.set(p.n,out);return out;
 }
 const corPessoa=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};

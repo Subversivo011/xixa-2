@@ -149,3 +149,18 @@ test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o s
   assert.match(await page.textContent("#qSug"), /Todas as imagensFormato · \d+ memes/);
   await ctx.close();
 });
+
+test("pessoas: nome que também é palavra comum só vale no título; nada de 'Wanessa Wolf' na Wanessa Camargo", opts, async () => {
+  const { ctx, page } = await abrirHome();
+  const r = await page.evaluate(() => {
+    ALL.push({ id: "fp-1", t: "Festa latina", d: "Um latino dançando e um ratinho na cozinha, com Ronaldo gritando.", y: 2015, c: "Zoeira", r: "Comum" },
+      { id: "fp-2", t: "Wanessa Wolf: Uivo", d: "", y: 2016, c: "Música", r: "Comum" });
+    BZ_BASE = null;
+    const ruins = PESSOAS.filter((p) => p.st).flatMap((p) => memesDaPessoa(p).filter((m) => !p.a.some((a) => foldB(m.t).includes(a))).map((m) => p.n + ": " + m.t));
+    const wan = memesDaPessoa(PESSOAS.find((p) => p.n === "Wanessa Camargo")).map((m) => m.t);
+    return { ruins, wan };
+  });
+  assert.deepStrictEqual(r.ruins, []);
+  assert.ok(!r.wan.includes("Wanessa Wolf: Uivo"), r.wan.join());
+  await ctx.close();
+});
