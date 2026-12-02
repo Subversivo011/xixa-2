@@ -27,3 +27,11 @@
   #p-memes .mem-filtros .b{flex:1 1 calc(50% - 6px)}
   #p-memes .meme-lin .acts .b{flex:1 1 calc(50% - 4px)}
 }
+/* formulário do meme: outras categorias (caixas de marcar) e o botão de criar categoria */
+.multi{display:flex;flex-direction:column;gap:8px}
+.multi-ops{display:flex;flex-wrap:wrap;gap:6px}
+.multi-op{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:1px solid var(--line2,#c9d3dc);border-radius:999px;cursor:pointer;font-weight:600}
+.multi-op input{width:18px;height:18px;margin:0}
+.multi-op:has(input:checked){background:var(--brand-soft,#e3f2fb);border-color:var(--brand,#0a6a9a)}
+.multi-op:focus-within{outline:3px solid #ffbf00;outline-offset:2px}
+.multi>.b{align-self:flex-start}

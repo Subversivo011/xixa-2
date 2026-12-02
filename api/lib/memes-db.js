@@ -1,0 +1,23 @@
+// Gravação de memes compartilhada pelo painel admin e pelo MCP: colunas, INSERT com só os campos que vieram e categorias extras.
+export const COLUNAS_MEME = 'id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, vertical, video_url, adicionado_em, status';
+/** categorias a mais do meme (além da principal), em ordem alfabética: usar com o meme como "m" */
+export const CATEGORIAS_EXTRAS = `COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias`;
+const INSERIVEIS = ['titulo', 'ano', 'data', 'categoria', 'tipo', 'raridade', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'status'];
+
+/** INSERT do meme com os campos de `d` que vieram (nomes vêm da lista fixa, nunca do corpo). */
+export async function inserirMeme(cli, id, d) {
+  const cols = INSERIVEIS.filter((c) => d[c] !== undefined);
+  const { rows: [m] } = await cli.query(
+    `INSERT INTO memes (id, ${cols.join(', ')}) VALUES ($1, ${cols.map((_, i) => '$' + (i + 2)).join(', ')}) RETURNING ${COLUNAS_MEME}`,
+    [id, ...cols.map((c) => d[c])]);
+  return m;
+}
+
+/** Troca as categorias extras do meme pela lista (a principal nunca entra repetida como extra). Devolve a lista gravada. */
+export async function gravarCategorias(cli, memeId, extras) {
+  const { rows: [m] } = await cli.query('SELECT categoria FROM memes WHERE id = $1', [memeId]);
+  const lista = extras.filter((c) => !m || c !== m.categoria);
+  await cli.query('DELETE FROM meme_categorias WHERE meme_id = $1', [memeId]);
+  for (const c of lista) await cli.query('INSERT INTO meme_categorias (meme_id, categoria) VALUES ($1, $2) ON CONFLICT DO NOTHING', [memeId, c]);
+  return lista.sort();
+}

@@ -692,3 +692,9 @@ body.vw-open{overflow:hidden}
 /* celular: o aviso desce do topo, como notificação de celular, e não cobre os botões do player */
 @media(max-width:600px){.vw .etoast{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:10px!important;right:10px!important;max-width:none!important;min-width:0!important;animation:tdown .35s ease}}
 @keyframes tdown{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
+/* sons e alertas da época no topo de todos os players (no WMP, na barra de menu) */
+.vw .lk .alr{margin-left:2px}
+.vw .snd[aria-pressed="false"]{opacity:.6}
+.xmn .xctl{margin-left:auto;display:inline-flex;gap:10px;align-items:center}
+.xmn .xctl .snd{background:none;border:0;color:inherit;font:inherit;padding:0 2px;min-height:0}
+@media(max-width:600px){.xmn>span:nth-child(4),.xmn>span:nth-child(5){display:none}}

@@ -1,6 +1,6 @@
 // Validações e esquemas compartilhados do acervo: memes, cartas, coleções, eras.
 // Reutilizado pelo painel admin (/api/admin/...) e pelas ferramentas do MCP (/mcp).
-import { youtubeId } from './envios.js';
+import { youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede } from './envios.js';
 
 export const ID_MEME = /^[a-z0-9-]{1,80}$/;
 export const ID_CARTA = /^[a-z0-9-]{1,100}$/;
@@ -68,6 +68,42 @@ export const caminhoDeMidia = (v) => {
   return v;
 };
 
+/** Segundo em que o vídeo começa: número de segundos ou "1:30" / "1m30s". */
+export const inicioOuNulo = (v) => {
+  if (v === null || v === '') return null;
+  const s = segundosDoTempo(v);
+  if (s === null) falha('segundos (ex.: 90) ou tempo como 1:30 ou 1m30s');
+  return s;
+};
+export const simNaoOuNulo = (v) => {
+  if (v !== null && typeof v !== 'boolean') falha('true, false ou null');
+  return v;
+};
+/** Link do post com vídeo no X (Twitter), Instagram, TikTok ou Facebook; devolve o link canônico. */
+export const videoDeRedeOuNulo = (v) => {
+  if (v === null || v === '') return null;
+  if (typeof v === 'string' && youtubeId(v.trim())) falha('link do YouTube vai no campo do YouTube');
+  const r = typeof v === 'string' ? videoDeRede(v.trim()) : null;
+  if (!r) falha('link completo do post: x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/… ou facebook.com/…/videos/…');
+  return r.url;
+};
+/** Categorias a mais (além da principal): lista de nomes, sem repetir, até 6. */
+export function lerCategoriasExtras(v) {
+  if (!Array.isArray(v) || v.length > 6) falha('lista de até 6 categorias');
+  const out = [];
+  for (const c of v) { const t = texto(1, 40)(c); if (!out.includes(t)) out.push(t); }
+  return out;
+}
+/**
+ * Antes de validar: link do YouTube com minuto (?t=1m30s) preenche "inicio" sozinho, se ele não veio no corpo.
+ * Não altera o corpo recebido.
+ */
+export function prepararMeme(corpo) {
+  const c = { ...corpo };
+  if (typeof c.youtube_id === 'string' && !('inicio' in c)) { const s = inicioDoLinkYoutube(c.youtube_id.trim()); if (s !== null) c.inicio = s; }
+  return c;
+}
+
 export const ESQUEMA_MEME = {
   titulo: texto(1, 200),
   ano: inteiro(1990, 2100),
@@ -80,6 +116,9 @@ export const ESQUEMA_MEME = {
   autor: textoOuNulo(80),
   duracao: inteiroOuNulo(0, 86400),
   youtube_id: youtubeOuNulo,
+  inicio: inicioOuNulo,
+  vertical: simNaoOuNulo,
+  video_url: videoDeRedeOuNulo,
   status: um(STATUS)
 };
 

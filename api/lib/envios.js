@@ -60,3 +60,47 @@ export function decidir(votos, { desempate = null } = {}) {
   if (votos.length >= 2 && desempate) return { resultado: desempate, por: 'desempate' };
   return { resultado: null, por: null };
 }
+
+/**
+ * Segundo de início que vem no link do YouTube: ?t=90, ?t=90s, ?t=1m30s, ?t=1h2m3s, ?start=90, #t=1m30s ou "1:30".
+ * Devolve null quando o link não diz o minuto (ou o tempo é inválido).
+ */
+export function segundosDoTempo(v) {
+  if (typeof v === 'number') return Number.isInteger(v) && v >= 0 && v <= 86400 ? v : null;
+  if (typeof v !== 'string') return null;
+  const t = v.trim().toLowerCase();
+  let s = null;
+  if (/^\d{1,5}s?$/.test(t)) s = parseInt(t, 10);
+  else if (/^(?:\d{1,2}:)?\d{1,2}:\d{2}$/.test(t)) s = t.split(':').reduce((a, x) => a * 60 + parseInt(x, 10), 0);
+  else { const m = /^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s?)?$/.exec(t); if (m && (m[1] || m[2] || m[3])) s = (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0)); }
+  return s !== null && s >= 0 && s <= 86400 ? s : null;
+}
+export function inicioDoLinkYoutube(bruto) {
+  const u = urlValida(bruto);
+  if (!u || !youtubeId(bruto)) return null;
+  const hash = new URLSearchParams(u.hash.replace(/^#/, ''));
+  const t = u.searchParams.get('t') ?? u.searchParams.get('start') ?? hash.get('t');
+  return t == null ? null : segundosDoTempo(t);
+}
+
+/**
+ * Vídeo de rede social (X/Twitter, Instagram, TikTok, Facebook): devolve { rede, url } com o link canônico do post, ou null.
+ * Link curto que só resolve com redirecionamento (vm.tiktok.com, t.co, fb.watch) não serve: o embed precisa do link completo.
+ */
+export function videoDeRede(bruto) {
+  const u = urlValida(bruto);
+  if (!u || u.protocol !== 'https:') return null;
+  const host = u.hostname.toLowerCase().replace(/^(www|mobile|m)\./, '');
+  const p = u.pathname;
+  let m;
+  if (host === 'x.com' || host === 'twitter.com') {
+    if ((m = /^\/([A-Za-z0-9_]{1,15})\/status\/(\d{5,25})/.exec(p))) return { rede: 'x', url: `https://x.com/${m[1]}/status/${m[2]}` };
+  } else if (host === 'instagram.com') {
+    if ((m = /^\/(?:[A-Za-z0-9_.]{1,30}\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/.exec(p))) return { rede: 'instagram', url: `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/` };
+  } else if (host === 'tiktok.com') {
+    if ((m = /^\/@([A-Za-z0-9_.]{1,40})\/video\/(\d{8,25})/.exec(p))) return { rede: 'tiktok', url: `https://www.tiktok.com/@${m[1]}/video/${m[2]}` };
+  } else if (host === 'facebook.com') {
+    if (/^\/(?:[^/]+\/videos\/|watch\/?|reel\/|share\/v\/)/.test(p)) return { rede: 'facebook', url: `https://www.facebook.com${p.replace(/\/+$/, '')}${p.startsWith('/watch') && u.searchParams.get('v') ? '?v=' + encodeURIComponent(u.searchParams.get('v')) : ''}` };
+  }
+  return null;
+}
