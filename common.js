@@ -6,7 +6,18 @@ const SG={
  eye:[["Âmbar","#e6a21a"],["Verde","#5bbf3a"],["Azul","#2f8cff"],["Esmeralda","#19c29a"],["Roxo","#9a5cff"],["Mel","#c98a2a"],["Cinza","#9aa7b3"],["Heterocromia (azul e âmbar)","#2f8cff","#e6a21a"]],
  acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"]],
  clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"]],
- bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]]]
+ bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]],
+  // bandeiras do orgulho, uma por letra da sigla LGBTQIAPN+ (e o "+" com a Progress Pride): listras de cima para baixo
+  ["Bandeira lésbica",["#ff9a56","#a30262"],{l:["#d52d00","#ff9a56","#ffffff","#d362a4","#a30262"]}],
+  ["Bandeira gay",["#26ceaa","#3d1a78"],{l:["#078d70","#26ceaa","#98e8c1","#ffffff","#7bade2","#5049cc","#3d1a78"]}],
+  ["Bandeira bissexual",["#d60270","#0038a8"],{l:["#d60270","#d60270","#9b4f96","#0038a8","#0038a8"]}],
+  ["Bandeira trans",["#5bcefa","#f5a9b8"],{l:["#5bcefa","#f5a9b8","#ffffff","#f5a9b8","#5bcefa"]}],
+  ["Bandeira queer",["#b57edc","#4a8123"],{l:["#b57edc","#ffffff","#4a8123"]}],
+  ["Bandeira intersexo",["#ffd800","#7902aa"],{t:"intersexo"}],
+  ["Bandeira assexual",["#a3a3a3","#800080"],{l:["#000000","#a3a3a3","#ffffff","#800080"]}],
+  ["Bandeira pansexual",["#ff218c","#21b1ff"],{l:["#ff218c","#ffd800","#21b1ff"]}],
+  ["Bandeira não-binária",["#fcf434","#9c59d1"],{l:["#fcf434","#ffffff","#9c59d1","#2c2c2c"]}],
+  ["Progress Pride",["#e40303","#732982"],{t:"progress"}]]
 };
 // ícones coloridos dos acessórios no editor (desenhos próprios, no lugar de emoji: mesma ordem de SG.acc)
 const SG_ACC_ICO=[
@@ -37,9 +48,20 @@ function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));co
 const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*p[0]+.7152*p[1]+.0722*p[2]};
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
+// fundo-bandeira do gatinho (viewBox 200x200). A interssexo tem o anel no meio: com o gato na frente, vira uma auréola.
+const BG_FUNDOS=8; // os 8 primeiros fundos são degradês; daí em diante, bandeiras do orgulho
+function bandeiraSVG(f){
+  if(f.t==="intersexo")return`<rect width="200" height="200" fill="#ffd800"/><circle cx="100" cy="92" r="74" fill="none" stroke="#7902aa" stroke-width="16"/>`;
+  if(f.t==="progress"){const r=["#e40303","#ff8c00","#ffed00","#008026","#24408e","#732982"],v=["#000000","#784f17","#5bcefa","#f5a9b8","#ffffff"];
+    let s=r.map((c,i)=>`<rect y="${(i*200/6).toFixed(2)}" width="200" height="${(200/6+.6).toFixed(2)}" fill="${c}"/>`).join("");
+    // a seta da Progress Pride: cinco chevrons saindo da esquerda (de fora para dentro: preto, marrom, azul, rosa, branco)
+    v.forEach((c,i)=>{const x=96-i*16;s+=`<path d="M0 ${-4} L${x-100+4} -4 L${x} 100 L${x-100+4} 204 L0 204Z" fill="${c}"/>`});
+    return s}
+  const L=f.l,h=200/L.length;return L.map((c,i)=>`<rect y="${(i*h).toFixed(2)}" width="200" height="${(h+.6).toFixed(2)}" fill="${c}"/>`).join("");
+}
 function catSVG(o){
   const sph=o.fur===SPHYNX,id="g"+(sgN++);
-  const fur=sph?"#efb6c4":SG.fur[o.fur][1],eyes=[SG.eye[o.eye][1],SG.eye[o.eye][2]||SG.eye[o.eye][1]],bg=SG.bg[o.bg][1],clo=o.clo,acc=o.acc,pat=sph?0:o.pat;
+  const fur=sph?"#efb6c4":SG.fur[o.fur][1],eyes=[SG.eye[o.eye][1],SG.eye[o.eye][2]||SG.eye[o.eye][1]],bg=SG.bg[o.bg][1],bgF=SG.bg[o.bg][2],clo=o.clo,acc=o.acc,pat=sph?0:o.pat;
   const claro=lumHex(fur)>.55;
   const ln="",lnS=""; // sem contorno (estilo Fofinho)
   const dk=claro?"rgba(80,60,40,.30)":"rgba(0,0,0,.30)";
@@ -52,7 +74,8 @@ function catSVG(o){
    <pattern id="${id}l" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="#1f3a7a"/></pattern>
    <pattern id="${id}t" width="10" height="9" patternUnits="userSpaceOnUse"><path d="M0 2L2.5 6L5 2L7.5 6L10 2" stroke="#ffffff40" stroke-width="1.6" fill="none"/></pattern>
    <radialGradient id="${id}s" cx="50%" cy="62%" r="42%"><stop offset="0" stop-color="${mixHex(fur,"#2a1a12",.62)}"/><stop offset=".65" stop-color="${mixHex(fur,"#2a1a12",.45)}" stop-opacity=".7"/><stop offset="1" stop-color="${fur}" stop-opacity="0"/></radialGradient></defs>
-   <rect width="200" height="200" fill="url(#${id})"/>`;
+   <radialGradient id="${id}v" cx="50%" cy="42%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+   ${bgF?`${bandeiraSVG(bgF)}<rect width="200" height="200" fill="url(#${id}v)"/>`:`<rect width="200" height="200" fill="url(#${id})"/>`}`;
   const skin=`url(#${id}h)`;
   // corpo (ombros) + roupa
   const corpo="M34 205Q36 156 76 146L124 146Q164 156 166 205Z";
@@ -154,7 +177,8 @@ function sgRender(){
   }
   if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
   if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
-  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`;
+  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.slice(0,BG_FUNDOS).map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
+    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button>`).join("")}</div>`;
   opts0.innerHTML=h;
   if(focoAba>=0){const b=tabs0.children[focoAba];b&&b.focus({preventScroll:true})}
   else if(focoOpt>=0){const b=opts0.querySelectorAll(".sg-o")[focoOpt];b&&b.focus({preventScroll:true})}
@@ -326,7 +350,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:8};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:18};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;

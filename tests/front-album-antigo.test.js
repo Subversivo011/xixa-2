@@ -388,3 +388,26 @@ test("álbum expandido no celular em pé: uma página por vez, grande; deitado v
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("celular em pé: a página vira como papel mole (tiras pela lombada), nos dois sentidos, e sobra só a página nova", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum({ vp: { width: 390, height: 844 } });
+  await page.click("#btExp");
+  assert.match(await page.textContent("#mesaN"), /^Página 1 de \d+$/);
+  await page.evaluate(() => virar(1));
+  const meio = await page.evaluate(() => { const m = document.querySelector(".mola.uma1"); return m ? { tiras: m.querySelectorAll(".tira").length, verso: !!m.querySelector(".cara.v .pg.verso"), largura: Math.round(m.getBoundingClientRect().width), livro: Math.round(document.getElementById("livro").getBoundingClientRect().width) } : null; });
+  assert.ok(meio, "folha mole na tela");
+  assert.strictEqual(meio.tiras, 18);
+  assert.ok(meio.verso, "verso da folha é papel");
+  assert.ok(Math.abs(meio.largura - meio.livro) <= 2, "a folha ocupa a página inteira");
+  await page.waitForFunction(() => esq === 1 && !document.querySelector(".mola"), null, { timeout: 3000 });
+  assert.match(await page.textContent("#mesaN"), /^Página 2 de \d+$/);
+  // durante a virada a folha curva: a ponta gira mais que a lombada
+  await page.evaluate(() => virar(-1));
+  await page.waitForTimeout(450);
+  const angs = await page.evaluate(() => [...document.querySelectorAll(".mola.uma1 .tira")].map((t) => Math.abs(parseFloat((t.style.transform.match(/-?[\d.]+/) || ["0"])[0]))));
+  assert.ok(angs.some((a) => a > 0.5), JSON.stringify(angs));
+  await page.waitForFunction(() => esq === 0 && !document.querySelector(".mola"), null, { timeout: 3000 });
+  assert.strictEqual(await page.$$eval("#livro .pg", (l) => l.length), 1, "fica só a página nova");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
