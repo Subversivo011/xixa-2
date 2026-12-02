@@ -389,3 +389,22 @@ body.mesa-on{overflow:hidden}
   .pfab .pf-t small{display:none}
   .pfab.empty{opacity:.92}
 }
+/* ===== álbum expandido no celular ===== */
+/* em pé: uma página por vez, do tamanho da tela */
+.livro.uma{grid-template-columns:1fr;aspect-ratio:3/4.05;width:min(94vw,calc((100vh - 150px)*.74));width:min(94vw,calc((100dvh - 150px)*.74));perspective:1800px}
+.livro.uma .lado.e,.livro.uma .grampo,.livro.uma::after{display:none}
+.livro.uma .lado.d{perspective:1600px}
+.livro.uma .lado.d .pg{border-radius:3px 8px 8px 3px}
+.livro.uma .lado.d .pg::before{width:6%}
+.folha1{position:absolute;inset:0;z-index:8;transform-origin:left center;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.folha1>.pg{height:100%;box-shadow:0 0 18px #0004}
+/* deitado (altura pequena): sem barras em cima e embaixo, o livro usa a altura toda e as setas ficam dos lados */
+@media (orientation:landscape) and (max-height:500px){
+  .mesa{padding:6px 64px;gap:0}
+  .mesa-top{position:absolute;top:6px;right:8px;z-index:9}
+  .mesa-top .mbt{padding:0 12px;font-size:13px}
+  .mesa-nav{position:absolute;inset:0;justify-content:space-between;padding:0 8px;pointer-events:none}
+  .mesa-nav .mbt{pointer-events:auto}
+  .mesa-nav span{position:absolute;left:8px;top:12px;font-size:12px;max-width:52px;line-height:1.25}
+  .livro{width:min(calc(100vw - 136px),calc((100vh - 16px)*1.48));width:min(calc(100vw - 136px),calc((100dvh - 16px)*1.48))}
+}
