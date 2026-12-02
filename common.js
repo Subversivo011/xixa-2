@@ -432,6 +432,40 @@ async function carregarRanking(el,metrica){
 // categorias do meme: a principal (m.c) e as extras escolhidas no painel (m.cs)
 const catsDo=m=>[m.c,...(Array.isArray(m.cs)?m.cs:[])];
 const temCat=(m,c)=>catsDo(m).includes(c);
+
+// ---- Ala LGBTQIAPN+: o site inteiro (menos o álbum) mostra só os memes dessa categoria, com o visual da bandeira ----
+// Entra pelo menu Categorias da página inicial; vale nesta aba (sessionStorage) e por link (?ala=lgbt); sai pelo botão da faixa.
+// Memes com selo de cuidado nunca entram na ala.
+const ALA_CAT="LGBTQIAPN+";
+const ALA_BANDEIRA=`<svg class="flag" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="4" fill="#e40303"/><rect y="4" width="36" height="4" fill="#ff8c00"/><rect y="8" width="36" height="4" fill="#ffed00"/><rect y="12" width="36" height="4" fill="#008026"/><rect y="16" width="36" height="4" fill="#24408e"/><rect y="20" width="36" height="4" fill="#732982"/><polygon points="0,-8 20,12 0,32" fill="#000"/><polygon points="0,-5 17,12 0,29" fill="#784f17"/><polygon points="0,-2 14,12 0,26" fill="#5bcefa"/><polygon points="0,1 11,12 0,23" fill="#f5a9b8"/><polygon points="0,4 8,12 0,20" fill="#fff"/></svg>`;
+const ALA_FORA=/\/album\.html$/.test(location.pathname); // o álbum de figurinhas fica de fora
+const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(location.search).get("ala");
+  if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
+  return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
+const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
+// deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
+function filtrarAla(){if(!ALA||typeof MEMES==="undefined")return;for(let i=MEMES.length-1;i>=0;i--)if(!naAla(MEMES[i]))MEMES.splice(i,1)}
+// régua de anos: na ala, só os anos que têm meme
+function anosDaAla(keys,yk){if(!ALA||typeof MEMES==="undefined")return keys;const tem=new Set(MEMES.map(m=>yk(m.y)));for(let i=keys.length-1;i>=0;i--)if(!tem.has(keys[i]))keys.splice(i,1);return keys}
+function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}location.href="index.html?ala=lgbt"}
+function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");location.href=u.pathname.split("/").pop()+(u.search||"")+u.hash||"index.html"}
+function montarAla(){
+  if(!ALA||document.querySelector(".ala-faixa"))return;
+  document.body.classList.add("ala");
+  const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
+  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
+  f.querySelector(".ala-volta").onclick=sairDaAla;
+  const alvo=document.querySelector(".wk")||document.querySelector("main");if(alvo)alvo.parentNode.insertBefore(f,alvo);
+  // raios da página inicial: saem do logo como sempre, sem vão, cada um de uma cor da Progress Pride (11 cores × 5)
+  const r=document.getElementById("rays"),p=r&&r.querySelector("path");
+  if(p){const C=["#e40303","#ff8c00","#ffed00","#008026","#24408e","#732982","#000000","#784f17","#5bcefa","#f5a9b8","#ffffff"],N=55,R=1310,g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("mask","url(#rmask)");g.setAttribute("class","ala-raios");
+    for(let i=0;i<N;i++){const a0=i/N*2*Math.PI-Math.PI/2,a1=(i+1)/N*2*Math.PI-Math.PI/2+.002,e=document.createElementNS("http://www.w3.org/2000/svg","path");
+      e.setAttribute("d",`M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}L${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z`);
+      e.setAttribute("class","ar"+(i%C.length));e.setAttribute("fill",C[i%C.length]);g.appendChild(e)}
+    p.style.display="none";r.appendChild(g)}
+}
+if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",montarAla);else montarAla()}
 // ---- Sessão do servidor (login com Discord): GET /api/eu ----
 let SESSAO=null;
 async function carregarSessao(){
@@ -712,7 +746,7 @@ function openPop(anchor,items){
   if(previous){previous.remove();return}
   const p=document.createElement("div");p.id="pop";p.className="pop open";
   anchor.after(p);
-  p.innerHTML=items.map((x,i)=>`<button data-i="${i}">${x.ic?icon(x.ic):""}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`).join("");
+  p.innerHTML=items.map((x,i)=>`<button data-i="${i}"${x.cls?` class="${x.cls}"`:""}>${x.pre||(x.ic?icon(x.ic):"")}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`).join("");
   p.querySelectorAll("button").forEach(b=>b.onclick=()=>{p.classList.remove("open");items[+b.dataset.i].fn()});
   p.style.left=anchor.offsetLeft+"px";
 }

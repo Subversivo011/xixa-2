@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261217a"></script>
-<script src="cliente-economia.js?v=20261217a"></script>
+<script src="gate.js?v=20261218a"></script>
+<script src="cliente-economia.js?v=20261218a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -24,8 +24,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261217a">
-<link rel="stylesheet" href="viewer.css?v=20261217a">
+<link rel="stylesheet" href="theme.css?v=20261218a">
+<link rel="stylesheet" href="viewer.css?v=20261218a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
@@ -170,7 +170,7 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261217a">
+<link rel="stylesheet" href="home.css?v=20261218a">
 </head>
 <body class="home">
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
@@ -225,11 +225,11 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261217a"></script>
-<script src="data.js?v=20261217a"></script>
-<script src="player.js?v=20261217a"></script>
-<script src="viewer.js?v=20261217a"></script>
-<script src="alertas.js?v=20261217a"></script>
+<script src="common.js?v=20261218a"></script>
+<script src="data.js?v=20261218a"></script>
+<script src="player.js?v=20261218a"></script>
+<script src="viewer.js?v=20261218a"></script>
+<script src="alertas.js?v=20261218a"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -240,13 +240,17 @@ const yKey=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":St
 // endereços antigos: os anos 2000–2003 eram um bloco só; agora cada ano tem a sua página
 const ANO_LEGADO={"2000–2003":"2000","2000-2003":"2000"};
 const yLab=k=>(YEAR_INFO[k]&&YEAR_INFO[k].rot)||k;
-const KEYS=Object.keys(YEAR_INFO).sort((a,b)=>parseInt(a)-parseInt(b)); // "2004" vem antes de "1995–1999" no Object.keys
+const KEYS_TODOS=Object.keys(YEAR_INFO).sort((a,b)=>parseInt(a)-parseInt(b)); // "2004" vem antes de "1995–1999" no Object.keys
+const KEYS=[...KEYS_TODOS];
+// ala LGBTQIAPN+: a régua só tem os anos com meme (refeita quando o acervo do banco chega)
+function anosAla(){if(!ALA)return;KEYS.length=0;KEYS.push(...KEYS_TODOS);anosDaAla(KEYS,yKey);if(KEYS.length&&!KEYS.includes(cur))cur=KEYS[Math.floor(Math.random()*KEYS.length)]}
 const GRAD=["#1d3a8a,#0b0f2a","#5b1d8a,#14061f","#8a3a1d,#2a0f06","#1d8a6e,#06241d","#8a1d4a,#240614","#1d6e8a,#06202a","#7a8a1d,#1f2406"];
 const grad=s=>"linear-gradient(135deg,"+GRAD[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%GRAD.length]+")";
 
 const art=a=>(a.cuidado?`<span class="cdo-t" title="Selo de cuidado: contém conteúdo preconceituoso">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:"")+((a.img||a.yt)?`<img class="th${a.cuidado?" cdo-blur":""}" src="${a.img||"https://i.ytimg.com/vi/"+a.yt+"/mqdefault.jpg"}" alt="" loading="lazy" decoding="async" width="320" height="180" onerror="this.remove()">`:"")+`<span class="ph">${a.art||icon(CAT_IC[a.c]||"video","art")}</span>`;
 let ALL=[];
 function buildAll(){
+  if(ALA)try{anosAla()}catch(e){/* primeira montagem: o ano atual ainda nem existe */}
   ALL=MEMES.map(m=>{const l=NS.links[m.id],k=l?normUrl(l):"";return{...m,yt:m.yt||(k.startsWith("yt:")?k.slice(3):undefined),url:l||(m.yt?"https://www.youtube.com/watch?v="+m.yt:null)}});
   NS.subs.filter(s=>s.status==="approved").forEach(s=>ALL.push({...s,r:"Clássico",views:120+((s.ts/1000)%300|0),saves:12,dur:35,added:s.approvedAt||nsToday(),date:s.y+"-06-01",mine:true}));
   ALL.forEach(a=>{if(!a.e)a.e=CAT_EMO[a.c]||"🎞️";a.art=icon(CAT_IC[a.c]||"video","art")});
@@ -257,7 +261,8 @@ const byId=id=>ALL.find(a=>a.id===id);
 // ano da linha do tempo da home: sorteado entre os anos que a pessoa ainda não explorou (guardado em ns_anos_vistos)
 function anosVistos(){try{const v=JSON.parse(localStorage.getItem("ns_anos_vistos")||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"):[]}catch(e){return[]}}
 function marcarAnoVisto(k){try{const v=anosVistos();if(!v.includes(k)){v.push(k);localStorage.setItem("ns_anos_vistos",JSON.stringify(v.slice(-60)))}}catch(e){}}
-function anoInicial(){const ks=Object.keys(YEAR_INFO),vis=anosVistos(),novos=ks.filter(k=>!vis.includes(k));const L=novos.length?novos:ks;return L[Math.floor(Math.random()*L.length)]||"2012"}
+function anoInicial(){const ks=ALA?KEYS:Object.keys(YEAR_INFO),vis=anosVistos(),novos=ks.filter(k=>!vis.includes(k));const L=novos.length?novos:ks;return L[Math.floor(Math.random()*L.length)]||"2012"}
+anosDaAla(KEYS,yKey);
 let cur=anoInicial(),cat="Todas",query="",view="ano";
 const $=id=>document.getElementById(id);
 const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')">
@@ -267,7 +272,7 @@ const addCard=y=>`<button class="card add" data-gate="logado" onclick="openSubmi
 
 const SUB_ITEMS=[
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>openPop(b,[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")},...[...new Set(ALL.flatMap(catsDo))].map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)}))])},
+  {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>openPop(b,menuCategorias())},
   {k:"rand",ic:"random",label:"Aleatório",fn:()=>randomPick()},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>openRank()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
@@ -278,6 +283,14 @@ const SUB_ITEMS=[
   {k:"send",ic:"send",label:"Enviar meme",cta:1,fn:()=>openSubmit()}
 ];
 function renderNav(){setSubOn(view==="todos"?"cat":view)}
+// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todas", com a bandeira, e leva para a ala (o site temático)
+function menuCategorias(){
+  const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>c!==ALA_CAT);
+  const itens=[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")}];
+  const nAla=ALL.filter(naAla).length;
+  if(!ALA&&nAla)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:nAla+"",fn:entrarNaAla});
+  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)})));
+}
 function pickCat(c){query="";$("q").value="";cat=c;view=c==="Todas"?"todos":"cat";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
 function setView(v){view=v;if(v!=="ano"){query="";$("q").value="";cat="Todas"}renderNav();renderGrid();if(v!=="ano")$("browse").scrollIntoView({behavior:"smooth"})}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];go(yKey(a.y));openM(a.id)}
@@ -383,7 +396,7 @@ const decada=k=>{const y=parseInt(k);return y<2000?"90":y<2010?"2000":y<2020?"20
 const anosDaDecada=d=>KEYS.filter(k=>decada(k)===d);
 function irDecada(d){const l=anosDaDecada(d);if(l.length&&decada(cur)!==d)go(l[0])}
 // linha do tempo imersiva: escolha da pessoa (salva na conta; sem login, neste navegador). Desligada = versão limpa.
-const imersiva=()=>{try{return localStorage.getItem("ns_imersiva")==="1"}catch(e){return false}};
+const imersiva=()=>{if(ALA)return false;try{return localStorage.getItem("ns_imersiva")==="1"}catch(e){return false}}; // na ala LGBTQIAPN+ o visual dela manda
 function pintarImersiva(){const tl=$("tl"),on=imersiva();if(on)tl.dataset.dec=decada(cur);else delete tl.dataset.dec;$("imvBtn").setAttribute("aria-checked",String(on))}
 function alternarImersiva(){const on=!imersiva();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}pintarImersiva()}
 function renderYears(){
@@ -426,7 +439,7 @@ function renderGrid(){
   if(cat!=="Todas")list=list.filter(a=>temCat(a,cat));
   list=[...list].sort((a,b)=>a.y-b.y||b.views-a.views);
   $("browseTitle").textContent=title;
-  const cats=["Todas",...new Set(ALL.flatMap(catsDo))];
+  const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
   $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';renderGrid()">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   $("grid").innerHTML=list.length?list.map(a=>card(a,true)).join(""):`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`;
 }
@@ -574,7 +587,8 @@ let RAIL_SEED=Math.floor(Math.random()*2**31);
 const sorteador=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 function escolherClassicos(){
   const rnd=sorteador(RAIL_SEED),dec=a=>{const y=+a.y||2020;return y<2000?"90":y<2010?"00":y<2020?"10":"20"};
-  const P=ALL.filter(a=>!a.mine&&["Mítico","Lendário","Clássico"].includes(a.r)&&(a.yt||a.img||a.fb||a.rede));
+  // na ala LGBTQIAPN+ quase não há Míticos: vale qualquer meme dela com vídeo ou imagem
+  const P=ALL.filter(a=>!a.mine&&(ALA||["Mítico","Lendário","Clássico"].includes(a.r))&&(a.yt||a.img||a.fb||a.rede));
   const emb=P.map(a=>({a,k:rnd()+(a.r==="Mítico"?.35:0)+(a.yt||a.img?.2:0)})).sort((p,q)=>q.k-p.k).map(x=>x.a);
   const out=[],usadas=new Set();
   for(const a of emb){if(out.length>=4)break;if(!usadas.has(dec(a))){out.push(a);usadas.add(dec(a))}}
@@ -612,6 +626,6 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="/nav.js?v=20261217a"></script>
+<script src="/nav.js?v=20261218a"></script>
 </body>
 </html>

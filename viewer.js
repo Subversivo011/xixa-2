@@ -154,6 +154,7 @@ function marcarVertical(m){if(!m||m.tipo==="foto")return m;
 function detectarVertical(yt){return new Promise(ok=>{const i=new Image();let fim=false;const r=v=>{if(fim)return;fim=true;ok(v)};
   i.onload=()=>r(i.naturalHeight>i.naturalWidth);i.onerror=()=>r(false);setTimeout(()=>r(null),2500);i.src=`https://i.ytimg.com/vi/${yt}/oardefault.jpg`}).then(v=>{
   if(v===true){VERT_CACHE[yt]=1;try{localStorage.setItem("ns_vert",JSON.stringify(VERT_CACHE))}catch(e){}}return v})}
+if(typeof filtrarAla==="function")filtrarAla(); // ala LGBTQIAPN+: só os memes dela
 if(typeof MEMES!=="undefined")MEMES.forEach(marcarVertical);
 // cada vídeo curto abre com a cara de um app: antes de 2020 é o Shorts (o vídeo é um Short do YouTube); depois, TikTok, Reels, Shorts ou Kwai
 // cada vídeo em pé abre com a cara de um app que existia no ano dele (e que já aceitava vídeo em pé):
@@ -332,6 +333,7 @@ async function sincronizarAcervo(){
   const porId=new Map(MEMES.map(m=>[m.id,m])),vistos=new Set();
   for(const s of itens){if(!s||!s.id)continue;let m=porId.get(s.id);if(!m){m={id:s.id};MEMES.push(m);porId.set(s.id,m)}vistos.add(s.id);memeDoServidor(m,s)}
   for(let i=MEMES.length-1;i>=0;i--)if(!vistos.has(MEMES[i].id))MEMES.splice(i,1);   // oculto ou removido no painel sai do site
+  if(typeof filtrarAla==="function")filtrarAla();
   return true;
 }
 // os links aprovados saem junto com o acervo (não esperam ele terminar)
