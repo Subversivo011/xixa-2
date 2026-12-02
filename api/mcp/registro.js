@@ -30,6 +30,8 @@ export const FERRAMENTAS = [
       youtube_id: { tipo: 'texto', descricao: '11 caracteres ou link do YouTube (link com ?t=1m30s preenche inicio)' },
       inicio: { tipo: 'inteiro', descricao: 'segundo em que o vídeo começa (opcional)' },
       vertical: { tipo: 'booleano', descricao: 'true = vídeo em pé (TikTok/Shorts/Reels/Kwai); false = deitado; omita para o site decidir' },
+      cuidado_tipo: { tipo: 'texto', descricao: 'selo de cuidado (conteúdo preconceituoso): racismo, lgbtfobia, machismo, capacitismo, xenofobia, intolerancia_religiosa, gordofobia ou etarismo; null tira o selo' },
+      cuidado_nota: { tipo: 'texto', descricao: 'por que este meme tem o selo, em 1 ou 2 frases (opcional)' },
       video_url: { tipo: 'texto', descricao: 'link do post com vídeo no X, Instagram, TikTok ou Facebook (quando não está no YouTube)' },
       publicar: { tipo: 'booleano', descricao: 'só com o escopo publicar' },
       forcar: { tipo: 'booleano', descricao: 'ignora aviso de duplicado' }
@@ -51,6 +53,8 @@ export const FERRAMENTAS = [
       youtube_id: { tipo: 'texto', descricao: '11 caracteres ou link do YouTube (link com ?t=1m30s preenche inicio)' },
       inicio: { tipo: 'inteiro', descricao: 'segundo em que o vídeo começa (opcional)' },
       vertical: { tipo: 'booleano', descricao: 'true = vídeo em pé (TikTok/Shorts/Reels/Kwai); false = deitado; omita para o site decidir' },
+      cuidado_tipo: { tipo: 'texto', descricao: 'selo de cuidado (conteúdo preconceituoso): racismo, lgbtfobia, machismo, capacitismo, xenofobia, intolerancia_religiosa, gordofobia ou etarismo; null tira o selo' },
+      cuidado_nota: { tipo: 'texto', descricao: 'por que este meme tem o selo, em 1 ou 2 frases (opcional)' },
       video_url: { tipo: 'texto', descricao: 'link do post com vídeo no X, Instagram, TikTok ou Facebook (quando não está no YouTube)' }
     } },
   { nome: 'publicar_meme', escopo: 'publicar', ativa: true,

@@ -74,6 +74,7 @@ export default function registrar(r) {
       onde.push(`(m.categoria = ${n} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = ${n}))`);
     }
     if (STATUS.includes(q.get('status'))) add('m.status = ?', q.get('status'));
+    if (q.get('cuidado') === '1') onde.push('m.cuidado_tipo IS NOT NULL'); // só os com selo de cuidado
     const where = onde.length ? 'WHERE ' + onde.join(' AND ') : '';
     const [{ rows }, { rows: [{ total }] }] = await Promise.all([
       pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
