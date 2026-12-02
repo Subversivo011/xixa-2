@@ -1,6 +1,6 @@
 // Links do YouTube sugeridos pela comunidade para vídeos sem original (moderador aprova no admin).
 import { hashIp } from '../lib/ip.js';
-import { send, lerJson, clean, limited } from '../lib/http.js';
+import { send, sendCacheavel, lerJson, clean, limited } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
@@ -11,11 +11,11 @@ export const LINKS_PENDENTES_POR_MEME = 20; // teto de pendentes por meme
 // IP nunca vai puro para o banco: HMAC com o segredo do admin (sem segredo, cai num sal fixo)
 
 export default function registrar(r) {
-  r.get('/api/links/aprovados', async ({ res, pool }) => {
+  r.get('/api/links/aprovados', async ({ req, res, pool }) => {
     const { rows } = await pool.query(
       "SELECT DISTINCT ON (meme_id) meme_id, yt FROM links_sugeridos WHERE status = 'aprovado' ORDER BY meme_id, revisado_em DESC");
     const out = {}; rows.forEach((x) => { out[x.meme_id] = x.yt; });
-    return send(res, 200, out, { 'Cache-Control': 'public, max-age=120' });
+    return sendCacheavel(req, res, out, { 'Cache-Control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' });
   });
 
   r.post('/api/links', async ({ req, res, pool, ip, chaveHmac, usuario }) => {

@@ -1,9 +1,10 @@
 // Leitura do acervo (público): memes, eras, categorias. Só memes com status 'publicado'.
 // Cache curto: o acervo muda raramente (aprovação de envio/edição) e o site pode tolerar ~1 min.
-import { send } from '../lib/http.js';
+import { send, sendCacheavel } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
 
-const CACHE = { 'Cache-Control': 'public, max-age=60' };
+// s-maxage + stale-while-revalidate: o Cloudflare (com regra de cache para /api/) serve da borda e revalida em segundo plano
+const CACHE = { 'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300' };
 const LIMITE_MAX = 500;
 
 const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade, m.emoji, m.descricao, m.autor,
@@ -21,7 +22,7 @@ const inteiro = (v, padrao, min, max) => {
 
 export default function registrar(r) {
   // filtros: ?ano=2008 ?categoria=Vídeos ?raridade=Mítico ?limite=100 ?offset=0
-  r.get('/api/memes', async ({ res, url, pool }) => {
+  r.get('/api/memes', async ({ req, res, url, pool }) => {
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
     const ano = q.get('ano'); if (ano) { val.push(inteiro(ano, 0, 0, 9999)); onde.push(`m.ano = $${val.length}`); }
@@ -33,7 +34,7 @@ export default function registrar(r) {
       pool.query(`SELECT ${COLUNAS} FROM memes m WHERE ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
       pool.query(`SELECT count(*)::int AS total FROM memes m WHERE ${where}`, val)
     ]);
-    return send(res, 200, { total, itens: rows }, CACHE);
+    return sendCacheavel(req, res, { total, itens: rows }, CACHE);
   });
 
   r.get(/^\/api\/memes\/([^/]+)$/, async ({ res, pool, params }) => {
