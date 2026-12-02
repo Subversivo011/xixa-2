@@ -19,7 +19,8 @@
 .ea-regras span{font-size:15px}
 
 /* guia de margens */
-.ea-guia{display:grid;gap:18px;grid-template-columns:1fr}
+.ea-guia{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.ea-guia>*,#fEnvio{min-width:0}
 .ea-seg{margin:0;display:grid;gap:10px;justify-items:center}
 .ea-seg-box{position:relative;width:min(100%,240px);aspect-ratio:3/4;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px var(--line2)}
 .ea-seg-box svg{position:absolute;inset:0;width:100%;height:100%}
@@ -52,11 +53,11 @@
 
 /* formulário */
 .ea-busca{display:grid;gap:12px;grid-template-columns:1fr;margin:12px 0}
-.ea-campo{display:flex;flex-direction:column;gap:6px}
+.ea-campo{display:flex;flex-direction:column;gap:6px;min-width:0}
 .ea-campo label{font:700 13px Inter,sans-serif;color:var(--txt)}
 .ea-campo small{font-size:12px;color:var(--mut-strong)}
 .ea-campo input,.ea-campo select{min-height:44px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--sunk);color:var(--txt);font:inherit;font-size:16px}
-.ea-campo input[type=file]{padding:9px 10px;cursor:pointer}
+.ea-campo input[type=file]{padding:9px 10px;cursor:pointer;width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 .ea-campo input:focus-visible,.ea-campo select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .ea-campo input:disabled{opacity:.6;cursor:not-allowed}
 .ea-erro{min-height:0;margin:0;color:var(--bad);font-size:14px;font-weight:600}

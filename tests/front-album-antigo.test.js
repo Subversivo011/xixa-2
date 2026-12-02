@@ -356,3 +356,41 @@ test("celular: coleções vêm antes do álbum (faixa que rola de lado), depois 
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("paginação de 10 em 10: mostra só o bloco da página atual, com … para os outros blocos; com menos de 10 mostra todas", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum({ vp: { width: 1280, height: 900 } });
+  const nums = () => page.$$eval("#pager .nums button", (l) => l.map((b) => b.textContent.trim()));
+  const k = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) > 10), tot = Math.ceil(COLECOES[k].cards.length / 6);
+  await page.evaluate((k) => setCol(k), k);
+  assert.deepStrictEqual(await nums(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "…"]);
+  await page.evaluate(() => pg(10));
+  const b2 = await nums();
+  assert.strictEqual(b2[0], "…"); assert.strictEqual(b2[1], "11"); assert.strictEqual(b2.length, 1 + Math.min(10, tot - 10) + (tot > 20 ? 1 : 0));
+  assert.match(await page.$eval("#pager .pg-tot", (e) => e.textContent), new RegExp(`Página 11 de ${tot}`));
+  await page.click("#pager .nums button.blk"); // volta para o bloco 1-10
+  assert.strictEqual((await nums())[0], "1");
+  const p = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) < 10 && c.cards.length > 6);
+  await page.evaluate((k) => setCol(k), p);
+  assert.strictEqual((await nums()).length, Math.ceil(COLECOES[p].cards.length / 6));
+  assert.strictEqual(await page.$("#pager .pg-tot"), null);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("álbum expandido no celular em pé: uma página por vez, grande; deitado volta a mostrar duas", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum({ vp: { width: 390, height: 844 } });
+  await page.evaluate(() => abrirMesa());
+  const l = await page.$eval("#livro", (e) => ({ uma: e.classList.contains("uma"), w: e.getBoundingClientRect().width }));
+  assert.ok(l.uma, "modo uma página"); assert.ok(l.w >= 340, "página larga: " + l.w);
+  assert.match(await page.$eval("#mesaN", (e) => e.textContent), /^Página 1 de \d+$/);
+  await page.evaluate(() => virar(1)); await page.waitForTimeout(900);
+  assert.match(await page.$eval("#mesaN", (e) => e.textContent), /^Página 2 de/);
+  await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(300);
+  assert.strictEqual(await page.$eval("#livro", (e) => e.classList.contains("uma")), false);
+  assert.match(await page.$eval("#mesaN", (e) => e.textContent), /^Páginas 1 e 2 de/);
+  const lv = await page.$eval("#livro", (e) => e.getBoundingClientRect());
+  assert.ok(lv.height >= 340, "deitado o livro usa a altura toda: " + lv.height);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
