@@ -142,13 +142,21 @@ function detectarVertical(yt){return new Promise(ok=>{const i=new Image();let fi
   if(v===true){VERT_CACHE[yt]=1;try{localStorage.setItem("ns_vert",JSON.stringify(VERT_CACHE))}catch(e){}}return v})}
 if(typeof MEMES!=="undefined")MEMES.forEach(marcarVertical);
 // cada vídeo curto abre com a cara de um app: antes de 2020 é o Shorts (o vídeo é um Short do YouTube); depois, TikTok, Reels, Shorts ou Kwai
+// cada vídeo em pé abre com a cara de um app que existia no ano dele (e que já aceitava vídeo em pé):
+// até 2013 o vídeo chegava encaminhado no WhatsApp; Snapchat (2014+), musical.ly (2016–2017), Stories do Instagram (2016+),
+// TikTok (2018+), Kwai (2019+), Reels (2020+) e Shorts (2021+). Quem assiste já segue o perfil (Inscrito/Seguindo).
 const APPS_CURTOS={
-  tiktok:{top:`<span class="tkt"><b>Para você</b><span>Seguindo</span></span>`,seguir:"Seguir",tag:"#fyp"},
-  reels:{top:`<span class="tkt tkt-logo"><b>Reels</b></span>`,seguir:"Seguir",tag:"#reels"},
-  shorts:{top:`<span class="tkt tkt-logo"><i class="tk-yt" aria-hidden="true"></i><b>Shorts</b></span>`,seguir:"Inscrever-se",tag:"#shorts"},
-  kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguir",tag:"#kwai"}
+  zap:{top:`<span class="tkt tkt-logo"><b>WhatsApp</b><span class="tkz">Família ❤</span></span>`,seguir:"Contato salvo",tag:"#encaminhado"},
+  snap:{top:`<span class="tkt tkt-logo"><i class="tk-fant" aria-hidden="true"></i><b>Stories</b></span>`,seguir:"Amigo",tag:"#snap"},
+  musically:{top:`<span class="tkt tkt-logo"><b>musical.ly</b></span>`,seguir:"Seguindo",tag:"#musically"},
+  stories:{top:`<span class="tkt tkt-logo"><b>Instagram</b><span class="tkz">Stories</span></span>`,seguir:"Seguindo",tag:"#stories"},
+  tiktok:{top:`<span class="tkt"><b>Para você</b><span>Seguindo</span></span>`,seguir:"Seguindo",tag:"#fyp"},
+  reels:{top:`<span class="tkt tkt-logo"><b>Reels</b></span>`,seguir:"Seguindo",tag:"#reels"},
+  shorts:{top:`<span class="tkt tkt-logo"><i class="tk-yt" aria-hidden="true"></i><b>Shorts</b></span>`,seguir:"Inscrito",tag:"#shorts"},
+  kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguindo",tag:"#kwai"}
 };
-function appCurto(m){if((m.y|0)<2020)return"shorts";let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return["tiktok","reels","shorts","kwai"][h%4]}
+const APPS_DO_ANO=y=>y<2014?["zap"]:y<2016?["snap"]:y<2018?["snap","musically","stories"]:y<2019?["tiktok","stories"]:y<2020?["tiktok","kwai","stories"]:y<2021?["tiktok","kwai","reels"]:["tiktok","reels","shorts","kwai"];
+function appCurto(m){const L=APPS_DO_ANO(parseInt(m.y)||2021);let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
 function shortPage(m){
   const T=escapeHtml(m.t),pl=playerHTML(m,true),c=canal(m),h="@"+(("naosalvo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_.]+/g,""));
   const ak=appCurto(m),A=APPS_CURTOS[ak];
@@ -409,7 +417,7 @@ function encaixarJanela(el){
   const minH=innerWidth<=700?180:Math.min(300,Math.round(innerHeight*.42));
   // vídeo 4:3 (2005) no PC: as informações ficam numa coluna ao lado do vídeo (viewer.css), então basta o vídeo caber;
   // a janela inteira (com a folga de baixo para a plaquinha da lan house e os avisos da época) tem que caber na tela
-  const lado=media.closest(".vp-e1")&&matchMedia("(min-width: 901px)").matches;
+  const lado=(media.closest(".vp-e1")||media.closest(".xpw.wmp"))&&matchMedia("(min-width: 901px)").matches;
   const fim=()=>{const wr=w.getBoundingClientRect(),mr=media.getBoundingClientRect();return lado?wr.height+8:mr.bottom-wr.top+folga};
   for(let i=0;i<4;i++){
     const over=fim()-room;if(over<=1)return;
