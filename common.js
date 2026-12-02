@@ -439,9 +439,9 @@ async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
   updateAccount();prefsPlayerDaConta();
 }
-// sons e alertas da época: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
+// sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
-const PREF_LOCAL={sons_epoca:"ns_snd",alertas_epoca:"ns_alertas"};
+const PREF_LOCAL={sons_epoca:"ns_snd",alertas_epoca:"ns_alertas",linha_imersiva:"ns_imersiva"};
 function prefsPlayerDaConta(){
   const u=SESSAO&&SESSAO.usuario;if(!u)return;const subir={};
   for(const [campo,chave] of Object.entries(PREF_LOCAL)){
@@ -450,6 +450,7 @@ function prefsPlayerDaConta(){
   }
   if(typeof SND!=="undefined"&&typeof u.sons_epoca==="boolean")SND.on=u.sons_epoca;
   if(Object.keys(subir).length)salvarPrefPlayer(subir);
+  try{document.dispatchEvent(new CustomEvent("ns:prefs"))}catch(e){}
 }
 function salvarPrefPlayer(p){
   try{for(const [campo,v] of Object.entries(p))if(PREF_LOCAL[campo])localStorage.setItem(PREF_LOCAL[campo],v?"1":"0")}catch(e){}

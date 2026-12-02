@@ -326,3 +326,206 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .sec-b{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:4px 10px;border:0;border-radius:99px;background:none;color:var(--brand-text);font:700 12px Inter,sans-serif;cursor:pointer}
 .sec-b:hover{background:var(--brand-soft)}.sec-b .ico{width:14px;height:14px}
 @media(max-width:600px){.sec-b{min-height:44px}}
+
+/* ===== Linha do tempo imersiva (opcional, chave "Imersivo"): a seção veste a década escolhida =====
+   Só decoração em volta: o texto continua sobre fundo sólido e os botões não mudam de tamanho.
+   O texto dos pseudo-elementos é decorativo (content: "…" / "" = o leitor de tela não lê). */
+/* chave "Imersivo" na linha do tempo da home */
+#tl .sec-title{flex-wrap:nowrap}
+.imv{flex:none;display:inline-flex;align-items:center;gap:8px;margin-left:auto;margin-right:6px;min-height:36px;padding:0 6px 0 12px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+#tl .imv .tx{color:inherit!important;font:inherit!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+.imv .tg{position:relative;width:34px;height:20px;border-radius:99px;background:var(--line2);transition:background .2s}
+.imv .tg::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}
+.imv[aria-checked="true"] .tg{background:linear-gradient(90deg,#25f4ee,#fe2c55)}
+.imv[aria-checked="true"] .tg::after{left:16px}
+.vt-bottom{display:none}
+@media(max-width:760px){
+  #tl .sec-title>a{display:none}                     /* "Ver todos os anos" desce para o pé do cartão */
+  .imv{min-height:44px;min-width:44px;padding:0 10px;gap:6px}
+  .vt-bottom{display:block;text-align:center;margin-top:12px;font:700 14px Inter,sans-serif;color:var(--brand-text);text-decoration:underline;min-height:44px;line-height:44px}
+}
+#tl[data-dec] .imv{background:#ffffffee;color:#13233a;border-color:#ffffff88}
+:root[data-theme="dark"] #tl[data-dec] .imv{background:#000000cc;color:#fff;border-color:#ffffff44}
+
+
+#tl[data-dec]{position:relative;overflow:hidden;transition:background .4s}
+#tl[data-dec] .card{border-radius:6px}
+
+/* ---------- ANOS 90: página pessoal (GeoCities) + Windows 95 ---------- */
+#tl[data-dec="90"]{background-color:#000080;background-image:radial-gradient(circle at 20% 30%,#fff 1px,transparent 1.6px),radial-gradient(circle at 70% 80%,#ffff66 1px,transparent 1.6px),radial-gradient(circle at 45% 55%,#9cf 1px,transparent 1.6px);background-size:90px 90px,130px 130px,60px 60px;border:4px ridge #c0c0c0;border-radius:0;padding-top:52px;padding-bottom:44px}
+#tl[data-dec="90"]::before{content:"🚧  PÁGINA EM CONSTRUÇÃO  🚧   Você é o visitante nº 000.031.415   ★   Assine meu livro de visitas!" / "";position:absolute;left:0;right:0;top:0;height:30px;line-height:30px;padding-left:14px;background:#000;color:#ffff00;font:bold 13px "Comic Sans MS","Comic Sans",cursive;white-space:nowrap;overflow:hidden;border-bottom:3px solid;border-image:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta) 1}
+#tl[data-dec="90"]::after{content:"Melhor visualizado em 800x600 com Netscape Navigator 3.0   ·   Última atualização: 14/03/1998" / "";position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;color:#c0c0c0;font:12px "Times New Roman",serif;background:#00005a}
+#tl[data-dec="90"] .sec-title span{color:#ffff00;font-family:"Comic Sans MS",cursive;text-shadow:2px 2px #000}
+#tl[data-dec="90"] .sec-title .ico{color:#0ff}
+#tl[data-dec="90"] .sec-title a{color:#0ff;text-decoration:underline}
+#tl[data-dec="90"] .decs{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding:3px}
+#tl[data-dec="90"] .decs button{border-radius:0;color:#000;font-family:"MS Sans Serif",Tahoma,sans-serif;border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
+#tl[data-dec="90"] .decs button.on{border-color:#404040 #fff #fff #404040;background:#a8a8a8;box-shadow:none;color:#000}
+#tl[data-dec="90"] .y{color:#ffff00;font-family:"Comic Sans MS",cursive}
+#tl[data-dec="90"] .y::before{background:repeating-linear-gradient(90deg,red 0 10px,orange 10px 20px,yellow 20px 30px,lime 30px 40px,cyan 40px 50px,magenta 50px 60px)!important;opacity:.8}
+#tl[data-dec="90"] .y.on{color:#fff;text-shadow:2px 2px #f0f}
+#tl[data-dec="90"] .side,#tl[data-dec="90"] .side b{color:#ffff00}
+#tl[data-dec="90"] .side .arw{border-radius:0;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:none}
+#tl[data-dec="90"] .cur{position:relative;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding-top:42px;box-shadow:3px 3px 0 #000}
+#tl[data-dec="90"] .cur::before{content:"🌐  C:\\Meus Documentos\\minha_pagina\\anos90.htm" / "";position:absolute;left:3px;right:3px;top:3px;height:24px;line-height:24px;padding-left:6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 12px Tahoma,sans-serif}
+#tl[data-dec="90"] .cur::after{content:"_  □  ×" / "";position:absolute;right:8px;top:6px;color:#fff;font:bold 12px Tahoma,sans-serif;letter-spacing:2px}
+#tl[data-dec="90"] .cur h2{color:#80007a;font-family:"Comic Sans MS",cursive;text-shadow:3px 3px 0 #ffff00}
+#tl[data-dec="90"] .cur .lema{color:#000080;font-family:"Times New Roman",serif;text-decoration:underline}
+#tl[data-dec="90"] .cur p{color:#000;font-family:"Times New Roman",serif;font-size:15px}
+#tl[data-dec="90"] .cur .btn{border-radius:0;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:none;font-family:Tahoma,sans-serif}
+#tl[data-dec="90"] .mini .card{background:#fff;border:2px inset #808080;border-radius:0;box-shadow:none}
+#tl[data-dec="90"] .mini .card h3{color:#0000ee;text-decoration:underline;font-family:"Times New Roman",serif;font-size:14px}
+
+/* ---------- ANOS 2000: Windows XP + MSN ---------- */
+#tl[data-dec="2000"]{background:radial-gradient(140% 70% at 30% 115%,#4fa53a 0 45%,transparent 45.5%),radial-gradient(120% 60% at 85% 120%,#3d8f2c 0 45%,transparent 45.5%),linear-gradient(180deg,#2a6fd6 0%,#62a6ee 45%,#a9d3f7 70%);border:0;border-radius:10px 10px 0 0;padding-bottom:58px}
+#tl[data-dec="2000"]::before{content:"";position:absolute;left:52%;top:18px;width:170px;height:44px;border-radius:50px;background:#ffffffcc;box-shadow:70px -14px 0 -6px #ffffffb0,140px 6px 0 -10px #ffffff99;filter:blur(1px)}
+#tl[data-dec="2000"]::after{content:"iniciar" / "";position:absolute;left:0;right:0;bottom:0;height:38px;line-height:38px;padding-left:44px;color:#fff;font:italic bold 17px "Trebuchet MS",Tahoma,sans-serif;text-shadow:1px 1px #0006;background:radial-gradient(circle at 22px 19px,#fff 0 5px,#d2463a 5.5px 7px,transparent 7.5px),linear-gradient(90deg,#3c9a3a 0 108px,#1f62d6 108px calc(100% - 140px),#1191ec calc(100% - 140px));border-top:2px solid #6aa3f0}
+#tl[data-dec="2000"] .stage::after{content:"🦋 MSN   ⬇ Kazaa   📶 52,0 Kbps    21:47" / "";position:absolute;right:14px;bottom:10px;color:#fff;font:12px Tahoma,sans-serif;z-index:2}
+#tl[data-dec="2000"] .sec-title span{color:#fff;text-shadow:1px 1px 2px #0008}
+#tl[data-dec="2000"] .sec-title .ico{color:#fff}
+#tl[data-dec="2000"] .sec-title a{color:#fff;background:#0a54d6;border:1px solid #fff8;border-radius:4px}
+#tl[data-dec="2000"] .decs{background:#ece9d8;border:1px solid #003c74;border-radius:6px}
+#tl[data-dec="2000"] .decs button{color:#0a246a;font-family:Tahoma,sans-serif;border-radius:4px}
+#tl[data-dec="2000"] .decs button.on{background:linear-gradient(#5dbb4a,#2e8b22);color:#fff;box-shadow:inset 0 1px #fff7}
+#tl[data-dec="2000"] .y{color:#fff;text-shadow:1px 1px 2px #0009;font-family:Tahoma,sans-serif}
+#tl[data-dec="2000"] .y::before{background:#ffffffaa!important}
+#tl[data-dec="2000"] .y.on{color:#fff}
+#tl[data-dec="2000"] .side,#tl[data-dec="2000"] .side b{color:#fff;text-shadow:1px 1px 2px #0009}
+#tl[data-dec="2000"] .side .arw{background:linear-gradient(#fff,#d6d0c0);color:#0a246a;border:1px solid #003c74;border-radius:4px}
+#tl[data-dec="2000"] .cur{position:relative;background:#ece9d8;border:3px solid #0a54d6;border-top-width:30px;border-radius:8px 8px 0 0;box-shadow:0 10px 30px #0005}
+#tl[data-dec="2000"] .cur::before{content:"📁  Linha do tempo - Minhas lembranças" / "";position:absolute;left:4px;top:-25px;color:#fff;font:bold 13px Tahoma,sans-serif;text-shadow:1px 1px #0006}
+#tl[data-dec="2000"] .cur::after{content:"✕";position:absolute;right:2px;top:-27px;width:22px;height:22px;border-radius:3px;background:#e2452e;color:#fff;font:bold 12px/22px Tahoma;text-align:center;border:1px solid #fff}
+#tl[data-dec="2000"] .cur h2{color:#0a54d6;font-family:"Trebuchet MS",Tahoma,sans-serif;font-style:italic;font-weight:900}
+#tl[data-dec="2000"] .cur .lema{color:#2f6b1f;font-family:Tahoma,sans-serif}
+#tl[data-dec="2000"] .cur p{color:#222;font-family:Tahoma,sans-serif}
+#tl[data-dec="2000"] .cur .btn{background:linear-gradient(#fff,#ece9d8);color:#0a246a;border:1px solid #003c74;border-radius:3px;box-shadow:none;font-family:Tahoma,sans-serif}
+#tl[data-dec="2000"] .mini .card{border:1px solid #7f9db9;border-radius:2px;box-shadow:none}
+#tl[data-dec="2000"] .mini .card h3::after{content:".wmv" / "";color:#666;font-weight:400}
+
+/* ---------- ANOS 2010: feed de rede social (Facebook) ---------- */
+#tl[data-dec="2010"]{background:#e9ebee;border:0;border-radius:4px;padding-top:62px}
+#tl[data-dec="2010"]::before{content:"naosalvo" / "";position:absolute;left:0;right:0;top:0;height:44px;line-height:44px;padding-left:22px;background:#3b5998 linear-gradient(90deg,transparent 0 160px,#fff 160px 420px,transparent 420px) no-repeat 0 9px/100% 26px;color:#fff;font:bold 24px "Helvetica Neue",Arial,sans-serif;letter-spacing:-1px;border-bottom:1px solid #29487d}
+#tl[data-dec="2010"]::after{content:"🔍 Pesquisar memes, pessoas e lugares" / "";position:absolute;left:176px;top:13px;color:#90949c;font:13px Arial,sans-serif}
+#tl[data-dec="2010"] .sec-title span{color:#4b4f56;font-family:Arial,sans-serif}
+#tl[data-dec="2010"] .sec-title .ico{color:#4267b2}
+#tl[data-dec="2010"] .sec-title a{color:#365899}
+#tl[data-dec="2010"] .decs{background:#fff;border:1px solid #dddfe2;border-radius:3px}
+#tl[data-dec="2010"] .decs button{color:#4b4f56;font-family:Arial,sans-serif;border-radius:2px}
+#tl[data-dec="2010"] .decs button.on{background:#4267b2;color:#fff;box-shadow:none}
+#tl[data-dec="2010"] .y{color:#4b4f56;font-family:Arial,sans-serif}
+#tl[data-dec="2010"] .y.on{color:#4267b2}
+#tl[data-dec="2010"] .side,#tl[data-dec="2010"] .side b{color:#4b4f56}
+#tl[data-dec="2010"] .side .arw{background:#fff;color:#4267b2;box-shadow:0 0 0 1px #dddfe2}
+#tl[data-dec="2010"] .cur{position:relative;background:#fff;border:1px solid #dddfe2;border-radius:4px;padding-top:66px;padding-bottom:52px}
+#tl[data-dec="2010"] .cur::before{content:"Não Salvo\A há 12 anos · 🌎" / "";white-space:pre;position:absolute;left:66px;top:14px;color:#365899;font:bold 14px/1.35 Arial,sans-serif}
+#tl[data-dec="2010"] .cur-t::before{content:"";position:absolute;left:16px;top:12px;width:40px;height:40px;border-radius:50%;background:#fff url("avatar-ns.png") center/cover;box-shadow:0 0 0 1px #dddfe2}
+#tl[data-dec="2010"] .cur::after{content:"👍  Curtir         💬  Comentar         ↗  Compartilhar" / "";white-space:pre;position:absolute;left:16px;right:16px;bottom:0;height:42px;line-height:42px;border-top:1px solid #dddfe2;color:#606770;font:bold 13px Arial,sans-serif;text-align:center}
+#tl[data-dec="2010"] .cur h2{color:#1d2129;font-family:"Helvetica Neue",Arial,sans-serif;letter-spacing:-2px}
+#tl[data-dec="2010"] .cur .lema{color:#365899;font-family:Arial,sans-serif}
+#tl[data-dec="2010"] .cur p{color:#1d2129;font-family:Arial,sans-serif;font-size:14px}
+#tl[data-dec="2010"] .cur .btn{background:#4267b2;color:#fff;border-radius:3px;box-shadow:none;font-family:Arial,sans-serif}
+#tl[data-dec="2010"] .mini .card{border:1px solid #dddfe2;border-radius:3px;box-shadow:none}
+#tl[data-dec="2010"] .mini .card h3{color:#365899;font-family:Arial,sans-serif}
+
+/* ---------- ANOS 2020: app de vídeo curto (escuro com neon) ---------- */
+#tl[data-dec="2020"]{background:radial-gradient(60% 80% at 0% 0%,#25f4ee33,transparent 60%),radial-gradient(60% 80% at 100% 100%,#fe2c5533,transparent 60%),#0b0b10;border:0;border-radius:22px;color:#fff}
+#tl[data-dec="2020"] .sec-title span{color:#fff}
+#tl[data-dec="2020"] .sec-title .ico{color:#25f4ee}
+#tl[data-dec="2020"] .sec-title a{color:#fff;background:#d4153f;border-radius:6px}
+#tl[data-dec="2020"] .decs{background:transparent;gap:18px;padding:0}
+#tl[data-dec="2020"] .decs button{color:#ffffffaa;background:none;border-radius:0;padding:0 4px;font-size:16px;font-weight:800}
+#tl[data-dec="2020"] .decs button.on{color:#fff;background:none;box-shadow:inset 0 -3px 0 #fff}
+#tl[data-dec="2020"] .y{color:#ffffffb0}
+#tl[data-dec="2020"] .y::before{background:#ffffff22!important}
+#tl[data-dec="2020"] .y.on{color:#fff;text-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}
+#tl[data-dec="2020"] .y.on::before{background:linear-gradient(90deg,#25f4ee,#fe2c55)!important}
+#tl[data-dec="2020"] .side,#tl[data-dec="2020"] .side b{color:#ffffffcc}
+#tl[data-dec="2020"] .side .arw{background:#ffffff14;color:#fff;box-shadow:0 0 0 1px #ffffff2a}
+#tl[data-dec="2020"] .cur{position:relative;background:#16161d;border:1px solid #ffffff1a;border-radius:18px;padding-right:72px}
+#tl[data-dec="2020"] .cur::after{content:"♥\A 12,4 mil\A\A 💬\A 893\A\A ↗\A Enviar" / "";white-space:pre;position:absolute;right:12px;top:50%;transform:translateY(-50%);text-align:center;color:#fff;font:700 12px/1.25 Arial,sans-serif}
+#tl[data-dec="2020"] .cur h2{color:#fff;text-shadow:-3px 0 #25f4ee,3px 0 #fe2c55}
+#tl[data-dec="2020"] .cur .lema{color:#25f4ee}
+#tl[data-dec="2020"] .cur p{color:#e6e6ee}
+#tl[data-dec="2020"] .cur .btn{background:#d4153f;color:#fff;border-radius:8px;box-shadow:0 0 20px #fe2c5566}
+#tl[data-dec="2020"] .mini .card{background:#000;border:0;border-radius:12px;box-shadow:0 0 0 1px #ffffff1f}
+#tl[data-dec="2020"] .mini .card .thumb{aspect-ratio:3/4}
+#tl[data-dec="2020"] .mini .card h3{color:#fff}
+#tl[data-dec="2020"] .mini .card .meta{background:#000}
+#tl[data-dec="2020"] .mini .card .meta *{color:#fff}
+
+/* ---------- celular: o cenário vira uma faixa no topo e os enfeites somem ---------- */
+@media(max-width:760px){
+  #tl[data-dec="90"]{padding-top:44px;padding-bottom:40px}
+  #tl[data-dec="90"]::before{font-size:12px;height:28px;line-height:28px}
+  #tl[data-dec="90"]::after{font-size:12px;padding:6px}
+  #tl[data-dec="2000"] .stage::after{content:"🦋 📶  21:47" / "";bottom:10px}
+  #tl[data-dec="2000"]::before{display:none}
+  #tl[data-dec="2010"]::after{display:none}
+  #tl[data-dec="2010"]::before{background:#3b5998}
+  #tl[data-dec="2020"] .cur{padding-right:12px;padding-bottom:64px}
+  #tl[data-dec="2020"] .cur::after{content:"♥ 12,4 mil      💬 893      ↗ Enviar" / "";top:auto;bottom:16px;left:12px;right:12px;transform:none}
+}
+@media(max-width:760px){#tl[data-dec="2020"] .decs{gap:0}#tl[data-dec="2020"] .decs button{font-size:14px}}
+/* ===== modo noturno de cada década ===== */
+/* 90: página pessoal de fundo preto com texto neon (muito comum na época) */
+:root[data-theme="dark"] #tl[data-dec="90"]{background-color:#000;border-color:#555}
+:root[data-theme="dark"] #tl[data-dec="90"]::after{background:#111;color:#9a9a9a}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur{background:#2b2b2b;border-color:#6a6a6a #0a0a0a #0a0a0a #6a6a6a}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur::before{background:linear-gradient(90deg,#400040,#a000a0)}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur p{color:#e6e6e6}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur h2{color:#ff66ff;text-shadow:3px 3px 0 #000}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur .lema{color:#7fd3ff}
+:root[data-theme="dark"] #tl[data-dec="90"] .cur .btn,:root[data-theme="dark"] #tl[data-dec="90"] .decs,:root[data-theme="dark"] #tl[data-dec="90"] .decs button,:root[data-theme="dark"] #tl[data-dec="90"] .side .arw{background:#3a3a3a;color:#fff;border-color:#777 #111 #111 #777}
+:root[data-theme="dark"] #tl[data-dec="90"] .decs button.on{background:#222;border-color:#111 #777 #777 #111;color:#0f0}
+:root[data-theme="dark"] #tl[data-dec="90"] .mini .card{background:#000;border-color:#444}
+:root[data-theme="dark"] #tl[data-dec="90"] .mini .card h3{color:#39ff14}
+:root[data-theme="dark"] #tl[data-dec="90"] .mini .card .meta{background:#000}
+
+/* 2000: o XP de noite: céu escuro com lua e estrelas, morro escuro e a janela no tema preto do XP (Royale Noir) */
+:root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 86% 18%,#fffbe0 0 22px,#fffbe033 23px 34px,transparent 35px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(circle at 60% 10%,#fff 1px,transparent 1.6px) 0 0/110px 110px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),radial-gradient(120% 60% at 85% 120%,#183c14 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}
+:root[data-theme="dark"] #tl[data-dec="2000"]::before{display:none}
+:root[data-theme="dark"] #tl[data-dec="2000"]::after{background:radial-gradient(circle at 22px 19px,#fff 0 5px,#e07b00 5.5px 7px,transparent 7.5px),linear-gradient(90deg,#3c3c3c 0 108px,#111 108px calc(100% - 140px),#2a2a2a calc(100% - 140px));border-top-color:#555}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur{background:#262626;border-color:#1a1a1a;border-top-color:#111;box-shadow:0 10px 30px #000a,0 0 0 1px #444}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur::after{background:#c33b1c}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur h2{color:#ffa733}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur .lema{color:#8fd16f}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur p{color:#e8e8e8}
+:root[data-theme="dark"] #tl[data-dec="2000"] .cur .btn,:root[data-theme="dark"] #tl[data-dec="2000"] .side .arw{background:linear-gradient(#4a4a4a,#2a2a2a);color:#fff;border-color:#111}
+:root[data-theme="dark"] #tl[data-dec="2000"] .decs{background:#2a2a2a;border-color:#111}
+:root[data-theme="dark"] #tl[data-dec="2000"] .decs button{color:#e8e8e8}
+:root[data-theme="dark"] #tl[data-dec="2000"] .decs button.on{background:linear-gradient(#ffa733,#d26a00);color:#111}
+:root[data-theme="dark"] #tl[data-dec="2000"] .sec-title a{background:#2a2a2a;border-color:#666}
+:root[data-theme="dark"] #tl[data-dec="2000"] .mini .card{background:#1b1b1b;border-color:#444}
+:root[data-theme="dark"] #tl[data-dec="2000"] .mini .card .meta{background:#1b1b1b}
+:root[data-theme="dark"] #tl[data-dec="2000"] .mini .card h3{color:#f2f2f2}
+:root[data-theme="dark"] #tl[data-dec="2000"] .mini .card h3::after{color:#aaa}
+
+/* 2010: o feed no modo escuro */
+:root[data-theme="dark"] #tl[data-dec="2010"]{background:#18191a}
+:root[data-theme="dark"] #tl[data-dec="2010"]::before{background:#242526 linear-gradient(90deg,transparent 0 160px,#3a3b3c 160px 420px,transparent 420px) no-repeat 0 9px/100% 26px;color:#2d88ff;border-bottom-color:#3a3b3c}
+:root[data-theme="dark"] #tl[data-dec="2010"]::after{color:#b0b3b8}
+:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title span,:root[data-theme="dark"] #tl[data-dec="2010"] .y,:root[data-theme="dark"] #tl[data-dec="2010"] .side,:root[data-theme="dark"] #tl[data-dec="2010"] .side b{color:#b0b3b8}
+:root[data-theme="dark"] #tl[data-dec="2010"] .sec-title a,:root[data-theme="dark"] #tl[data-dec="2010"] .y.on{color:#4599ff}
+:root[data-theme="dark"] #tl[data-dec="2010"] .decs{background:#242526;border-color:#3a3b3c}
+:root[data-theme="dark"] #tl[data-dec="2010"] .decs button{color:#e4e6eb}
+:root[data-theme="dark"] #tl[data-dec="2010"] .decs button.on{background:#1866d0;color:#fff}
+:root[data-theme="dark"] #tl[data-dec="2010"] .side .arw{background:#242526;color:#e4e6eb;box-shadow:0 0 0 1px #3a3b3c}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur{background:#242526;border-color:#3a3b3c}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur::before{color:#e4e6eb}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur::after{color:#b0b3b8;border-top-color:#3a3b3c}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur h2,:root[data-theme="dark"] #tl[data-dec="2010"] .cur p{color:#e4e6eb}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur .lema{color:#4599ff}
+:root[data-theme="dark"] #tl[data-dec="2010"] .cur .btn{background:#1866d0}
+:root[data-theme="dark"] #tl[data-dec="2010"] .mini .card{background:#242526;border-color:#3e4042}
+:root[data-theme="dark"] #tl[data-dec="2010"] .mini .card .meta{background:#242526}
+:root[data-theme="dark"] #tl[data-dec="2010"] .mini .card h3{color:#e4e6eb}
+
+/* 2020: já nasce escuro; de noite fica ainda mais preto, com o neon mais forte */
+:root[data-theme="dark"] #tl[data-dec="2020"]{background:radial-gradient(60% 80% at 0% 0%,#25f4ee40,transparent 60%),radial-gradient(60% 80% at 100% 100%,#fe2c5540,transparent 60%),#000}
+:root[data-theme="dark"] #tl[data-dec="2020"] .cur{background:#0d0d12;box-shadow:0 0 0 1px #25f4ee33,0 0 30px #fe2c5522}
+@media(max-width:760px){:root[data-theme="dark"] #tl[data-dec="2000"]{background:radial-gradient(circle at 90% 26px,#fffbe0 0 12px,#fffbe033 13px 19px,transparent 20px),radial-gradient(circle at 15% 25%,#fff 1px,transparent 1.6px) 0 0/70px 70px,radial-gradient(140% 70% at 30% 115%,#1f4a1a 0 45%,transparent 45.5%),linear-gradient(180deg,#050b24 0%,#0e2253 55%,#1d3b7a 75%)}}
+
+@media(prefers-reduced-motion:reduce){#tl[data-dec]{transition:none}}
+/* "Ver todos os anos" no pé (celular) em cima do cenário: pílula sólida para ler bem em qualquer década */
+#tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
+:root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
