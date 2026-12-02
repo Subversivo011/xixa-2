@@ -456,6 +456,12 @@ async function carregarRanking(el,metrica){
 
 // categorias do meme: a principal (m.c) e as extras escolhidas no painel (m.cs)
 const catsDo=m=>[m.c,...(Array.isArray(m.cs)?m.cs:[])];
+// "Vídeos" e "Imagens" não são categorias de verdade: dizem só o formato do meme. Nos menus eles viram o filtro
+// "só vídeos / só imagens" e somem da lista de categorias. ("Fotos" é o nome antigo de "Imagens".)
+const FORMATOS_CAT=["Vídeos","Imagens","Fotos"];
+const ehCategoria=c=>!FORMATOS_CAT.includes(c);
+const ehImagem=m=>m.tipo==="foto";
+const doFormato=(m,f)=>!f||f==="todos"||(f==="imagem")===ehImagem(m);
 const temCat=(m,c)=>catsDo(m).includes(c);
 
 // ---- Ala LGBTQIAPN+: o site inteiro (menos o álbum) mostra só os memes dessa categoria, com o visual da bandeira ----

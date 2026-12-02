@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261225a"></script>
+<script src="cliente-economia.js?v=20261226a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261225a">
-<link rel="stylesheet" href="viewer.css?v=20261225a">
+<link rel="stylesheet" href="theme.css?v=20261226a">
+<link rel="stylesheet" href="viewer.css?v=20261226a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -73,6 +73,7 @@
 .lt-chips button{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;font:600 12.5px Inter,sans-serif;cursor:pointer;border:1px solid transparent}
 .lt-chips button .ico{width:14px;height:14px}
 .lt-chips button small{font-size:12px;opacity:1}
+.lt-sep{width:1px;align-self:stretch;margin:2px 4px;background:currentColor;opacity:.25}
 /* geometria da linha do tempo: --lt-linha-x = da borda esquerda da lista ao CENTRO da linha; --lt-pad = padding-left efetivo
    (o tema que mudar o padding só redefine --lt-pad); --lt-ponto = diâmetro TOTAL do ponto (com a borda). O centro do ponto
    cai sempre no centro da linha: left = linha-x - pad - ponto/2 (relativo ao .lt-mes, que começa em --lt-pad). */
@@ -545,10 +546,10 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261225a"></script>
+<script src="common.js?v=20261226a"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261225a"></script>
-<script src="viewer.js?v=20261225a"></script>
+<script src="player.js?v=20261226a"></script>
+<script src="viewer.js?v=20261226a"></script>
 <script src="alertas.js?v=20261125b"></script>
 <script>
 renderHeader("tl",{sub:[
@@ -570,7 +571,7 @@ const KEYS_TODOS=Object.keys(YEAR_INFO).sort((a,b)=>parseInt(a)-parseInt(b));
 const KEYS=[...KEYS_TODOS];
 // ala LGBTQIAPN+: só os anos com meme na régua
 const anosAlaLT=()=>{if(!ALA)return;KEYS.length=0;KEYS.push(...KEYS_TODOS);anosDaAla(KEYS,yKey)};
-const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"star","Fotos":"photo"};
+const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"star","Imagens":"photo","Fotos":"photo"};
 const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 // época visual de cada ano (só nesta página)
 // cada ano com a rede que marcou o Brasil naquele momento (sem logos oficiais)
@@ -610,7 +611,7 @@ const DETALHE={
  "2025":["🤖 feito por IA","Marisa Maiô · Morango do amor · Passinho do Jamal"],
  "2026":["4️⃣2️⃣ 67 ou 42?","Gabi Panquequinha · Tu, finish! · Copa do Mundo"]
 };
-const ST={ano:"2012",cat:"Todas"};
+const ST={ano:"2012",cat:"Todas",fmt:"todos"};
 const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rolar=()=>calmo()?"auto":"smooth";
 let ALL=MEMES.slice();
@@ -631,8 +632,12 @@ function anos(){
 function palco(){
   const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),info=temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},det=Object.hasOwn(DETALHE,k)?DETALHE[k]:["",""];
   const L=doAno(k).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  const cats=["Todas",...new Set(L.flatMap(catsDo))].filter(c=>!(ALA&&c===ALA_CAT));if(!cats.includes(ST.cat))ST.cat="Todas";
-  const F=L.filter(m=>ST.cat==="Todas"||temCat(m,ST.cat));
+  const cats=["Todas",...new Set(L.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));if(!cats.includes(ST.cat))ST.cat="Todas";
+  // formato (só vídeos / só imagens): aparece quando o ano tem os dois
+  const nImg=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&ehImagem(m)).length,nVid=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&!ehImagem(m)).length;
+  if(!(nImg&&nVid))ST.fmt="todos";
+  const fmts=nImg&&nVid?[["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]]:[];
+  const F=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
   const st=$("stage");st.className="lt-stage th-"+e;document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
   st.innerHTML=`
@@ -640,7 +645,7 @@ function palco(){
      <div><div class="lt-era">${EPOCA_NOME[e]} · ${escapeHtml(epAnos(e))}</div><div class="lt-big" role="heading" aria-level="2">${escapeHtml(yLab(k))}</div><div class="lt-lema">${escapeHtml(info.lema)}</div>
       <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]?`<span class="lt-deco">${escapeHtml(det[0])}</span>`:""}</div>
      <button class="nav" ${n?`data-k="${escapeHtml(n)}" data-f="next"`:"disabled"} aria-label="Próximo ano">›</button></div>
-   <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}</div>
+   <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}${fmts.length?`<span class="lt-sep" aria-hidden="true"></span>`+fmts.map(([f,l,ic,n])=>`<button class="lt-fmt ${ST.fmt===f?"on":""}" data-fmt="${f}" aria-pressed="${ST.fmt===f}">${icon(ic)}${l} <small>${n}</small></button>`).join(""):""}</div>
     <div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>`<article class="lt-it">
        <div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(foto(m))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>
        <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>
@@ -648,6 +653,7 @@ function palco(){
         <div class="lt-foot">${rodape[e](m)}</div></div></article>`).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>
     <div class="lt-mais">${p?`<button data-k="${escapeHtml(p)}" data-f="mprev">‹ ${escapeHtml(yLab(p))}</button>`:"<span></span>"}${n?`<button data-k="${escapeHtml(n)}" data-f="mnext">${escapeHtml(yLab(n))} ›</button>`:"<span></span>"}</div></div>`;
   st.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;ir(b.dataset.k,()=>st.querySelector(`[data-f="${f}"]:not([disabled])`)||st.querySelector(".nav:not([disabled])"));if(f&&f.startsWith("m"))$("yrs").scrollIntoView({behavior:rolar(),block:"start"})});
+  st.querySelectorAll(".lt-fmt[data-fmt]").forEach(b=>b.onclick=()=>{ST.fmt=ST.fmt===b.dataset.fmt?"todos":b.dataset.fmt;palco();const nb=st.querySelector(`.lt-fmt[data-fmt="${b.dataset.fmt}"]`);nb&&nb.focus()});
   st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.cat=b.dataset.c;palco();const c=ST.cat;const nb=[...st.querySelectorAll("[data-c]")].find(x=>x.dataset.c===c);nb&&nb.focus();
     const n=doAno(ST.ano).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
@@ -659,7 +665,7 @@ function palco(){
 }
 function avisar(t){const a=$("aviso");a.textContent="";setTimeout(()=>a.textContent=t,30)}
 function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;const veioDaRegua=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#yrs,.lt-rail");
-  ST.ano=k;ST.cat="Todas";history.replaceState(null,"","#"+encodeURIComponent(k));marcarAnoVisto(k);anos();palco();
+  ST.ano=k;ST.cat="Todas";ST.fmt="todos";history.replaceState(null,"","#"+encodeURIComponent(k));marcarAnoVisto(k);anos();palco();
   const n=doAno(k).length;avisar(`Ano ${yLab(k)}, ${n} ${n===1?"viral":"virais"}`);
   // devolve o foco ao botão equivalente (a régua e o palco foram refeitos)
   const alvo=typeof foco==="function"?foco():veioDaRegua?($("yrs").querySelector(".ry.on")):null;if(alvo)alvo.focus({preventScroll:true})}

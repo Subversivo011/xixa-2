@@ -73,8 +73,12 @@ function sugerir(q){
     G.pessoas=PESSOAS.filter(ok).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length).slice(0,4);
   }
   // categorias
-  const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>!(ALA&&c===ALA_CAT));
+  const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));
   G.cats=cats.filter(c=>foldB(c).startsWith(qf)).slice(0,2).map(c=>({c,n:ALL.filter(a=>temCat(a,c)).length}));
+  // formato: "vídeo", "imagem", "foto", "print"… → todos os vídeos ou todas as imagens
+  if(qf.length>=3){const nI=ALL.filter(ehImagem).length;
+    if(["videos","video"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"video",c:"Vídeos",n:ALL.length-nI});
+    else if(["imagens","imagem","fotos","foto","prints","print"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"imagem",c:"Imagens",n:nI});}
   // memes: título começando com o texto > palavra do título > meio do título > descrição
   const pts=[];
   for(const a of ALL){const t=BZ_TXT.get(a);if(!t)continue;let s=0;
@@ -96,7 +100,7 @@ function pintarSugestoes(q){
   let h="";
   h+=grupo("Linha do tempo",G.anos.map(x=>op(`<span class="bz-ic">${icon("timeline")}</span><span class="bz-tx"><b>${x.dec?"Anos "+x.dec:escapeHtml(yLab(x.k))}</b><small>Ver na linha do tempo · ${x.n} meme${x.n===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="linha-do-tempo.html#"+encodeURIComponent(x.k)})).join(""));
   h+=grupo("Pessoas",G.pessoas.map(x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes")).join(""));
-  h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${marcar(x.c,qf)}</b><small>Categoria · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>pickCat(x.c))).join(""));
+  h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(x.f==="imagem"?"photo":CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${x.f?(x.f==="video"?"Todos os vídeos":"Todas as imagens"):marcar(x.c,qf)}</b><small>${x.f?"Formato":"Categoria"} · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>x.f?pickCat("Todas",x.f):pickCat(x.c))).join(""));
   h+=grupo("Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
   if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
   if(!BZ_OPC.length)h=`<p class="bz-vazio">Nada encontrado para “${escapeHtml(q.trim())}”.<br>Tente um ano (ex.: 2010), o nome de alguém (ex.: Gretchen) ou parte do nome do meme.</p>`;

@@ -292,7 +292,7 @@ const ytDaUrl=u=>{const x=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|
 const capturaVelha=(d,yt)=>{const y=ytDaUrl(d.origem_url)||ytDaUrl(d.credito_url);return !!(y&&yt&&y!==yt)};
 function memeDoServidor(m,s){
   const yt=s.youtube_id&&/^[\w-]{11}$/.test(s.youtube_id)?s.youtube_id:undefined;
-  m.t=s.titulo;m.y=s.ano;m.c=s.categoria;m.r=s.raridade;
+  m.t=s.titulo;m.y=s.ano;m.c=s.categoria==="Fotos"?"Imagens":s.categoria;m.r=s.raridade;
   if(s.tipo==="foto")m.tipo="foto";else delete m.tipo;
   const data=s.data?String(s.data).slice(0,10):"";if(/^\d{4}-\d{2}-\d{2}$/.test(data))m.date=data;
   if(s.emoji)m.e=s.emoji;if(s.descricao)m.d=s.descricao;
@@ -307,7 +307,7 @@ function memeDoServidor(m,s){
   if(s.vertical===true||s.vertical===false)m.vertFixo=s.vertical;else delete m.vertFixo;
   // selo de cuidado: o banco manda (painel/MCP); resposta antiga, sem o campo, mantém o do data.js
   if("cuidado_tipo" in s){if(s.cuidado_tipo&&CUIDADO[s.cuidado_tipo])m.cuidado={tipo:s.cuidado_tipo,nota:s.cuidado_nota||""};else delete m.cuidado}
-  if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria);else delete m.cs;
+  if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria).map(c=>c==="Fotos"?"Imagens":c);else delete m.cs;
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;

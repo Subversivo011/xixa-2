@@ -125,3 +125,27 @@ test("anos 2010 da linha do tempo: sem a barra de busca falsa", opts, async () =
   assert.strictEqual(r.bg, "none", "sem o retângulo branco da busca");
   await ctx.close();
 });
+
+test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o seletor Os dois / Só vídeos / Só imagens", opts, async () => {
+  const { ctx, page } = await abrirHome();
+  await page.keyboard.press("Escape");
+  const itens = await page.evaluate(() => menuCategorias().map((x) => [x.label, x.cls || ""]));
+  assert.deepStrictEqual(itens.slice(0, 3), [["Todas", ""], ["Vídeos", "pop-sub"], ["Imagens", "pop-sub"]]);
+  assert.ok(!itens.slice(3).some(([l]) => /^(Vídeos|Imagens|Fotos)$/.test(l)), "não aparecem como categoria");
+  // Todas › Imagens: só memes de imagem
+  await page.evaluate(() => menuCategorias()[2].fn());
+  assert.match(await page.textContent("#browseTitle"), /só imagens$/);
+  assert.ok(await page.evaluate(() => [...document.querySelectorAll("#grid .card")].length > 0 && ALL.filter((a) => ehImagem(a)).length === document.querySelectorAll("#grid > *").length));
+  // categoria real: aparece o seletor de formato
+  await page.evaluate(() => pickCat("TV"));
+  assert.strictEqual(await page.textContent("#browseTitle"), "TV");
+  assert.deepStrictEqual(await page.$$eval("#fmtSeg button", (l) => l.map((b) => b.textContent.replace(/\d+$/, ""))), ["Os dois", "Só vídeos", "Só imagens"]);
+  await page.click("#fmtSeg button:nth-child(2)");
+  assert.strictEqual(await page.textContent("#browseTitle"), "TV · só vídeos");
+  assert.ok(!(await page.$$eval("#chips .chip", (l) => l.some((b) => /^(Vídeos|Imagens|Fotos)$/.test(b.textContent.trim())))));
+  // busca: "imag" sugere todas as imagens
+  await page.click(".search-toggle");
+  await digitar(page, "imag");
+  assert.match(await page.textContent("#qSug"), /Todas as imagensFormato · \d+ memes/);
+  await ctx.close();
+});
