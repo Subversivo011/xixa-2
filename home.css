@@ -606,3 +606,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .fmt-seg button:disabled{opacity:.45;cursor:default}
 .fmt-seg button.on{background:var(--panel);color:var(--txt);box-shadow:0 1px 3px #0002,0 0 0 1px var(--line)}
 @media(max-width:600px){.fmt-seg{display:flex;width:100%}.fmt-seg[hidden]{display:none}.fmt-seg button{flex:1;justify-content:center;min-height:44px;padding:0 6px;font-size:12px}.fmt-seg button small{display:none}}
+/* card é um <button>: o navegador centraliza o conteúdo na altura. Na grade, um card ao lado de outro com título
+   de 2 linhas ficava mais alto e a miniatura descia. Agora tudo começa do topo: miniaturas sempre alinhadas. */
+.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0}
+.card>.thumb{flex:none;width:100%}.card>.meta{flex:1 1 auto}

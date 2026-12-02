@@ -102,3 +102,19 @@ test("chave Imersivo com a cara de cada década; desligada volta ao visual norma
   assert.ok(h >= 36);
   await ctx.close();
 });
+
+test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de título de 2 linhas", opts, async () => {
+  for (const w of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+    const page = await ctx.newPage();
+    await page.goto(base + "/index.html");
+    await page.waitForSelector("#grid .card");
+    await page.evaluate(() => setView("todos"));
+    const ruins = await page.$$eval("#grid .card", (l) => l.filter((c) => Math.abs(c.querySelector(".thumb").getBoundingClientRect().top - c.getBoundingClientRect().top) > 1).length);
+    assert.strictEqual(ruins, 0, `${w}px: cards com a miniatura deslocada`);
+    await ctx.close();
+  }
+});
