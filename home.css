@@ -313,6 +313,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .sd-seg .ico.in{width:13px;height:13px}
 @media(pointer:coarse),(max-width:640px){.sd-seg{gap:0}.sd-seg button{min-height:44px}}
 /* "Hoje na história": um meme por slide, passando sozinho; as bolinhas levam a cada um (toque de 44 px) */
+.hj-nota{margin:0 0 10px;font-size:13px;line-height:1.4;color:var(--mut-strong)}
 .hj-slide{display:flex;flex-direction:column;gap:14px;transition:opacity .18s}
 .hj-slide.sai{opacity:0}
 .hj-slide.entra{animation:hjEntra .25s ease}
