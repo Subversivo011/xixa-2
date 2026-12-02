@@ -242,14 +242,14 @@ a{color:inherit}
 /* página inicial: os raios do fundo saem do logo */
 body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-glow) 0%,transparent 70%)}
 .rays-wrap{position:absolute;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
-.rays{position:absolute;z-index:-1;pointer-events:none;width:1300px;height:1300px;margin:-650px 0 0 -650px;left:50%;top:420px;
-  background:repeating-conic-gradient(from 0deg at 50% 50%,var(--ray-c) 0deg 7deg,transparent 7deg 14deg);
-  -webkit-mask:radial-gradient(closest-side,#000 0%,#000 14%,rgba(0,0,0,.55) 42%,transparent 100%);mask:radial-gradient(closest-side,#000 0%,#000 14%,rgba(0,0,0,.55) 42%,transparent 100%);
-  animation:raysSpin 120s linear infinite;will-change:transform;transform:scale(2)}
-@keyframes raysSpin{from{transform:scale(2) rotate(0deg)}to{transform:scale(2) rotate(360deg)}}
+/* raios: SVG vetorial (cunhas de 7° com o fade dentro do próprio SVG), sem scale nem máscara CSS, para não pixelar */
+.rays{position:absolute;z-index:-1;pointer-events:none;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;left:50%;top:420px;color:var(--ray-c);
+  animation:raysSpin 120s linear infinite;will-change:transform}
+@keyframes raysSpin{to{transform:rotate(360deg)}}
 :root,:root[data-theme="light"]{--ray-c:#25aae324}
 :root[data-theme="dark"]{--ray-c:#4fc3f42e}
-@media(max-width:760px){.rays{width:850px;height:850px;margin:-425px 0 0 -425px}}
+@media(max-width:760px){.rays{width:1700px;height:1700px;margin:-850px 0 0 -850px}}
+@media(prefers-reduced-motion:reduce){.rays{animation:none}}
 @keyframes bob{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-10px,0)}}
 
 /* ---- Rodapé ---- */
