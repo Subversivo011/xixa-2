@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261211a"></script>
+<script src="cliente-economia.js?v=20261212a"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261211a">
-<link rel="stylesheet" href="viewer.css?v=20261211a">
+<link rel="stylesheet" href="theme.css?v=20261212a">
+<link rel="stylesheet" href="viewer.css?v=20261212a">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -544,10 +544,10 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261211a"></script>
+<script src="common.js?v=20261212a"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261211a"></script>
-<script src="viewer.js?v=20261211a"></script>
+<script src="player.js?v=20261212a"></script>
+<script src="viewer.js?v=20261212a"></script>
 <script src="alertas.js?v=20261125b"></script>
 <script>
 renderHeader("tl",{sub:[
@@ -625,8 +625,8 @@ function anos(){
 function palco(){
   const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),info=temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},det=Object.hasOwn(DETALHE,k)?DETALHE[k]:["",""];
   const L=doAno(k).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  const cats=["Todas",...new Set(L.map(m=>m.c))];if(!cats.includes(ST.cat))ST.cat="Todas";
-  const F=L.filter(m=>ST.cat==="Todas"||m.c===ST.cat);
+  const cats=["Todas",...new Set(L.flatMap(catsDo))];if(!cats.includes(ST.cat))ST.cat="Todas";
+  const F=L.filter(m=>ST.cat==="Todas"||temCat(m,ST.cat));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
   const st=$("stage");st.className="lt-stage th-"+e;document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
   st.innerHTML=`
@@ -634,7 +634,7 @@ function palco(){
      <div><div class="lt-era">${EPOCA_NOME[e]} · ${escapeHtml(epAnos(e))}</div><div class="lt-big" role="heading" aria-level="2">${escapeHtml(yLab(k))}</div><div class="lt-lema">${escapeHtml(info.lema)}</div>
       <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]?`<span class="lt-deco">${escapeHtml(det[0])}</span>`:""}</div>
      <button class="nav" ${n?`data-k="${escapeHtml(n)}" data-f="next"`:"disabled"} aria-label="Próximo ano">›</button></div>
-   <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>m.c===c).length}</small></button>`).join("")}</div>
+   <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}</div>
     <div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>`<article class="lt-it">
        <div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(foto(m))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>
        <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>
@@ -643,7 +643,7 @@ function palco(){
     <div class="lt-mais">${p?`<button data-k="${escapeHtml(p)}" data-f="mprev">‹ ${escapeHtml(yLab(p))}</button>`:"<span></span>"}${n?`<button data-k="${escapeHtml(n)}" data-f="mnext">${escapeHtml(yLab(n))} ›</button>`:"<span></span>"}</div></div>`;
   st.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;ir(b.dataset.k,()=>st.querySelector(`[data-f="${f}"]:not([disabled])`)||st.querySelector(".nav:not([disabled])"));if(f&&f.startsWith("m"))$("yrs").scrollIntoView({behavior:rolar(),block:"start"})});
   st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.cat=b.dataset.c;palco();const c=ST.cat;const nb=[...st.querySelectorAll("[data-c]")].find(x=>x.dataset.c===c);nb&&nb.focus();
-    const n=doAno(ST.ano).filter(m=>c==="Todas"||m.c===c).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
+    const n=doAno(ST.ano).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
   st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;a.querySelector(".lt-ab").click()});
   // os memes entram com animação conforme aparecem na tela

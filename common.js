@@ -430,11 +430,31 @@ async function carregarRanking(el,metrica){
   pintar(`<div class="rkx-lista">${itens.map(it=>rkLinha(it,m[2])).join("")}</div>`);
 }
 
+// categorias do meme: a principal (m.c) e as extras escolhidas no painel (m.cs)
+const catsDo=m=>[m.c,...(Array.isArray(m.cs)?m.cs:[])];
+const temCat=(m,c)=>catsDo(m).includes(c);
 // ---- Sessão do servidor (login com Discord): GET /api/eu ----
 let SESSAO=null;
 async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();
+  updateAccount();prefsPlayerDaConta();
+}
+// sons e alertas da época: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
+// Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
+const PREF_LOCAL={sons_epoca:"ns_snd",alertas_epoca:"ns_alertas"};
+function prefsPlayerDaConta(){
+  const u=SESSAO&&SESSAO.usuario;if(!u)return;const subir={};
+  for(const [campo,chave] of Object.entries(PREF_LOCAL)){
+    if(!(campo in u))continue;
+    try{const v=u[campo];if(typeof v==="boolean"){localStorage.setItem(chave,v?"1":"0")}else{const l=localStorage.getItem(chave);if(l==="1"||l==="0")subir[campo]=l==="1"}}catch(e){}
+  }
+  if(typeof SND!=="undefined"&&typeof u.sons_epoca==="boolean")SND.on=u.sons_epoca;
+  if(Object.keys(subir).length)salvarPrefPlayer(subir);
+}
+function salvarPrefPlayer(p){
+  try{for(const [campo,v] of Object.entries(p))if(PREF_LOCAL[campo])localStorage.setItem(PREF_LOCAL[campo],v?"1":"0")}catch(e){}
+  const u=SESSAO&&SESSAO.usuario;if(!u||typeof Api==="undefined"||!Api.perfil)return;
+  Object.assign(u,p);Api.perfil(p,{silencioso:true}).catch(()=>{});
 }
 const editaDireto=()=>!!(SESSAO&&SESSAO.edita_direto);
 // POST com a sessão (cookie + X-CSRF), para as rotas da equipe
@@ -557,6 +577,7 @@ const ICONS={
  thumbUp:'<path d="M7 10.5v9.5H4.5a1 1 0 0 1-1-1v-7.5a1 1 0 0 1 1-1H7Z"/><path d="M7 10.5 11 3.5c1.4 0 2.3 1.1 2 2.5l-.7 3.5h5.4a2 2 0 0 1 2 2.4l-1.3 6.4a2 2 0 0 1-2 1.6H7"/>',
  thumbDown:'<path d="M17 13.5V4h2.5a1 1 0 0 1 1 1v7.5a1 1 0 0 1-1 1H17Z"/><path d="M17 13.5 13 20.5c-1.4 0-2.3-1.1-2-2.5l.7-3.5H6.3a2 2 0 0 1-2-2.4l1.3-6.4a2 2 0 0 1 2-1.6H17"/>',
  bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15L6 16.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ bellOff:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15L6 16.5Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/><path d="m3.5 3.5 17 17"/>',
  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10Z"/>',
  comment:'<path d="M20.5 11.5a8.5 8 0 0 1-12.4 7.1L3.5 20l1.4-4.1a8 8 0 1 1 15.6-4.4Z"/>',
  share:'<path d="M21 3.5 10 14.5M21 3.5l-6.5 17-4.5-6-6-4.5 17-6.5Z"/>',

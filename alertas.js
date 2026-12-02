@@ -144,7 +144,12 @@ function sortearAlerta(m,isPhoto){
   const tot=novos.reduce((s,a)=>s+(a.w||1),0);let r=Math.random()*tot;
   for(const a of novos){r-=a.w||1;if(r<=0)return a}return novos[0];
 }
-function alertasLigados(){try{return localStorage.getItem("ns_alertas")!=="0"}catch(e){return true}}
+// alertas da época: a escolha da pessoa (salva na conta; sem login, neste navegador) vale em todos os players.
+// Sem escolha: ligados, menos nos vídeos dos últimos 3 anos (ali o aviso de app de hoje mais atrapalha do que diverte).
+const ALERTAS_ANOS_RECENTES=3;
+function alertasPadrao(m){const y=parseInt(m&&m.y)||0;return y<=new Date().getFullYear()-ALERTAS_ANOS_RECENTES}
+function alertasEscolha(){try{const v=localStorage.getItem("ns_alertas");return v==="1"?true:v==="0"?false:null}catch(e){return null}}
+function alertasLigados(m){const e=alertasEscolha();return e===null?alertasPadrao(m):e}
 function mostrarAlerta(el,m,a){
   if(!a||!el)return;
   const win=el.querySelector(".vw-win")||el;
@@ -179,4 +184,4 @@ function encaixarAlerta(t,win){
   if(t.classList.contains("top")){const d=topoVis-r.top;if(Math.abs(d)>1)t.style.marginTop=d+"px"}
   else{const d=r.bottom-baseVis;if(Math.abs(d)>1)t.style.marginBottom=d+"px"}
 }
-function alertaDaEpoca(el,m,isPhoto){if(!alertasLigados())return null;return mostrarAlerta(el,m,sortearAlerta(m,isPhoto))}
+function alertaDaEpoca(el,m,isPhoto){if(!alertasLigados(m))return null;return mostrarAlerta(el,m,sortearAlerta(m,isPhoto))}

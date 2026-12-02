@@ -42,12 +42,14 @@ export function validarApelido(v) {
 export const LAYOUTS = Object.freeze(['homepage', 'icq', 'orkut', 'fotolog', 'msn', 'twitter', 'facebook', 'ask', 'whatsapp', 'vine', 'snapchat', 'instagram', 'tiktok']);
 const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 
-const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita'];
+const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'sons_epoca', 'alertas_epoca'];
+// preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
+const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca'];
 
 /** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). usar_foto efetivo: só true se existir avatar_url. */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.usar_foto, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, c.avatar_url
+    `SELECT u.id, u.apelido, u.avatar_gato, u.usar_foto, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.sons_epoca, u.alertas_epoca, c.avatar_url
        FROM usuarios u LEFT JOIN contas_oauth c ON c.usuario_id = u.id AND c.provedor = 'discord'
       WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
@@ -55,7 +57,8 @@ export async function lerPerfil(db, usuarioId) {
   return {
     id: Number(u.id), apelido: u.apelido, avatar_gato: u.avatar_gato || {}, avatar_url: u.avatar_url ?? null,
     usar_foto: !!u.usar_foto && u.avatar_url != null, cadastro_completo: u.cadastro_completo_em != null,
-    perfil_layout: u.perfil_layout || 'orkut', carta_favorita: u.carta_favorita ?? null
+    perfil_layout: u.perfil_layout || 'orkut', carta_favorita: u.carta_favorita ?? null,
+    sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null
   };
 }
 
@@ -68,7 +71,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
   if (corpo === null || typeof corpo !== 'object' || Array.isArray(corpo)) throw new ErroPerfil(400, 'corpo deve ser um objeto JSON');
   const desconhecida = Object.keys(corpo).find((k) => !CAMPOS.includes(k));
   if (desconhecida !== undefined) throw new ErroPerfil(400, `campo não permitido: ${desconhecida.slice(0, 40)}`);
-  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, usar_foto, perfil_layout ou carta_favorita');
+  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, usar_foto, perfil_layout, carta_favorita, sons_epoca ou alertas_epoca');
 
   // validação de formato antes de abrir transação
   const novo = {};
@@ -87,6 +90,11 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     const c = corpo.carta_favorita;
     if (c !== null && (typeof c !== 'string' || !CARTA_ID.test(c))) throw new ErroPerfil(422, 'carta_favorita inválida', 'carta_favorita');
     novo.carta_favorita = c;
+  }
+  for (const k of PREFS_PLAYER) {
+    if (!(k in corpo)) continue;
+    if (corpo[k] !== null && typeof corpo[k] !== 'boolean') throw new ErroPerfil(422, `${k} deve ser true, false ou null`, k);
+    novo[k] = corpo[k];
   }
 
   return transacao(pool, async (cli) => {
@@ -115,6 +123,9 @@ export async function atualizarPerfil(pool, usuario, corpo) {
       await cli.query('UPDATE usuarios SET usar_foto = $2 WHERE id = $1', [u.id, novo.usar_foto]);
     }
 
+    // colunas fixas (nunca vêm do corpo): sem risco de injeção no nome
+    if (novo.sons_epoca !== undefined) await cli.query('UPDATE usuarios SET sons_epoca = $2 WHERE id = $1', [u.id, novo.sons_epoca]);
+    if (novo.alertas_epoca !== undefined) await cli.query('UPDATE usuarios SET alertas_epoca = $2 WHERE id = $1', [u.id, novo.alertas_epoca]);
     if (novo.perfil_layout !== undefined) await cli.query('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [u.id, novo.perfil_layout]);
     if (novo.carta_favorita !== undefined) {
       // só uma carta que a pessoa TEM (quantidade > 0) pode ser a favorita

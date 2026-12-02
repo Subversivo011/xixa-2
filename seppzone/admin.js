@@ -121,10 +121,11 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
       else if (c.t === "meme") { const ed = campoMeme(v0, valores.meme_titulo, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "imagemCarta") { const ed = campoImagem(v0, "carta", id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "midias") { const ed = editorMidias(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
-      if (c.req && !["midias", "meme", "imagemCarta"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
-      const bloco = h("div", { class: "campo" }, ["midias", "meme", "imagemCarta"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
+      const bloco = h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -156,6 +157,39 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
     abrirDialogo(dlg);
     const primeiro = $("input:not([disabled]):not([type=file]),textarea,select", corpo); if (primeiro) primeiro.focus();
   });
+}
+
+/** Várias escolhas (caixas de marcar), com botão opcional para criar uma opção nova (c.criar: async () => nome | null). */
+function campoMulti(inicial, c, id, desc) {
+  const marcados = new Set(inicial);
+  const caixas = h("div", { class: "multi-ops" });
+  const opcao = (nome, marcar) => {
+    const k = uid(id + "-o");
+    const cb = h("input", { id: k, type: "checkbox", value: nome }); cb.checked = marcar || marcados.has(nome);
+    caixas.append(h("label", { class: "multi-op", for: k }, cb, h("span", null, nome)));
+    return cb;
+  };
+  (c.ops || []).forEach((o) => opcao(o));
+  const novo = c.criar ? h("button", { class: "b peq", type: "button", on: { click: async () => {
+    const nome = await c.criar(); if (!nome) return;
+    const ja = [...caixas.querySelectorAll("input")].find((x) => x.value === nome);
+    (ja || opcao(nome, true)).checked = true; (ja || caixas.lastElementChild.querySelector("input")).focus();
+  } } }, c.rotCriar || "Criar nova") : null;
+  const el = h("div", { class: "multi", role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, caixas, novo);
+  return { el, ler: () => [...caixas.querySelectorAll("input:checked")].map((x) => x.value) };
+}
+
+/** Nova categoria pelo formulário de meme: cria na API e põe na lista da categoria principal também. */
+async function criarCategoria() {
+  const r = await formulario({ titulo: "Nova categoria", ok: "Criar categoria",
+    campos: [{ n: "nome", r: "Nome", t: "texto", req: true, max: 40 }, { n: "emoji", r: "Emoji (opcional)", t: "texto", nulo: true, max: 16 }],
+    salvar: (v) => { const corpo = { nome: v.nome }; if (v.emoji) corpo.emoji = v.emoji; return api("POST", "/api/admin/categorias", corpo); } });
+  if (!r) return null;
+  const nome = r.data.categoria.nome;
+  if (categorias && !categorias.includes(nome)) categorias.push(nome);
+  document.querySelectorAll('select[id^="f-categoria-"]').forEach((sel) => { if (![...sel.options].some((o) => o.value === nome)) sel.append(h("option", { value: nome }, nome)); });
+  aviso("Categoria \"" + nome + "\" criada.", "ok");
+  return nome;
 }
 
 function editorMidias(inicial, id, desc) {
@@ -965,12 +999,21 @@ function camposMeme(criando) {
     { n: "categoria", r: "Categoria", t: "sel", req: true, ops: cats, meia: true }, { n: "raridade", r: "Raridade", t: "sel", req: true, ops: RARIDADES_MEME, meia: true },
     { n: "tipo", r: "Tipo", t: "sel", ops: [["video", "Vídeo"], ["foto", "Foto"]], meia: true }, { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
     { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true }, { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80, meia: true },
-    { n: "duracao", r: "Duração (segundos)", t: "num", nulo: true, meia: true }, { n: "youtube_id", r: "Vídeo: link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Vídeo só por link externo; não há envio de arquivo.", meia: true },
+    { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",
+      dica: "O meme aparece também nestas categorias, além da principal." },
+    { n: "duracao", r: "Duração (segundos)", t: "num", nulo: true, meia: true },
+    { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]],
+      dica: "Sim: abre no visual de TikTok, Shorts, Reels ou Kwai da época. Não: no player do YouTube da época. Automático: o site descobre." },
+    { n: "youtube_id", r: "Vídeo: link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali.", meia: true },
+    { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, dica: "Ex.: 1:30 ou 90 (segundos). Só para YouTube.", meia: true },
+    { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
+      dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
     { n: "descricao", r: "Descrição", t: "area", nulo: true, max: 2000 },
     { n: "midias", r: "Mídias (substituem a lista inteira ao salvar)", t: "midias" }
   ];
 }
-const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "descricao"];
+const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao"];
+const simNao = (v) => (v === "true" ? true : v === "false" ? false : null);
 
 async function abrirMeme(m, aoSalvar) {
   const criando = !m;
@@ -979,16 +1022,20 @@ async function abrirMeme(m, aoSalvar) {
   if (!criando) {
     const r = await api("GET", "/api/admin/memes/" + encodeURIComponent(m.id));
     if (!r.ok) { aviso(msgErro(r), "erro"); return; }
-    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [] };
+    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical) };
   }
   const lista = (v) => { const s = [...cats]; if (v && !s.includes(v)) s.unshift(v); return s; };
   const campos = camposMeme(criando)(lista(orig && orig.categoria));
   const r = await formulario({
     titulo: criando ? "Novo meme" : "Editar meme: " + orig.titulo, campos, ok: criando ? "Criar meme" : "Salvar meme",
-    valores: criando ? { tipo: "video", status: "publicado", categoria: cats[0] || "", raridade: "Comum", midias: [] } : orig,
+    valores: criando ? { tipo: "video", status: "publicado", categoria: cats[0] || "", raridade: "Comum", midias: [], categorias: [], vertical: "" } : orig,
     salvar: async (v) => {
-      if (criando) { const corpo = { id: v.id }; for (const k of CAMPOS_SIMPLES) if (v[k] !== undefined && v[k] !== null && v[k] !== "") corpo[k] = v[k]; if (v.midias.length) corpo.midias = v.midias; return api("POST", "/api/admin/memes", corpo); }
+      const extras = v.categorias.filter((c) => c !== v.categoria);
+      if (criando) { const corpo = { id: v.id }; for (const k of CAMPOS_SIMPLES) if (v[k] !== undefined && v[k] !== null && v[k] !== "") corpo[k] = v[k]; if (v.midias.length) corpo.midias = v.midias;
+        if (v.vertical) corpo.vertical = simNao(v.vertical); if (extras.length) corpo.categorias = extras; return api("POST", "/api/admin/memes", corpo); }
       const corpo = {}; for (const k of CAMPOS_SIMPLES) if (norm(v[k]) !== norm(orig[k])) corpo[k] = v[k] === undefined ? null : v[k];
+      if (v.vertical !== orig.vertical) corpo.vertical = simNao(v.vertical);
+      if ([...extras].sort().join("|") !== [...orig.categorias].sort().join("|")) corpo.categorias = extras;
       if (JSON.stringify(v.midias) !== JSON.stringify(orig.midias.map(({ id, ...x }) => x))) corpo.midias = v.midias;
       if (!Object.keys(corpo).length) return { ok: true, data: { semMudanca: true } };
       return api("PATCH", "/api/admin/memes/" + encodeURIComponent(m.id), corpo);
