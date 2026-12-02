@@ -136,7 +136,7 @@ const yKey=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":St
 // endereços antigos: os anos 2000–2003 eram um bloco só; agora cada ano tem a sua página
 const ANO_LEGADO={"2000–2003":"2000","2000-2003":"2000"};
 const yLab=k=>(YEAR_INFO[k]&&YEAR_INFO[k].rot)||k;
-const L=[...MEMES].sort((a,b)=>a.t.localeCompare(b.t,"pt-BR"));
+let L=[];const ordenar=()=>{L=[...MEMES].sort((a,b)=>String(a.t).localeCompare(String(b.t),"pt-BR"))};ordenar();
 const WK={srv:{},ano:"",q:""};
 const fotoDe=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 function texto(m,c){
@@ -201,14 +201,14 @@ async function enviar(ev,c){ev.preventDefault();const f=ev.target,m=MEMES.find(x
 }
 function ver(id){const m=MEMES.find(x=>x.id===id);if(!m)return;const relL=MEMES.filter(x=>x.id!==id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
   openViewer(m,{related:relL,onPick:ver,onYear:y=>{location.href="linha-do-tempo.html#"+y}})}
-function rota(){const id=decodeURIComponent(location.hash.slice(1)),m=MEMES.find(x=>x.id===id);lista();if(m)verbete(m);else home();
+function rota(){const id=decodeURIComponent(location.hash.slice(1));if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);lista();if(m)verbete(m);else home();
   $("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"})}
 addEventListener("hashchange",rota);
 function onAccountChange(){rota()}
 fetch("/api/memepedia",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null).then(d=>{if(d&&typeof d==="object"){WK.srv=d;rota()}}).catch(()=>{});
 rota();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a página aberta
-document.addEventListener("ns:acervo",()=>{try{rota()}catch(e){}});
+document.addEventListener("ns:acervo",()=>{try{ordenar();rota()}catch(e){}});
 </script>
 <script src="/nav.js?v=20261129a"></script>
 </body>

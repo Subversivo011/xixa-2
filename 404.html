@@ -133,7 +133,7 @@ updateAccount=function(){
   else if(typeof ECO!=="undefined"&&ECO.convidado){desenhaGato(null);try{localStorage.removeItem("ns_gato404")}catch(e){}}
 };
 // meme aleatório: um verbete da Memepédia sorteado do acervo
-(function(){const l=typeof MEMES!=="undefined"?MEMES.filter(m=>m&&m.id):[];if(!l.length)return;
+(function(){const l=typeof MEMES!=="undefined"?MEMES.filter(m=>m&&m.id&&(!ALA||naAla(m))):[];if(!l.length)return;
   const a=document.getElementById("aleatorio");a.onclick=()=>{a.href="memepedia.html#"+encodeURIComponent(l[Math.floor(Math.random()*l.length)].id)}})();
 </script>
 <script src="/nav.js?v=20261129a"></script>

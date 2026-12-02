@@ -177,3 +177,26 @@ for (const tema of ["light", "dark"]) {
     await ctx.close();
   });
 }
+
+test("sair da ala recarrega mesmo quando a URL só tem # (linha do tempo aberta pela sessão)", opts, async () => {
+  const { ctx, page } = await abrir("/index.html?ala=lgbt", { espera: ".ala-faixa" });
+  await page.goto(base + "/linha-do-tempo.html#2012");
+  await page.waitForSelector(".ala-faixa", { state: "attached" });
+  assert.doesNotMatch(page.url(), /ala=/);
+  await Promise.all([page.waitForNavigation(), page.click(".ala-volta")]);
+  await page.waitForSelector("#yrs .ry", { state: "attached" });
+  assert.strictEqual(await page.evaluate(() => document.body.classList.contains("ala") || !!document.querySelector(".ala-faixa")), false);
+  assert.ok((await page.$$eval("#yrs .ry", (l) => l.length)) > 10, "régua volta a ter todos os anos");
+  await ctx.close();
+});
+
+test("link para verbete de meme de fora da ala sai da ala e abre o meme; Hoje na história nunca fica vazio na ala", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html?ala=lgbt", { espera: ".ala-faixa" });
+  await page.waitForSelector("#today .hj", { state: "attached" });
+  assert.ok(await page.$eval("#today", (b) => b.textContent.trim().length > 0));
+  await page.goto(base + "/memepedia.html#gravida-de-taubate");
+  await page.waitForFunction(() => !document.querySelector(".ala-faixa") && MEMES.some((m) => m.id === "gravida-de-taubate"));
+  assert.match(page.url(), /#gravida-de-taubate$/);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});

@@ -438,17 +438,23 @@ const temCat=(m,c)=>catsDo(m).includes(c);
 // Memes com selo de cuidado nunca entram na ala.
 const ALA_CAT="LGBTQIAPN+";
 const ALA_BANDEIRA=`<svg class="flag" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="4" fill="#e40303"/><rect y="4" width="36" height="4" fill="#ff8c00"/><rect y="8" width="36" height="4" fill="#ffed00"/><rect y="12" width="36" height="4" fill="#008026"/><rect y="16" width="36" height="4" fill="#24408e"/><rect y="20" width="36" height="4" fill="#732982"/><polygon points="0,-8 20,12 0,32" fill="#000"/><polygon points="0,-5 17,12 0,29" fill="#784f17"/><polygon points="0,-2 14,12 0,26" fill="#5bcefa"/><polygon points="0,1 11,12 0,23" fill="#f5a9b8"/><polygon points="0,4 8,12 0,20" fill="#fff"/></svg>`;
-const ALA_FORA=/\/album\.html$/.test(location.pathname); // o álbum de figurinhas fica de fora
+const ALA_FORA=/\/(album|trocas)\.html$/.test(location.pathname); // o álbum de figurinhas (e as trocas de cartas) fica de fora
 const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(location.search).get("ala");
   if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
   return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
 const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
 // deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
-function filtrarAla(){if(!ALA||typeof MEMES==="undefined")return;for(let i=MEMES.length-1;i>=0;i--)if(!naAla(MEMES[i]))MEMES.splice(i,1)}
+// MEMES_TODOS guarda o acervo inteiro: as cartas (perfil) e os links para memes de fora da ala ainda precisam dele
+let MEMES_TODOS=null;
+function filtrarAla(){if(!ALA||typeof MEMES==="undefined")return;MEMES_TODOS=MEMES.slice();for(let i=MEMES.length-1;i>=0;i--)if(!naAla(MEMES[i]))MEMES.splice(i,1)}
 // régua de anos: na ala, só os anos que têm meme
 function anosDaAla(keys,yk){if(!ALA||typeof MEMES==="undefined")return keys;const tem=new Set(MEMES.map(m=>yk(m.y)));for(let i=keys.length-1;i>=0;i--)if(!tem.has(keys[i]))keys.splice(i,1);return keys}
 function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}location.href="index.html?ala=lgbt"}
-function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");location.href=u.pathname.split("/").pop()+(u.search||"")+u.hash||"index.html"}
+// sai e recarrega a mesma página (se a URL só mudar no #, o navegador não recarregaria: força o reload)
+function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");
+  if(u.pathname+u.search===location.pathname+location.search)location.reload();else location.href=u.pathname+u.search+u.hash}
+// link para um meme que não é da ala (ex.: verbete compartilhado): sai da ala para mostrar o meme
+const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.some(m=>m.id===id));
 function montarAla(){
   if(!ALA||document.querySelector(".ala-faixa"))return;
   document.body.classList.add("ala");

@@ -252,7 +252,7 @@ let ALL=[];
 function buildAll(){
   if(ALA)try{anosAla()}catch(e){/* primeira montagem: o ano atual ainda nem existe */}
   ALL=MEMES.map(m=>{const l=NS.links[m.id],k=l?normUrl(l):"";return{...m,yt:m.yt||(k.startsWith("yt:")?k.slice(3):undefined),url:l||(m.yt?"https://www.youtube.com/watch?v="+m.yt:null)}});
-  NS.subs.filter(s=>s.status==="approved").forEach(s=>ALL.push({...s,r:"Clássico",views:120+((s.ts/1000)%300|0),saves:12,dur:35,added:s.approvedAt||nsToday(),date:s.y+"-06-01",mine:true}));
+  NS.subs.filter(s=>s.status==="approved"&&(!ALA||naAla(s))).forEach(s=>ALL.push({...s,r:"Clássico",views:120+((s.ts/1000)%300|0),saves:12,dur:35,added:s.approvedAt||nsToday(),date:s.y+"-06-01",mine:true}));
   ALL.forEach(a=>{if(!a.e)a.e=CAT_EMO[a.c]||"🎞️";a.art=icon(CAT_IC[a.c]||"video","art")});
 }
 buildAll();
@@ -313,11 +313,15 @@ function montarHoje(){
   if(!L.length&&comDia.length){ // nenhum neste dia: o dia (mês-dia) mais próximo que tem meme
     const td=doy(t),dist=a=>{let d=Math.abs(doy(ty+a.date.slice(4))-td);return Math.min(d,365-d)};
     const mais=comDia.reduce((x,a)=>dist(a)<dist(x)?a:x);L=comDia.filter(a=>a.date.slice(5)===mais.date.slice(5));exato=false}
-  L.sort((p,q)=>p.date.localeCompare(q.date)||(q.views||0)-(p.views||0));
+  // nenhum meme com dia certo (ex.: na ala LGBTQIAPN+, onde quase tudo só tem o ano): passa memes do acervo, sem prometer o dia
+  HJ.livre=false;if(!L.length){L=ALL.filter(a=>!a.mine&&a.y).sort(()=>Math.random()-.5).slice(0,6);HJ.livre=L.length>0}
+  L.sort((p,q)=>String(p.date||p.y).localeCompare(String(q.date||q.y))||(q.views||0)-(p.views||0));
   HJ.L=L;HJ.exato=exato;HJ.i=L.length?Math.floor(Math.random()*L.length):0;
 }
 const reduzMovHJ=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function slideHoje(a){
+  if(HJ.livre){const y=+a.y;return `<button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}">${art(a)}<span class="ago-b">Do acervo de ${y}</span>${PLAY}</button>
+    <div class="tinfo"><div class="cal"><small>ano</small><b>’${String(y).slice(2)}</b><em>${y}</em></div><div><h3>${escapeHtml(a.t)}</h3>${a.d?`<p>${escapeHtml(a.d).slice(0,110)}${a.d.length>110?"…":""}</p>`:""}<button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div>`}
   const ty=+hojeLocal().slice(0,4),y=+a.date.slice(0,4),ago=ty-y,dd=new Date(a.date+"T12:00:00");
   const mon=dd.toLocaleDateString("pt-BR",{month:"short"}).replace(".","");
   const quando=HJ.exato?(ago===0?"Hoje":"Neste dia, há "+ago+" ano"+(ago===1?"":"s")):`Em ${dd.getDate()} de ${MESES_HJ[dd.getMonth()]}, há ${ago} ano${ago===1?"":"s"}`;
@@ -330,7 +334,7 @@ function pintarHoje(foco){
   const a=L[HJ.i];
   box.innerHTML=`<div class="today2 hj" role="group" aria-roledescription="carrossel" aria-label="Memes deste dia na história da web">
     <div class="hj-slide" aria-live="${HJ.manual?"polite":"off"}" aria-atomic="true">${slideHoje(a)}</div>
-    ${L.length>1?`<div class="hj-dots" role="group" aria-label="Escolha o meme">${L.map((m,i)=>`<button type="button" class="hj-dot${i===HJ.i?" on":""}" data-hj="${i}" aria-label="${m.date.slice(0,4)}: ${escapeHtml(m.t)}" aria-current="${i===HJ.i}"><i></i></button>`).join("")}</div>`:""}</div>`;
+    ${L.length>1?`<div class="hj-dots" role="group" aria-label="Escolha o meme">${L.map((m,i)=>`<button type="button" class="hj-dot${i===HJ.i?" on":""}" data-hj="${i}" aria-label="${m.date?m.date.slice(0,4):m.y}: ${escapeHtml(m.t)}" aria-current="${i===HJ.i}"><i></i></button>`).join("")}</div>`:""}</div>`;
   box.querySelectorAll("[data-hj]").forEach(b=>b.onclick=()=>irHoje(+b.dataset.hj,true));
   if(foco){const f=box.querySelector(`[data-hj="${HJ.i}"]`);f&&f.focus({preventScroll:true})}
   agendarHoje();
@@ -620,6 +624,7 @@ const timerTick=setInterval(()=>{
   b.textContent=m<1?"Você chegou agora":"Você está aqui há";el.textContent=m<1?"Bem-vindo ao museu.":m+" min passeando pelo museu.";
 },15000);
 let h=decodeURIComponent(location.hash.slice(1)).replace("mais","+");h=ANO_LEGADO[h]||h;if(Object.hasOwn(YEAR_INFO,h))cur=h;else if(/^\d{4}$/.test(h))cur=yKey(h);
+if(ALA&&KEYS.length&&!KEYS.includes(cur))cur=KEYS[0]; // ano sem meme da ala no link
 renderWallet();renderAll();scheduleApprovals();
 if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h);history.replaceState(null,"",location.pathname)},300);
 // centraliza os raios do fundo no logo
