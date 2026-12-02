@@ -103,26 +103,18 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
       alvo(".sg-x", document.querySelector(".sg-x"));
       document.querySelectorAll("#sgTabs button").forEach((b, i) => alvo("aba" + i, b));
       alvo("embaralhar", document.querySelector(".sg-shuf"));
-      alvo("foto", document.getElementById("sgFotoRow"));
       alvo("salvar", document.getElementById("sgGo"));
       document.querySelectorAll(".sg-o").forEach((b, i) => alvo("opção" + i, b));
       const fontes = [];
-      document.querySelectorAll(".sg-opts h5,.sg-tabs button,.sg-o,.sg-chk small,.sg-steps,.sg-breed,.sg-pv-h").forEach((e) => { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 12) fontes.push(e.className || e.tagName); });
-      return { peq, fontes, fotoVisivel: getComputedStyle(document.getElementById("sgFotoRow")).display !== "none" };
+      document.querySelectorAll(".sg-opts h5,.sg-tabs button,.sg-o,.sg-steps,.sg-breed,.sg-pv-h").forEach((e) => { const f = parseFloat(getComputedStyle(e).fontSize); if (f < 12) fontes.push(e.className || e.tagName); });
+      return { peq, fontes };
     });
     for (let aba = 0; aba < 4; aba++) {
       await page.click(`#sgTabs [role=tab]:nth-child(${aba + 1})`);
       const m = await medidas();
-      assert.ok(m.fotoVisivel);
       assert.deepStrictEqual(m.peq, [], `aba ${aba}`);
       assert.deepStrictEqual(m.fontes, [], `fontes < 12px na aba ${aba}`);
     }
-    // a área clicável do checkbox é a linha inteira
-    await page.evaluate(() => { document.getElementById("sgm").scrollTop = 0; });
-    const antes = await page.$eval("#sgFoto", (i) => i.checked);
-    const lb = await caixa(page, "#sgFotoRow");
-    await page.mouse.click(lb.x + lb.w - 12, lb.y + lb.h / 2);
-    assert.notStrictEqual(await page.$eval("#sgFoto", (i) => i.checked), antes, "clicar no fim da linha alterna a opção");
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   });

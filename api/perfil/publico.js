@@ -7,14 +7,12 @@ export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
 export const LIMITE_RECADOS = 50;     // quantos recados o perfil mostra (os mais recentes)
 export const MAX_TEXTO_RECADO = 300;
 
-const fotoDe = (u) => (u.usar_foto && u.avatar_url ? u.avatar_url : null);
-
 /** Acha o usuário pelo apelido (sem diferenciar maiúsculas). Banido ou inexistente = 404. */
 export async function acharPorApelido(db, apelido) {
   if (typeof apelido !== 'string' || !APELIDO_URL.test(apelido)) throw new ErroNegocio(404, 'perfil não encontrado');
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.usar_foto, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, c.avatar_url
-       FROM usuarios u LEFT JOIN contas_oauth c ON c.usuario_id = u.id AND c.provedor = 'discord'
+    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em
+       FROM usuarios u
       WHERE lower(u.apelido) = lower($1) LIMIT 1`, [apelido]);
   const u = rows[0];
   if (!u || u.banido || u.removida_em) throw new ErroNegocio(404, 'perfil não encontrado');
@@ -45,7 +43,7 @@ export async function perfilPublico(pool, apelido, visitante) {
   const fav = u.carta_favorita ? minhas.find((c) => c.id === u.carta_favorita) || null : null;
   return {
     perfil: {
-      apelido: u.apelido, avatar_gato: u.avatar_gato || {}, avatar_url: fotoDe(u),
+      apelido: u.apelido, avatar_gato: u.avatar_gato || {},
       layout: u.perfil_layout || 'orkut', membro_desde: u.criado_em,
       eh_meu
     },
@@ -129,7 +127,7 @@ const patenteComXp = (pool, id) => patenteDoUsuario(pool, id); // { xp, atual, p
 
 const recadoDe = (r, visitanteId, donoId) => ({
   id: Number(r.id), texto: r.texto, em: r.criado_em,
-  autor: { apelido: r.apelido, avatar_gato: r.avatar_gato || {}, avatar_url: r.usar_foto && r.avatar_url ? r.avatar_url : null },
+  autor: { apelido: r.apelido, avatar_gato: r.avatar_gato || {} },
   pode_apagar: visitanteId != null && (Number(visitanteId) === Number(donoId) || Number(visitanteId) === Number(r.autor_id))
 });
 
@@ -137,9 +135,8 @@ const recadoDe = (r, visitanteId, donoId) => ({
 export async function listarRecados(pool, apelido, visitante) {
   const dono = await acharPorApelido(pool, apelido);
   const { rows } = await pool.query(
-    `SELECT r.id, r.texto, r.criado_em, r.autor_id, a.apelido, a.avatar_gato, a.usar_foto, c.avatar_url
+    `SELECT r.id, r.texto, r.criado_em, r.autor_id, a.apelido, a.avatar_gato
        FROM recados r JOIN usuarios a ON a.id = r.autor_id
-       LEFT JOIN contas_oauth c ON c.usuario_id = a.id AND c.provedor = 'discord'
       WHERE r.dono_id = $1 AND NOT a.banido ORDER BY r.criado_em DESC, r.id DESC LIMIT $2`, [dono.id, LIMITE_RECADOS]);
   return { itens: rows.map((r) => recadoDe(r, visitante?.id, dono.id)) };
 }
@@ -161,8 +158,7 @@ export async function criarRecado(pool, apelido, autor, texto) {
     const { rows: [r] } = await cli.query(
       'INSERT INTO recados (dono_id, autor_id, texto) VALUES ($1, $2, $3) RETURNING id, texto, criado_em, autor_id', [dono.id, autor.id, t]);
     const { rows: [a] } = await cli.query(
-      `SELECT u.apelido, u.avatar_gato, u.usar_foto, c.avatar_url FROM usuarios u
-         LEFT JOIN contas_oauth c ON c.usuario_id = u.id AND c.provedor = 'discord' WHERE u.id = $1`, [autor.id]);
+      `SELECT u.apelido, u.avatar_gato FROM usuarios u WHERE u.id = $1`, [autor.id]);
     return recadoDe({ ...r, ...a }, autor.id, dono.id);
   });
 }
