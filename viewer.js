@@ -260,17 +260,24 @@ function initComments(el,m){
 function ytDoLink(u){u=(u||"").trim();if(!u)return"";try{const x=new URL(/^https?:\/\//i.test(u)?u:"https://"+u);const h=x.hostname.replace(/^(www|m|mobile|music)\./,"");const p=x.pathname.replace(/\/+$/,"");
   let id="";if(h==="youtu.be")id=p.slice(1);else if(h.endsWith("youtube.com")){id=x.searchParams.get("v")||"";const mm=p.match(/\/(shorts|embed|live|v)\/([\w-]{11})/);if(!id&&mm)id=mm[2]}
   id=(id||"").slice(0,11);return /^[\w-]{11}$/.test(id)?id:""}catch(e){return""}}
+// minuto do link (…?t=1m30s, &t=90, #t=2m, start=45, t=1:30): segundos, ou 0 = do começo
+function inicioDoLink(u){try{u=(u||"").trim();const x=new URL(/^https?:\/\//i.test(u)?u:"https://"+u);const hs=new URLSearchParams(x.hash.replace(/^#/,""));
+  const t=String(x.searchParams.get("t")??x.searchParams.get("start")??hs.get("t")??"").trim().toLowerCase();if(!t)return 0;let s=0;
+  if(/^\d{1,5}s?$/.test(t))s=parseInt(t,10);else if(/^(?:\d{1,2}:)?\d{1,2}:\d{2}$/.test(t))s=t.split(":").reduce((a,v)=>a*60+parseInt(v,10),0);
+  else{const m=/^(?:(\d{1,2})h)?(?:(\d{1,3})m)?(?:(\d{1,5})s?)?$/.exec(t);if(m&&(m[1]||m[2]||m[3]))s=(+(m[1]||0))*3600+(+(m[2]||0))*60+(+(m[3]||0))}
+  return s>0&&s<=86400?s:0}catch(e){return 0}}
 function enviarLinkSugerido(m,u){
   if(!temConta()){needAccount("enviar o link");return'<div class="chk bad">Entre na sua conta para enviar o link.</div>'}
-  const yt=ytDoLink(u);if(!yt)return'<div class="chk bad">Cole um link do YouTube (youtube.com/watch?v=… ou youtu.be/…).</div>';
-  if(linkEquipe())return postComSessao("/api/links/direto",{id:m.id,yt}).then(()=>{LINKS_OK[m.id]=yt;trocarYt(m,yt);avisarAcervo();
+  const yt=ytDoLink(u),ini=inicioDoLink(u);if(!yt)return'<div class="chk bad">Cole um link do YouTube (youtube.com/watch?v=… ou youtu.be/…).</div>';
+  const corpo=ini?{id:m.id,yt,inicio:ini}:{id:m.id,yt};
+  if(linkEquipe())return postComSessao("/api/links/direto",corpo).then(()=>{LINKS_OK[m.id]={yt,ini};trocarYt(m,yt,ini);avisarAcervo();
       return'<div class="chk ok">Link publicado! Ele já vale para todo mundo (feche e abra o vídeo para ver).</div>'},
     e=>`<div class="chk bad">${escapeHtml((e&&e.erro)||"Não deu para publicar agora.")}</div>`);
   NS.linkSugs=NS.linkSugs||[];
   if(NS.linkSugs.some(x=>x.meme===m.id&&x.yt===yt))return'<div class="chk warn">Você já enviou esse link. Ele está na fila da moderação.</div>';
   const sug={id:"l"+Date.now(),meme:m.id,t:m.t,yt,by:meuApelido(),status:"pending",ts:Date.now()};
   const enviarFn=typeof postComSessao==="function"?postComSessao:apiPost;
-  return enviarFn("/api/links",{id:m.id,yt,"bot-field":""}).then(r=>{sug.online=!!r;NS.linkSugs.push(sug);nsSave();
+  return enviarFn("/api/links",{...corpo,"bot-field":""}).then(r=>{sug.online=!!r;NS.linkSugs.push(sug);nsSave();
     return`<div class="chk ok">Link enviado! Um moderador vai conferir${r?"":" (salvo neste navegador até o site estar no ar)"}. Se for aprovado, o vídeo aparece aqui.</div>`}).catch(e=>{
       if(e&&e.status===401){needAccount("enviar o link");return'<div class="chk bad">Entre na sua conta para enviar o link.</div>'}
       return`<div class="chk bad">${escapeHtml((e&&e.erro)||"Não consegui enviar o link.")}</div>`;
@@ -279,8 +286,12 @@ function enviarLinkSugerido(m,u){
 // links aprovados pelos moderadores entram no acervo para todo mundo
 const LINKS_OK={};
 // troca o vídeo de um meme: a miniatura passa a ser a do vídeo novo (a imagem antiga era captura do vídeo anterior)
-function trocarYt(m,yt){if(!m||m.yt===yt)return false;m.yt=yt;if(m.tipo!=="foto"){delete m.img;delete m.credit;delete m.srcImg}return true}
-function aplicarLinks(){let n=0;const L=typeof MEMES!=="undefined"?MEMES:[];for(const [id,yt] of Object.entries(LINKS_OK))if(trocarYt(L.find(x=>x.id===id),yt))n++;return n}
+// ini: segundo em que o vídeo começa (o ?t= do link); trocar o vídeo sem minuto volta a começar do início
+// mesmo vídeo sem minuto no link: mantém o início que o meme já tinha (do painel)
+function trocarYt(m,yt,ini){if(!m)return false;const novoIni=Number.isInteger(ini)&&ini>0?ini:undefined;
+  if(m.yt===yt){if(!novoIni||m.ini===novoIni)return false;m.ini=novoIni;return true}
+  if(m.tipo!=="foto"){delete m.img;delete m.credit;delete m.srcImg}m.yt=yt;if(novoIni)m.ini=novoIni;else delete m.ini;return true}
+function aplicarLinks(){let n=0;const L=typeof MEMES!=="undefined"?MEMES:[];for(const [id,l] of Object.entries(LINKS_OK))if(trocarYt(L.find(x=>x.id===id),l.yt,l.ini))n++;return n}
 // avisa a página que o acervo mudou: cada página refaz o que mostra (home, linha do tempo, Memepédia…)
 function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof renderAll==="function")renderAll()}
   try{document.dispatchEvent(new CustomEvent("ns:acervo"))}catch(e){}}
@@ -340,7 +351,8 @@ async function sincronizarAcervo(){
 const LINKS_PEDIDO=apiGet("/api/links/aprovados");
 const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(async ok=>{
   const d=await LINKS_PEDIDO;
-  if(d&&typeof d==="object")for(const [id,yt] of Object.entries(d))if(/^[\w-]{11}$/.test(yt))LINKS_OK[id]=yt;
+  // cada link aprovado: só o id do vídeo, ou { yt, inicio } quando o link veio com o minuto
+  if(d&&typeof d==="object")for(const [id,v] of Object.entries(d)){const yt=typeof v==="string"?v:v&&v.yt,ini=v&&typeof v==="object"&&Number.isInteger(v.inicio)?v.inicio:0;if(/^[\w-]{11}$/.test(yt||""))LINKS_OK[id]={yt,ini}}
   const n=aplicarLinks();if(ok||n)avisarAcervo();return ok;
 });
 

@@ -7,7 +7,7 @@
 import { send, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
-import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId } from '../lib/envios.js';
+import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube } from '../lib/envios.js';
 import { VOTE_ID } from './votos.js';
 
 const MAX_ABERTOS = 5;
@@ -39,9 +39,10 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const { rows: [autor] } = await cli.query('SELECT apelido FROM usuarios WHERE id = $1', [envio.usuario_id]);
     memeId = await slugLivre(cli, envio.titulo);
     await cli.query(
-      `INSERT INTO memes (id, titulo, ano, categoria, tipo, raridade, descricao, autor, youtube_id, status)
-       VALUES ($1,$2,$3,$4,'video','Clássico',$5,$6,$7,'publicado')`,
-      [memeId, envio.titulo, envio.ano, envio.categoria, envio.descricao, autor?.apelido || null, youtubeId(envio.url)]);
+      // link enviado com o minuto (…?t=1m30s): o vídeo começa ali
+      `INSERT INTO memes (id, titulo, ano, categoria, tipo, raridade, descricao, autor, youtube_id, inicio, status)
+       VALUES ($1,$2,$3,$4,'video','Clássico',$5,$6,$7,$8,'publicado')`,
+      [memeId, envio.titulo, envio.ano, envio.categoria, envio.descricao, autor?.apelido || null, youtubeId(envio.url), inicioDoLinkYoutube(envio.url)]);
   }
   await cli.query(
     'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
