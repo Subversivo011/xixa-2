@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261217a"></script>
-<script src="cliente-economia.js?v=20261217a"></script>
+<script src="gate.js?v=20261229b"></script>
+<script src="cliente-economia.js?v=20261229b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261217a">
-<link rel="stylesheet" href="viewer.css?v=20261217a">
+<link rel="stylesheet" href="theme.css?v=20261229b">
+<link rel="stylesheet" href="viewer.css?v=20261229b">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -85,11 +85,11 @@
 @keyframes holo{from{background-position:100% 0}to{background-position:-200% 0}}
 .card.Mítico{animation:pulseM 2.2s ease-in-out infinite}
 @keyframes pulseM{50%{box-shadow:0 0 34px color-mix(in srgb,var(--rc) 85%,transparent)}}
-.pager{display:grid;grid-template-columns:auto minmax(0,auto) auto;justify-content:center;align-items:center;gap:6px;margin-top:16px}
-.pager .nums{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;min-width:0}
+.pager{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:6px;margin-top:16px}
+.pager .nums{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:4px;min-width:0}
+.pager .rt{min-width:18px;text-align:center;font-weight:800;color:var(--txtp);opacity:.7;user-select:none}
 .pager button{min-width:34px;height:34px;padding:0 5px;border:1px solid var(--line2);border-radius:10px;font-weight:700;font-size:13px;background:var(--panel)}
-.pager .pg-tot{grid-column:1/-1;text-align:center;font-size:12px;font-weight:600;color:var(--txtp)}
-@media(max-width:600px){.pager{display:grid;grid-template-columns:44px 1fr 44px;gap:6px}.pager .seta{height:44px;align-self:center}.pager .nums{display:grid;grid-template-columns:repeat(5,1fr);max-width:none}.pager .nums button{height:44px;min-width:0}.pager .pg-tot{grid-column:1/-1}}
+@media(max-width:600px){.pager{gap:4px}.pager .seta,.pager .nums button{height:44px;min-width:44px}}
 .pager button.on{background:var(--brand-fill);color:var(--on-brand);border-color:var(--brand-fill);box-shadow:0 0 14px var(--glow)}
 .pager button:disabled{opacity:.3}
 /* detalhe */
@@ -188,8 +188,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261217a">
-<link rel="stylesheet" href="trocas.css?v=20261217a">
+<link rel="stylesheet" href="album.css?v=20261229b">
+<link rel="stylesheet" href="trocas.css?v=20261229b">
 </head>
 <body>
 
@@ -241,12 +241,12 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261217a"></script>
-<script src="data.js?v=20261217a"></script>
-<script src="player.js?v=20261217a"></script>
-<script src="viewer.js?v=20261217a"></script>
-<script src="alertas.js?v=20261217a"></script>
-<script src="trocas.js?v=20261217a"></script>
+<script src="common.js?v=20261229b"></script>
+<script src="data.js?v=20261229b"></script>
+<script src="player.js?v=20261229b"></script>
+<script src="viewer.js?v=20261229b"></script>
+<script src="alertas.js?v=20261229b"></script>
+<script src="trocas.js?v=20261229b"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -324,15 +324,24 @@ function slotHTML(c,sel){
   </button><div class="nm">${has?escapeHtml(c.name):"???"}</div></div>`;
 }
 const premioHTML=(col,list)=>`Complete do nº ${list[0].num} ao nº ${list[list.length-1].num} e ganhe um <b>bônus de moedas e XP!</b>`;
+// páginas que aparecem: v vizinhas de cada lado da atual; -1 = "…". Total fixo de 2v+5 itens (ou todas, se couberem)
+function paginasVisiveis(p,n,v){const S=2*v+5;if(n<=S)return[...Array(n).keys()];
+  if(p<=v+2)return[...Array(S-2).keys(),-1,n-1];
+  if(p>=n-3-v)return[0,-1,...Array.from({length:S-2},(_,k)=>n-(S-2)+k)];
+  return[0,-1,...Array.from({length:2*v+1},(_,k)=>p-v+k),-1,n-1]}
+const PAG_CEL=matchMedia("(max-width:600px)");{const _rp=()=>{if(typeof renderAlbum==="function")renderAlbum()};PAG_CEL.addEventListener?PAG_CEL.addEventListener("change",_rp):PAG_CEL.addListener(_rp)}
 function renderAlbum(){
   const c=COLLECTIONS[ci],list=CARDS.filter(x=>x.ci===ci),tot=list.length,n=list.filter(x=>owned(x)>0).length,p=Math.round(n/tot*100),pages=Math.ceil(tot/PER);
   $("pagina").className="page pg t-"+c.id;$("marca").textContent=c.ic||"";
   $("ct").innerHTML=`<span>${escapeHtml(c.n)}</span>`;$("cp").textContent=`${n} / ${tot} cartas`;$("cb").style.cssText=`width:${p}%;background:${c.c}`;$("cpp").textContent=p+"%";
   $("cards").innerHTML=list.slice(page*PER,page*PER+PER).map(x=>slotHTML(x,x.id===sel)).join("");
   $("premio").innerHTML=premioHTML(c,list);
-  // de 10 em 10: mostra só o bloco da página atual (1-10, 11-20...); com menos de 10 páginas, mostra todas
-  const BL=10,ini=Math.floor(page/BL)*BL,fimB=Math.min(pages,ini+BL),bt=(i,tx,rot,cls="")=>`<button class="${cls}" onclick="pg(${i})" aria-label="${rot}">${tx}</button>`;
-  $("pager").innerHTML=(pages<2?"":`<button class="seta" ${page===0?'disabled':''} onclick="pg(${page-1})" aria-label="Página anterior">‹</button>`+`<div class="nums">`+(ini>0?bt(ini-1,"…",`Páginas ${ini-BL+1} a ${ini}`,"blk"):"")+Array.from({length:fimB-ini},(_,k)=>{const i=ini+k;return `<button class="${i===page?'on':''}" onclick="pg(${i})" aria-label="Página ${i+1}"${i===page?' aria-current="page"':""}>${i+1}</button>`}).join("")+(fimB<pages?bt(fimB,"…",`Páginas ${fimB+1} a ${Math.min(pages,fimB+BL)}`,"blk"):"")+`</div>`+`<button class="seta" ${page>=pages-1?'disabled':''} onclick="pg(${page+1})" aria-label="Próxima página">›</button>`+(pages>BL?`<span class="pg-tot">Página ${page+1} de ${pages}</span>`:""));
+  // paginação em UMA linha: primeira, vizinhas da atual, última e "…" no meio (1 … 9 10 11 … 13).
+  // No celular cabe menos: 1 … 10 … 13. Sempre o mesmo número de itens, então a linha não pula de tamanho.
+  const itens=paginasVisiveis(page,pages,PAG_CEL.matches?0:1);
+  $("pager").innerHTML=pages<2?"":`<button class="seta" ${page===0?'disabled':''} onclick="pg(${page-1})" aria-label="Página anterior">‹</button>`
+    +`<div class="nums">${itens.map(i=>i<0?`<span class="rt" aria-hidden="true">…</span>`:`<button class="${i===page?'on':''}" onclick="pg(${i})" aria-label="Página ${i+1} de ${pages}"${i===page?' aria-current="page"':""}>${i+1}</button>`).join("")}</div>`
+    +`<button class="seta" ${page>=pages-1?'disabled':''} onclick="pg(${page+1})" aria-label="Próxima página">›</button>`;
 }
 // ---- álbum expandido: todas as coleções em sequência, duas páginas por vez ----
 const PAGS=[];
@@ -361,18 +370,53 @@ function abertura(){
 }
 // girou o celular com o álbum aberto: refaz a abertura no modo certo (no modo duplo a da esquerda é sempre par)
 UMA_MQ.addEventListener("change",()=>{if($("mesa").hidden)return;terminaVirada();if(!uma())esq-=esq%2;abertura()});
-// virada de uma página só: a folha gira pela lombada (borda esquerda), como num caderno
+// virada de uma página só (celular em pé): a folha gira pela lombada (borda esquerda) e curva como papel fino,
+// com as mesmas tiras encadeadas do modo deitado. Voltando, a folha anterior vem de lá e assenta por cima.
+const VIRA1_MS=900;
 function virarUma(dir){
   const novo=esq+dir;if(novo<0||novo>=PAGS.length)return;
-  virando=true;const L=$("ladoD"),calmo=reduzMov(),dur=calmo?260:620;
-  const f=document.createElement("div");f.className="folha1";f.setAttribute("aria-hidden","true");
-  f.innerHTML=dir>0?paginaHTML(esq,"d"):paginaHTML(novo,"d");
+  virando=true;const L=$("ladoD"),calmo=reduzMov();
+  $("mesaN").textContent=rotuloPags(novo);
+  if(calmo){ // movimento reduzido: troca com um esmaecer curto, sem dobrar
+    const f=document.createElement("div");f.className="folha1";f.setAttribute("aria-hidden","true");
+    f.innerHTML=dir>0?paginaHTML(esq,"d"):paginaHTML(novo,"d");if(dir>0)L.innerHTML=paginaHTML(novo,"d");L.appendChild(f);
+    const a=f.animate(dir>0?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:260});
+    viradaAtual=()=>{viradaAtual=null;a.cancel();esq=novo;f.remove();virando=false;if(!$("mesa").hidden)abertura()};
+    a.onfinish=()=>viradaAtual&&viradaAtual();return;
+  }
+  const N=TIRAS,W=L.getBoundingClientRect().width,w=W/N;
+  // a folha que se move: indo, é a página atual (que sai); voltando, é a anterior (que chega por cima da atual)
+  const gi=dir>0?esq:novo,P=PAGS[gi],tema=P?" t-"+COLLECTIONS[P.ci].id:"";
+  const frente=paginaHTML(gi,"d"),verso=`<div class="pg verso${tema}"></div>`;
   if(dir>0)L.innerHTML=paginaHTML(novo,"d");
-  L.appendChild(f);$("mesaN").textContent=rotuloPags(novo);
-  const fora={transform:"rotateY(-100deg)",filter:"brightness(.7)"},dentro={transform:"rotateY(0deg)",filter:"brightness(1)"};
-  const a=calmo?f.animate(dir>0?[{opacity:1},{opacity:0}]:[{opacity:0},{opacity:1}],{duration:dur}):f.animate(dir>0?[dentro,fora]:[fora,dentro],{duration:dur,easing:"cubic-bezier(.45,.05,.3,1)"});
-  viradaAtual=()=>{viradaAtual=null;a.cancel();esq=novo;f.remove();virando=false;if(!$("mesa").hidden)abertura()};
-  a.onfinish=()=>viradaAtual&&viradaAtual();
+  const m=document.createElement("div");m.className="mola prox uma1";m.setAttribute("aria-hidden","true");
+  let pai=m;const tiras=[];
+  for(let k=0;k<N;k++){
+    const t=document.createElement("div");t.className="tira";t.style.width=(w+1.2)+"px";t.style.left=(k?w:0)+"px";
+    t.innerHTML=`<div class="cara f"><div class="pgw" style="width:${W}px;left:${-k*w}px">${frente}</div><i></i></div><div class="cara v" style="visibility:hidden"><div class="pgw" style="width:${W}px;left:${-(W-(k+1)*w)}px">${verso}</div><i></i></div>`;
+    pai.appendChild(t);tiras.push(t);pai=t;
+  }
+  // sombra que a folha joga na página de baixo
+  const sombra=document.createElement("div");sombra.className="sombra1";m.prepend(sombra);
+  $("livro").appendChild(m);
+  viradaAtual=()=>{viradaAtual=null;esq=novo;m.remove();virando=false;if(!$("mesa").hidden)abertura()};
+  const t0=performance.now(),atraso=.45;
+  const ease=x=>-(Math.cos(Math.PI*x)-1)/2,cl=(x,a,b)=>Math.min(b,Math.max(a,x)),pos=k=>k/(N-1);
+  // ângulo de cada tira: a ponta vai na frente da lombada e a folha "enrola" no meio do caminho
+  const ang=(p,k)=>{const r=pos(k),u=cl((p-atraso*(1-r))/(1-atraso),0,1);return cl(180*ease(u)+26*Math.sin(Math.PI*u)*r*r,0,180)};
+  const sb=a=>Math.sin(a*Math.PI/180)*.26,g=(x,y)=>`linear-gradient(90deg,rgba(0,0,0,${x.toFixed(3)}),rgba(0,0,0,${y.toFixed(3)}))`;
+  function quadro(agora){
+    const p0=Math.min(1,(agora-t0)/VIRA1_MS),p=dir>0?p0:1-p0;
+    let antes=0,sAnt=sb(ang(p,0));
+    tiras.forEach((t,k)=>{const a=ang(p,k);t.style.transform=`rotateY(${-(a-antes)}deg)`;antes=a;
+      const vs=a>90;t.children[0].style.visibility=vs?"hidden":"visible";t.children[1].style.visibility=vs?"visible":"hidden";
+      const sA=sAnt,sB=sb(a);sAnt=sB;t.children[0].lastElementChild.style.background=g(sA,sB);t.children[1].lastElementChild.style.background=g(sB,sA)});
+    // a sombra acompanha a ponta da folha e some quando ela deita do outro lado
+    const ponta=ang(p,N-1);sombra.style.opacity=(Math.sin(Math.min(ponta,170)*Math.PI/180)*.9).toFixed(3);
+    sombra.style.width=(Math.max(0,Math.cos(ponta*Math.PI/180))*100).toFixed(1)+"%";
+    if(!m.isConnected)return;if(p0<1)requestAnimationFrame(quadro);else viradaAtual&&viradaAtual()
+  }
+  requestAnimationFrame(quadro);
 }
 function abrirMesa(){
   terminaVirada();
@@ -659,6 +703,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261217a"></script>
+<script src="/nav.js?v=20261229b"></script>
 </body>
 </html>

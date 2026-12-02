@@ -207,38 +207,29 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   await page.mouse.move(1, 1);
   const i0 = await page.evaluate(() => HJ.i);
   await page.waitForFunction((i0) => HJ.i !== i0, i0, { timeout: 9000 });
-  // dia sem meme: mostra o dia mais próximo, com a data no selo
-  const perto = await page.evaluate((md) => { const L = ALL; ALL = L.filter((a) => !a.date || a.date.slice(5) !== md); montarHoje();
-    const r = { exato: HJ.exato, n: HJ.L.length, mesmoDia: new Set(HJ.L.map((a) => a.date.slice(5))).size }; ALL = L; renderPulse(); return r; }, md);
-  assert.deepStrictEqual({ exato: perto.exato, mesmoDia: perto.mesmoDia }, { exato: false, mesmoDia: 1 }); assert.ok(perto.n >= 1);
-  await page.evaluate(() => { HJ.exato = false; pintarHoje(); });
-  assert.match(await page.textContent("#today .ago-b"), /^Em \d+ de \w+, há \d+ anos?$/);
+  // dia sem meme: nunca mostra outro dia; avisa e passa memes aleatórios do acervo, com o ano de cada um
+  await page.evaluate((md) => { window.__ALL = ALL; ALL = ALL.filter((a) => !a.date || a.date.slice(5) !== md); montarHoje(); pintarHoje(); }, md);
+  const sem = await page.evaluate(() => ({ livre: HJ.livre, n: HJ.L.length, nota: document.querySelector("#today .hj-nota")?.textContent || "", selo: document.querySelector("#today .ago-b").textContent }));
+  assert.ok(sem.livre && sem.n >= 1);
+  assert.match(sem.nota, /^Nenhum meme do acervo caiu em \d+ de \w+ ainda/);
+  assert.match(sem.selo, /^Do acervo de \d{4}$/);
+  await page.evaluate(() => { ALL = window.__ALL; renderPulse(); });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
 
-test("'Clássicos' troca com o botão Outros e mistura décadas", opts, async () => {
-  const { ctx, page, erros } = await abrir("/index.html", { espera: "#rail .feat" });
-  const r1 = await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join());
-  let mudou = false;
-  for (let i = 0; i < 4 && !mudou; i++) { await page.click("#railOutros"); mudou = (await page.$$eval("#rail .feat, #rail .crow", (l) => l.map((b) => b.getAttribute("onclick")).join())) !== r1; }
-  assert.ok(mudou, "Outros troca os clássicos");
-  assert.strictEqual(await page.$$eval("#rail .feat, #rail .crow", (l) => l.length), 4);
-  const decadas = await page.evaluate(() => new Set(escolherClassicos().map((a) => Math.floor(a.y / 10))).size);
-  assert.ok(decadas >= 3, "mistura décadas: " + decadas);
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
-});
-
-test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cenário com a década, salva na conta e some sem quebrar nada", opts, async () => {
+test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
+  assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão");
+  await page.click("#imvBtn");
   assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "false");
-  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "versão limpa por padrão");
+  assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null, "desligou: versão limpa");
+  await page.waitForTimeout(200);
+  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: false }, "salvo na conta");
   await page.click("#imvBtn");
   assert.strictEqual(await page.getAttribute("#imvBtn", "aria-checked"), "true");
-  await page.waitForTimeout(200);
-  assert.deepStrictEqual(patches.at(-1), { linha_imersiva: true }, "salvo na conta");
   for (const d of ["90", "2000", "2010", "2020"]) {
     await page.evaluate((d) => irDecada(d), d);
     assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec), d);
@@ -248,10 +239,10 @@ test("linha do tempo imersiva: desligada por padrão; a chave liga, troca o cen�
   assert.strictEqual(await page.$eval("#tl", (e) => e.dataset.dec || null), null);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
-  // a escolha da conta vale em outro aparelho
-  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: true } });
-  await b.page.waitForFunction(() => document.getElementById("tl").dataset.dec);
-  assert.strictEqual(await b.page.getAttribute("#imvBtn", "aria-checked"), "true");
+  // a escolha da conta vale em outro aparelho (quem desligou continua com a versão limpa)
+  const b = await abrir("/index.html", { espera: "#imvBtn", prefs: { linha_imersiva: false } });
+  await b.page.waitForFunction(() => document.getElementById("imvBtn").getAttribute("aria-checked") === "false");
+  assert.strictEqual(await b.page.$eval("#tl", (e) => e.dataset.dec || null), null);
   await b.ctx.close();
 });
 
@@ -268,8 +259,7 @@ test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os 
   assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersivo", "sem emoji");
   assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
   assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
-  await page.click("#imvBtn");
-  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec));
+  assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão também no celular");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await ctx.close();
 });

@@ -273,3 +273,19 @@ test("celular: ao fechar o editor com o avatar escondido no menu, o foco vai par
   assert.ok(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("menu-toggle")), "foco no botão Menu principal");
   await ctx.close();
 });
+
+test("fundo: bandeiras de cada letra LGBTQIAPN+ (e Progress Pride) numa linha própria; escolher muda a prévia", opts, async () => {
+  const { ctx, page } = await abrir({ w: 390, h: 844, toque: true });
+  await abrirEditor(page);
+  await page.evaluate(() => [...document.querySelectorAll("#sgm button")].find((b) => /fundo/i.test(b.textContent)).click());
+  const sec = await page.$$eval("#sgm h5", (l) => l.map((h) => h.textContent.trim()));
+  assert.ok(sec.includes("ORGULHO LGBTQIAPN+"), sec.join("|"));
+  const nomes = await page.$$eval("#sgm .sg-o[aria-label^='Fundo Bandeira'], #sgm .sg-o[aria-label='Fundo Progress Pride']", (l) => l.map((b) => b.getAttribute("aria-label").replace("Fundo ", "")));
+  assert.deepStrictEqual(nomes, ["Bandeira lésbica", "Bandeira gay", "Bandeira bissexual", "Bandeira trans", "Bandeira queer", "Bandeira intersexo", "Bandeira assexual", "Bandeira pansexual", "Bandeira não-binária", "Progress Pride"]);
+  const alvos = await page.$$eval("#sgm .sg-o i.sg-flag", (l) => l.map((i) => i.parentElement.getBoundingClientRect()).map((r) => Math.min(r.width, r.height)));
+  assert.ok(alvos.length === 10 && alvos.every((x) => x >= 44), JSON.stringify(alvos));
+  await page.click("#sgm .sg-o[aria-label='Fundo Bandeira trans']");
+  assert.ok(await page.evaluate(() => sgO.bg === 11 && gatoValido(sgO)));
+  assert.ok(await page.evaluate(() => /#5bcefa/i.test(document.querySelector("#sgm .sg-prev, #sgm svg").outerHTML) || /#5bcefa/i.test(document.getElementById("sgm").innerHTML)));
+  await ctx.close();
+});

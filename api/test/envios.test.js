@@ -146,6 +146,7 @@ test('voto: valida corpo e id; 1 voto não fecha, mostra só a contagem; trocar 
 
 test('aprovar por consenso: cria o meme Clássico, paga autor (XP e moedas) e quem votou alinhado, tudo no razão e no log', { skip }, async () => {
   const idE = (await q("SELECT id FROM envios WHERE titulo = 'Meme Enviado'"))[0].id;
+  await q("UPDATE envios SET url = url || '&t=2m5s' WHERE id = $1", [idE]); // link com o minuto: o meme começa ali
   const [autor, m1, m2] = [await uid('autor1'), await uid('mod1'), await uid('mod2')];
   const xp0 = [await xpDe(autor), await xpDe(m1), await xpDe(m2)], moedas0 = await moedasDe(autor);
   await POST(`/api/mod/fila/${idE}/voto`, { voto: 'aprovado' }, 'mod1'); // troca de ajuste para aprovado
@@ -154,6 +155,7 @@ test('aprovar por consenso: cria o meme Clássico, paga autor (XP e moedas) e qu
   assert.equal(r.json.meme_id, 'meme-enviado');
   const [m] = await q("SELECT titulo, ano, categoria, raridade, status, youtube_id, autor, descricao FROM memes WHERE id = 'meme-enviado'");
   assert.deepEqual(m, { titulo: 'Meme Enviado', ano: 2012, categoria: 'Zoeira', raridade: 'Clássico', status: 'publicado', youtube_id: 'ZZZZZZZZZZ1', autor: 'autor1', descricao: 'contexto' });
+  assert.equal((await q("SELECT inicio FROM memes WHERE id = 'meme-enviado'"))[0].inicio, 125, 'minuto do link');
   assert.equal((await s.get('/api/memes/meme-enviado')).status, 200, 'aparece no site');
   const [e] = await q('SELECT status, meme_id, decidido_em FROM envios WHERE id = $1', [idE]);
   assert.equal(e.status, 'aprovado'); assert.equal(e.meme_id, 'meme-enviado'); assert.ok(e.decidido_em);

@@ -2,6 +2,7 @@
 // Cache curto: o acervo muda raramente (aprovação de envio/edição) e o site pode tolerar ~1 min.
 import { send, sendCacheavel } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
+import { categoriaCanonica } from '../lib/categorias.js';
 
 // s-maxage + stale-while-revalidate: o Cloudflare (com regra de cache para /api/) serve da borda e revalida em segundo plano
 const CACHE = { 'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300' };
@@ -26,7 +27,7 @@ export default function registrar(r) {
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
     const ano = q.get('ano'); if (ano) { val.push(inteiro(ano, 0, 0, 9999)); onde.push(`m.ano = $${val.length}`); }
-    const cat = q.get('categoria'); if (cat) { val.push(cat.slice(0, 40)); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
+    const cat = q.get('categoria'); if (cat) { val.push(categoriaCanonica(cat.slice(0, 40))); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
     const rar = q.get('raridade'); if (rar) { val.push(rar.slice(0, 20)); onde.push(`m.raridade = $${val.length}`); }
     const limite = inteiro(q.get('limite'), LIMITE_MAX, 1, LIMITE_MAX), offset = inteiro(q.get('offset'), 0, 0, 1_000_000);
     const where = onde.join(' AND ');

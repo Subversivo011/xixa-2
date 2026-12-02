@@ -75,8 +75,8 @@ test('apelido duplicado simultâneo: um ganha, o outro recebe 409', { skip }, as
 test('tudo ou nada: apelido válido + campo inválido na mesma chamada não grava nada', { skip }, async () => {
   const { u, id } = await novoUsuario();
   const antes = (await GET('/api/eu', u)).json.usuario;
-  const r = await PATCH('/api/eu', { apelido: 'NaoDeveGravar' + n, usar_foto: true }, u);   // sem foto: 422
-  assert.equal(r.status, 422); assert.equal(r.json.campo, 'usar_foto');
+  const r = await PATCH('/api/eu', { apelido: 'NaoDeveGravar' + n, avatar_gato: { ...GATO, fur: 15 } }, u);   // gato inválido: 422 (usar_foto é legado e vale 200)
+  assert.equal(r.status, 422); assert.equal(r.json.campo, 'avatar_gato');
   assert.deepEqual((await GET('/api/eu', u)).json.usuario, antes);
   assert.equal((await q('SELECT count(*)::int AS n FROM usuarios WHERE id = $1 AND apelido = $2', [id, 'NaoDeveGravar' + n]))[0].n, 0);
 });

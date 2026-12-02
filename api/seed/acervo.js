@@ -32,7 +32,7 @@ function lerDataJs(arquivo) {
 // index.html: CAT_IC e CAT_EMO
 const CATEGORIAS = [
   ['Vídeos', 'video', '🎞️'], ['TV', 'tv', '📺'], ['Música', 'music', '🎵'], ['Cultura', 'culture', '🌐'],
-  ['Zoeira', 'zoeira', '🤡'], ['Fotos', 'photo', '📸'], ['Esportes', 'sports', '⚽'], ['LGBTQIAPN+', 'star', '🏳️‍🌈']
+  ['Zoeira', 'zoeira', '🤡'], ['Imagens', 'photo', '📸'], ['Esportes', 'sports', '⚽'], ['LGBTQIAPN+', 'star', '🏳️‍🌈']
 ];
 
 // common.js: RANKS. Permissões acumulam: cada patente herda as da anterior (ver exigePatente na Fase 2).
