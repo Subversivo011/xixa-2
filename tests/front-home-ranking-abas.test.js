@@ -50,7 +50,7 @@ async function abrir({ convidado = false, vp = { width: 390, height: 844 }, dado
     if (p === "/api/sobedesce") { chamadas.push(u.search); return json(route, 200, { tipo: "visita", periodo: "hoje", ...dados }); }
     if (p === "/api/eu") return convidado ? json(route, 401, { erro: "entre" }) : json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: null, avatar_url: null }, patente: PAT, proxima_patente: null, moedas: 5, xp: 10, csrf: "t" });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-20", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 10, moedas: 5 } });
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 5, xp: 10, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 120, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 5, xp: 10, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 120, quantidade_total: 0, repetidas: 0 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
     if (p === "/api/eventos") return json(route, 202, { ok: true });

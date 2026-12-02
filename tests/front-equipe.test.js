@@ -41,7 +41,7 @@ async function abrir(pagina, { papel = "usuario", direto = false, vp = { width: 
   await ctx.route("**/api/**", async (route) => {
     const req = route.request(), p = new URL(req.url()).pathname, m = req.method();
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true }, patente: PAT, proxima_patente: null, papel, edita_direto: direto, moedas: 10, xp: 200, csrf: "tok" });
-    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 }, valor_das_repetidas: 0 });
+    if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 109, quantidade_total: 0, repetidas: 0 } });
     if (p === "/api/visita") return json(route, 200, { dia: "2026-11-26", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 200, moedas: 10 } });
     if (m === "POST" && /^\/api\/(memepedia|links)\/direto$/.test(p)) { st.posts.push({ p, csrf: req.headers()["x-csrf"], corpo: JSON.parse(req.postData() || "{}") }); return json(route, 201, { ok: true, publicado: true }); }
     if (p === "/api/memepedia" || p === "/api/links/aprovados") return json(route, 200, {});
