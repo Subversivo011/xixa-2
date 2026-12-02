@@ -97,10 +97,9 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     assert.strictEqual(r.artTag, "SPAN", "decorativo é um span, não um botão com aria-hidden (antipadrão)");
     assert.strictEqual(r.artFocavel, false, "o telefone decorativo não é focável");
     assert.strictEqual(r.mandarFeedback, 1, "Mandar feedback aparece uma vez para leitor de tela");
-    assert.deepStrictEqual(r.btns.map((b) => b.t), ["Mandar feedback", "Quero contribuir"]);
-    assert.deepStrictEqual(r.btns.map((b) => b.alt), [false, true], "primário e secundário");
+    assert.deepStrictEqual(r.btns.map((b) => b.t), ["Mandar feedback"]);
+    assert.deepStrictEqual(r.btns.map((b) => b.alt), [false], "só o botão primário");
     assert.ok(r.btns.every((b) => b.h >= 44), "botões >= 44px");
-    assert.ok(r.btns[1].y > r.btns[0].y, "botões empilhados no celular");
     assert.strictEqual(r.perguntas, 1, "uma pergunta só: " + r.textos);
     assert.strictEqual(r.l2, "13.5px"); assert.strictEqual(r.l3, false);
     assert.strictEqual(r.halo, "none", "anel amarelo não sobrepõe o título");

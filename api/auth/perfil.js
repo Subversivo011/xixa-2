@@ -1,4 +1,4 @@
-// Perfil do usuário: apelido editável, gato (avatar padrão), foto do Discord opcional (usar_foto), fim do cadastro,
+// Perfil do usuário: apelido editável, gato (avatar padrão), fim do cadastro,
 // e o perfil público: layout (perfil_layout) e carta favorita (carta_favorita).
 // O servidor valida tudo: nada do que vem do cliente entra no banco sem passar por lista fechada ou regra.
 import { ErroNegocio, MSG_INDISPONIVEL, transacao } from '../economia/servico.js';
@@ -46,17 +46,16 @@ const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_f
 // preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
 const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
 
-/** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). usar_foto efetivo: só true se existir avatar_url. */
+/** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.usar_foto, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, c.avatar_url
-       FROM usuarios u LEFT JOIN contas_oauth c ON c.usuario_id = u.id AND c.provedor = 'discord'
-      WHERE u.id = $1`, [usuarioId]);
+    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.sons_epoca, u.alertas_epoca, u.linha_imersiva
+       FROM usuarios u WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
   const u = rows[0];
   return {
-    id: Number(u.id), apelido: u.apelido, avatar_gato: u.avatar_gato || {}, avatar_url: u.avatar_url ?? null,
-    usar_foto: !!u.usar_foto && u.avatar_url != null, cadastro_completo: u.cadastro_completo_em != null,
+    id: Number(u.id), apelido: u.apelido, avatar_gato: u.avatar_gato || {},
+    cadastro_completo: u.cadastro_completo_em != null,
     perfil_layout: u.perfil_layout || 'orkut', carta_favorita: u.carta_favorita ?? null,
     sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null, linha_imersiva: u.linha_imersiva ?? null
   };
@@ -71,16 +70,13 @@ export async function atualizarPerfil(pool, usuario, corpo) {
   if (corpo === null || typeof corpo !== 'object' || Array.isArray(corpo)) throw new ErroPerfil(400, 'corpo deve ser um objeto JSON');
   const desconhecida = Object.keys(corpo).find((k) => !CAMPOS.includes(k));
   if (desconhecida !== undefined) throw new ErroPerfil(400, `campo não permitido: ${desconhecida.slice(0, 40)}`);
-  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, usar_foto, perfil_layout, carta_favorita, sons_epoca, alertas_epoca ou linha_imersiva');
+  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, perfil_layout, carta_favorita, sons_epoca, alertas_epoca ou linha_imersiva');
 
   // validação de formato antes de abrir transação
   const novo = {};
   if ('apelido' in corpo) novo.apelido = validarApelido(corpo.apelido);
   if ('avatar_gato' in corpo) novo.avatar_gato = validarAvatarGato(corpo.avatar_gato);
-  if ('usar_foto' in corpo) {
-    if (typeof corpo.usar_foto !== 'boolean') throw new ErroPerfil(422, 'usar_foto deve ser true ou false', 'usar_foto');
-    novo.usar_foto = corpo.usar_foto;
-  }
+  // usar_foto: legado (clientes em cache). Aceito e ignorado — a foto do Discord não é mais uma opção.
   if ('perfil_layout' in corpo) {
     if (typeof corpo.perfil_layout !== 'string' || !LAYOUTS.includes(corpo.perfil_layout))
       throw new ErroPerfil(422, `perfil_layout deve ser um destes: ${LAYOUTS.join(', ')}`, 'perfil_layout');
@@ -113,14 +109,6 @@ export async function atualizarPerfil(pool, usuario, corpo) {
       if (ocupado.length) throw new ErroPerfil(409, 'apelido já está em uso', 'apelido');
       try { await cli.query('UPDATE usuarios SET apelido = $2, apelido_alterado_em = now() WHERE id = $1', [u.id, novo.apelido]); }
       catch (e) { if (e.code === '23505') throw new ErroPerfil(409, 'apelido já está em uso', 'apelido'); throw e; }
-    }
-
-    if (novo.usar_foto !== undefined) {
-      if (novo.usar_foto) {
-        const { rows: [c] } = await cli.query("SELECT avatar_url FROM contas_oauth WHERE usuario_id = $1 AND provedor = 'discord'", [u.id]);
-        if (!c || c.avatar_url == null) throw new ErroPerfil(422, 'sua conta não tem foto do Discord para usar', 'usar_foto');
-      }
-      await cli.query('UPDATE usuarios SET usar_foto = $2 WHERE id = $1', [u.id, novo.usar_foto]);
     }
 
     // colunas fixas (nunca vêm do corpo): sem risco de injeção no nome

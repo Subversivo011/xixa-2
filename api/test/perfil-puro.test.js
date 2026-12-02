@@ -77,9 +77,6 @@ test('PATCH /api/eu: corpo inválido responde 400/422 sem tocar no banco', async
   await ok(400, { cadastro_completo_em: '2020-01-01' })();
   await ok(422, { apelido: 'a' }, 'apelido')();
   await ok(422, { apelido: 123 }, 'apelido')();
-  await ok(422, { usar_foto: 'sim' }, 'usar_foto')();
-  await ok(422, { usar_foto: 1 }, 'usar_foto')();
-  await ok(422, { usar_foto: null }, 'usar_foto')();
   await ok(422, { avatar_gato: { ...GATO, fur: 99 } }, 'avatar_gato')();
   await ok(422, { avatar_gato: 'gato' }, 'avatar_gato')();
   await ok(422, { apelido: 'Ana', avatar_gato: { ...GATO, bg: -1 } }, 'avatar_gato')();   // um campo ruim derruba o pedido todo

@@ -74,12 +74,12 @@ for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 900 }]) {
 // álbum e perfil só têm imagens com dados de cartas/posts reais: confere os modelos de HTML no código
 test("álbum, perfil e rodapé: toda <img> de arte (carta, post, avatar) é lazy e decodifica async", () => {
   const ler = (f) => fs.readFileSync(path.join(RAIZ, f), "utf8");
-  const regras = { "album.html": 2, "perfil.html": 3, "common.js": 2 };
+  const regras = { "album.html": 2, "perfil.html": 3, "common.js": 0 };
   for (const [f, minimo] of Object.entries(regras)) {
     const src = ler(f);
     const tags = [...src.matchAll(/<img\b[^>]*\bsrc="\$\{[^>]*>/g)].map((m) => m[0]).filter((t) => !/logo-word|ft-boneco/.test(t) || /ft-boneco/.test(t));
     const arte = tags.filter((t) => /alt=""/.test(t));
-    assert.ok(arte.length >= minimo, `${f}: encontrou ${arte.length} imagens de arte`);
+    assert.ok(arte.length >= minimo, `${f}: encontrou ${arte.length} imagens de arte`); // common.js: sem foto do Discord não há mais avatar em <img>
     for (const t of arte) {
       if (/avatar|ini\b/.test(t) && /id="|class="nav|alt=""\s+width="28"/.test(t) && !/loading="lazy"/.test(t)) continue; // avatar do cabeçalho (acima da dobra) fica eager
       assert.match(t, /loading="lazy"/, `${f}: ${t.slice(0, 90)}`);

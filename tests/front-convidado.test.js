@@ -230,15 +230,9 @@ test("erro de rede em /api/eu não trava a página (gate.js)", opts, async () =>
   await ctx.close();
 });
 
-test("nits do #37: regex da foto é ancorada; 429 de apelido sem tente_em_segundos não inventa prazo", opts, async () => {
+test("nits do #37: 429 de apelido sem tente_em_segundos não inventa prazo", opts, async () => {
   const { ctx, page } = await abrir("/index.html", { convidado: false, logado: true, patchStatus: 429, patchErro: { erro: "troca recente", campo: "apelido" } });
   await page.waitForFunction(() => typeof ECO !== "undefined" && ECO.pronto === true);
-  const r = await page.evaluate(() => [
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png?size=128"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png?x=1\"onerror=\"alert(1)"),
-    FOTO_DISCORD.test("https://cdn.discordapp.com/avatars/123/abc_1.png.evil.com/x")]);
-  assert.deepStrictEqual(r, [true, true, false, false]);
   await page.evaluate(() => openSignup());
   await page.fill("#sgU", "Bia");
   await page.click("#sgGo");

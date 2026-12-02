@@ -16,12 +16,12 @@ Prazos marcados como **proposta** ainda esperam a decisão do dono do projeto (p
 | Chaves de API da equipe (MCP) | `chaves_api` | até expirar/revogar | revogadas e `ultimo_ip = NULL` na exclusão da conta. **Guarda IP em claro enquanto existir** |
 | Feedback (mensagem, contato, página) | `feedback` | **proposta:** sem prazo hoje (admin apaga) | `DELETE /api/admin/feedback/:id`; `contato` zerado na exclusão da conta |
 | Pedido de remoção de conteúdo (nome, motivo, contato) | `remocoes` | **proposta:** sem prazo hoje | sem rotina automática |
-| Cadastro "Quero contribuir" | `contribuidores` | até concluir o contato ou até a pessoa pedir | `DELETE /api/admin/contribuidores/:id` (botão "Excluir" no seppzone), com auditoria `contribuidor.excluir` |
+| Cadastro "Quero contribuir" (formulário encerrado; só restam cadastros antigos) | `contribuidores` | até concluir o contato ou até a pessoa pedir | `DELETE /api/admin/contribuidores/:id` (botão "Excluir" no seppzone), com auditoria `contribuidor.excluir` |
 | Auditoria da moderação | `log_auditoria` | enquanto necessário (imutável por trigger) | não se apaga; só id da conta e o que foi feito, nunca nome |
 | Cópias de segurança | dumps do Postgres e espelho do S3 | 14 dias, mínimo 3 | rotação do script; dados excluídos podem ficar nelas até lá |
 
 ## Como o titular pede cada coisa
 
 - **Excluir a conta:** perfil > "Privacidade e conta" > "Excluir minha conta" (2 etapas, apelido digitado). Conta da equipe precisa perder o papel antes.
-- **Remover o cadastro de contribuidor** (não tem conta nem e-mail): botão "Mandar feedback" do rodapé, tipo "Remoção", informando o nome e o Discord usados no cadastro. Um admin acha na lista do seppzone (aba Comunidade > Contribuidores) e usa "Excluir".
+- **Remover um cadastro antigo de contribuidor** (o formulário não existe mais; a pessoa não tem conta nem e-mail): botão "Mandar feedback" do rodapé, tipo "Remoção", informando o nome e o Discord usados no cadastro. Um admin acha na lista do seppzone (aba Comunidade > Contribuidores) e usa "Excluir".
 - **Corrigir/acessar dados:** mesmo formulário; resposta em até 15 dias.

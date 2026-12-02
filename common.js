@@ -328,7 +328,6 @@ function barrarSemPapel(acao,moderacao){
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
 const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:8};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
-const FOTO_DISCORD=/^https:\/\/cdn\.discordapp\.com\/avatars\/[0-9]+\/[a-f0-9_]+\.png(\?size=[0-9]{1,4})?$/;
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
 function sgErros(campo,msg){
@@ -344,9 +343,6 @@ function openSignup(){
   if(!jaAberto)sgFoco=document.activeElement;
   sgO=gatoValido(u.avatar_gato)?{fur:u.avatar_gato.fur,pat:u.avatar_gato.pat,eye:u.avatar_gato.eye,acc:u.avatar_gato.acc,clo:u.avatar_gato.clo,bg:u.avatar_gato.bg}:{fur:0,pat:1,eye:0,acc:0,clo:0,bg:0};
   document.getElementById("sgU").value=u.apelido||"";
-  const temFoto=typeof u.avatar_url==="string"&&FOTO_DISCORD.test(u.avatar_url);
-  document.getElementById("sgFotoRow").style.display=temFoto?"":"none";
-  document.getElementById("sgFoto").checked=temFoto&&!!u.usar_foto;
   document.getElementById("sgH").innerHTML=u.cadastro_completo===false?"Crie o seu <em>gatinho.</em>":"Edite o seu <em>gatinho.</em>";
   document.getElementById("sgGoT").textContent=u.cadastro_completo===false?"Salvar meu gato":"Salvar";
   sgErros("","");document.getElementById("sgm").classList.add("open");sgRender();
@@ -374,8 +370,6 @@ async function submitSignup(){
   sgErros("","");
   const corpo={avatar_gato:{fur:sgO.fur,pat:sgO.pat,eye:sgO.eye,acc:sgO.acc,clo:sgO.clo,bg:sgO.bg}};
   if(apelido!==u.apelido)corpo.apelido=apelido;
-  const linhaFoto=document.getElementById("sgFotoRow");
-  if(linhaFoto.style.display!=="none")corpo.usar_foto=document.getElementById("sgFoto").checked;
   const botao=document.getElementById("sgGo");sgSalvando=true;botao.disabled=true;
   let r;
   try{r=await Api.perfil(corpo,{silencioso:true})}
@@ -413,8 +407,6 @@ const RK_METRICAS=[["xp","XP","XP"],["cartas","Cartas","cartas"]];
 let rkToken=0;
 function rkAvatar(it){
   const ini=escapeHtml(String(it.apelido||"?").charAt(0).toUpperCase());
-  if(typeof it.avatar_url==="string"&&FOTO_DISCORD.test(it.avatar_url))
-    return `<img src="${escapeHtml(it.avatar_url)}" alt="" width="34" height="34" referrerpolicy="no-referrer" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode('${ini}'))">`;
   return gatoValido(it.avatar_gato)?catSVG(it.avatar_gato):ini;
 }
 function rkLinha(it,unid){
@@ -482,11 +474,9 @@ function avisoDeLogin(){
   }catch(e){}
 }
 document.addEventListener("DOMContentLoaded",()=>{iniciarEconomia();avisoDeLogin()});
-// avatar da conta: o gato (avatar_gato) é o padrão; a foto do Discord só com usar_foto=true. Fallback: inicial do apelido.
+// avatar da conta: o gato (avatar_gato) é o padrão; sempre o gato. Fallback: inicial do apelido.
 function avatarSessaoHTML(u){
   const ini=escapeHtml(String(u.apelido||"?").charAt(0).toUpperCase());
-  const foto=u.usar_foto===true&&typeof u.avatar_url==="string"&&FOTO_DISCORD.test(u.avatar_url)?u.avatar_url:"";
-  if(foto)return `<img src="${escapeHtml(foto)}" alt="" width="28" height="28" referrerpolicy="no-referrer" decoding="async" onerror="this.replaceWith(document.createTextNode('${ini}'))">`;
   return gatoValido(u.avatar_gato)?catSVG(u.avatar_gato):ini;
 }
 function contaSessaoHTML(){
@@ -740,7 +730,6 @@ function openPop(anchor,items){
       <p class="s">Escolha o apelido e o visual do seu gato. Ele aparece no ranking e nos comentários.</p>
       <div class="sg-fl"><input class="t" id="sgU" placeholder=" " maxlength="20" autocomplete="username" aria-describedby="sgErrU"><label for="sgU">Apelido</label></div>
       <div class="sg-err" id="sgErrU" role="alert"></div>
-      <label class="sg-chk" id="sgFotoRow" style="display:none"><input type="checkbox" id="sgFoto"><span class="bx">${icon("check")}</span><span>Usar minha foto do Discord<small>No lugar do gato, no cabeçalho e no ranking</small></span></label>
     </div>
     <div class="sg-studio">
       <div class="sg-pv">
@@ -834,7 +823,7 @@ function renderFooter(){
       <span class="fq-art" onclick="openFeedback()" aria-hidden="true">${PHONE_SVG}</span>
       <span class="fq-txt"><span class="fq-logo">fala<i>.</i>que<i>.</i>eu<i>.</i>te<i>.</i>escut<span class="fq-o">o</span></span>
         <span class="fq-l1">Tem ideia, bug ou crítica?</span><span class="fq-l2">Ajoelha e envia: a gente lê tudo.</span></span>
-      <span class="fq-acts"><button class="fq-go" onclick="openFeedback()">${icon("send")}Mandar feedback</button><a class="fq-go alt" href="/contribuir/">${icon("user")}Quero contribuir</a></span>
+      <span class="fq-acts"><button class="fq-go" onclick="openFeedback()">${icon("send")}Mandar feedback</button></span>
     </div>
     <img class="ft-boneco" src="boneco.png?v=2" alt="" width="478" height="600" loading="lazy" decoding="async">
   </div></div>`;
