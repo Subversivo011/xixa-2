@@ -34,9 +34,9 @@ function playerHTML(m,bare){
   if(e.id===0) under=`<div class="u0">Arquivo: ${slug}.wmv · 3,2 MB · recebido por e-mail (FW: FW: FW: olha isso kkkk)</div>`;
   if(e.id===1) under=`<div class="u1"><h4>${escapeHtml(m.t)}</h4><div><span class="st">★★★★★</span> <small>(${fmt(Math.round(likes/9))} avaliações)</small></div><div class="ul">Exibições: <b>${views}</b> · <a>Adicionar aos favoritos</a> · <a>Compartilhar</a> · <a>Sinalizar</a></div></div>`;
   if(e.id===2) under=`<div class="u2"><h4>${escapeHtml(m.t)}</h4><div class="u2r"><span class="st">★★★★½</span><span>${views} exibições</span><span class="hq">Assistir em alta qualidade</span></div></div>`;
-  if(e.id===3) under=`<div class="u3"><h4>${escapeHtml(m.t)}</h4><div class="u3r"><span class="ch">acervo_naosalvo</span><button class="sub3">Inscrever-se</button><b class="vw">${views}</b></div><div class="u3l"><span>👍 Gostei</span><span>👎</span><i><s style="width:94%"></s></i><small>${fmt(likes)} curtidas, ${fmt(dis)} não curtiram</small></div></div>`;
-  if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo</span><button class="sub4">Inscrever-se <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>👍 ${fmt(likes)}</span><span>👎 ${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
-  if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrever-se</button><span class="pill">👍 ${fmt(likes)} │ 👎</span><span class="pill">↗ Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
+  if(e.id===3) under=`<div class="u3"><h4>${escapeHtml(m.t)}</h4><div class="u3r"><span class="ch">acervo_naosalvo</span><button class="sub3 on">✓ Inscrito</button><b class="vw">${views}</b></div><div class="u3l"><span>👍 Gostei</span><span>👎</span><i><s style="width:94%"></s></i><small>${fmt(likes)} curtidas, ${fmt(dis)} não curtiram</small></div></div>`;
+  if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo</span><button class="sub4 on">Inscrito <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>👍 ${fmt(likes)}</span><span>👎 ${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
+  if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">🐱</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrito</button><span class="pill">👍 ${fmt(likes)} │ 👎</span><span class="pill">↗ Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
   if(bare)under="";
   const tem=!!(m.yt||m.fb||m.rede);
   return `<div class="vp vp-e${e.id}${bare?" bare":""}${tem?"":" vp-noyt"}${m.vert?" vp-vert":""}">
@@ -68,6 +68,11 @@ function motivoYT(c){c=Number(c);
   if(c===2)return"O link deste vídeo do YouTube está quebrado.";
   return"Este vídeo não pode ser reproduzido fora do YouTube.";
 }
+
+// avisa o painel que o YouTube recusou este vídeo (uma vez por meme nesta aba): a equipe troca o link por outro que toque
+const AVISADOS=new Set();
+function avisarBloqueio(m,c){c=Number(c);if(![2,5,100,101,150].includes(c)||!m.id||AVISADOS.has(m.id)||!/^https?:/.test(location.origin))return;AVISADOS.add(m.id);
+  try{fetch("/api/videos-bloqueados",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({meme_id:m.id,codigo:c}),keepalive:true}).catch(()=>{})}catch(x){}}
 
 // SDK do Facebook: carregado só quando alguém dá play num vídeo que só existe lá (uma vez por página)
 let FBSDK=null;
@@ -112,7 +117,7 @@ function initPlayer(root,m,related,onPick,hooks){
     const onMsg=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d;try{d=typeof ev.data==="string"?JSON.parse(ev.data):ev.data}catch(x){return}
       if(!d||!d.event)return;
       if(!ready){ready=true;clearTimeout(timer);clearInterval(poke);scr.classList.remove("buffering");send("addEventListener",["onStateChange"]);send("unloadModule",["captions"]);send("unloadModule",["cc"]);send("setVolume",[vol||50]);if(muted)send("mute")}
-      if(d.event==="onError")return fail(motivoYT(d.info));
+      if(d.event==="onError"){avisarBloqueio(m,d.info);return fail(motivoYT(d.info))}
       const info=d.info||{};
       if(typeof info.duration==="number"&&info.duration>0)dur=info.duration;
       if(typeof info.currentTime==="number")t=info.currentTime;
@@ -325,7 +330,7 @@ a.vp-again{text-decoration:none}
 .vp-e3 .vp-bar{background:linear-gradient(#2b2b2b,#141414)}
 .vp-e3 .vp-track{height:5px;background:#3a3a3a}.vp-e3 .vp-load{background:#777}.vp-e3 .vp-prog{background:#cc181e}.vp-e3 .vp-knob{background:#eee;width:12px;height:12px;box-shadow:0 0 3px #000}
 .u3{margin-top:8px}.u3 h4{font-size:18px;font-weight:400}.u3r{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px}.u3 .ch{font-weight:700}
-.sub3{background:linear-gradient(#ffe066,#f6c000);border:1px solid #d8a800;border-radius:3px;font:bold 11px Arial;padding:4px 10px;color:#333}
+.sub3{background:linear-gradient(#fff,#e4e4e4);border:1px solid #b5b5b5;border-radius:3px;font:bold 11px Arial;padding:4px 10px;color:#333}
 .u3 .vw{margin-left:auto;font-size:18px;color:#222}
 .u3l{display:flex;align-items:center;gap:10px;font-size:11px;color:#555;flex-wrap:wrap}.u3l span{border:1px solid #ccc;border-radius:3px;padding:3px 8px;background:#f8f8f8}
 .u3l i{width:140px;height:4px;background:#c00;display:block}.u3l s{display:block;height:100%;background:#390}
@@ -337,7 +342,7 @@ a.vp-again{text-decoration:none}
 .vp-e4 .vp-bar{padding-top:10px}.vp-e4 .vp-time{margin-right:auto}
 .vp-e4 .vp-big{background:#1f1f1fe6;border-radius:12px}.vp-e4 .vp-screen:hover .vp-big,.vp-e4 .vp-big:focus-visible{background:#111}
 .u4{padding:10px 12px 0}.u4 h4{font-size:18px;font-weight:400}.u4r{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}.av4{width:30px;height:30px;border-radius:50%;background:#eee;display:grid;place-items:center}
-.sub4{background:#e62117;color:#fff;border:0;border-radius:2px;padding:6px 10px;font:500 12px Roboto,Arial}.sub4 em{font-style:normal;background:#fff;color:#666;padding:2px 6px;margin-left:6px;border-radius:2px}
+.sub4{background:#f1f1f1;color:#606060;border:0;border-radius:2px;padding:6px 10px;font:500 12px Roboto,Arial}.sub4 em{font-style:normal;background:#fff;color:#666;padding:2px 6px;margin-left:6px;border-radius:2px}
 .u4 .vw{margin-left:auto;font-size:16px;font-weight:400;color:#666}
 .u4l{display:flex;gap:14px;align-items:center;font-size:12px;color:#666;justify-content:flex-end}.u4l i{width:150px;height:2px;background:#ccc;display:block}.u4l s{display:block;height:100%;background:#167ac6}
 /* era 5: atual */

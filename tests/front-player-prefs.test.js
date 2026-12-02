@@ -65,9 +65,10 @@ async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt
   await ctx.addInitScript((l) => { try { for (const [k, v] of Object.entries(l)) localStorage.setItem(k, v); } catch (e) { /* sem storage */ } }, local);
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
-  const patches = [];
+  const patches = [], avisos = [];
   await ctx.route("**/api/**", (route) => {
     const req = route.request(), u = new URL(req.url()), p = u.pathname;
+    if (p === "/api/videos-bloqueados") { avisos.push(JSON.parse(req.postData() || "{}")); return json(route, 202, { ok: true }); }
     if (p === "/api/memes") { const it = acervo(); return json(route, 200, { total: it.length, itens: it }); }
     if (p === "/api/eu" && req.method() === "PATCH") { const c = JSON.parse(req.postData() || "{}"); patches.push(c); return json(route, 200, { usuario: { id: 1, apelido: "teste", ...prefs, ...c } }); }
     if (p === "/api/eu") return logado ? json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: null, avatar_url: null, cadastro_completo: true, sons_epoca: null, alertas_epoca: null, ...prefs }, patente: { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" }, proxima_patente: null, papel: "usuario", moedas: 10, xp: 200, csrf: "t" }) : json(route, 401, { erro: "não autenticado" });
@@ -81,7 +82,7 @@ async function abrir(url, { logado = true, prefs = {}, local = {}, espera = ".lt
   await page.goto(base + url);
   await page.waitForSelector(espera);
   await page.waitForFunction(() => typeof MEMES !== "undefined" && MEMES.some((m) => m.id === "x-teste"));
-  return { ctx, page, erros, patches };
+  return { ctx, page, erros, patches, avisos };
 }
 const abrirMeme = (page, id) => page.evaluate((id) => openViewer(MEMES.find((m) => m.id === id)), id);
 
@@ -130,8 +131,8 @@ test("alertas: a escolha da conta vale em outro aparelho (até nos vídeos recen
   await c.ctx.close();
 });
 
-test("YouTube com minuto: o vídeo começa no segundo do link, o 'Assistir no YouTube' abre no mesmo ponto e o erro explica o motivo", opts, async () => {
-  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2012");
+test("YouTube com minuto: o vídeo começa no segundo do link, o 'Assistir no YouTube' abre no mesmo ponto e o erro explica o motivo e avisa o painel", opts, async () => {
+  const { ctx, page, erros, avisos } = await abrir("/linha-do-tempo.html#2012");
   await page.waitForFunction(() => MEMES.find((m) => m.id === "o-pintinho-piu").ini === 90);
   await abrirMeme(page, "o-pintinho-piu");
   assert.strictEqual(await page.evaluate(() => ytLink(MEMES.find((m) => m.id === "o-pintinho-piu"))), "https://www.youtube.com/watch?v=AAAAAAAAAAA&t=90s");
@@ -139,6 +140,10 @@ test("YouTube com minuto: o vídeo começa no segundo do link, o 'Assistir no Yo
   assert.match(await page.getAttribute(".vw iframe.vp-yt", "src"), /\/embed\/AAAAAAAAAAA\?[^#]*&start=90&/);
   assert.match(await page.evaluate(() => motivoYT(150)), /restrição de idade/);
   assert.match(await page.evaluate(() => motivoYT(100)), /removido ou ficou privado/);
+  // erro do YouTube: avisa o painel uma vez por meme (código válido só)
+  await page.evaluate(() => { const m = MEMES.find((x) => x.id === "o-pintinho-piu"); avisarBloqueio(m, 150); avisarBloqueio(m, 150); avisarBloqueio(MEMES.find((x) => x.id === "meme-do-mcp"), 7); });
+  await page.waitForTimeout(300);
+  assert.deepStrictEqual(avisos, [{ meme_id: "o-pintinho-piu", codigo: 150 }]);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

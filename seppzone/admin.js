@@ -1087,9 +1087,33 @@ function abaMemes(p) {
     h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
     h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st),
     h("button", { class: "b pri", type: "submit" }, "Filtrar"),
-    h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme")), box);
+    h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
+    h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
   filtrar();
+}
+
+/** Memes cujo vídeo do YouTube não toca no site (avisos do player e, se pedir, conferência na API do YouTube). */
+async function videosQueNaoTocam(box, voltar) {
+  async function carregar(conferir) {
+    trocar(box, carregando(conferir ? "Conferindo todos os vídeos no YouTube…" : "Carregando…"));
+    const r = await api("GET", "/api/admin/videos-bloqueados" + (conferir ? "?conferir=1" : ""));
+    if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregar(conferir)));
+    const it = r.data.itens || [];
+    trocar(box, h("div", { class: "sec" },
+      h("h2", null, "Vídeos que não tocam no site"),
+      h("p", { class: "mini" }, "O YouTube recusa estes vídeos fora do site dele: removidos, privados, com a incorporação desligada pelo dono ou com restrição de idade. Troque o link por outro upload do mesmo vídeo que toque."),
+      r.data.erro ? h("p", { class: "mini aviso-txt", role: "status" }, r.data.erro) : r.data.conferido ? h("p", { class: "mini", role: "status" }, "Conferido agora no YouTube.") : null,
+      h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
+        h("button", { class: "b", type: "button", on: { click: voltar } }, "Voltar à lista de memes")),
+      it.length ? h("ul", { class: "lista" }, it.map((x) => h("li", { class: "item" },
+        h("div", { class: "item-h" }, h("h3", null, x.titulo), chip(x.motivo, "bad")),
+        h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
+          h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(x.youtube_id), target: "_blank", rel: "noopener" }, "Abrir no YouTube ↗")),
+        h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Trocar o link"))))) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
+    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus(); }
+  }
+  carregar(false);
 }
 
 // ---------- Cartas e coleções ----------
