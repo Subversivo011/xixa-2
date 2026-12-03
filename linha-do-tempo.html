@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231a"></script>
+<script src="cliente-economia.js?v=20261231b"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231a">
-<link rel="stylesheet" href="viewer.css?v=20261231a">
+<link rel="stylesheet" href="theme.css?v=20261231b">
+<link rel="stylesheet" href="viewer.css?v=20261231b">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -368,13 +368,14 @@ body.ep-xp .lt-top small{color:#fff}
 .th-flog .lt-mais button{background:#262626;color:#fff;border-radius:0}
 /* 2009–2010: Twitter dos tempos do passarinho */
 .th-tw{background:#c0deed radial-gradient(ellipse 120px 40px at 12% 22%,#fff 60%,transparent 62%) ,radial-gradient(ellipse 160px 50px at 80% 12%,#fff 60%,transparent 62%),radial-gradient(ellipse 140px 44px at 60% 70%,#ffffffcc 60%,transparent 62%) #c0deed;color:#333;font-family:"Lucida Grande",Arial,sans-serif;--lt-bg:#fff}
-.th-tw .lt-hero{background:#fff;margin:18px 18px 0;border-radius:10px 10px 0 0}
-.th-tw .lt-big{font-family:"Arial Rounded MT Bold","Helvetica Rounded",Arial,sans-serif;font-weight:bold;color:#0a6e9c;letter-spacing:-3px}
-.th-tw .lt-era{color:#0a6e9c}.th-tw .lt-lema{color:#333}
-.th-tw .nav{background:#f2f9fd;border:1px solid #c0deed;color:#0a6e9c;border-radius:50%}
-.th-tw .lt-deco{background:#e6f4fb;color:#0b5f87;border:1px solid #c0deed}
+.th-tw .lt-hero{background:radial-gradient(ellipse 150px 46px at 14% 26%,#fff 40%,transparent 70%),radial-gradient(ellipse 190px 56px at 84% 18%,#fff 40%,transparent 70%),radial-gradient(ellipse 130px 40px at 70% 84%,#ffffffb0 40%,transparent 70%),radial-gradient(ellipse 110px 34px at 26% 88%,#ffffff90 40%,transparent 70%),linear-gradient(#9fd3ec,#c0deed)}
+/* o ano no jeito do logo do passarinho: letras azul-céu arredondadas, contorno branco e sombra */
+.th-tw .lt-big{font-family:"Arial Rounded MT Bold","Helvetica Rounded","Baloo 2",Arial,sans-serif;font-weight:800;color:#33bbee;letter-spacing:-2px;text-shadow:0 0 0 #fff,2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,4px 5px 0 #0a6e9c55}
+.th-tw .lt-era{color:#0a5b82}.th-tw .lt-lema{color:#12344a}.th-tw .lt-sub{color:#1d3d52}
+.th-tw .nav{background:#fff;border:1px solid #9fcfe6;color:#0a6e9c;border-radius:50%;box-shadow:0 2px 6px #0a6e9c22}
+.th-tw .lt-deco{background:#fff;color:#0b5f87;border:1px solid #9fcfe6}
 .th-tw .lt-tick{background:#fffde0;color:#555;border-bottom:1px solid #eee}
-.th-tw .lt-body{background:#fff;margin:0 18px 18px;border-radius:0 0 10px 10px}
+.th-tw .lt-body{background:#fff}
 .th-tw .lt-chips button{background:#fff;border:1px solid #c0deed;color:#0a6e9c;border-radius:5px;font-family:inherit}
 .th-tw .lt-chips button.on{background:#0a6e9c;color:#fff;border-color:#0a6e9c}
 .th-tw .lt-list{--lt-pad:0px}.th-tw .lt-list:before,.th-tw .lt-mes:before{display:none}
@@ -391,36 +392,22 @@ body.ep-xp .lt-top small{color:#fff}
 .th-tw .lt-mais button{background:#fff;border:1px solid #c0deed;color:#0a6e9c;border-radius:5px}
 /* Twitter antigo (2009–2010): coluna branca de tweets com avatar quadrado, o vídeo grande embaixo do texto
    (como os links do TwitPic/YouTube abriam) e, no PC, os "Trending Topics" na barra azul da direita */
-.th-tw .lt-hero{text-align:left;grid-template-columns:52px 1fr 52px}
-.th-tw .lt-hero>div{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
-.th-tw .lt-hero>div:before{content:"";grid-row:1/span 5;width:84px;height:84px;border-radius:6px;background:#fff url("avatar-ns.png") center/cover;box-shadow:0 0 0 1px #c0deed}
-.th-tw .lt-hero>div>*{grid-column:2}
-.th-tw .lt-big{font-size:clamp(48px,8vw,84px);letter-spacing:-2px}
-.th-tw .lt-era:after{content:" · @naosalvo";color:#555;font-weight:normal}
-.th-tw .lt-deco{justify-self:start}
-.th-tw .lt-sub{margin-left:0;margin-right:0;max-width:640px;text-align:left}
 .th-tw .lt-list:after{content:"";display:block;clear:both}
 .th-tw .lt-it{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"av tx" "av th";column-gap:12px;row-gap:10px;padding:14px 8px}
 .th-tw .lt-it:before{content:"";grid-area:av;width:48px;height:48px;border-radius:5px;background:#fff url("avatar-ns.png") center/cover;box-shadow:0 0 0 1px #e1e8ed}
 .th-tw .lt-tx{grid-area:tx}
 .th-tw .lt-th{grid-area:th;width:100%;max-width:560px;border-radius:6px;border:1px solid #e1e8ed}
 .th-tw .lt-foot{order:9}
-@media(min-width:900px){
-  .th-tw .lt-body{display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:0;padding:0}
-  .th-tw .lt-list,.th-tw .lt-mais,.th-tw .lt-vazio{grid-column:1;padding-left:20px;padding-right:20px}
-  .th-tw .lt-list{padding-top:18px}
-  .th-tw .lt-mais{padding-bottom:20px}
-  .th-tw .lt-chips{grid-column:2;grid-row:1/span 4;flex-direction:column;flex-wrap:nowrap;align-self:stretch;gap:0;margin:0;padding:16px 14px;background:#ddeef6;border-left:1px solid #c0deed;border-radius:0 0 10px 0}
-  .th-tw .lt-chips:before{content:"Trending Topics";font:bold 14px "Lucida Grande",Arial,sans-serif;color:#333;margin:0 0 8px}
-  .th-tw .lt-chips button{background:none;border:0;border-bottom:1px solid #c0deed;border-radius:0;justify-content:flex-start;padding:8px 2px;color:#0b6c99;font-size:13px;min-height:36px}
-  .th-tw .lt-chips button:before{content:"#";color:#555}
-  .th-tw .lt-chips button.on{background:#fff;color:#0b6c99;border-radius:4px;font-weight:bold;padding-left:8px}
-  .th-tw .lt-chips button .ico{display:none}
+/* os Trending Topics: a faixa da página inicial do Twitter de 2009, no mesmo lugar dos filtros dos outros anos */
+.th-tw .lt-chips{align-items:center;background:#ddeef6;border:1px solid #c0deed;border-radius:6px;padding:8px 10px;margin:14px 0 18px;gap:4px 6px}
+.th-tw .lt-chips:before{content:"Trending Topics:";font:bold 13px "Lucida Grande",Arial,sans-serif;color:#333;margin-right:4px}
+.th-tw .lt-chips button{background:none;border:0;color:#0b6c99;font:13px "Lucida Grande",Arial,sans-serif;padding:5px 6px}
+.th-tw .lt-chips button:hover{text-decoration:underline}
+.th-tw .lt-chips button:before{content:"#";color:#666}
+.th-tw .lt-chips button.on{background:#fff;color:#0b6c99;border-radius:4px;font-weight:bold;box-shadow:0 0 0 1px #c0deed}
+.th-tw .lt-chips button .ico{display:none}
 }
 @media(max-width:760px){
-  .th-tw .lt-hero>div{grid-template-columns:1fr;text-align:center}
-  .th-tw .lt-hero>div:before{grid-row:auto;justify-self:center;width:56px;height:56px}
-  .th-tw .lt-hero>div>*{grid-column:1}.th-tw .lt-deco{justify-self:center}.th-tw .lt-sub{text-align:center;margin:0 auto}.th-tw .lt-era:after{display:none}
   .th-tw .lt-it{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"av tx" "th th";padding:12px 2px}
   .th-tw .lt-it:before{width:40px;height:40px}
   .th-tw .lt-th{max-width:none}
@@ -530,7 +517,7 @@ body.ep-xp .lt-top small{color:#fff}
 .th-bsky .lt-mais button{background:#0a5cc2;color:#fff;border-radius:999px}
 .th-flog .lt-sub,.th-tw .lt-sub,.th-ask .lt-sub,.th-vine .lt-sub,.th-snap .lt-sub,.th-kwai .lt-sub,.th-koo .lt-sub,.th-bsky .lt-sub{opacity:1}
 @media(max-width:760px){
-  .th-tw .lt-hero{margin:10px 10px 0}.th-tw .lt-body{margin:0 10px 10px}
+
   .th-vine .lt-it,.th-snap .lt-it{grid-template-columns:1fr}
   .th-snap .lt-th{max-width:220px;margin:6px auto 0;width:100%}
   .th-vine .lt-th{max-width:320px;width:100%}
@@ -546,10 +533,10 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231a"></script>
+<script src="common.js?v=20261231b"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231a"></script>
-<script src="viewer.js?v=20261231a"></script>
+<script src="player.js?v=20261231b"></script>
+<script src="viewer.js?v=20261231b"></script>
 <script src="alertas.js?v=20261125b"></script>
 <script>
 renderHeader("tl",{sub:[
