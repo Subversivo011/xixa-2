@@ -4,6 +4,10 @@ import { send, sendCacheavel, lerJson, clean, limited } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { auditar } from '../lib/auditoria.js';
+import { segundosDoTempo } from '../lib/envios.js';
+
+// minuto em que o vídeo começa (o site manda o que estava no ?t= do link colado); inválido ou zero = do começo
+const inicioDe = (v) => { const s = v === undefined || v === null || v === '' ? null : segundosDoTempo(typeof v === 'number' ? v : String(v)); return s ? s : null; };
 
 export const LINKS_PENDENTES_POR_IP = 3;    // sugestões pendentes por meme e IP
 export const LINKS_PENDENTES_POR_MEME = 20; // teto de pendentes por meme
@@ -13,8 +17,9 @@ export const LINKS_PENDENTES_POR_MEME = 20; // teto de pendentes por meme
 export default function registrar(r) {
   r.get('/api/links/aprovados', async ({ req, res, pool }) => {
     const { rows } = await pool.query(
-      "SELECT DISTINCT ON (meme_id) meme_id, yt FROM links_sugeridos WHERE status = 'aprovado' ORDER BY meme_id, revisado_em DESC");
-    const out = {}; rows.forEach((x) => { out[x.meme_id] = x.yt; });
+      "SELECT DISTINCT ON (meme_id) meme_id, yt, inicio FROM links_sugeridos WHERE status = 'aprovado' ORDER BY meme_id, revisado_em DESC");
+    // sem minuto: só o id do vídeo (como sempre foi); com minuto: { yt, inicio }
+    const out = {}; rows.forEach((x) => { out[x.meme_id] = x.inicio ? { yt: x.yt, inicio: x.inicio } : x.yt; });
     return sendCacheavel(req, res, out, { 'Cache-Control': 'public, max-age=120, s-maxage=120, stale-while-revalidate=300' });
   });
 
@@ -24,7 +29,7 @@ export default function registrar(r) {
     if (b === undefined || b === null || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
     if (b['bot-field']) return send(res, 201, { ok: true });
     if ('autor' in b && b.autor !== undefined) return send(res, 422, { erro: 'O autor é definido pela conta logada e não deve ser enviado.' });
-    const id = String(b.id || ''), yt = String(b.yt || '');
+    const id = String(b.id || ''), yt = String(b.yt || ''), inicio = inicioDe(b.inicio);
     if (!VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     if (!/^[\w-]{11}$/.test(yt)) return send(res, 422, { erro: 'Link do YouTube inválido.' });
 
@@ -42,7 +47,7 @@ export default function registrar(r) {
     let ins;
     try {
       ins = await pool.query(
-        'INSERT INTO links_sugeridos (meme_id, yt, autor, usuario_id, ip_hash) VALUES ($1,$2,$3,$4,$5) ON CONFLICT (meme_id, yt) DO NOTHING RETURNING id', [id, yt, autor, usuario.id, ipHash]);
+        'INSERT INTO links_sugeridos (meme_id, yt, inicio, autor, usuario_id, ip_hash) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (meme_id, yt) DO NOTHING RETURNING id', [id, yt, inicio, autor, usuario.id, ipHash]);
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' }); // FK: meme_id inexistente
       throw e;
@@ -57,15 +62,15 @@ export default function registrar(r) {
     if (limited('ld:' + usuario.id, 60)) return send(res, 429, { erro: 'Muitos envios seguidos. Aguarde um pouco.' });
     const b = await lerJson(req);
     if (!b || typeof b !== 'object' || Array.isArray(b)) return send(res, 400, { erro: 'json inválido' });
-    const id = String(b.id || ''), yt = String(b.yt || '');
+    const id = String(b.id || ''), yt = String(b.yt || ''), inicio = inicioDe(b.inicio);
     if (!VOTE_ID.test(id)) return send(res, 400, { erro: 'id inválido' });
     if (!/^[\w-]{11}$/.test(yt)) return send(res, 422, { erro: 'Link do YouTube inválido.' });
     const { rows: [u] } = await pool.query('SELECT apelido FROM usuarios WHERE id = $1', [usuario.id]);
     try {
       await pool.query(
-        `INSERT INTO links_sugeridos (meme_id, yt, autor, status, revisado_em) VALUES ($1,$2,$3,'aprovado',now())
-         ON CONFLICT (meme_id, yt) DO UPDATE SET status = 'aprovado', revisado_em = now()`, [id, yt, u.apelido]);
-      await auditar(ctx, 'link.direto', 'memes:' + id, { yt });
+        `INSERT INTO links_sugeridos (meme_id, yt, inicio, autor, status, revisado_em) VALUES ($1,$2,$3,$4,'aprovado',now())
+         ON CONFLICT (meme_id, yt) DO UPDATE SET status = 'aprovado', revisado_em = now(), inicio = EXCLUDED.inicio`, [id, yt, inicio, u.apelido]);
+      await auditar(ctx, 'link.direto', 'memes:' + id, { yt, ...(inicio ? { inicio } : {}) });
     } catch (e) {
       if (e.code === '23503') return send(res, 404, { erro: 'meme não encontrado' });
       throw e;

@@ -351,24 +351,33 @@ test("celular: coleções vêm antes do álbum (faixa que rola de lado), depois 
   await ctx.close();
 });
 
-test("paginação de 10 em 10: mostra só o bloco da página atual, com … para os outros blocos; com menos de 10 mostra todas", opts, async () => {
-  const { ctx, page, erros } = await abrirAlbum({ vp: { width: 1280, height: 900 } });
-  const nums = () => page.$$eval("#pager .nums button", (l) => l.map((b) => b.textContent.trim()));
-  const k = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) > 10), tot = Math.ceil(COLECOES[k].cards.length / 6);
-  await page.evaluate((k) => setCol(k), k);
-  assert.deepStrictEqual(await nums(), ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "…"]);
-  await page.evaluate(() => pg(10));
-  const b2 = await nums();
-  assert.strictEqual(b2[0], "…"); assert.strictEqual(b2[1], "11"); assert.strictEqual(b2.length, 1 + Math.min(10, tot - 10) + (tot > 20 ? 1 : 0));
-  assert.match(await page.$eval("#pager .pg-tot", (e) => e.textContent), new RegExp(`Página 11 de ${tot}`));
-  await page.click("#pager .nums button.blk"); // volta para o bloco 1-10
-  assert.strictEqual((await nums())[0], "1");
-  const p = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) < 10 && c.cards.length > 6);
-  await page.evaluate((k) => setCol(k), p);
-  assert.strictEqual((await nums()).length, Math.ceil(COLECOES[p].cards.length / 6));
-  assert.strictEqual(await page.$("#pager .pg-tot"), null);
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
+test("paginação em uma linha só: primeira, vizinhas, última e … (no celular, 1 … atual … última)", opts, async () => {
+  for (const [vp, viz] of [[{ width: 1280, height: 900 }, 1], [{ width: 390, height: 844 }, 0]]) {
+    const { ctx, page, erros } = await abrirAlbum({ vp });
+    const itens = () => page.$$eval("#pager .nums > *", (l) => l.map((b) => b.textContent.trim()));
+    const k = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) > 9), tot = Math.ceil(COLECOES[k].cards.length / 6);
+    await page.evaluate((k) => setCol(k), k);
+    const S = 2 * viz + 5;
+    const umaLinha = async () => {
+      const tops = await page.$$eval("#pager > *, #pager .nums > *", (l) => l.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+      assert.ok(Math.max(...tops) - Math.min(...tops) <= 2, "uma linha só: " + tops.join());
+      const r = await page.$eval("#pager", (p) => { const a = p.getBoundingClientRect(), b = p.closest(".pg").getBoundingClientRect(); return a.left >= b.left - 1 && a.right <= b.right + 1; });
+      assert.ok(r, "cabe na página");
+    };
+    assert.strictEqual((await itens()).length, S); assert.strictEqual((await itens())[0], "1"); assert.strictEqual((await itens()).at(-1), String(tot));
+    await umaLinha();
+    await page.evaluate(() => pg(5));
+    const meio = await itens();
+    assert.deepStrictEqual(meio, viz ? ["1", "…", "5", "6", "7", "…", String(tot)] : ["1", "…", "6", "…", String(tot)]);
+    await umaLinha();
+    assert.strictEqual(await page.$eval("#pager .nums button.on", (b) => b.textContent), "6");
+    await page.evaluate((t) => pg(t - 1), tot);
+    assert.strictEqual((await itens()).at(-1), String(tot)); assert.strictEqual((await itens()).length, S);
+    await umaLinha();
+    assert.strictEqual(await page.$("#pager .pg-tot"), null);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  }
 });
 
 test("álbum expandido no celular em pé: uma página por vez, grande; deitado volta a mostrar duas", opts, async () => {
@@ -385,6 +394,29 @@ test("álbum expandido no celular em pé: uma página por vez, grande; deitado v
   const lv = await page.$eval("#livro", (e) => e.getBoundingClientRect());
   assert.ok(lv.height >= 340, "deitado o livro usa a altura toda: " + lv.height);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("celular em pé: a página vira como papel mole (tiras pela lombada), nos dois sentidos, e sobra só a página nova", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum({ vp: { width: 390, height: 844 } });
+  await page.click("#btExp");
+  assert.match(await page.textContent("#mesaN"), /^Página 1 de \d+$/);
+  await page.evaluate(() => virar(1));
+  const meio = await page.evaluate(() => { const m = document.querySelector(".mola.uma1"); return m ? { tiras: m.querySelectorAll(".tira").length, verso: !!m.querySelector(".cara.v .pg.verso"), largura: Math.round(m.getBoundingClientRect().width), livro: Math.round(document.getElementById("livro").getBoundingClientRect().width) } : null; });
+  assert.ok(meio, "folha mole na tela");
+  assert.strictEqual(meio.tiras, 18);
+  assert.ok(meio.verso, "verso da folha é papel");
+  assert.ok(Math.abs(meio.largura - meio.livro) <= 2, "a folha ocupa a página inteira");
+  await page.waitForFunction(() => esq === 1 && !document.querySelector(".mola"), null, { timeout: 3000 });
+  assert.match(await page.textContent("#mesaN"), /^Página 2 de \d+$/);
+  // durante a virada a folha curva: a ponta gira mais que a lombada
+  await page.evaluate(() => virar(-1));
+  await page.waitForTimeout(450);
+  const angs = await page.evaluate(() => [...document.querySelectorAll(".mola.uma1 .tira")].map((t) => Math.abs(parseFloat((t.style.transform.match(/-?[\d.]+/) || ["0"])[0]))));
+  assert.ok(angs.some((a) => a > 0.5), JSON.stringify(angs));
+  await page.waitForFunction(() => esq === 0 && !document.querySelector(".mola"), null, { timeout: 3000 });
+  assert.strictEqual(await page.$$eval("#livro .pg", (l) => l.length), 1, "fica só a página nova");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

@@ -202,6 +202,7 @@ a{color:inherit}
 .sg-o.on{border-color:var(--brand);box-shadow:0 0 0 3px var(--glow)}
 .sg-o:disabled{opacity:.35;cursor:not-allowed;transform:none}
 .sg-o i{display:block;width:36px;height:36px;border-radius:50%;border:1px solid #0002;margin:0 auto}
+.sg-o i.sg-flag{overflow:hidden}.sg-o i.sg-flag svg{display:block;width:100%;height:100%}
 .sg-o span{font-size:20px;display:block}
 .sg-o .sg-ic{display:block;width:30px;height:30px;margin:0 auto 3px}
 [data-theme="dark"] .sg-o .sg-ic{filter:drop-shadow(0 0 .6px #ffffffb0) drop-shadow(0 0 .6px #ffffff80)}
@@ -604,3 +605,42 @@ main:focus{outline:none}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
 }
+/* ===== Ala LGBTQIAPN+ (common.js montarAla) ===== */
+:root{--pp1:#e40303;--pp2:#ff8c00;--pp3:#ffed00;--pp4:#008026;--pp5:#24408e;--pp6:#732982;--ppb:#5bcefa;--ppr:#f5a9b8}
+/* raios das outras páginas (saem do topo, como no site normal): sem vão, as 11 cores da Progress Pride */
+body.ala::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#e4030330 0deg 7deg,#ff8c0030 7deg 14deg,#ffed0055 14deg 21deg,#00802630 21deg 28deg,#24408e30 28deg 35deg,#73298230 35deg 42deg,#00000014 42deg 49deg,#784f1726 49deg 56deg,#5bcefa40 56deg 63deg,#f5a9b850 63deg 70deg,#ffffffd9 70deg 77deg),radial-gradient(1200px 620px at 50% -20%,#ffffff 0%,transparent 70%)}
+:root[data-theme="dark"] body.ala::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#e4030333 0deg 7deg,#ff8c0033 7deg 14deg,#ffed0029 14deg 21deg,#00802633 21deg 28deg,#24408e40 28deg 35deg,#73298240 35deg 42deg,#0000008c 42deg 49deg,#784f174d 49deg 56deg,#5bcefa33 56deg 63deg,#f5a9b833 63deg 70deg,#ffffff1a 70deg 77deg),radial-gradient(1200px 620px at 50% -20%,#2a1a3a 0%,transparent 70%)}
+/* página inicial: os raios saem do logo (o SVG #rays); o fundo da página fica só com o brilho, como no site normal */
+body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#fff7fb 0%,transparent 70%)}
+:root[data-theme="dark"] body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#2a1a3a 0%,transparent 70%)}
+/* faixa da ala: fundo sólido (o texto nunca fica em cima das cores) e a bandeira ao lado */
+.ala-faixa{position:relative;display:flex;align-items:center;gap:16px;width:min(1280px,calc(100% - 32px));margin:16px auto 0;box-sizing:border-box;padding:14px 18px 14px 16px;border-radius:18px;background:var(--panel);box-shadow:0 1px 2px #0000000d,0 10px 30px #00000014;overflow:hidden}
+.ala-faixa::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
+.ala-faixa .flag{flex:none;width:60px;height:40px;border-radius:6px;box-shadow:0 0 0 1px #0000001a}
+.ala-faixa b{display:block;font:800 20px Rajdhani,Inter,sans-serif;color:var(--txt);letter-spacing:.3px}
+.ala-faixa small{display:block;font:500 13px Inter,sans-serif;color:var(--mut-strong)}
+.ala-faixa .tx{flex:1;min-width:0}
+.ala-volta{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
+.ala-volta:hover{border-color:var(--txt)}
+@media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-volta{width:100%;justify-content:center}}
+/* item especial no menu Categorias */
+.pop button.pop-ala{position:relative;font-weight:800;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--pp1),var(--pp2),var(--pp3),var(--pp4),var(--pp5),var(--pp6)) border-box;border:2px solid transparent;border-radius:10px;margin:4px 0}
+.pop button.pop-ala .flag{width:24px;height:16px;border-radius:3px;margin-right:8px;flex:none;box-shadow:0 0 0 1px #0000001a}
+/* botões da marca na ala: sem mudar contraste, só um detalhe colorido */
+body.ala .btn{box-shadow:0 6px 22px #73298233,inset 0 1px 0 #ffffff44}
+/* linha do tempo na ala: a chave "Imersivo" some (a ala manda) e a seção ganha a faixa da bandeira no topo */
+body.ala #imvBtn{display:none}
+body.ala #tl{position:relative;overflow:hidden}
+body.ala #tl::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
+body.ala .lt-stage{box-shadow:0 0 0 2px transparent}
+
+/* raios da página inicial (saem do logo): opacidade por cor, para nenhuma faixa pesar demais nem sumir */
+.ala-raios path{fill-opacity:.2}
+.ala-raios .ar2{fill-opacity:.34}.ala-raios .ar6{fill-opacity:.1}.ala-raios .ar7{fill-opacity:.16}.ala-raios .ar10{fill-opacity:.85}
+:root[data-theme="dark"] .ala-raios path{fill-opacity:.17}
+:root[data-theme="dark"] .ala-raios .ar2{fill-opacity:.16}:root[data-theme="dark"] .ala-raios .ar6{fill-opacity:.55}:root[data-theme="dark"] .ala-raios .ar7{fill-opacity:.3}:root[data-theme="dark"] .ala-raios .ar10{fill-opacity:.1}
+/* contraste: o subtítulo do topo fica em cima dos raios coloridos, então usa o cinza mais forte (5.4:1 no pior raio) */
+body.ala .hero p{color:var(--mut-strong)}
+:root[data-theme="dark"] body.ala .hero p{color:var(--mut)}
+/* ícone dentro do texto (rodapés das telas de época, players antigos): acompanha a cor e o tamanho da letra */
+.ico.fi{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:.25em}

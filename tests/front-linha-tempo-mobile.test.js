@@ -41,7 +41,7 @@ async function nova(w, tema) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: '{"erro":"x"}' }));
-  await ctx.addInitScript((t) => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", t); } catch (e) { /* sem storage */ } }, tema);
+  await ctx.addInitScript((t) => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", t); localStorage.setItem("ns_imersiva", "0"); } catch (e) { /* sem storage */ } }, tema);
   const page = await ctx.newPage();
   const erros = [];
   page.on("pageerror", (e) => erros.push("pageerror: " + e.message));

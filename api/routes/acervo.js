@@ -2,13 +2,14 @@
 // Cache curto: o acervo muda raramente (aprovação de envio/edição) e o site pode tolerar ~1 min.
 import { send, sendCacheavel } from '../lib/http.js';
 import { VOTE_ID } from './votos.js';
+import { categoriaCanonica } from '../lib/categorias.js';
 
 // s-maxage + stale-while-revalidate: o Cloudflare (com regra de cache para /api/) serve da borda e revalida em segundo plano
 const CACHE = { 'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=300' };
 const LIMITE_MAX = 500;
 
 const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade, m.emoji, m.descricao, m.autor,
-  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.cuidado_tipo, m.cuidado_nota, m.adicionado_em,
+  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.video_arquivo, m.video_capa, m.video_largura, m.video_altura, m.cuidado_tipo, m.cuidado_nota, m.adicionado_em,
   COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias,
   COALESCE((SELECT json_agg(json_build_object('tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
       'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
@@ -26,7 +27,7 @@ export default function registrar(r) {
     const q = url.searchParams;
     const onde = ["m.status = 'publicado'"], val = [];
     const ano = q.get('ano'); if (ano) { val.push(inteiro(ano, 0, 0, 9999)); onde.push(`m.ano = $${val.length}`); }
-    const cat = q.get('categoria'); if (cat) { val.push(cat.slice(0, 40)); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
+    const cat = q.get('categoria'); if (cat) { val.push(categoriaCanonica(cat.slice(0, 40))); onde.push(`(m.categoria = $${val.length} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = $${val.length}))`); }
     const rar = q.get('raridade'); if (rar) { val.push(rar.slice(0, 20)); onde.push(`m.raridade = $${val.length}`); }
     const limite = inteiro(q.get('limite'), LIMITE_MAX, 1, LIMITE_MAX), offset = inteiro(q.get('offset'), 0, 0, 1_000_000);
     const where = onde.join(' AND ');

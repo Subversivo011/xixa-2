@@ -1,4 +1,4 @@
-// Perfil público (perfil.html) com a API mockada via page.route: 13 visuais (as redes da linha do tempo), recados, edição e menu da conta.
+// Perfil público (perfil.html) com a API mockada via page.route: 17 visuais (as redes da linha do tempo), recados, edição e menu da conta.
 // Roda com arquivo explícito: node --test tests/front-perfil.test.js (precisa do Playwright; sem ele os testes são pulados).
 const test = require("node:test");
 const assert = require("node:assert");

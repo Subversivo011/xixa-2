@@ -31,6 +31,7 @@ test.before(async () => {
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
 
 const IDS = [...fs.readFileSync(path.join(RAIZ, "data.js"), "utf8").matchAll(/"id":"([a-z0-9_-]+)"/g)].map((m) => m[1]);
+const RANK = ["tia_neide", "zeca", "fernandinha", "joaquim", "mc_discado", "lu", "teste", "outro"].map((apelido, i) => ({ posicao: i + 1, apelido, avatar_gato: { fur: i % 10, pat: 1, eye: 0, acc: 0, clo: 1, bg: i }, valor: 9000 - i * 1000, patente: i < 2 ? "Lenda da internet" : "Moderador" }));
 const PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" };
 const COM_DADOS = {
   sobe: IDS.slice(0, 5).map((id, i) => ({ id, hoje: 5 - i, ontem: 2, total: 50 - i })),
@@ -54,6 +55,7 @@ async function abrir({ convidado = false, vp = { width: 390, height: 844 }, dado
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
     if (p === "/api/pacotes/tipos") return json(route, 200, { itens: [] });
     if (p === "/api/eventos") return json(route, 202, { ok: true });
+    if (p === "/api/ranking") return json(route, 200, { metrica: "xp", itens: RANK });
     return json(route, 404, { erro: "não mockado" });
   });
   const page = await ctx.newPage();
@@ -118,5 +120,28 @@ test("linha do tempo da home: endereço antigo #2000–2003 abre 2000", opts, as
   await page.goto(base + "/index.html#" + encodeURIComponent("2000–2003"));
   await page.waitForFunction(() => typeof cur !== "undefined" && document.querySelector("#decs .on"));
   assert.strictEqual(await page.evaluate(() => cur), "2000");
+  await ctx.close();
+});
+
+test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Ranking de XP com os 5 primeiros e a posição de quem entrou", opts, async () => {
+  const { ctx, page } = await abrir({ vp: { width: 1280, height: 900 } });
+  assert.strictEqual(await page.$("#rail, #railOutros"), null, "Clássicos saíram");
+  assert.ok(await page.$eval("#today", (e) => !!e.closest(".top .hoje-top")), "Hoje na história no lugar dos Clássicos");
+  const ordem = await page.$$eval(".pulse > .panel", (l) => l.map((p) => p.querySelector("#hot") ? "sobedesce" : p.querySelector("#latest") ? "ultimos" : p.querySelector("#rkHome") ? "ranking" : "?"));
+  assert.deepStrictEqual(ordem, ["sobedesce", "ultimos", "ranking"]);
+  await page.waitForSelector("#rkHome .rkh-i");
+  const rk = await page.$$eval("#rkHome .rkh-i", (l) => l.map((a) => ({ t: a.textContent.replace(/\s+/g, ""), h: a.getBoundingClientRect().height, href: a.getAttribute("href") })));
+  assert.strictEqual(rk.length, 5);
+  assert.match(rk[0].t, /^1tia_neide/); assert.ok(rk.every((x) => x.h >= 44 && /^perfil\.html\?u=/.test(x.href)));
+  assert.match(await page.textContent("#rkHome .rkh-eu"), /Você está em #7 com 3\.000 XP\. Faltam 2\.001 XP para o top 5\./);
+  await ctx.close();
+});
+
+test("calendário do 'Do acervo' mostra o ano inteiro, sem apóstrofo", opts, async () => {
+  const { ctx, page } = await abrir({ vp: { width: 1280, height: 900 } });
+  await page.evaluate(() => { HJ.livre = true; HJ.L = ALL.filter((a) => a.y).slice(0, 2); HJ.i = 0; pintarHoje(); });
+  const cal = await page.$eval("#today .cal", (c) => c.textContent);
+  assert.doesNotMatch(cal, /[’']/);
+  assert.match(cal, /^ano\d{4}$/i);
   await ctx.close();
 });

@@ -1,6 +1,7 @@
 // Perfil público (o que um visitante vê) e recados deixados no perfil.
 // Tudo é montado no servidor: patente pelo razão de XP, álbum pelo inventário, carta favorita só se a pessoa ainda a tiver.
-import { ErroNegocio, transacao } from '../economia/servico.js';
+import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
+import { TROCA_PADRAO } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
@@ -11,7 +12,7 @@ export const MAX_TEXTO_RECADO = 300;
 export async function acharPorApelido(db, apelido) {
   if (typeof apelido !== 'string' || !APELIDO_URL.test(apelido)) throw new ErroNegocio(404, 'perfil não encontrado');
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em
+    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas
        FROM usuarios u
       WHERE lower(u.apelido) = lower($1) LIMIT 1`, [apelido]);
   const u = rows[0];
@@ -33,6 +34,9 @@ export async function perfilPublico(pool, apelido, visitante) {
   ]);
   const eh_meu = !!visitante && Number(visitante.id) === Number(u.id);
   const publicacoes = await listarPublicacoes(pool, u.id, eh_meu);
+  // vitrine de trocas: o dono sempre vê (para saber o que vai aparecer); visitante só se a pessoa escolheu mostrar
+  const mostrar = !!u.mostrar_trocas;
+  const para_trocar = mostrar || eh_meu ? await paraTrocar(pool, u.id) : [];
   const porCol = {};
   for (const c of cartas) (porCol[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -45,8 +49,9 @@ export async function perfilPublico(pool, apelido, visitante) {
     perfil: {
       apelido: u.apelido, avatar_gato: u.avatar_gato || {},
       layout: u.perfil_layout || 'orkut', membro_desde: u.criado_em,
-      eh_meu
+      eh_meu, mostrar_trocas: mostrar
     },
+    trocas: { mostrar, para_trocar },
     patente: atual && { id: atual.id, nome: atual.nome, cor: atual.cor },
     proxima_patente: proxima && { nome: proxima.nome, faltam: proxima.xp_minimo - xp },
     xp,
@@ -59,6 +64,22 @@ export async function perfilPublico(pool, apelido, visitante) {
     recados: rc.n,
     publicacoes
   };
+}
+
+export const LIMITE_VITRINE = 60;
+/** Repetidas que a pessoa pode oferecer agora, com as regras da troca: só o excedente (quantidade - 1 - reservada em
+ *  oferta aberta dela) e nunca raridade bloqueada. `sobra` = quantas cópias dá para trocar. */
+export async function paraTrocar(pool, usuarioId) {
+  const regras = await carregarRegras(pool).catch(() => ({}));
+  const bloqueadas = { ...TROCA_PADRAO, ...((regras && regras.troca) || {}) }.raridades_bloqueadas || [];
+  const { rows } = await pool.query(
+    `SELECT c.id, c.colecao_id, c.numero, c.nome, c.emoji, c.raridade, c.meme_id, c.imagem,
+            i.quantidade - 1 - coalesce((SELECT count(*)::int FROM trocas t WHERE t.proponente_id = $1 AND t.status = 'aberta'
+                                         AND t.expira_em > now() AND t.carta_oferecida = c.id), 0) AS sobra
+       FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id
+      WHERE i.usuario_id = $1 AND i.quantidade > 1 AND NOT (c.raridade = ANY($2))
+      ORDER BY c.colecao_id, c.numero LIMIT $3`, [usuarioId, bloqueadas, LIMITE_VITRINE * 2]);
+  return rows.filter((r) => r.sobra > 0).slice(0, LIMITE_VITRINE).map((r) => ({ ...r, imagem: r.imagem || null, sobra: Number(r.sobra) }));
 }
 
 export const LIMITE_PUBLICACOES = 30;

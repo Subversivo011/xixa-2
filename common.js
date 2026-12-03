@@ -6,7 +6,18 @@ const SG={
  eye:[["Âmbar","#e6a21a"],["Verde","#5bbf3a"],["Azul","#2f8cff"],["Esmeralda","#19c29a"],["Roxo","#9a5cff"],["Mel","#c98a2a"],["Cinza","#9aa7b3"],["Heterocromia (azul e âmbar)","#2f8cff","#e6a21a"]],
  acc:[["Nenhum"],["Óculos redondo"],["Óculos escuro"],["Boné"],["Gorro"],["Fone"],["Bandana"],["Corrente"],["Monóculo"],["Viseira"],["Piercing na sobrancelha"],["Laço"],["Coroa"],["Gravata-borboleta"],["Cartola"],["Brinco de argola"],["Óculos 3D"],["Coleira com sininho"]],
  clo:[["Hoodie","#1c1c24"],["Camiseta","#ececec"],["Jaqueta jeans","#3d6aa8"],["Moletom","#cfc7b4"],["Jaqueta bomber","#4b5a3a"],["Camisa xadrez","#b3262d"],["Regata","#22222a"],["Pelado","#0000"],["Camisa canarinho","#f4d01e"],["Camisa florida","#1fa3a0"],["Terno","#2b2f3a"],["Listrada","#f4f4f4"],["Puffer","#e2542f"],["Suéter de tricô","#7a4ea8"]],
- bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]]]
+ bg:[["Azul",["#2a6bff","#0a2a8a"]],["Roxo",["#7a4dff","#2a1070"]],["Rosa",["#ff6bd0","#7a2aa8"]],["Verde",["#19c29a","#06503f"]],["Sol",["#ffb12a","#d9561a"]],["Noite",["#1a1f4a","#05060f"]],["Menta",["#7ef0c8","#1a8a7a"]],["Vermelho",["#ff5a6a","#7a1030"]],
+  // bandeiras do orgulho, uma por letra da sigla LGBTQIAPN+ (e o "+" com a Progress Pride): listras de cima para baixo
+  ["Bandeira lésbica",["#ff9a56","#a30262"],{l:["#d52d00","#ff9a56","#ffffff","#d362a4","#a30262"]}],
+  ["Bandeira gay",["#26ceaa","#3d1a78"],{l:["#078d70","#26ceaa","#98e8c1","#ffffff","#7bade2","#5049cc","#3d1a78"]}],
+  ["Bandeira bissexual",["#d60270","#0038a8"],{l:["#d60270","#d60270","#9b4f96","#0038a8","#0038a8"]}],
+  ["Bandeira trans",["#5bcefa","#f5a9b8"],{l:["#5bcefa","#f5a9b8","#ffffff","#f5a9b8","#5bcefa"]}],
+  ["Bandeira queer",["#b57edc","#4a8123"],{l:["#b57edc","#ffffff","#4a8123"]}],
+  ["Bandeira intersexo",["#ffd800","#7902aa"],{t:"intersexo"}],
+  ["Bandeira assexual",["#a3a3a3","#800080"],{l:["#000000","#a3a3a3","#ffffff","#800080"]}],
+  ["Bandeira pansexual",["#ff218c","#21b1ff"],{l:["#ff218c","#ffd800","#21b1ff"]}],
+  ["Bandeira não-binária",["#fcf434","#9c59d1"],{l:["#fcf434","#ffffff","#9c59d1","#2c2c2c"]}],
+  ["Progress Pride",["#e40303","#732982"],{t:"progress"}]]
 };
 // ícones coloridos dos acessórios no editor (desenhos próprios, no lugar de emoji: mesma ordem de SG.acc)
 const SG_ACC_ICO=[
@@ -37,9 +48,20 @@ function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));co
 const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*p[0]+.7152*p[1]+.0722*p[2]};
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
+// fundo-bandeira do gatinho (viewBox 200x200). A interssexo tem o anel no meio: com o gato na frente, vira uma auréola.
+const BG_FUNDOS=8; // os 8 primeiros fundos são degradês; daí em diante, bandeiras do orgulho
+function bandeiraSVG(f){
+  if(f.t==="intersexo")return`<rect width="200" height="200" fill="#ffd800"/><circle cx="100" cy="92" r="74" fill="none" stroke="#7902aa" stroke-width="16"/>`;
+  if(f.t==="progress"){const r=["#e40303","#ff8c00","#ffed00","#008026","#24408e","#732982"],v=["#000000","#784f17","#5bcefa","#f5a9b8","#ffffff"];
+    let s=r.map((c,i)=>`<rect y="${(i*200/6).toFixed(2)}" width="200" height="${(200/6+.6).toFixed(2)}" fill="${c}"/>`).join("");
+    // a seta da Progress Pride: cinco chevrons saindo da esquerda (de fora para dentro: preto, marrom, azul, rosa, branco)
+    v.forEach((c,i)=>{const x=96-i*16;s+=`<path d="M0 ${-4} L${x-100+4} -4 L${x} 100 L${x-100+4} 204 L0 204Z" fill="${c}"/>`});
+    return s}
+  const L=f.l,h=200/L.length;return L.map((c,i)=>`<rect y="${(i*h).toFixed(2)}" width="200" height="${(h+.6).toFixed(2)}" fill="${c}"/>`).join("");
+}
 function catSVG(o){
   const sph=o.fur===SPHYNX,id="g"+(sgN++);
-  const fur=sph?"#efb6c4":SG.fur[o.fur][1],eyes=[SG.eye[o.eye][1],SG.eye[o.eye][2]||SG.eye[o.eye][1]],bg=SG.bg[o.bg][1],clo=o.clo,acc=o.acc,pat=sph?0:o.pat;
+  const fur=sph?"#efb6c4":SG.fur[o.fur][1],eyes=[SG.eye[o.eye][1],SG.eye[o.eye][2]||SG.eye[o.eye][1]],bg=SG.bg[o.bg][1],bgF=SG.bg[o.bg][2],clo=o.clo,acc=o.acc,pat=sph?0:o.pat;
   const claro=lumHex(fur)>.55;
   const ln="",lnS=""; // sem contorno (estilo Fofinho)
   const dk=claro?"rgba(80,60,40,.30)":"rgba(0,0,0,.30)";
@@ -52,7 +74,8 @@ function catSVG(o){
    <pattern id="${id}l" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="5" fill="#1f3a7a"/></pattern>
    <pattern id="${id}t" width="10" height="9" patternUnits="userSpaceOnUse"><path d="M0 2L2.5 6L5 2L7.5 6L10 2" stroke="#ffffff40" stroke-width="1.6" fill="none"/></pattern>
    <radialGradient id="${id}s" cx="50%" cy="62%" r="42%"><stop offset="0" stop-color="${mixHex(fur,"#2a1a12",.62)}"/><stop offset=".65" stop-color="${mixHex(fur,"#2a1a12",.45)}" stop-opacity=".7"/><stop offset="1" stop-color="${fur}" stop-opacity="0"/></radialGradient></defs>
-   <rect width="200" height="200" fill="url(#${id})"/>`;
+   <radialGradient id="${id}v" cx="50%" cy="42%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+   ${bgF?`${bandeiraSVG(bgF)}<rect width="200" height="200" fill="url(#${id}v)"/>`:`<rect width="200" height="200" fill="url(#${id})"/>`}`;
   const skin=`url(#${id}h)`;
   // corpo (ombros) + roupa
   const corpo="M34 205Q36 156 76 146L124 146Q164 156 166 205Z";
@@ -154,7 +177,8 @@ function sgRender(){
   }
   if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
   if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
-  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`;
+  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.slice(0,BG_FUNDOS).map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
+    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button>`).join("")}</div>`;
   opts0.innerHTML=h;
   if(focoAba>=0){const b=tabs0.children[focoAba];b&&b.focus({preventScroll:true})}
   else if(focoOpt>=0){const b=opts0.querySelectorAll(".sg-o")[focoOpt];b&&b.focus({preventScroll:true})}
@@ -276,6 +300,7 @@ const fmt=n=>Number(n).toLocaleString("pt-BR");
 const compactCoins=new Intl.NumberFormat("pt-BR",{notation:"compact",maximumSignificantDigits:3});
 
 function renderWallet(){
+  if(typeof renderRankHome==="function")try{renderRankHome()}catch(e){} // página inicial: o rodapé do ranking mostra o XP de quem entrou
   if(walletHold)return;
   const el=document.getElementById("wallet");if(!el)return;
   if(ECO.convidado){
@@ -326,7 +351,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:8};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:18,clo:14,bg:18};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
@@ -431,7 +456,53 @@ async function carregarRanking(el,metrica){
 
 // categorias do meme: a principal (m.c) e as extras escolhidas no painel (m.cs)
 const catsDo=m=>[m.c,...(Array.isArray(m.cs)?m.cs:[])];
+// "Vídeos" e "Imagens" não são categorias de verdade: dizem só o formato do meme. Nos menus eles viram o filtro
+// "só vídeos / só imagens" e somem da lista de categorias. ("Fotos" é o nome antigo de "Imagens".)
+const FORMATOS_CAT=["Vídeos","Imagens","Fotos"];
+const ehCategoria=c=>!FORMATOS_CAT.includes(c);
+const ehImagem=m=>m.tipo==="foto";
+const doFormato=(m,f)=>!f||f==="todos"||(f==="imagem")===ehImagem(m);
 const temCat=(m,c)=>catsDo(m).includes(c);
+
+// ---- Ala LGBTQIAPN+: o site inteiro (menos o álbum) mostra só os memes dessa categoria, com o visual da bandeira ----
+// Entra pelo menu Categorias da página inicial; vale nesta aba (sessionStorage) e por link (?ala=lgbt); sai pelo botão da faixa.
+// Memes com selo de cuidado nunca entram na ala.
+const ALA_CAT="LGBTQIAPN+";
+const ALA_BANDEIRA=`<svg class="flag" viewBox="0 0 36 24" aria-hidden="true" focusable="false"><rect width="36" height="4" fill="#e40303"/><rect y="4" width="36" height="4" fill="#ff8c00"/><rect y="8" width="36" height="4" fill="#ffed00"/><rect y="12" width="36" height="4" fill="#008026"/><rect y="16" width="36" height="4" fill="#24408e"/><rect y="20" width="36" height="4" fill="#732982"/><polygon points="0,-8 20,12 0,32" fill="#000"/><polygon points="0,-5 17,12 0,29" fill="#784f17"/><polygon points="0,-2 14,12 0,26" fill="#5bcefa"/><polygon points="0,1 11,12 0,23" fill="#f5a9b8"/><polygon points="0,4 8,12 0,20" fill="#fff"/></svg>`;
+const ALA_FORA=/\/(album|trocas)\.html$/.test(location.pathname); // o álbum de figurinhas (e as trocas de cartas) fica de fora
+const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(location.search).get("ala");
+  if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
+  return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
+const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
+// deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
+// MEMES_TODOS guarda o acervo inteiro: as cartas (perfil) e os links para memes de fora da ala ainda precisam dele
+let MEMES_TODOS=null;
+function filtrarAla(){if(!ALA||typeof MEMES==="undefined")return;MEMES_TODOS=MEMES.slice();for(let i=MEMES.length-1;i>=0;i--)if(!naAla(MEMES[i]))MEMES.splice(i,1)}
+// régua de anos: na ala, só os anos que têm meme
+function anosDaAla(keys,yk){if(!ALA||typeof MEMES==="undefined")return keys;const tem=new Set(MEMES.map(m=>yk(m.y)));for(let i=keys.length-1;i>=0;i--)if(!tem.has(keys[i]))keys.splice(i,1);return keys}
+function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}location.href="index.html?ala=lgbt"}
+// sai e recarrega a mesma página (se a URL só mudar no #, o navegador não recarregaria: força o reload)
+function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");
+  if(u.pathname+u.search===location.pathname+location.search)location.reload();else location.href=u.pathname+u.search+u.hash}
+// link para um meme que não é da ala (ex.: verbete compartilhado): sai da ala para mostrar o meme
+const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.some(m=>m.id===id));
+function montarAla(){
+  if(!ALA||document.querySelector(".ala-faixa"))return;
+  document.body.classList.add("ala");
+  const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
+  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
+  f.querySelector(".ala-volta").onclick=sairDaAla;
+  const alvo=document.querySelector(".wk")||document.querySelector("main");if(alvo)alvo.parentNode.insertBefore(f,alvo);
+  // raios da página inicial: saem do logo como sempre, sem vão, cada um de uma cor da Progress Pride (11 cores × 5)
+  const r=document.getElementById("rays"),p=r&&r.querySelector("path");
+  if(p){const C=["#e40303","#ff8c00","#ffed00","#008026","#24408e","#732982","#000000","#784f17","#5bcefa","#f5a9b8","#ffffff"],N=55,R=1310,g=document.createElementNS("http://www.w3.org/2000/svg","g");
+    g.setAttribute("mask","url(#rmask)");g.setAttribute("class","ala-raios");
+    for(let i=0;i<N;i++){const a0=i/N*2*Math.PI-Math.PI/2,a1=(i+1)/N*2*Math.PI-Math.PI/2+.002,e=document.createElementNS("http://www.w3.org/2000/svg","path");
+      e.setAttribute("d",`M0 0L${(R*Math.cos(a0)).toFixed(1)} ${(R*Math.sin(a0)).toFixed(1)}L${(R*Math.cos(a1)).toFixed(1)} ${(R*Math.sin(a1)).toFixed(1)}Z`);
+      e.setAttribute("class","ar"+(i%C.length));e.setAttribute("fill",C[i%C.length]);g.appendChild(e)}
+    p.style.display="none";r.appendChild(g)}
+}
+if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",montarAla);else montarAla()}
 // ---- Sessão do servidor (login com Discord): GET /api/eu ----
 let SESSAO=null;
 async function carregarSessao(){
@@ -440,6 +511,9 @@ async function carregarSessao(){
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
+// imersivo: ligado por padrão, menos para quem pede economia de dados, está em rede lenta (2g/3g) ou reduz movimento; a escolha explícita (1/0) sempre vale
+function imersivaPadrao(){try{const c=navigator.connection||{};if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||""))return false;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false}catch(e){}return true}
+function imersivaLigada(){try{const v=localStorage.getItem("ns_imersiva");return v===null?imersivaPadrao():v!=="0"}catch(e){return true}}
 const PREF_LOCAL={sons_epoca:"ns_snd",alertas_epoca:"ns_alertas",linha_imersiva:"ns_imersiva"};
 function prefsPlayerDaConta(){
   const u=SESSAO&&SESSAO.usuario;if(!u)return;const subir={};
@@ -537,6 +611,11 @@ function openTestPanel(){
 
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
+ smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.9 2.2 5.1 2.2 7 0M9 9.5h.01M15 9.5h.01"/>',
+ clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
+ download:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M4.5 19.5h15"/>',
+ vhs:'<rect x="2.5" y="6" width="19" height="12" rx="1.6"/><circle cx="8" cy="12" r="2.2"/><circle cx="16" cy="12" r="2.2"/><path d="M10.2 12h3.6M5 15.5h14"/>',
  expand:'<path d="M9 4H4v5M4 4l6 6M15 4h5v5M20 4l-6 6M9 20H4v-5M4 20l6-6M15 20h5v-5M20 20l-6-6"/>',
  back:'<path d="M10 6l-6 6 6 6M4 12h16"/>',
  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7.5h7M9 11h5"/>',
@@ -712,7 +791,7 @@ function openPop(anchor,items){
   if(previous){previous.remove();return}
   const p=document.createElement("div");p.id="pop";p.className="pop open";
   anchor.after(p);
-  p.innerHTML=items.map((x,i)=>`<button data-i="${i}">${x.ic?icon(x.ic):""}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`).join("");
+  p.innerHTML=items.map((x,i)=>`<button data-i="${i}"${x.cls?` class="${x.cls}"`:""}>${x.pre||(x.ic?icon(x.ic):"")}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`).join("");
   p.querySelectorAll("button").forEach(b=>b.onclick=()=>{p.classList.remove("open");items[+b.dataset.i].fn()});
   p.style.left=anchor.offsetLeft+"px";
 }

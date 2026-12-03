@@ -1,0 +1,151 @@
+// Busca da página inicial: enquanto a pessoa digita, aparecem sugestões organizadas (sem rolar nem mexer na página):
+//  · Linha do tempo: digitou um ano (ou o começo dele) → leva para aquele ano na linha do tempo completa
+//  · Pessoas: digitou o nome de alguém dos memes → clica e vê a pessoa com todos os memes dela
+//  · Categorias e Memes: os mais parecidos primeiro, com a parte digitada em destaque
+// Só o Enter (ou "Ver todos os resultados") leva para a lista completa embaixo.
+// Roda depois do script da página inicial (usa ALL, KEYS, yKey, pickCat, openM, renderGrid, art, grad...).
+
+// Pessoas (e grupos/personagens) dos memes. "a" = jeitos de escrever o nome (sem acento, minúsculo); "x" = nomes
+// parecidos que NÃO são a pessoa; o 5º item (1) = nome que também é palavra comum ou de outra pessoa (latino,
+// ratinho, lacraia, Ronaldo…): só vale no TÍTULO do meme, nunca na descrição. Só aparece quem tem meme no acervo.
+const PESSOAS=[
+ ["Gretchen",["gretchen"]],["Silvio Santos",["silvio santos"],["silvio santos do ceara"]],["Silvio Santos do Ceará",["silvio santos do ceara"]],
+ ["Faustão",["faustao","fausto silva"]],["Xuxa",["xuxa"]],["Gugu",["gugu"]],["Hebe Camargo",["hebe"]],["Jô Soares",["jo soares","programa do jo"]],
+ ["Galvão Bueno",["galvao bueno","galvao"]],["Datena",["datena"]],["Ratinho",["ratinho"],null,"pessoa",1],["Marcelo Rezende",["marcelo rezende"]],
+ ["Boris Casoy",["boris casoy"]],["Chico Pinheiro",["chico pinheiro"]],["Sandra Annenberg",["sandra annenberg"]],["Lasier Martins",["lasier martins","lasier"]],
+ ["Clodovil",["clodovil"]],["Vera Verão",["vera verao"]],["João Kleber",["joao kleber"]],["Gilberto Barros",["gilberto barros"]],["Rodrigo Faro",["rodrigo faro"]],
+ ["Marcos Mion",["marcos mion"]],["Repórter Vesgo",["vesgo"]],["Alborghetti",["alborghetti"]],["Ana Maria Braga",["ana maria braga"]],
+ ["Luciana Gimenez",["luciana gimenez"]],["Sabrina Sato",["sabrina sato"]],["Narcisa",["narcisa"],null,"pessoa",1],["Márcia Sensitiva",["marcia sensitiva"]],
+ ["Inês Brasil",["ines brasil"]],["Luisa Marilac",["luisa marilac"]],["Kleber Bambam",["bambam"]],["Lumena",["lumena"],null,"pessoa",1],["Gil do Vigor",["gil do vigor"]],
+ ["Fred Nicácio",["fred nicacio"]],["Solange",["solange"],null,"pessoa",1],["Zina",["zina"],null,"pessoa",1],["Yudi",["yudi"],null,"pessoa",1],["Toguro",["toguro"],null,"pessoa",1],["Charlinho",["charlinho"],null,"pessoa",1],
+ ["Tiririca",["tiririca"]],["Dilma Rousseff",["dilma"]],["Lula",["lula"]],["Jair Bolsonaro",["bolsonaro"]],["Cabo Daciolo",["daciolo"]],["Eymael",["eymael"]],
+ ["Pablo Marçal",["pablo marcal"]],["Sargento Fahur",["fahur"]],["Padre Marcelo Rossi",["padre marcelo"]],["Lady Kate",["lady kate"]],
+ ["Tati Quebra Barraco",["tati quebra barraco"]],["MC Serginho",["mc serginho"]],["Lacraia",["lacraia"],null,"pessoa",1],["MC Brinquedo",["mc brinquedo"]],
+ ["Latino",["latino"],null,"pessoa",1],["Wanessa Camargo",["wanessa camargo"]],["Joelma",["joelma"],null,"pessoa",1],["Mallu Magalhães",["mallu magalhaes"]],
+ ["Clarice Falcão",["clarice falcao"]],["Caetano Veloso",["caetano"]],["Gil Brother Away",["gil brother"]],["Cleiton Rasta",["cleiton rasta"]],
+ ["Serjão Berranteiro",["serjao berranteiro"]],["Felipe Smith",["felipe smith"]],["Nissim Ourfali",["nissim ourfali","nissim"]],
+ ["Fabio do Pé de Fava",["fabio do pe de fava"]],["Galo Cego",["galo cego"]],["Jailson Mendes",["jailson mendes","jailson"]],
+ ["Paulinho Gogó",["paulinho gogo"]],["Nego Bam",["nego bam"]],["Luva de Pedreiro",["luva de pedreiro"]],["Bruna Marquezine",["bruna marquezine"]],
+ ["Fernanda Torres",["fernanda torres"]],["Erick Jacquin",["jacquin"]],["Daniel Zukerman",["zukerman"]],
+ ["Neymar",["neymar"]],["Ronaldo",["ronaldo"],["sorrizo ronaldo","zina: ronaldo"],"pessoa",1],["Zagallo",["zagallo"]],["Craque Neto",["craque neto"]],["Tite",["tite"],null,"pessoa",1],["Richarlison",["richarlison"]],
+ ["Bruno Henrique",["bruno henrique"]],["Carlitos Tevez",["tevez"]],["Vanderlei Luxemburgo",["luxemburgo"]],
+ ["Hermes e Renato",["hermes e renato"],null,"g"],["Mamonas Assassinas",["mamonas"],null,"g"],["É o Tchan",["e o tchan"],null,"g"],
+ ["Bonde do Tigrão",["bonde do tigrao"],null,"g"],["Rouge",["rouge"],null,"g",1],["Banda Uó",["banda uo"],null,"g"],["Bonde da Stronda",["bonde da stronda"],null,"g"],
+ ["Os Avassaladores",["avassaladores"],null,"g"],["Bonde das Maravilhas",["bonde das maravilhas"],null,"g"],
+ ["Professor Girafales",["girafales"],null,"p"],["Caco Antibes",["caco antibes"],null,"p"],["Carminha",["carminha"],null,"p"],
+ ["Nazaré Tedesco",["nazare tedesco","nazare confusa"],null,"p"],["Joseph Climber",["joseph climber"],null,"p"],["Dollynho",["dollynho"],null,"p"],["Fofão",["fofao"],null,"p"]
+].map(([n,a,x,t,st])=>({n,a,x:x||[],t:t||"pessoa",st:!!st}));
+const TIPO_PESSOA={pessoa:"Pessoa",g:"Grupo",p:"Personagem"};
+
+const foldB=x=>String(x||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+const palavra=s=>new RegExp("(^|[^a-z0-9])"+escRe(s)+"($|[^a-z0-9])");
+let BZ_BASE=null,BZ_PES=new Map(),BZ_TXT=new Map();
+// o acervo mudou (banco chegou, envio aprovado): refaz os índices
+function bzIndice(){if(BZ_BASE===ALL)return;BZ_BASE=ALL;BZ_PES=new Map();BZ_TXT=new Map();for(const m of ALL)BZ_TXT.set(m,{t:foldB(m.t),d:foldB(m.d)})}
+function memesDaPessoa(p){
+  bzIndice();if(BZ_PES.has(p.n))return BZ_PES.get(p.n);
+  const sim=p.a.map(palavra);
+  // nomes parecidos que não são a pessoa (ex.: Silvio Santos ≠ Silvio Santos do Ceará) saem do texto antes de procurar
+  const out=ALL.filter(m=>{const t=BZ_TXT.get(m);if(!t)return false;let s=p.st?t.t:t.t+" · "+t.d;for(const x of p.x)s=s.split(x).join(" ");return sim.some(r=>r.test(s))}).sort((a,b)=>a.y-b.y);
+  BZ_PES.set(p.n,out);return out;
+}
+const corPessoa=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 42%)`};
+const avPessoa=p=>`<span class="bz-av" style="--c:${corPessoa(p.n)}" aria-hidden="true">${icon("user")}</span>`; // só o bonequinho, na cor da pessoa
+// destaca a parte digitada (sem acento/maiúscula importar)
+function marcar(txt,qf){const t=String(txt),f=foldB(t);const i=qf?f.indexOf(qf):-1;if(i<0)return escapeHtml(t);return escapeHtml(t.slice(0,i))+"<mark>"+escapeHtml(t.slice(i,i+qf.length))+"</mark>"+escapeHtml(t.slice(i+qf.length))}
+const miniArte=a=>a.cuidado?icon("care"):(a.img||a.yt)?`<img src="${escapeHtml(a.img||"https://i.ytimg.com/vi/"+a.yt+"/default.jpg")}" alt="" loading="lazy" onerror="this.remove()">`:icon(CAT_IC[a.c]||"video");
+
+// monta as sugestões para o texto digitado
+function sugerir(q){
+  bzIndice();const qf=foldB(q).trim().replace(/\s+/g," ");if(!qf)return null;
+  const G={anos:[],pessoas:[],cats:[],memes:[],total:0};
+  // ano (ou começo dele): 2014, 201, 1998 → só os anos que têm meme
+  const qa=qf.replace(/^anos?\s+/,"");
+  if(/^\d{2,4}$/.test(qa)){
+    const alvo=qa.length===4?[yKey(qa)]:KEYS.filter(k=>k.replace(/–.*/,"").startsWith(qa)||(qa.startsWith("199")&&k.startsWith("1995")));
+    for(const k of [...new Set(alvo)]){if(!KEYS.includes(k))continue;const n=ALL.filter(a=>yKey(a.y)===k).length;if(n)G.anos.push({k,n})}
+    G.anos=G.anos.slice(0,3);
+  }
+  if(/^(anos?\s+)?(90|2000|2010|2020)$/.test(qf)&&typeof DECADAS!=="undefined"){const d=qf.match(/(90|2000|2010|2020)$/)[1];const ks=KEYS.filter(k=>decada(k)===d);if(ks.length&&!G.anos.length)G.anos.push({k:ks[0],n:ALL.filter(a=>decada(yKey(a.y))===d).length,dec:d})}
+  // pessoas: o nome começa com o que foi digitado (ou alguma palavra do nome)
+  if(qf.length>=2){
+    const ok=p=>{const n=foldB(p.n);return n.startsWith(qf)||n.includes(" "+qf)||p.a.some(a=>a.startsWith(qf)||a.includes(" "+qf))};
+    G.pessoas=PESSOAS.filter(ok).map(p=>({p,L:memesDaPessoa(p)})).filter(x=>x.L.length).sort((a,b)=>b.L.length-a.L.length).slice(0,4);
+  }
+  // categorias
+  const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));
+  G.cats=cats.filter(c=>foldB(c).startsWith(qf)).slice(0,2).map(c=>({c,n:ALL.filter(a=>temCat(a,c)).length}));
+  // formato: "vídeo", "imagem", "foto", "print"… → todos os vídeos ou todas as imagens
+  if(qf.length>=3){const nI=ALL.filter(ehImagem).length;
+    if(["videos","video"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"video",c:"Vídeos",n:ALL.length-nI});
+    else if(["imagens","imagem","fotos","foto","prints","print"].some(w=>w.startsWith(qf)))G.cats.unshift({f:"imagem",c:"Imagens",n:nI});}
+  // memes: título começando com o texto > palavra do título > meio do título > descrição
+  const pts=[];
+  for(const a of ALL){const t=BZ_TXT.get(a);if(!t)continue;let s=0;
+    if(t.t.startsWith(qf))s=100;else if(t.t.includes(" "+qf))s=70;else if(t.t.includes(qf))s=45;else if(t.d.includes(qf))s=15;else if(String(a.y)===qa)s=10;
+    if(s)pts.push([s+(a.views||0)/1e6,a])}
+  pts.sort((x,y)=>y[0]-x[0]);G.total=pts.length;G.memes=pts.slice(0,6).map(x=>x[1]);
+  return G;
+}
+
+let BZ_OPC=[],BZ_ATIVO=-1;
+const caixaBusca=()=>document.getElementById("qSug");
+function fecharSugestoes(){const c=caixaBusca(),q=document.getElementById("q");if(c){c.hidden=true;c.innerHTML=""}BZ_OPC=[];BZ_ATIVO=-1;if(q){q.setAttribute("aria-expanded","false");q.removeAttribute("aria-activedescendant")}}
+function pintarSugestoes(q){
+  const c=caixaBusca(),inp=document.getElementById("q");if(!c||!inp)return;
+  const G=sugerir(q);if(!G){fecharSugestoes();return}
+  const qf=foldB(q).trim();BZ_OPC=[];BZ_ATIVO=-1;
+  const op=(html,fn,cls="")=>{const i=BZ_OPC.length;BZ_OPC.push(fn);return`<div class="bz-o ${cls}" role="option" id="bz-o${i}" data-o="${i}" aria-selected="false">${html}</div>`};
+  const grupo=(rot,itens)=>itens?`<div class="bz-g" role="group" aria-label="${rot}"><div class="bz-h" aria-hidden="true">${rot}</div>${itens}</div>`:"";
+  let h="";
+  h+=grupo("Linha do tempo",G.anos.map(x=>op(`<span class="bz-ic">${icon("timeline")}</span><span class="bz-tx"><b>${x.dec?"Anos "+x.dec:escapeHtml(yLab(x.k))}</b><small>Ver na linha do tempo · ${x.n} meme${x.n===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>{location.href="linha-do-tempo.html#"+encodeURIComponent(x.k)})).join(""));
+  h+=grupo("Pessoas",G.pessoas.map(x=>op(`${avPessoa(x.p)}<span class="bz-tx"><b>${marcar(x.p.n,qf)}</b><small>${TIPO_PESSOA[x.p.t]} · ${x.L.length} meme${x.L.length===1?"":"s"}</small></span><span class="bz-go" aria-hidden="true">→</span>`,()=>mostrarPessoa(x.p),"bz-pes")).join(""));
+  h+=grupo("Categorias",G.cats.map(x=>op(`<span class="bz-ic">${icon(x.f==="imagem"?"photo":CAT_IC[x.c]||"video")}</span><span class="bz-tx"><b>${x.f?(x.f==="video"?"Todos os vídeos":"Todas as imagens"):marcar(x.c,qf)}</b><small>${x.f?"Formato":"Categoria"} · ${x.n} meme${x.n===1?"":"s"}</small></span>`,()=>x.f?pickCat("Todas",x.f):pickCat(x.c))).join(""));
+  h+=grupo("Memes",G.memes.map(a=>op(`<span class="bz-th" style="background:${grad(a.t)}">${miniArte(a)}</span><span class="bz-tx"><b>${marcar(a.t,qf)}</b><small>${escapeHtml(a.y)} · ${escapeHtml(a.c)}</small></span>`,()=>openM(a.id))).join(""));
+  if(G.total>G.memes.length)h+=op(`<span class="bz-tx"><b>Ver todos os ${G.total} resultados para “${escapeHtml(q.trim())}”</b></span><span class="bz-go" aria-hidden="true">→</span>`,()=>verTodosBusca(q),"bz-tudo");
+  if(!BZ_OPC.length)h=`<p class="bz-vazio">Nada encontrado para “${escapeHtml(q.trim())}”.<br>Tente um ano (ex.: 2010), o nome de alguém (ex.: Gretchen) ou parte do nome do meme.</p>`;
+  c.innerHTML=h;c.hidden=false;inp.setAttribute("aria-expanded","true");
+  c.querySelectorAll("[data-o]").forEach(el=>{
+    el.addEventListener("pointerdown",e=>e.preventDefault()); // não tira o foco do campo
+    el.addEventListener("click",()=>escolher(+el.dataset.o));
+    el.addEventListener("pointermove",()=>ativar(+el.dataset.o,false));
+  });
+}
+function ativar(i,rolar=true){
+  const c=caixaBusca(),inp=document.getElementById("q");if(!c)return;BZ_ATIVO=i;
+  c.querySelectorAll("[data-o]").forEach(el=>{const on=+el.dataset.o===i;el.classList.toggle("on",on);el.setAttribute("aria-selected",String(on))});
+  const el=c.querySelector(`[data-o="${i}"]`);if(el){inp.setAttribute("aria-activedescendant",el.id);if(rolar)el.scrollIntoView({block:"nearest"})}
+}
+function escolher(i){const fn=BZ_OPC[i];if(!fn)return;fecharBuscaToda();fn()}
+// fecha as sugestões e o campo de busca do topo (no celular ele cobre a página)
+function fecharBuscaToda(){fecharSugestoes();const t=document.querySelector(".search-toggle");const s=document.querySelector(".hd .srch");if(s&&t&&!s.hidden){s.hidden=true;t.setAttribute("aria-expanded","false")}}
+function verTodosBusca(q){PESSOA=null;query=q.trim();cat="Todas";formato="todos";view="todos";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+let PESSOA=null;
+function mostrarPessoa(p){PESSOA=p;query="";const i=$("q");if(i)i.value="";cat="Todas";formato="todos";view="pessoa";renderNav();renderGrid();$("browse").scrollIntoView({behavior:"smooth"})}
+// cabeçalho da pessoa em cima da lista (chamado pelo renderGrid)
+function cabecalhoPessoa(L){
+  const anos=L.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos);
+  return `<div class="bz-pcard">${avPessoa(PESSOA)}<div><b>${escapeHtml(PESSOA.n)}</b><small>${TIPO_PESSOA[PESSOA.t]} · ${L.length} meme${L.length===1?"":"s"} no acervo${anos.length?` · ${de===ate?de:de+" a "+ate}`:""}</small></div><button type="button" class="bz-x" onclick="PESSOA=null;setView('todos')">${icon("xmark")}Ver todos os memes</button></div>`;
+}
+
+(function ligarBusca(){
+  const inp=document.getElementById("q");if(!inp)return;
+  const srch=inp.closest(".srch");
+  inp.setAttribute("role","combobox");inp.setAttribute("aria-autocomplete","list");inp.setAttribute("aria-expanded","false");inp.setAttribute("aria-controls","qSug");
+  inp.setAttribute("placeholder","Busque um meme, ano ou pessoa…");inp.setAttribute("autocomplete","off");
+  srch.insertAdjacentHTML("beforeend",`<div class="bz" id="qSug" role="listbox" aria-label="Sugestões da busca" hidden></div>`);
+  let t=0;
+  inp.addEventListener("input",()=>{clearTimeout(t);BZ_ATIVO=-1;BZ_OPC=[];t=setTimeout(()=>pintarSugestoes(inp.value),110)});
+  inp.addEventListener("focus",()=>{if(inp.value.trim())pintarSugestoes(inp.value)});
+  inp.addEventListener("keydown",e=>{
+    const n=BZ_OPC.length;
+    if(e.key==="ArrowDown"&&n){e.preventDefault();ativar((BZ_ATIVO+1)%n)}
+    else if(e.key==="ArrowUp"&&n){e.preventDefault();ativar(BZ_ATIVO<=0?n-1:BZ_ATIVO-1)}
+    else if(e.key==="Enter"){e.preventDefault();if(BZ_ATIVO>=0)escolher(BZ_ATIVO);else if(inp.value.trim()){fecharBuscaToda();verTodosBusca(inp.value)}}
+    else if(e.key==="Escape"&&!caixaBusca().hidden){e.preventDefault();e.stopPropagation();fecharSugestoes()}
+  });
+  inp.addEventListener("blur",()=>setTimeout(()=>{if(document.activeElement!==inp)fecharSugestoes()},120));
+  // o campo de busca é type=search: o "x" do navegador limpa o texto
+  inp.addEventListener("search",()=>{if(!inp.value)fecharSugestoes()});
+})();

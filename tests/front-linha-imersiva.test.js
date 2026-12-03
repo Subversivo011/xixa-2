@@ -1,0 +1,167 @@
+// Linha do tempo completa com a chave "Imersivo": cada ano vira a rede social da época.
+// Ligada (padrão, a mesma escolha da home): itens no formato da rede, sem estouro de largura, texto legível, tudo abre o meme.
+// Desligada: a linha do tempo de antes, sem nada do imersivo.
+// Roda com: node --test tests/front-linha-imersiva.test.js
+const test = require("node:test");
+const assert = require("node:assert");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) {
+  if (!m) continue;
+  try { ({ chromium } = require(m)); break; } catch { /* tenta o próximo */ }
+}
+const RAIZ = path.join(__dirname, "..");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml" };
+const servidor = () => new Promise((ok) => {
+  const s = http.createServer((req, res) => {
+    const arq = path.join(RAIZ, decodeURIComponent(new URL(req.url, "http://x").pathname));
+    if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" });
+    fs.createReadStream(arq).pipe(res);
+  }).listen(0, "127.0.0.1", () => ok(s));
+});
+const opts = { skip: chromium ? false : "playwright não instalado" };
+let srv, browser, base;
+test.before(async () => {
+  if (!chromium) return;
+  srv = await servidor(); base = `http://127.0.0.1:${srv.address().port}`;
+  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+
+async function abrir({ w = 1280, h = 900, imersiva = null, ano = "2012" } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: '{"erro":"x"}' }));
+  await ctx.addInitScript((v) => { try { localStorage.setItem("ns_convidado", "1"); if (v !== null) localStorage.setItem("ns_imersiva", v); } catch (e) { /* */ } }, imersiva);
+  const page = await ctx.newPage();
+  const erros = [];
+  page.on("pageerror", (e) => erros.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.g/.test(m.text())) erros.push("console: " + m.text()); });
+  await page.goto(`${base}/linha-do-tempo.html#${ano}`);
+  await page.waitForFunction(() => typeof KEYS !== "undefined" && document.querySelector(".lt-hero"));
+  await page.addStyleTag({ content: ".lt-it{opacity:1!important;transform:none!important;transition:none!important}*,*:before,*:after{animation:none!important;transition:none!important}" });
+  return { ctx, page, erros };
+}
+
+// texto do palco: tamanho (todo texto, enfeite incluído) e contraste (o que o leitor de tela lê, sobre fundo sólido)
+const medir = () => {
+  const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };
+  const L = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+  const mix = (f, b, a) => ({ r: f.r * a + b.r * (1 - a), g: f.g * a + b.g * (1 - a), b: f.b * a + b.b * (1 - a), a: 1 });
+  const bgDe = (el) => { const pilha = []; for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e); if (cs.backgroundImage !== "none") return null; const c = parse(cs.backgroundColor); if (c && c.a > 0) { pilha.push(c); if (c.a > 0.95) break; } } let b = parse(getComputedStyle(document.body).backgroundColor) || { r: 255, g: 255, b: 255, a: 1 }; for (let i = pilha.length - 1; i >= 0; i--) b = mix(pilha[i], b, pilha[i].a); return b; };
+  const falhas = [], pequenas = [], vistos = new Set();
+  const raiz = document.querySelector(".ii-cols");
+  if (!raiz) return { falhas: ["sem .ii-cols"], pequenas };
+  const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) {
+    const t = n.nodeValue.trim(); if (!t) continue;
+    const e = n.parentElement; if (!e || vistos.has(e)) continue; vistos.add(e);
+    const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none") continue;
+    const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    const px = parseFloat(cs.fontSize);
+    if (px < 12) pequenas.push(`${e.className || e.tagName} ${px}px | ${t.slice(0, 24)}`);
+    if (e.closest("[aria-hidden=true],.lt-th")) continue;
+    const fg = parse(cs.color), bg = bgDe(e); if (!fg || !bg) continue;
+    const ef = mix(fg, bg, fg.a), x = L(ef), y = L(bg), ratio = (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+    const grande = px >= 24 || (px >= 18.66 && parseInt(cs.fontWeight) >= 700);
+    if (ratio < (grande ? 3 : 4.5)) falhas.push(`${e.tagName.toLowerCase()}.${e.className} | ${cs.color} | ${ratio.toFixed(2)} | ${t.slice(0, 24)}`);
+  }
+  return { falhas, pequenas };
+};
+
+test("chave Imersivo: ligada por padrão (como na home); desligada volta a linha do tempo de antes e a escolha fica salva", opts, async () => {
+  const { ctx, page, erros } = await abrir({ ano: "2018" });
+  const r1 = await page.evaluate(() => ({ chk: document.getElementById("imvBtn").getAttribute("aria-checked"), cls: document.getElementById("stage").className, ii: document.querySelectorAll(".ii").length }));
+  assert.equal(r1.chk, "true");
+  assert.match(r1.cls, /th-yt ii-on/, "2018 vira YouTube no imersivo");
+  assert.ok(r1.ii > 0);
+  await page.click("#imvBtn");
+  const r2 = await page.evaluate(() => ({ chk: document.getElementById("imvBtn").getAttribute("aria-checked"), cls: document.getElementById("stage").className, ii: document.querySelectorAll(".ii,.ii-cols").length, salvo: localStorage.getItem("ns_imersiva"), it: document.querySelectorAll(".lt-it").length }));
+  assert.equal(r2.chk, "false");
+  assert.equal(r2.cls, "lt-stage th-ig", "desligado, 2018 continua nos Stories de antes");
+  assert.equal(r2.ii, 0, "nada do imersivo com a chave desligada");
+  assert.equal(r2.salvo, "0");
+  assert.ok(r2.it > 0);
+  await page.reload();
+  await page.waitForSelector(".lt-hero");
+  assert.equal(await page.evaluate(() => document.getElementById("imvBtn").getAttribute("aria-checked")), "false", "a escolha vale na próxima visita");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("chave Imersivo veste a rede do ano quando ligada (ex.: vermelho do YouTube em 2018, cinza do Windows nos anos 90)", opts, async () => {
+  const { ctx, page } = await abrir({ ano: "2018" });
+  const yt = await page.evaluate(() => getComputedStyle(document.getElementById("imvBtn")).backgroundColor);
+  assert.equal(yt, "rgb(204, 0, 0)");
+  await page.evaluate(() => ir("1995–1999"));
+  const w95 = await page.evaluate(() => getComputedStyle(document.getElementById("imvBtn")).backgroundColor);
+  assert.equal(w95, "rgb(192, 192, 192)");
+  await ctx.close();
+});
+
+for (const [w, h] of [[1280, 900], [390, 844]]) {
+  test(`imersivo em todos os anos (${w}px): rede de cada época, sem estouro, texto >= 12px e legível, cada item abre o meme`, opts, async () => {
+    const { ctx, page, erros } = await abrir({ w, h });
+    const anos = await page.evaluate(() => KEYS.slice());
+    const falhas = [], epocas = new Set();
+    for (const k of anos) {
+      await page.evaluate((k) => ir(k), k);
+      const r = await page.evaluate(() => {
+        const st = document.getElementById("stage"), its = [...st.querySelectorAll(".lt-it")];
+        return { cls: st.className, n: its.length, semBotao: its.filter((a) => !a.querySelector(".lt-ab")).length, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth };
+      });
+      epocas.add(r.cls.split(" ")[1]);
+      if (!/ii-on/.test(r.cls)) falhas.push(`${k}: sem imersivo`);
+      if (!r.n) falhas.push(`${k}: nenhum item`);
+      if (r.semBotao) falhas.push(`${k}: ${r.semBotao} item(ns) sem o botão do meme`);
+      if (r.sw > r.cw) falhas.push(`${k}: estouro horizontal ${r.sw} > ${r.cw}`);
+      const m = await page.evaluate(medir);
+      for (const x of m.pequenas) falhas.push(`${k}: fonte pequena ${x}`);
+      for (const x of m.falhas) falhas.push(`${k}: contraste ${x}`);
+    }
+    assert.ok(epocas.size >= 22, "esperava uma rede por época: " + [...epocas].join(" "));
+    assert.deepStrictEqual(falhas, []);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  });
+}
+
+test("imersivo: clicar no item, no contato do ICQ ou no ticker do Facebook abre o meme; enfeites ficam fora do leitor de tela", opts, async () => {
+  const { ctx, page } = await abrir({ ano: "2001" });
+  await page.click(".ii-icq .lt-ab");
+  await page.waitForSelector(".vw");
+  await page.evaluate(() => closeViewer());
+  await page.click(".ii-cti");
+  await page.waitForSelector(".vw");
+  await page.evaluate(() => closeViewer());
+  await page.evaluate(() => ir("2011"));
+  await page.click(".ii-tk .ii-lk");
+  await page.waitForSelector(".vw");
+  await page.evaluate(() => closeViewer());
+  // comentários e botões de cenário: aria-hidden e sem botões falsos
+  const r = await page.evaluate(() => ({ cms: [...document.querySelectorAll(".ii-cms")].every((e) => e.getAttribute("aria-hidden") === "true"), falsos: document.querySelectorAll("[aria-hidden=true] button").length }));
+  assert.ok(r.cms, "comentários de cenário com aria-hidden");
+  assert.equal(r.falsos, 0, "nada clicável escondido do leitor de tela");
+  await ctx.close();
+});
+
+test("imersivo: comentários de cenário sem emoji (ícones desenhados, como no resto da linha do tempo)", () => {
+  const js = fs.readFileSync(path.join(RAIZ, "linha-imersiva.js"), "utf8");
+  assert.doesNotMatch(js, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2607}-\u{27BF}\u{2B50}\u{2B06}\u{2B07}]/u);
+});
+
+test("imersivo: no YouTube o Não Salvo já está inscrito; no WhatsApp o grupo é só a família por apelido (sem respostas de parentes)", opts, async () => {
+  const { ctx, page } = await abrir({ ano: "2018" });
+  const yt = await page.evaluate(() => [...document.querySelectorAll(".ii-insc")].map((e) => e.textContent));
+  assert.ok(yt.length > 0 && yt.every((t) => t === "INSCRITO"), JSON.stringify(yt));
+  await page.evaluate(() => ir("2014"));
+  const zap = await page.evaluate(() => ({ cab: document.querySelector(".ii-zh").textContent, respostas: document.querySelectorAll(".ii-zr").length }));
+  assert.match(zap.cab, /Tia chata/);
+  assert.doesNotMatch(zap.cab, /Cida|Léo|Lurdes/);
+  assert.equal(zap.respostas, 0);
+  await ctx.close();
+});

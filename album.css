@@ -391,13 +391,18 @@ body.mesa-on{overflow:hidden}
 }
 /* ===== álbum expandido no celular ===== */
 /* em pé: uma página por vez, do tamanho da tela */
-.livro.uma{grid-template-columns:1fr;aspect-ratio:3/4.05;width:min(94vw,calc((100vh - 150px)*.74));width:min(94vw,calc((100dvh - 150px)*.74));perspective:1800px}
+.livro.uma{grid-template-columns:1fr;aspect-ratio:3/4.05;width:min(94vw,calc((100vh - 150px)*.74));width:min(94vw,calc((100dvh - 150px)*.74));perspective:3200px;perspective-origin:50% 50%}
 .livro.uma .lado.e,.livro.uma .grampo,.livro.uma::after{display:none}
 .livro.uma .lado.d{perspective:1600px}
 .livro.uma .lado.d .pg{border-radius:3px 8px 8px 3px}
 .livro.uma .lado.d .pg::before{width:6%}
 .folha1{position:absolute;inset:0;z-index:8;transform-origin:left center;pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .folha1>.pg{height:100%;box-shadow:0 0 18px #0004}
+/* celular em pé: a folha mole ocupa a página inteira e gira pela borda esquerda */
+.mola.uma1{left:0;width:100%}
+.mola.uma1 .tira>.cara>.pgw>.pg{border-radius:0}
+.pg.verso{height:100%;background-color:var(--papel)}
+.sombra1{position:absolute;top:0;bottom:0;right:0;width:0;opacity:0;pointer-events:none;background:linear-gradient(90deg,#0000,#0000002e 70%,#00000014)}
 /* deitado (altura pequena): sem barras em cima e embaixo, o livro usa a altura toda e as setas ficam dos lados */
 @media (orientation:landscape) and (max-height:500px){
   .mesa{padding:6px 64px;gap:0}

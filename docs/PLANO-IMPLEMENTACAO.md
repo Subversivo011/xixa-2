@@ -25,7 +25,7 @@ Este documento reúne as etapas para transformar o protótipo visual (que roda c
 
 ## 1. Onde estamos
 
-> **Atenção:** esta tabela foi escrita em 19/11/2026 e está desatualizada em várias linhas (por exemplo, acervo, contas, votos, ranking, admin e envios já foram ligados). Vale o resumo do topo e os checklists de cada fase. As migrações vão até a 026.
+> **Atenção:** esta tabela foi escrita em 19/11/2026 e está desatualizada em várias linhas (por exemplo, acervo, contas, votos, ranking, admin e envios já foram ligados). Vale o resumo do topo e os checklists de cada fase. As migrações vão até a 043. Para o estado atual (no ar, em revisão, decisões e pendências), veja [`STATUS.md`](STATUS.md).
 
 | Parte | Hoje | Falta para ser real |
 |---|---|---|
@@ -109,7 +109,7 @@ erDiagram
 | `memes` | `id` (slug), `titulo`, `ano`, `data`, `categoria`, `raridade`, `emoji`, `descricao`, `autor`, `duracao`, `youtube_id`, `adicionado_em`, `status` | Os campos de `data.js`. `status`: `publicado`, `oculto`, `removido` |
 | `midias` | `meme_id`, `tipo` (`imagem`, `video_arquivo`), `caminho`, `credito_por`, `credito_url`, `largura`, `altura` | Substitui `img`, `vid` e `credit` |
 | `eras` | `ano`, `lema`, `texto` | O `YEAR_INFO` |
-| `categorias` | `nome`, `icone` | Vídeos, Cultura, TV, Música, Zoeira, Fotos, Esportes |
+| `categorias` | `nome`, `icone` | Vídeos, Cultura, TV, Música, Zoeira, Imagens (antes "Fotos", migração 042), Esportes |
 
 **Álbum e economia**
 
