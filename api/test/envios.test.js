@@ -71,7 +71,7 @@ test('enviar: exige login e patente Banda larga; validação campo a campo', { s
   const r0 = await POST('/api/envios', envio(), 'novato');
   assert.equal(r0.status, 403); assert.equal(r0.json.patente_atual, 'Discado');
   const r1 = await POST('/api/envios', { url: 'javascript:alert(1)', titulo: 'x', ano: 1800, categoria: '' }, 'autor1');
-  assert.equal(r1.status, 422); assert.deepEqual(Object.keys(r1.json.campos).sort(), ['ano', 'categoria', 'titulo', 'url']);
+  assert.equal(r1.status, 422); assert.deepEqual(Object.keys(r1.json.campos).sort(), ['ano', 'titulo', 'url'], 'categoria é opcional');
   assert.equal((await POST('/api/envios', envio({ categoria: 'Inexistente' }), 'autor1')).status, 422, 'FK da categoria');
   assert.equal((await q('SELECT count(*)::int AS n FROM envios'))[0].n, 0, 'nada gravado quando inválido');
 });
@@ -90,8 +90,8 @@ test('enviar: grava como aberto, aparece em /meus e barra duplicado (mesmo víde
 
 test('enviar: no máximo 5 abertos por pessoa', { skip }, async () => {
   await pessoa('spammer', { xp: 200 });
-  for (let i = 0; i < 5; i++) assert.equal((await POST('/api/envios', envio({ url: `https://exemplo.com/v/${i}`, titulo: 'Spam ' + i }), 'spammer')).status, 201);
-  const r = await POST('/api/envios', envio({ url: 'https://exemplo.com/v/6', titulo: 'Spam 6' }), 'spammer');
+  for (let i = 0; i < 5; i++) assert.equal((await POST('/api/envios', envio({ url: `https://www.youtube.com/watch?v=SPAMSPAM00${i}`, titulo: 'Spam ' + i }), 'spammer')).status, 201);
+  const r = await POST('/api/envios', envio({ url: 'https://www.youtube.com/watch?v=SPAMSPAM006', titulo: 'Spam 6' }), 'spammer');
   assert.equal(r.status, 429);
 });
 
@@ -223,12 +223,12 @@ test('transação: se a aprovação não pode ser concluída, o voto também nã
 
 test('mesmo título gera ids de meme diferentes (sufixo -2)', { skip }, async () => {
   await pessoa('autor2', { xp: 200 });
-  const r = await POST('/api/envios', envio({ url: 'https://exemplo.com/outro', titulo: 'Meme Enviado' }), 'autor2');
+  const r = await POST('/api/envios', envio({ url: 'https://www.youtube.com/watch?v=OUTROVIDEO1', titulo: 'Meme Enviado' }), 'autor2');
   assert.equal(r.status, 201);
   await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'mod1');
   const d = await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'mod2');
   assert.equal(d.json.meme_id, 'meme-enviado-2');
-  assert.equal((await q("SELECT youtube_id FROM memes WHERE id = 'meme-enviado-2'"))[0].youtube_id, null, 'link que não é do YouTube não ganha youtube_id');
+  assert.equal((await q("SELECT youtube_id FROM memes WHERE id = 'meme-enviado-2'"))[0].youtube_id, 'OUTROVIDEO1');
 });
 
 test('remoções: pedido público com prazo de 72 h, validação, fila só para moderador e decisão', { skip }, async () => {
@@ -259,4 +259,34 @@ test('remoções: pedido público com prazo de 72 h, validação, fila só para 
   const velha = await s.post('/api/remocoes', { solicitante: 'Alguém', motivo: 'pedido que ficou parado aqui' });
   await q("UPDATE remocoes SET prazo_em = now() - interval '1 hour' WHERE id = $1", [velha.json.id]);
   assert.equal((await GET('/api/mod/remocoes', 'mod1')).json.itens.find((x) => x.id === velha.json.id).atrasada, true);
+});
+
+
+test('envio completo: só links que tocam no site, data do mesmo ano, começar em só no YouTube, vertical, categorias e selo vão para o meme', { skip }, async () => {
+  await pessoa('completo', { xp: 200 }); await pessoa('modA', { xp: 200, papel: 'moderador' }); await pessoa('modB', { xp: 200, papel: 'moderador' });
+  const bad = await POST('/api/envios', { url: 'https://exemplo.com/v/1', titulo: 'Qualquer', ano: 2012, data: '2011-05-10', inicio: 'abc', vertical: 'sim', cuidado_tipo: 'xx', categorias: 'TV' }, 'completo');
+  assert.equal(bad.status, 422);
+  assert.deepEqual(Object.keys(bad.json.campos).sort(), ['categorias', 'cuidado_tipo', 'data', 'inicio', 'url', 'vertical']);
+  assert.equal((await POST('/api/envios', { url: 'https://www.tiktok.com/@a/video/123456789012', titulo: 'TikTok', ano: 2021, inicio: '1:30' }, 'completo')).json.campos.inicio, 'só para vídeo do YouTube');
+  assert.equal((await POST('/api/envios', { url: 'https://www.youtube.com/watch?v=COMPLETO001', titulo: 'Data', ano: 2015, data: '2015-02-30' }, 'completo')).status, 422, '30 de fevereiro');
+  // sem categoria: vai para "Vídeos"
+  const semCat = await POST('/api/envios', { url: 'https://www.instagram.com/reel/ABCDE12345/', titulo: 'Reel sem categoria', ano: 2021 }, 'completo');
+  assert.equal(semCat.status, 201, JSON.stringify(semCat.json)); assert.equal(semCat.json.envio.categoria, 'Vídeos');
+  const r = await POST('/api/envios', { url: 'https://www.youtube.com/watch?v=COMPLETO002', titulo: 'Meme Completo', ano: 2015, data: '2015-06-01', inicio: '1:30', vertical: true,
+    categorias: ['TV', 'Música'], descricao: 'contexto', cuidado_tipo: 'machismo' }, 'completo');
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.deepEqual([r.json.envio.categoria, r.json.envio.categorias, r.json.envio.data, r.json.envio.inicio, r.json.envio.vertical, r.json.envio.cuidado_tipo], ['TV', ['Música'], '2015-06-01', 90, true, 'machismo']);
+  const fila = (await GET('/api/mod/fila', 'modA')).json.itens.find((i) => i.id === r.json.envio.id);
+  assert.deepEqual([fila.data, fila.inicio, fila.vertical, fila.categorias, fila.cuidado_tipo], ['2015-06-01', 90, true, ['Música'], 'machismo'], 'a moderação vê tudo');
+  await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'modA');
+  const v = await POST(`/api/mod/fila/${r.json.envio.id}/voto`, { voto: 'aprovado' }, 'modB');
+  assert.equal(v.json.decidido, 'aprovado');
+  const [m] = await q("SELECT to_char(data,'YYYY-MM-DD') AS data, categoria, inicio, vertical, cuidado_tipo, youtube_id FROM memes WHERE id = $1", [v.json.meme_id]);
+  assert.deepEqual(m, { data: '2015-06-01', categoria: 'TV', inicio: 90, vertical: true, cuidado_tipo: 'machismo', youtube_id: 'COMPLETO002' });
+  assert.deepEqual((await q('SELECT categoria FROM meme_categorias WHERE meme_id = $1', [v.json.meme_id])).map((x) => x.categoria), ['Música']);
+  // post de rede vira video_url
+  await POST(`/api/mod/fila/${semCat.json.envio.id}/voto`, { voto: 'aprovado' }, 'modA');
+  const v2 = await POST(`/api/mod/fila/${semCat.json.envio.id}/voto`, { voto: 'aprovado' }, 'modB');
+  assert.equal((await q('SELECT video_url FROM memes WHERE id = $1', [v2.json.meme_id]))[0].video_url, 'https://www.instagram.com/reel/ABCDE12345/');
+  assert.equal((await POST('/api/envios', { url: 'https://instagram.com/reel/ABCDE12345', titulo: 'Repetido', ano: 2021 }, 'completo')).status, 409, 'mesmo post já no acervo');
 });
