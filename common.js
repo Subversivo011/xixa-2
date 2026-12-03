@@ -511,6 +511,9 @@ async function carregarSessao(){
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
+// imersivo: ligado por padrão, menos para quem pede economia de dados, está em rede lenta (2g/3g) ou reduz movimento; a escolha explícita (1/0) sempre vale
+function imersivaPadrao(){try{const c=navigator.connection||{};if(c.saveData||/(^|-)(2g|3g)$/.test(c.effectiveType||""))return false;if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return false}catch(e){}return true}
+function imersivaLigada(){try{const v=localStorage.getItem("ns_imersiva");return v===null?imersivaPadrao():v!=="0"}catch(e){return true}}
 const PREF_LOCAL={sons_epoca:"ns_snd",alertas_epoca:"ns_alertas",linha_imersiva:"ns_imersiva"};
 function prefsPlayerDaConta(){
   const u=SESSAO&&SESSAO.usuario;if(!u)return;const subir={};

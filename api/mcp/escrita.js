@@ -6,6 +6,7 @@ import {
   lerCampos, diff, corta, ehoDia, prepararMeme
 } from '../lib/acervo-validacao.js';
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
+import { completarVideoX } from '../lib/video-x.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 
 
@@ -89,6 +90,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
       publicado: publicar,
       forcado: forcar
     });
+    await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
 
     return {
       ok: true,
@@ -161,6 +163,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
     if (Object.keys(mudou).length) {
       await auditar({ ...ctx, pool }, 'meme.editar', 'memes:' + id, { campos: mudou });
     }
+    await completarVideoX(pool, id, { forcar: 'video_url' in lido.dados });
 
     return {
       ok: true,

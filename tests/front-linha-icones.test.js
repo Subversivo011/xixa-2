@@ -118,3 +118,35 @@ test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de
     await ctx.close();
   }
 });
+
+test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos outros anos (centrado, filtros embaixo), sem perder o visual do passarinho", opts, async () => {
+  for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+    const page = await ctx.newPage();
+    const medir = async (ano) => {
+      await page.goto(base + "/linha-do-tempo.html#" + ano);
+      await page.waitForSelector(".lt-hero .lt-big");
+      return page.evaluate(() => {
+        const h = document.querySelector(".lt-hero"), b = document.querySelector(".lt-big"), c = document.querySelector(".lt-chips");
+        const hr = h.getBoundingClientRect(), br = b.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        return { centro: Math.abs((br.left + br.right) / 2 - (hr.left + hr.right) / 2), alinh: getComputedStyle(h).textAlign, larg: Math.round(hr.width),
+          chipsAbaixo: cr.top >= hr.bottom - 1, chipsLarg: cr.width > hr.width * 0.8, avatar: getComputedStyle(h.querySelector(":scope>div"), "::before").content,
+          tt: getComputedStyle(c, "::before").content, fonte: getComputedStyle(b).color };
+      });
+    };
+    const ref = await medir("2011");
+    for (const ano of ["2009", "2010"]) {
+      const r = await medir(ano);
+      assert.ok(r.centro < 4, `${ano}: o ano fica no centro como nos outros (${r.centro})`);
+      assert.equal(r.alinh, "center");
+      assert.equal(r.larg, ref.larg, `${ano}: cabeçalho da mesma largura dos outros anos`);
+      assert.ok(r.chipsAbaixo && r.chipsLarg, `${ano}: filtros embaixo do cabeçalho, em faixa, como nos outros anos`);
+      assert.ok(r.avatar === "none" || r.avatar === "normal", `${ano}: sem o avatar ao lado do ano`);
+      assert.match(r.tt, /Trending Topics/, "a faixa de filtros continua sendo os Trending Topics");
+      assert.equal(r.fonte, "rgb(51, 187, 238)", "ano no azul do logo do passarinho");
+    }
+    await ctx.close();
+  }
+});

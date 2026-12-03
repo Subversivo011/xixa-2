@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261230a"></script>
+<script src="cliente-economia.js?v=20261231f"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,8 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261230a">
-<link rel="stylesheet" href="viewer.css?v=20261230a">
+<link rel="stylesheet" href="theme.css?v=20261231f">
+<link rel="stylesheet" href="viewer.css?v=20261231f">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231f">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -368,13 +369,14 @@ body.ep-xp .lt-top small{color:#fff}
 .th-flog .lt-mais button{background:#262626;color:#fff;border-radius:0}
 /* 2009–2010: Twitter dos tempos do passarinho */
 .th-tw{background:#c0deed radial-gradient(ellipse 120px 40px at 12% 22%,#fff 60%,transparent 62%) ,radial-gradient(ellipse 160px 50px at 80% 12%,#fff 60%,transparent 62%),radial-gradient(ellipse 140px 44px at 60% 70%,#ffffffcc 60%,transparent 62%) #c0deed;color:#333;font-family:"Lucida Grande",Arial,sans-serif;--lt-bg:#fff}
-.th-tw .lt-hero{background:#fff;margin:18px 18px 0;border-radius:10px 10px 0 0}
-.th-tw .lt-big{font-family:"Arial Rounded MT Bold","Helvetica Rounded",Arial,sans-serif;font-weight:bold;color:#0a6e9c;letter-spacing:-3px}
-.th-tw .lt-era{color:#0a6e9c}.th-tw .lt-lema{color:#333}
-.th-tw .nav{background:#f2f9fd;border:1px solid #c0deed;color:#0a6e9c;border-radius:50%}
-.th-tw .lt-deco{background:#e6f4fb;color:#0b5f87;border:1px solid #c0deed}
+.th-tw .lt-hero{background:radial-gradient(ellipse 150px 46px at 14% 26%,#fff 40%,transparent 70%),radial-gradient(ellipse 190px 56px at 84% 18%,#fff 40%,transparent 70%),radial-gradient(ellipse 130px 40px at 70% 84%,#ffffffb0 40%,transparent 70%),radial-gradient(ellipse 110px 34px at 26% 88%,#ffffff90 40%,transparent 70%),linear-gradient(#9fd3ec,#c0deed)}
+/* o ano no jeito do logo do passarinho: letras azul-céu arredondadas, contorno branco e sombra */
+.th-tw .lt-big{font-family:"Arial Rounded MT Bold","Helvetica Rounded","Baloo 2",Arial,sans-serif;font-weight:800;color:#33bbee;letter-spacing:-2px;text-shadow:0 0 0 #fff,2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff,4px 5px 0 #0a6e9c55}
+.th-tw .lt-era{color:#0a5b82}.th-tw .lt-lema{color:#12344a}.th-tw .lt-sub{color:#1d3d52}
+.th-tw .nav{background:#fff;border:1px solid #9fcfe6;color:#0a6e9c;border-radius:50%;box-shadow:0 2px 6px #0a6e9c22}
+.th-tw .lt-deco{background:#fff;color:#0b5f87;border:1px solid #9fcfe6}
 .th-tw .lt-tick{background:#fffde0;color:#555;border-bottom:1px solid #eee}
-.th-tw .lt-body{background:#fff;margin:0 18px 18px;border-radius:0 0 10px 10px}
+.th-tw .lt-body{background:#fff}
 .th-tw .lt-chips button{background:#fff;border:1px solid #c0deed;color:#0a6e9c;border-radius:5px;font-family:inherit}
 .th-tw .lt-chips button.on{background:#0a6e9c;color:#fff;border-color:#0a6e9c}
 .th-tw .lt-list{--lt-pad:0px}.th-tw .lt-list:before,.th-tw .lt-mes:before{display:none}
@@ -391,36 +393,22 @@ body.ep-xp .lt-top small{color:#fff}
 .th-tw .lt-mais button{background:#fff;border:1px solid #c0deed;color:#0a6e9c;border-radius:5px}
 /* Twitter antigo (2009–2010): coluna branca de tweets com avatar quadrado, o vídeo grande embaixo do texto
    (como os links do TwitPic/YouTube abriam) e, no PC, os "Trending Topics" na barra azul da direita */
-.th-tw .lt-hero{text-align:left;grid-template-columns:52px 1fr 52px}
-.th-tw .lt-hero>div{display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
-.th-tw .lt-hero>div:before{content:"";grid-row:1/span 5;width:84px;height:84px;border-radius:6px;background:#fff url("avatar-ns.png") center/cover;box-shadow:0 0 0 1px #c0deed}
-.th-tw .lt-hero>div>*{grid-column:2}
-.th-tw .lt-big{font-size:clamp(48px,8vw,84px);letter-spacing:-2px}
-.th-tw .lt-era:after{content:" · @naosalvo";color:#555;font-weight:normal}
-.th-tw .lt-deco{justify-self:start}
-.th-tw .lt-sub{margin-left:0;margin-right:0;max-width:640px;text-align:left}
 .th-tw .lt-list:after{content:"";display:block;clear:both}
 .th-tw .lt-it{grid-template-columns:52px minmax(0,1fr);grid-template-areas:"av tx" "av th";column-gap:12px;row-gap:10px;padding:14px 8px}
 .th-tw .lt-it:before{content:"";grid-area:av;width:48px;height:48px;border-radius:5px;background:#fff url("avatar-ns.png") center/cover;box-shadow:0 0 0 1px #e1e8ed}
 .th-tw .lt-tx{grid-area:tx}
 .th-tw .lt-th{grid-area:th;width:100%;max-width:560px;border-radius:6px;border:1px solid #e1e8ed}
 .th-tw .lt-foot{order:9}
-@media(min-width:900px){
-  .th-tw .lt-body{display:grid;grid-template-columns:minmax(0,1fr) 230px;column-gap:0;padding:0}
-  .th-tw .lt-list,.th-tw .lt-mais,.th-tw .lt-vazio{grid-column:1;padding-left:20px;padding-right:20px}
-  .th-tw .lt-list{padding-top:18px}
-  .th-tw .lt-mais{padding-bottom:20px}
-  .th-tw .lt-chips{grid-column:2;grid-row:1/span 4;flex-direction:column;flex-wrap:nowrap;align-self:stretch;gap:0;margin:0;padding:16px 14px;background:#ddeef6;border-left:1px solid #c0deed;border-radius:0 0 10px 0}
-  .th-tw .lt-chips:before{content:"Trending Topics";font:bold 14px "Lucida Grande",Arial,sans-serif;color:#333;margin:0 0 8px}
-  .th-tw .lt-chips button{background:none;border:0;border-bottom:1px solid #c0deed;border-radius:0;justify-content:flex-start;padding:8px 2px;color:#0b6c99;font-size:13px;min-height:36px}
-  .th-tw .lt-chips button:before{content:"#";color:#555}
-  .th-tw .lt-chips button.on{background:#fff;color:#0b6c99;border-radius:4px;font-weight:bold;padding-left:8px}
-  .th-tw .lt-chips button .ico{display:none}
+/* os Trending Topics: a faixa da página inicial do Twitter de 2009, no mesmo lugar dos filtros dos outros anos */
+.th-tw .lt-chips{align-items:center;background:#ddeef6;border:1px solid #c0deed;border-radius:6px;padding:8px 10px;margin:14px 0 18px;gap:4px 6px}
+.th-tw .lt-chips:before{content:"Trending Topics:";font:bold 13px "Lucida Grande",Arial,sans-serif;color:#333;margin-right:4px}
+.th-tw .lt-chips button{background:none;border:0;color:#0b6c99;font:13px "Lucida Grande",Arial,sans-serif;padding:5px 6px}
+.th-tw .lt-chips button:hover{text-decoration:underline}
+.th-tw .lt-chips button:before{content:"#";color:#666}
+.th-tw .lt-chips button.on{background:#fff;color:#0b6c99;border-radius:4px;font-weight:bold;box-shadow:0 0 0 1px #c0deed}
+.th-tw .lt-chips button .ico{display:none}
 }
 @media(max-width:760px){
-  .th-tw .lt-hero>div{grid-template-columns:1fr;text-align:center}
-  .th-tw .lt-hero>div:before{grid-row:auto;justify-self:center;width:56px;height:56px}
-  .th-tw .lt-hero>div>*{grid-column:1}.th-tw .lt-deco{justify-self:center}.th-tw .lt-sub{text-align:center;margin:0 auto}.th-tw .lt-era:after{display:none}
   .th-tw .lt-it{grid-template-columns:40px minmax(0,1fr);grid-template-areas:"av tx" "th th";padding:12px 2px}
   .th-tw .lt-it:before{width:40px;height:40px}
   .th-tw .lt-th{max-width:none}
@@ -530,7 +518,7 @@ body.ep-xp .lt-top small{color:#fff}
 .th-bsky .lt-mais button{background:#0a5cc2;color:#fff;border-radius:999px}
 .th-flog .lt-sub,.th-tw .lt-sub,.th-ask .lt-sub,.th-vine .lt-sub,.th-snap .lt-sub,.th-kwai .lt-sub,.th-koo .lt-sub,.th-bsky .lt-sub{opacity:1}
 @media(max-width:760px){
-  .th-tw .lt-hero{margin:10px 10px 0}.th-tw .lt-body{margin:0 10px 10px}
+
   .th-vine .lt-it,.th-snap .lt-it{grid-template-columns:1fr}
   .th-snap .lt-th{max-width:220px;margin:6px auto 0;width:100%}
   .th-vine .lt-th{max-width:320px;width:100%}
@@ -539,18 +527,19 @@ body.ep-xp .lt-top small{color:#fff}
 </head>
 <body>
 <main class="lt-wrap">
-  <div class="lt-top"><small>Linha do tempo</small><h1>Explorar por ano</h1><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
+  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Imersivo: cada ano vira a rede social da época"><span class="tx" aria-hidden="true">Imersivo</span><span class="tg" aria-hidden="true"></span></button></div><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
   <div class="lt-rail"><button class="rl-arr" id="yl" aria-label="Ano anterior">‹</button><nav class="lt-yrs" id="yrs" aria-label="Anos"></nav><button class="rl-arr" id="yr" aria-label="Próximo ano">›</button></div>
   <p id="aviso" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <section class="lt-stage" id="stage" aria-label="Memes do ano escolhido"></section>
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261230a"></script>
+<script src="common.js?v=20261231f"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261230a"></script>
-<script src="viewer.js?v=20261230a"></script>
+<script src="player.js?v=20261231f"></script>
+<script src="viewer.js?v=20261231f"></script>
 <script src="alertas.js?v=20261125b"></script>
+<script src="linha-imersiva.js?v=20261231f"></script>
 <script>
 renderHeader("tl",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -576,8 +565,11 @@ const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto
 // época visual de cada ano (só nesta página)
 // cada ano com a rede que marcou o Brasil naquele momento (sem logos oficiais)
 const EPOCA_ANO={"2004":"ork","2005":"flog","2006":"ork","2007":"msn","2008":"msn","2009":"tw","2010":"tw","2011":"fb","2012":"fb","2013":"ask","2014":"zap","2015":"vine","2016":"snap","2017":"ig","2018":"ig","2019":"ig","2022":"koo","2024":"bsky","2021":"kwai","2000":"uol","2001":"icq","2002":"wamp"};
-const EPOCA=k=>{const y=parseInt(k);return y<2000?"95":Object.hasOwn(EPOCA_ANO,String(y))?EPOCA_ANO[String(y)]:y<2004?"xp":"tt"};
-const EPOCA_NOME={"95":"Era da internet discada","xp":"Era do Kazaa","uol":"Era do bate-papo","icq":"Era do ICQ","wamp":"Era do Winamp e do MP3","ork":"Era do Orkut","msn":"Era do MSN","fb":"Era do Facebook","zap":"Era do Zap","ig":"Era dos Stories","tt":"Era do vídeo curto","flog":"Era do Fotolog","tw":"Era do Twitter (o do passarinho)","ask":"Era do Ask.fm","vine":"Era do Vine","snap":"Era do Snapchat","kwai":"Era do Kwai","koo":"Era do Koo (sim, esse era o nome)","bsky":"A fuga para o Bluesky"};
+const EPOCA_BASE=k=>{const y=parseInt(k);return y<2000?"95":Object.hasOwn(EPOCA_ANO,String(y))?EPOCA_ANO[String(y)]:y<2004?"xp":"tt"};
+// "Imersivo" (a mesma chave da home: ns_imersiva, ligada por padrão; na ala LGBTQIAPN+ o visual dela manda)
+const imvOn=()=>{if(ALA||typeof LTI==="undefined")return false;return imersivaLigada()};
+const EPOCA=k=>{if(imvOn()){const x=LTI.anos[String(parseInt(k))];if(x)return x}return EPOCA_BASE(k)};
+const EPOCA_NOME={"yt":"Era dos youtubers","tw19":"Era do Twitter BR","live":"Era das lives","thr":"Era do Threads","95":"Era da internet discada","xp":"Era do Kazaa","uol":"Era do bate-papo","icq":"Era do ICQ","wamp":"Era do Winamp e do MP3","ork":"Era do Orkut","msn":"Era do MSN","fb":"Era do Facebook","zap":"Era do Zap","ig":"Era dos Stories","tt":"Era do vídeo curto","flog":"Era do Fotolog","tw":"Era do Twitter (o do passarinho)","ask":"Era do Ask.fm","vine":"Era do Vine","snap":"Era do Snapchat","kwai":"Era do Kwai","koo":"Era do Koo (sim, esse era o nome)","bsky":"A fuga para o Bluesky"};
 // anos de cada época, montados a partir da régua (ex.: "2020–2021 · 2023")
 const epAnos=e=>{const ks=KEYS.filter(k=>EPOCA(k)===e),g=[];ks.forEach(k=>{const y=parseInt(k),u=g[g.length-1];if(u&&parseInt(u[1])+1===y)u[1]=k;else g.push([k,k])});return g.map(([a,b])=>a===b?yLab(a):`${parseInt(a)}–${String(b).split("–").pop()}`).join(" · ")};
 // detalhe de cada ano (faixinha e notícia correndo)
@@ -622,7 +614,14 @@ const dataTxt=m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;if(!d||isNaN(
 const fi=k=>icon(k,"fi");
 const rodape={"95":()=>`${fi("link")}Adicionar aos Favoritos · Assinar livro de visitas`,"uol":()=>`${fi("lock")}reservadamente · ${fi("smile")}sorri para · ${fi("mute")}ignorar`,"icq":m=>`${fi("mail")}mensagem de #${31415+m.id.length*7} · uh-oh!`,"wamp":m=>`${fi("music")}${1+m.id.length%4}:${String(10+m.id.length*7%50)} · 128 kbps · arrastou pra playlist`,"xp":()=>`${fi("download")}100% · baixado pelo Kazaa · ${fi("clip")}FW: FW: olha isso kkkk`,"ork":m=>`${fi("comment")}${1+m.id.length%9} scraps · ${fi("star")}fã`,"msn":()=>`${fi("user")}compartilhar no MSN`,"fb":()=>(ST.ano==="2011"?`${fi("cursor")}Cutucar · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`:`${fi("thumbUp")}Curtir · ${fi("comment")}Comentar · ${fi("share")}Compartilhar`),"zap":m=>`${String(8+m.id.length%12).padStart(2,"0")}:${String(m.id.length*7%60).padStart(2,"0")} ${fi("check")}${fi("check")}`,"ig":m=>`${fi("heart")}${fmt(m.saves||100)} curtidas`,"tt":m=>`${fi("heart")}${short(Math.round((m.views||1000)/3))} · ${fi("comment")}${short(m.saves||100)} · ${fi("share")}compartilhar`,"flog":m=>`${fi("book")}livro de visitas (${1+m.id.length%14}) · ${fi("star")}adicionar aos flogs favoritos`,"tw":m=>`há ${1+m.id.length%11} horas via web · ${fi("back")}Responder · ${fi("reblog")}Retweetar · ${fi("star")}Favoritar`,"ask":m=>`${fi("thumbUp")}${short(m.saves||100)} curtidas · respondida há ${1+m.id.length%9} horas`,"vine":m=>`${fi("reblog")}${short((m.views||1000)*12)} loops · ${fi("heart")}${short(m.saves||100)} · ${fi("reblog")}revine`,"snap":m=>`${fi("clock")}10s · ${fi("eye")}visto por ${short(m.views||1000)} · some em 24h`,"kwai":m=>`${fi("coin")}ganhe moedas assistindo · ${fi("heart")}${short(m.saves||100)} · ${fi("share")}${short(Math.round((m.views||1000)/9))}`,"bsky":m=>`${fi("comment")}${short(Math.round((m.saves||100)/7))} · ${fi("reblog")}${short(Math.round((m.saves||100)/2))} · ${fi("heart")}${short(m.saves||100)}`,"koo":m=>`${fi("reblog")}${1+m.id.length%30} reKoos · ${fi("heart")}${short(m.saves||100)} · todo mundo achou o nome engraçado`};
 
-const COR={"95":"#00a3a3","xp":"#2a6bff","uol":"#1d3c78","icq":"#3f9a2a","wamp":"#9aa000","ork":"#e3007a","msn":"#4caf2a","fb":"#3b5998","zap":"#25d366","ig":"#dc2743","tt":"#fe2c55","flog":"#8cc63f","tw":"#33ccff","ask":"#2ea8d6","vine":"#00a478","snap":"#e6d800","kwai":"#ff6a00","bsky":"#0a7aff","koo":"#e0b400"};
+if(typeof LTI!=="undefined")Object.assign(rodape,LTI.rodape);
+const COR={"yt":"#e00000","tw19":"#1d9bf0","live":"#d40000","thr":"#555","95":"#00a3a3","xp":"#2a6bff","uol":"#1d3c78","icq":"#3f9a2a","wamp":"#9aa000","ork":"#e3007a","msn":"#4caf2a","fb":"#3b5998","zap":"#25d366","ig":"#dc2743","tt":"#fe2c55","flog":"#8cc63f","tw":"#33ccff","ask":"#2ea8d6","vine":"#00a478","snap":"#e6d800","kwai":"#ff6a00","bsky":"#0a7aff","koo":"#e0b400"};
+const thumbHTML=m=>`<div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(foto(m))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>`;
+function itemPadrao(m,e){return `<article class="lt-it">
+       ${thumbHTML(m)}
+       <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>
+        <span class="lt-meta"><span class="lt-cat">${icon(CAT_IC[m.c]||"video")}${escapeHtml(m.c)}</span>${m.by?`<span>por ${escapeHtml(m.by)}</span>`:""}${m.tipo==="foto"?`<span>${fi("photo")}foto</span>`:m.vert?`<span>${fi("phone")}vídeo vertical</span>`:""}</span>
+        <div class="lt-foot">${rodape[e](m)}</div></div></article>`}
 function anos(){
   $("yrs").innerHTML=KEYS.map(k=>{const n=doAno(k).length;return`<button class="ry ${k===ST.ano?"on":""}" data-k="${escapeHtml(k)}" style="--c:${COR[EPOCA(k)]}" title="${escapeHtml(yLab(k))} · ${n} meme${n===1?"":"s"}" ${k===ST.ano?'aria-current="true"':""}><span class="rl">${escapeHtml(yLab(k))}</span><i class="dt"></i><small>${n} meme${n===1?"":"s"}</small></button>`}).join("");
   $("yrs").querySelectorAll("button").forEach(b=>b.onclick=()=>ir(b.dataset.k,()=>$("yrs").querySelector(".ry.on")));
@@ -639,25 +638,26 @@ function palco(){
   const fmts=nImg&&nVid?[["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]]:[];
   const F=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
-  const st=$("stage");st.className="lt-stage th-"+e;document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
+  const imv=imvOn();let idx=0;
+  const ctx={k,e,L:F,todos:L,lab:yLab(k),H:{esc:escapeHtml,th:thumbHTML,icon,fi,short,fmt,data:dataTxt,rod:m=>rodape[e]?rodape[e](m):""}};
+  const ex=imv?{topo:LTI.topo[e]?LTI.topo[e](ctx):"",lado:LTI.lado[e]?LTI.lado[e](ctx):"",fim:LTI.fim[e]?LTI.fim[e](ctx):"",esq:!!LTI.esq[e]}:{topo:"",lado:"",fim:""};
+  const st=$("stage");st.className="lt-stage th-"+e+(imv?" ii-on":"");document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
   st.innerHTML=`
    <div class="lt-hero"><button class="nav" ${p?`data-k="${escapeHtml(p)}" data-f="prev"`:"disabled"} aria-label="Ano anterior">‹</button>
      <div><div class="lt-era">${EPOCA_NOME[e]} · ${escapeHtml(epAnos(e))}</div><div class="lt-big" role="heading" aria-level="2">${escapeHtml(yLab(k))}</div><div class="lt-lema">${escapeHtml(info.lema)}</div>
       <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]?`<span class="lt-deco">${escapeHtml(det[0])}</span>`:""}</div>
      <button class="nav" ${n?`data-k="${escapeHtml(n)}" data-f="next"`:"disabled"} aria-label="Próximo ano">›</button></div>
    <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}${fmts.length?`<span class="lt-sep" aria-hidden="true"></span>`+fmts.map(([f,l,ic,n])=>`<button class="lt-fmt ${ST.fmt===f?"on":""}" data-fmt="${f}" aria-pressed="${ST.fmt===f}">${icon(ic)}${l} <small>${n}</small></button>`).join(""):""}</div>
-    <div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>`<article class="lt-it">
-       <div class="lt-th${m.vert?" vert":""}">${m.cuidado?`<span class="cdo-t">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:""}${foto(m)?`<img src="${escapeHtml(foto(m))}" alt="" loading="lazy" decoding="async"${m.cuidado?' class="cdo-blur"':""}>`:""}<span class="yb">${m.y}</span>${m.yt&&m.tipo!=="foto"?`<span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="display:block;margin-left:2px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span>`:""}</div>
-       <div class="lt-tx"><div class="lt-d">${escapeHtml(dataTxt(m))}</div><h3><button class="lt-ab" data-id="${escapeHtml(m.id)}">${escapeHtml(m.t)}</button></h3><p>${escapeHtml(m.d||"")}</p>
-        <span class="lt-meta"><span class="lt-cat">${icon(CAT_IC[m.c]||"video")}${escapeHtml(m.c)}</span>${m.by?`<span>por ${escapeHtml(m.by)}</span>`:""}${m.tipo==="foto"?`<span>${fi("photo")}foto</span>`:m.vert?`<span>${fi("phone")}vídeo vertical</span>`:""}</span>
-        <div class="lt-foot">${rodape[e](m)}</div></div></article>`).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>
+    ${imv?`<div class="ii-cols${ex.lado?" tem-lado":""}${ex.esq?" esq":""}"><div class="ii-main">${ex.topo}`:""}<div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>{const j=idx++;return imv&&LTI.item[e]?LTI.item[e](m,j,ctx):itemPadrao(m,e)+(imv&&LTI.apos[e]?LTI.apos[e](m,j,ctx):"")}).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>${imv?`${ex.fim}</div>${ex.lado?`<aside class="ii-lado">${ex.lado}</aside>`:""}</div>`:""}
     <div class="lt-mais">${p?`<button data-k="${escapeHtml(p)}" data-f="mprev">‹ ${escapeHtml(yLab(p))}</button>`:"<span></span>"}${n?`<button data-k="${escapeHtml(n)}" data-f="mnext">${escapeHtml(yLab(n))} ›</button>`:"<span></span>"}</div></div>`;
   st.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;ir(b.dataset.k,()=>st.querySelector(`[data-f="${f}"]:not([disabled])`)||st.querySelector(".nav:not([disabled])"));if(f&&f.startsWith("m"))$("yrs").scrollIntoView({behavior:rolar(),block:"start"})});
   st.querySelectorAll(".lt-fmt[data-fmt]").forEach(b=>b.onclick=()=>{ST.fmt=ST.fmt===b.dataset.fmt?"todos":b.dataset.fmt;palco();const nb=st.querySelector(`.lt-fmt[data-fmt="${b.dataset.fmt}"]`);nb&&nb.focus()});
   st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.cat=b.dataset.c;palco();const c=ST.cat;const nb=[...st.querySelectorAll("[data-c]")].find(x=>x.dataset.c===c);nb&&nb.focus();
     const n=doAno(ST.ano).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
-  st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;a.querySelector(".lt-ab").click()});
+  st.querySelectorAll("[data-ver]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.ver)});
+  st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;const b=a.querySelector(".lt-ab");b&&b.click()});
+  $("imvBtn").setAttribute("aria-checked",String(imv));$("imvBtn").hidden=!!ALA;
   // os memes entram com animação conforme aparecem na tela
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{rootMargin:"0px 0px -40px"});
   st.querySelectorAll(".lt-it").forEach((it,j)=>{it.style.transitionDelay=Math.min(j,6)*60+"ms";io.observe(it)});
@@ -679,6 +679,11 @@ addEventListener("hashchange",()=>{let h=decodeURIComponent(location.hash.slice(
 function anosVistos(){try{const v=JSON.parse(localStorage.getItem("ns_anos_vistos")||"[]");return Array.isArray(v)?v.filter(x=>typeof x==="string"):[]}catch(e){return[]}}
 function marcarAnoVisto(k){try{const v=anosVistos();if(!v.includes(k)){v.push(k);localStorage.setItem("ns_anos_vistos",JSON.stringify(v.slice(-60)))}}catch(e){}}
 function anoSorteado(){const vis=anosVistos(),novos=KEYS.filter(k=>!vis.includes(k));const L=novos.length?novos:KEYS;return L[Math.floor(Math.random()*L.length)]||"2012"}
+// chave "Imersivo": salva na conta (ou neste navegador) e vale também para a home
+function alternarImersiva(){const on=!imvOn();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}
+  anos();palco();avisar(on?"Imersivo ligado: cada ano vira a rede social da época":"Imersivo desligado")}
+$("imvBtn").onclick=alternarImersiva;
+document.addEventListener("ns:prefs",()=>{anos();palco()});
 anosAlaLT();
 let h0=decodeURIComponent(location.hash.slice(1));h0=ANO_LEGADO[h0]||h0;ST.ano=temAno(h0)?h0:/^\d{4}$/.test(h0)?yKey(h0):anoSorteado();
 if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];

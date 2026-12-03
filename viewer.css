@@ -694,6 +694,8 @@ body.vw-open{overflow:hidden}
 @keyframes tdown{from{transform:translateY(-120%);opacity:0}to{transform:none;opacity:1}}
 /* sons e alertas da época no topo de todos os players (no WMP, na barra de menu) */
 .vw .lk .alr{margin-left:2px}
+/* sino do próprio player (YouTube de hoje): é ele que liga e desliga os alertas, no tamanho e na cor dos ícones vizinhos */
+.vw .lk .alr.nat{opacity:1;padding:0;background:none;border:0;color:inherit}.vw .lk .alr.nat span{display:none}.yh5 .lk .alr.nat .ico{width:22px;height:22px;color:#f1f1f1}.vw .lk .alr.nat[aria-pressed="false"] .ico{opacity:.6}
 .vw .snd[aria-pressed="false"]{opacity:.6}
 .xmn .xctl{margin-left:auto;display:inline-flex;gap:10px;align-items:center}
 .xmn .xctl .snd{background:none;border:0;color:inherit;font:inherit;padding:0 2px;min-height:0}
