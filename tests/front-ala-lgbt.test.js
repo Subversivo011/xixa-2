@@ -108,13 +108,14 @@ test("home na ala: só memes da categoria sem selo, anos com meme, faixa sem con
   await ctx.close();
 });
 
-test("ala vale na aba: linha do tempo e Memepédia filtradas, Imersivo some, raios do topo nas 11 cores; álbum fica de fora", opts, async () => {
+test("ala vale na aba: linha do tempo e Memepédia filtradas, Imersivo disponível na linha do tempo, raios do topo nas 11 cores; álbum fica de fora", opts, async () => {
   const { ctx, page, erros } = await abrir("/index.html?ala=lgbt", { espera: ".ala-faixa" });
   await page.goto(base + "/linha-do-tempo.html");
   await page.waitForSelector(".ala-faixa");
   const lt = await page.evaluate(() => ({ anos: [...document.querySelectorAll("#yrs .ry")].map((b) => b.dataset.k), imv: document.getElementById("imvBtn") ? getComputedStyle(document.getElementById("imvBtn")).display : "none", fundo: getComputedStyle(document.body, "::before").backgroundImage, ids: MEMES.map((m) => m.id) }));
   assert.deepStrictEqual(lt.anos, ["1995–1999", "2000", "2003", "2008", "2012"]);
-  assert.strictEqual(lt.imv, "none");
+  assert.notStrictEqual(lt.imv, "none", "na ala a linha do tempo também tem a chave Imersivo");
+  assert.ok(await page.evaluate(() => document.getElementById("stage").classList.contains("ii-on")), "imersivo ligado por padrão também na ala");
   assert.match(lt.fundo, /conic/);
   for (const c of ["228, 3, 3", "255, 140, 0", "255, 237, 0", "0, 128, 38", "36, 64, 142", "115, 41, 130", "0, 0, 0", "120, 79, 23", "91, 206, 250", "245, 169, 184", "255, 255, 255"]) assert.ok(lt.fundo.includes(c), "cor " + c);
   assert.ok(!lt.ids.includes("cade-o-richard"));
@@ -200,5 +201,46 @@ test("link para verbete de meme de fora da ala sai da ala e abre o meme; Hoje na
   await page.waitForFunction(() => !document.querySelector(".ala-faixa") && MEMES.some((m) => m.id === "gravida-de-taubate"));
   assert.match(page.url(), /#gravida-de-taubate$/);
   assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+
+// acervo do banco: muito mais memes da ala do que o data.js (a categoria marcada no painel, como "categoria extra")
+const vm = require("node:vm");
+function acervoServidor() {
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";this.M=MEMES", ctx);
+  let n = 0;
+  return ctx.M.map((m) => {
+    const extra = !m.cuidado && m.y >= 2010 && m.y <= 2014 && n++ < 25; // 25 memes viram da ala só pelo painel
+    const cats = [...(m.cs || [])]; if (extra && m.c !== CAT) cats.push(CAT);
+    return { id: m.id, titulo: m.t, ano: m.y, data: m.date || null, categoria: m.c, tipo: m.tipo || "video", raridade: m.r, emoji: m.e, descricao: m.d || "", youtube_id: m.yt || null, vertical: !!m.vert, categorias: cats, midias: [] };
+  });
+}
+
+test("ala com o acervo do banco: home lista todos os memes da ala (não só os do data.js) e a prévia do ano na linha do tempo é refeita", opts, async () => {
+  const itens = acervoServidor(), naAla = itens.filter((m) => m.categoria === CAT || m.categorias.includes(CAT));
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  // o banco demora: a home monta primeiro com o data.js (poucos memes da ala) e refaz quando o acervo chega
+  await ctx.route("**/api/**", async (route) => {
+    const u = new URL(route.request().url());
+    if (u.pathname === "/api/memes") { await new Promise((r) => setTimeout(r, 600)); const off = +u.searchParams.get("offset") || 0, lim = +u.searchParams.get("limite") || 500; return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ total: itens.length, itens: itens.slice(off, off + lim) }) }); }
+    return route.fulfill({ status: 401, contentType: "application/json", body: "{}" });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html?ala=lgbt#2012");
+  await page.waitForFunction((n) => ALL.length === n, naAla.length, { timeout: 8000 });
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => ({ titulo: document.getElementById("browseTitle").textContent, cards: document.querySelectorAll("#grid .card").length, cur,
+    previa: [...document.querySelectorAll("#cur .mini > *")].filter((e) => !/add/.test(e.className)).length, doAno: ALL.filter((a) => yKey(a.y) === cur).length }));
+  assert.strictEqual(r.titulo, "Todos os registros", "na ala a lista começa com todos os memes dela");
+  assert.strictEqual(r.cards, naAla.length, `todos os ${naAla.length} memes da ala na home`);
+  assert.strictEqual(r.previa, Math.min(3, r.doAno), `prévia de ${r.cur} com os memes que chegaram do banco`);
+  // linha do tempo completa: ano da URL que só tem meme da ala no banco abre nele quando o acervo chega, com o imersivo
+  const ano = String(naAla.find((m) => m.ano >= 2010 && m.ano <= 2011 && m.categoria !== CAT).ano);
+  await page.goto(base + "/linha-do-tempo.html?ala=lgbt#" + ano);
+  await page.waitForFunction((a) => document.querySelector("#yrs .ry.on") && document.querySelector("#yrs .ry.on").dataset.k === a, ano, { timeout: 8000 });
+  assert.ok(await page.evaluate(() => document.getElementById("stage").classList.contains("ii-on")));
   await ctx.close();
 });

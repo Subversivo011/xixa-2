@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231g"></script>
+<script src="cliente-economia.js?v=20261231h"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231g">
-<link rel="stylesheet" href="viewer.css?v=20261231g">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231g">
+<link rel="stylesheet" href="theme.css?v=20261231h">
+<link rel="stylesheet" href="viewer.css?v=20261231h">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231h">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -534,12 +534,12 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231g"></script>
+<script src="common.js?v=20261231h"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231g"></script>
-<script src="viewer.js?v=20261231g"></script>
+<script src="player.js?v=20261231h"></script>
+<script src="viewer.js?v=20261231h"></script>
 <script src="alertas.js?v=20261125b"></script>
-<script src="linha-imersiva.js?v=20261231g"></script>
+<script src="linha-imersiva.js?v=20261231h"></script>
 <script>
 renderHeader("tl",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -566,8 +566,8 @@ const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto
 // cada ano com a rede que marcou o Brasil naquele momento (sem logos oficiais)
 const EPOCA_ANO={"2004":"ork","2005":"flog","2006":"ork","2007":"msn","2008":"msn","2009":"tw","2010":"tw","2011":"fb","2012":"fb","2013":"ask","2014":"zap","2015":"vine","2016":"snap","2017":"ig","2018":"ig","2019":"ig","2022":"koo","2024":"bsky","2021":"kwai","2000":"uol","2001":"icq","2002":"wamp"};
 const EPOCA_BASE=k=>{const y=parseInt(k);return y<2000?"95":Object.hasOwn(EPOCA_ANO,String(y))?EPOCA_ANO[String(y)]:y<2004?"xp":"tt"};
-// "Imersivo" (a mesma chave da home: ns_imersiva, ligada por padrão; na ala LGBTQIAPN+ o visual dela manda)
-const imvOn=()=>{if(ALA||typeof LTI==="undefined")return false;return imersivaLigada()};
+// "Imersivo" (a mesma chave da home: ns_imersiva, ligada por padrão; vale também na ala LGBTQIAPN+)
+const imvOn=()=>{if(typeof LTI==="undefined")return false;return imersivaLigada()}; // na ala LGBTQIAPN+ também: cada ano vira a rede da época
 const EPOCA=k=>{if(imvOn()){const x=LTI.anos[String(parseInt(k))];if(x)return x}return EPOCA_BASE(k)};
 const EPOCA_NOME={"yt":"Era dos youtubers","tw19":"Era do Twitter BR","live":"Era das lives","thr":"Era do Threads","95":"Era da internet discada","xp":"Era do Kazaa","uol":"Era do bate-papo","icq":"Era do ICQ","wamp":"Era do Winamp e do MP3","ork":"Era do Orkut","msn":"Era do MSN","fb":"Era do Facebook","zap":"Era do Zap","ig":"Era dos Stories","tt":"Era do vídeo curto","flog":"Era do Fotolog","tw":"Era do Twitter (o do passarinho)","ask":"Era do Ask.fm","vine":"Era do Vine","snap":"Era do Snapchat","kwai":"Era do Kwai","koo":"Era do Koo (sim, esse era o nome)","bsky":"A fuga para o Bluesky"};
 // anos de cada época, montados a partir da régua (ex.: "2020–2021 · 2023")
@@ -657,14 +657,14 @@ function palco(){
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
   st.querySelectorAll("[data-ver]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.ver)});
   st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;const b=a.querySelector(".lt-ab");b&&b.click()});
-  $("imvBtn").setAttribute("aria-checked",String(imv));$("imvBtn").hidden=!!ALA;
+  $("imvBtn").setAttribute("aria-checked",String(imv));$("imvBtn").hidden=false;
   // os memes entram com animação conforme aparecem na tela
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{rootMargin:"0px 0px -40px"});
   st.querySelectorAll(".lt-it").forEach((it,j)=>{it.style.transitionDelay=Math.min(j,6)*60+"ms";io.observe(it)});
   document.title=`${yLab(k)} · Linha do tempo · NÃO SALVO`;
 }
 function avisar(t){const a=$("aviso");a.textContent="";setTimeout(()=>a.textContent=t,30)}
-function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;const veioDaRegua=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#yrs,.lt-rail");
+function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;ANO_PEDIDO=null;const veioDaRegua=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#yrs,.lt-rail");
   ST.ano=k;ST.cat="Todas";ST.fmt="todos";history.replaceState(null,"","#"+encodeURIComponent(k));marcarAnoVisto(k);anos();palco();
   const n=doAno(k).length;avisar(`Ano ${yLab(k)}, ${n} ${n===1?"viral":"virais"}`);
   // devolve o foco ao botão equivalente (a régua e o palco foram refeitos)
@@ -686,11 +686,14 @@ $("imvBtn").onclick=alternarImersiva;
 document.addEventListener("ns:prefs",()=>{anos();palco()});
 anosAlaLT();
 let h0=decodeURIComponent(location.hash.slice(1));h0=ANO_LEGADO[h0]||h0;ST.ano=temAno(h0)?h0:/^\d{4}$/.test(h0)?yKey(h0):anoSorteado();
+// na ala o data.js só tem alguns memes: o ano pedido pela URL pode ainda não estar na régua. Guarda o pedido e vai para ele
+// quando o acervo do banco chegar (se a pessoa não tiver trocado de ano antes disso)
+let ANO_PEDIDO=ALA&&KEYS.length&&!KEYS.includes(ST.ano)?ST.ano:null;
 if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];
 marcarAnoVisto(ST.ano);
 anos();palco();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a régua e o palco no mesmo ano
-document.addEventListener("ns:acervo",()=>{ALL=MEMES.slice();anosAlaLT();if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
+document.addEventListener("ns:acervo",()=>{ALL=MEMES.slice();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
 </script>
 <script src="/nav.js?v=20261129a"></script>
 </body>
