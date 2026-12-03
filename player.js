@@ -42,7 +42,7 @@ function playerHTML(m,bare){
   if(e.id===4) under=`<div class="u4"><h4>${escapeHtml(m.t)}</h4><div class="u4r"><span class="av4">${AV4}</span><span class="ch">acervo_naosalvo</span><button class="sub4 on">Inscrito <em>${fmt(Math.round(likes*3))}</em></button><b class="vw">${views} visualizações</b></div><div class="u4l"><span>${pic("thumbUp")}${fmt(likes)}</span><span>${pic("thumbDown")}${fmt(dis)}</span><i><s style="width:94%"></s></i></div></div>`;
   if(e.id===5) under=`<div class="u5"><h4>${escapeHtml(m.t)}</h4><div class="u5r"><span class="av4">${AV4}</span><span class="ch">acervo_naosalvo<small>${fmt(Math.round(likes*3))} inscritos</small></span><button class="sub5">Inscrito</button><span class="pill">${pic("thumbUp")}${fmt(likes)} │ ${pic("thumbDown")}</span><span class="pill">${pic("share")}Compartilhar</span></div><div class="u5d"><b>${views} visualizações · há ${yearsAgo} anos</b></div></div>`;
   if(bare)under="";
-  const tem=!!(m.yt||m.fb||m.rede);
+  const tem=!!(m.yt||m.fb||m.rede||m.mp4);
   return `<div class="vp vp-e${e.id}${bare?" bare":""}${tem?"":" vp-noyt"}${m.vert?" vp-vert":""}">
    ${e.id===0&&!bare?`<div class="vp-title"><span><i class="vp-ti">${VPI.play}</i>Reproduzindo: ${slug}.wmv</span><span>_ □ ×</span></div>`:""}
    <div class="vp-stage">
@@ -62,9 +62,14 @@ function redeEmbed(r){
   let x;
   if(r.tipo==="x"&&(x=/\/status\/(\d+)/.exec(r.url)))return`https://platform.twitter.com/embed/Tweet.html?id=${x[1]}&dnt=true&hideThread=true&hideCard=false&lang=pt&theme=dark`;
   if(r.tipo==="instagram"&&(x=/instagram\.com\/(p|reel|tv)\/([\w-]+)/.exec(r.url)))return`https://www.instagram.com/${x[1]}/${x[2]}/embed/`;
-  if(r.tipo==="tiktok"&&(x=/\/video\/(\d+)/.exec(r.url)))return`https://www.tiktok.com/player/v1/${x[1]}?autoplay=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`;
+  if(r.tipo==="tiktok"&&(x=/\/video\/(\d+)/.exec(r.url)))return`https://www.tiktok.com/player/v1/${x[1]}?autoplay=1&loop=1&music_info=0&description=0&rel=0&native_context_menu=0&closed_caption=0`;
   return null;
 }
+// recorte de cada rede, em px do player dela num tamanho fixo: w×h é o iframe; vw×vh a área do vídeo, que começa em y.
+// Instagram (400 de largura): cabeçalho de 54px, vídeo num quadro 4:5 (400×500) com o Reel 9:16 centrado; abaixo, curtidas e comentários.
+// TikTok: o vídeo fica centrado ("contain") com fundo borrado; com o iframe bem mais alto que o vídeo, o nome do autor (no alto),
+// a coluna de curtidas e os controles (embaixo) caem no fundo borrado, fora do recorte. Tocar no vídeo pausa e continua.
+const REDE_CORTE={instagram:{w:400,h:708,y:54,vw:281,vh:500},tiktok:{w:360,h:1240,y:300,vw:360,vh:640}};
 // por que o YouTube não deixa tocar aqui (códigos do onError do player embutido)
 function motivoYT(c){c=Number(c);
   if(c===100)return"Este vídeo foi removido ou ficou privado no YouTube.";
@@ -148,9 +153,43 @@ function initPlayer(root,m,related,onPick,hooks){
       volume:v=>send("setVolume",[v]),
       stop:()=>{removeEventListener("message",onMsg);clearTimeout(timer);clearInterval(poke);send("pauseVideo");if(ifr){ifr.remove();ifr=null}}};
   }
+  else if(m.mp4){
+    // ---- vídeo de post do X tocando direto no player da época: só o vídeo, com os controles da época ----
+    // O arquivo fica num quadro próprio, do mesmo site, que não manda "Referer": o servidor de vídeos do X recusa
+    // quando o pedido diz que vem de outro site. O quadro é montado ao abrir (mostra a capa e já está pronto quando a
+    // pessoa toca no play: no celular o play precisa sair do toque, sem esperar nada carregar).
+    let ifr=null,v=null,timer=0;
+    const esc=x=>String(x).replace(/[&"<>]/g,c=>({"&":"&amp;",'"':"&quot;","<":"&lt;",">":"&gt;"})[c]);
+    const fail=msg=>{clearTimeout(timer);scr.classList.remove("buffering");scr.classList.add("ytfail","ended");setPlaying(false);
+      $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div>${m.rede?`<a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no X ↗</a>`:""}`};
+    ifr=document.createElement("iframe");ifr.className="vp-yt vp-mp4";ifr.title=m.t;ifr.setAttribute("allow","autoplay; fullscreen; picture-in-picture");ifr.tabIndex=-1;
+    ifr.srcdoc=`<!DOCTYPE html><html><head><meta name="referrer" content="no-referrer"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden}video{width:100%;height:100%;object-fit:contain;display:block}</style></head><body><video playsinline webkit-playsinline preload="metadata"${m.mp4.capa?` poster="${esc(m.mp4.capa)}"`:""} src="${esc(m.mp4.src)}"></video></body></html>`;
+    ifr.addEventListener("load",()=>{v=ifr.contentDocument&&ifr.contentDocument.querySelector("video");if(!v)return;
+      v.volume=(vol||50)/100;v.muted=muted;
+      v.addEventListener("playing",()=>{clearTimeout(timer);scr.classList.remove("ended","buffering");setPlaying(true);hooks.onPlay&&hooks.onPlay()});
+      v.addEventListener("pause",()=>{if(!v.ended)setPlaying(false)});
+      v.addEventListener("waiting",()=>{if(started)scr.classList.add("buffering")});
+      v.addEventListener("canplay",()=>scr.classList.remove("buffering"));
+      v.addEventListener("durationchange",()=>{dur=v.duration||0;draw()});
+      v.addEventListener("timeupdate",()=>{t=v.currentTime||0;if(v.duration)dur=v.duration;draw()});
+      v.addEventListener("progress",()=>{try{if(v.buffered.length&&v.duration)load.style.width=(v.buffered.end(v.buffered.length-1)/v.duration*100)+"%"}catch(x){}});
+      v.addEventListener("ended",()=>endScreen());
+      v.addEventListener("error",()=>{if(started)fail("O vídeo deste post não abre mais aqui.")});
+      if(m.ini)try{v.currentTime=m.ini}catch(x){}
+      if(started)tocar();
+    },{once:true});
+    scr.prepend(ifr);
+    const tocar=()=>{if(!v)return;const p=v.play();if(p&&p.catch)p.catch(()=>{scr.classList.remove("buffering");setPlaying(false)})};
+    const start=()=>{started=true;scr.classList.add("yt","buffering");tocar();
+      timer=setTimeout(()=>{if(!playing&&scr.classList.contains("buffering"))fail("Não deu para carregar o vídeo do X aqui.")},15000)};
+    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}tocar()},
+      pause:()=>{v&&v.pause()},seek:s=>{t=s;draw();if(v)try{v.currentTime=s}catch(x){}},
+      mute:x=>{if(v)v.muted=x},volume:x=>{if(v){v.volume=x/100;if(x>0)v.muted=false}},
+      stop:()=>{clearTimeout(timer);if(v){try{v.pause();v.removeAttribute("src");v.load()}catch(x){}}v=null;if(ifr){ifr.remove();ifr=null}}};
+  }
   else if(m.rede){
     // ---- X, Instagram e TikTok: o player da rede dentro da tela da época (os controles são os da própria rede) ----
-    let ifr=null,timer=0;
+    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{};
     const fail=msg=>{scr.classList.remove("buffering");scr.classList.add("ytfail","ended");
       $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
     const start=()=>{started=true;const src=redeEmbed(m.rede);if(!src)return fail("Não deu para abrir este vídeo aqui.");
@@ -158,12 +197,18 @@ function initPlayer(root,m,related,onPick,hooks){
       ifr=document.createElement("iframe");ifr.src=src;ifr.className="vp-yt vp-rede";ifr.title=m.t;
       ifr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";ifr.setAttribute("allowfullscreen","");ifr.referrerPolicy="strict-origin-when-cross-origin";
       ifr.addEventListener("load",()=>{clearTimeout(timer);scr.classList.remove("buffering");setPlaying(true);hooks.onPlay&&hooks.onPlay()});
-      scr.prepend(ifr);
+      // Instagram e TikTok: o player da rede fica num tamanho fixo e a tela só mostra o vídeo (cabeçalho, curtidas e rodapé ficam de fora do recorte)
+      const c=REDE_CORTE[m.rede.tipo];
+      if(c){corte=document.createElement("div");corte.className="vp-yt vp-rcorte";ifr.style.cssText=`width:${c.w}px;height:${c.h}px`;corte.append(ifr);scr.prepend(corte);
+        encaixar=()=>{const W=scr.clientWidth,H=scr.clientHeight;if(!W||!H)return;const k=Math.min(H/c.vh,W/c.vw);
+          ifr.style.transform=`translate(${(W-c.w*k)/2}px,${(H-c.vh*k)/2-c.y*k}px) scale(${k})`};
+        encaixar();try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}}
+      else scr.prepend(ifr);
       timer=setTimeout(()=>{if(scr.classList.contains("buffering"))fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)},12000);
     };
     api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}},
       pause:()=>{},seek:()=>{},mute:()=>{},volume:()=>{},
-      stop:()=>{clearTimeout(timer);if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}}};
+      stop:()=>{clearTimeout(timer);if(ro){ro.disconnect();ro=null}if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}if(corte){corte.remove();corte=null}}};
   }
   else if(m.fb){
     // ---- vídeo que só existe no Facebook: toca dentro do mesmo player da época, controlado pelo SDK do Facebook ----
@@ -265,7 +310,9 @@ const PLAYER_CSS=`
 .vp-screen.buffering .vp-buf{display:flex}
 .vp-end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
 .vp-screen.ended .vp-end{display:flex}
-.vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3}
+.vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3;pointer-events:auto}
+.vp-screen.rdv .vp-rcorte{position:absolute;inset:0;overflow:hidden;background:#000;z-index:3;pointer-events:auto}
+.vp-rcorte .vp-rede{inset:auto;left:0;top:0;transform-origin:0 0;max-width:none}
 .vp-screen.rdv~.vp-bar,.vp-stage:has(.rdv) .vp-bar{opacity:.55;pointer-events:none}
 .vp-fail-d{display:block;margin-top:8px;color:#ddd;font-size:12px;max-width:42ch;text-align:center}
 .vp-rel-t{color:#ddd;font-size:12px;align-self:flex-start}
@@ -285,7 +332,7 @@ const PLAYER_CSS=`
 .vp-era{font-family:Inter,sans-serif;font-size:11px;color:#8590ad;padding:8px 2px 0}
 .vp-ytl{color:#e62117!important;font-weight:700;text-decoration:none!important}
 .vp-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.9}
-.vp-screen.playing .vp-thumb,.vp-screen.yt .vp-thumb,.vp-screen.yt .vp-emo{display:none}
+.vp-screen.playing .vp-thumb,.vp-screen.yt .vp-thumb,.vp-screen.yt .vp-emo{display:none}.vp-mp4{visibility:hidden}.vp-screen.yt .vp-mp4{visibility:visible}
 .vp-yt{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1;pointer-events:none}
 .vp-screen .vp-noise{z-index:2}.vp-screen .vp-big,.vp-screen .vp-buf,.vp-screen .vp-end{z-index:3}
 .vp-fbw{display:block;background:#000;overflow:hidden}

@@ -91,8 +91,9 @@ const headBar=(e,m)=>{
 const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y}</button><button class="vb mp" data-act="wiki">${icon("book","in")}Memepédia</button><button class="vb sec" data-act="close">Fechar</button></div>`;
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
-const linkBox=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
-  :m.yt||m.fb?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
+// meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
+const linkBox=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
+  :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
 const descTxt=m=>escapeHtml(m.d||"");
 
 // ---- notas: estrelas (2004–2009) ou curtidas (2010+) ----
@@ -148,6 +149,7 @@ const VERT_CACHE=(()=>{try{return JSON.parse(localStorage.getItem("ns_vert")||"{
 // para TikTok e Reels do Instagram, sempre em pé
 function marcarVertical(m){if(!m||m.tipo==="foto")return m;
   if(m.vertFixo===true){m.vert=true;return m}if(m.vertFixo===false){delete m.vert;return m}
+  if(m.mp4&&m.mp4.alt>m.mp4.larg){m.vert=true;return m}
   if(m.rede&&(m.rede.tipo==="tiktok"||(m.rede.tipo==="instagram"&&/\/reel\//.test(m.rede.url)))){m.vert=true;return m}
   if(m.yt&&!m.fb&&(YT_VERTICAIS.has(m.yt)||VERT_CACHE[m.yt]===1))m.vert=true;return m}
 // a miniatura "oardefault" só existe para Shorts e vem em pé (1080×1920); vídeo comum dá 404
@@ -171,7 +173,8 @@ const APPS_CURTOS={
   kwai:{top:`<span class="tkt tkt-logo"><b>kwai</b></span>`,seguir:"Seguindo",tag:"#kwai"}
 };
 const APPS_DO_ANO=y=>y<2014?["zap"]:y<2016?["snap"]:y<2018?["snap","musically","stories"]:y<2019?["tiktok","stories"]:y<2020?["tiktok","kwai","stories"]:y<2021?["tiktok","kwai","reels"]:["tiktok","reels","shorts","kwai"];
-function appCurto(m){const L=APPS_DO_ANO(parseInt(m.y)||2021);let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
+// vídeo que veio do TikTok ou de um Reel abre com a cara do próprio app de onde ele saiu
+function appCurto(m){if(m.rede&&m.rede.tipo==="tiktok")return"tiktok";if(m.rede&&m.rede.tipo==="instagram")return"reels";const L=APPS_DO_ANO(parseInt(m.y)||2021);let h=0;for(const ch of String(m.id))h=(h*31+ch.charCodeAt(0))>>>0;return L[h%L.length]}
 function shortPage(m){
   const T=escapeHtml(m.t),pl=playerHTML(m,true),c=canal(m),h="@"+(("naosalvo").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_.]+/g,""));
   const ak=appCurto(m),A=APPS_CURTOS[ak];
@@ -325,6 +328,10 @@ function memeDoServidor(m,s){
     if(im.credito_por||im.credito_url)m.credit={by:im.credito_por||"",url:im.credito_url||""};else delete m.credit}
   else{delete m.img;delete m.srcImg;delete m.credit}
   const vd=md.find(d=>d.tipo==="video_arquivo"&&d.caminho);if(vd)m.vid=vd.caminho;else delete m.vid;
+  // post do X: a API lê o arquivo do vídeo (video.twimg.com) e a capa; o player toca só o vídeo, sem o card do post
+  const arq=typeof s.video_arquivo==="string"&&/^https:\/\/video\.twimg\.com\//.test(s.video_arquivo)?s.video_arquivo:"",
+    capa=typeof s.video_capa==="string"&&/^https:\/\/pbs\.twimg\.com\//.test(s.video_capa)?s.video_capa:"";
+  if(!yt&&arq&&m.rede&&m.rede.tipo==="x"){m.mp4={src:arq,capa,larg:+s.video_largura||0,alt:+s.video_altura||0};if(!m.img&&capa)m.img=capa}else delete m.mp4;
   if(m.views==null)m.views=0;if(m.saves==null)m.saves=0;
   if(!yt||m.fb)delete m.vert;marcarVertical(m);
 }

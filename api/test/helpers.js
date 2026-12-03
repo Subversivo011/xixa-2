@@ -4,6 +4,7 @@
 //    Cada arquivo de teste ganha um SCHEMA próprio (search_path), então arquivos em paralelo não se atrapalham.
 //    Variáveis: TEST_DB_HOST (127.0.0.1), TEST_DB_PORT (5432), TEST_DB_USER, TEST_DB_PASSWORD, TEST_DB_NAME (obrigatória).
 //    SEGURANÇA: o nome do banco precisa conter "test" ou "descart" — nunca aponte para naosalvo/naosalvo_dev.
+process.env.VIDEO_X ??= '0'; // testes sem rede: o vídeo do X só é lido quando o teste troca a busca (usarBuscaX)
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

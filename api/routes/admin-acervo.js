@@ -4,6 +4,7 @@
 //  - memes não são apagados (cartas e comentários apontam para eles): saem do site com status 'oculto' ou 'removido';
 //  - cartas não são apagadas (inventários apontam para elas); só criar e editar;
 //  - toda mudança grava em log_auditoria com os campos alterados (de/para, valores longos cortados).
+import { completarVideoX } from '../lib/video-x.js';
 import { send, lerJson } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import {
@@ -108,6 +109,7 @@ export default function registrar(r) {
         return m;
       });
       await auditar(ctx, 'meme.criar', 'memes:' + id, { titulo: corta(d.titulo), midias: midias.length, ...(novo.categorias.length ? { categorias: novo.categorias } : {}) });
+      await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
       return send(res, 201, { ok: true, meme: novo });
     } catch (e) { return erroDeBanco(res, e); }
   });
@@ -149,6 +151,7 @@ export default function registrar(r) {
       const mudou = diff(resultado.antes, lido.dados);
       if (ex.extras !== undefined && resultado.catsAntes.join() !== resultado.novo.categorias.join()) mudou.categorias = { de: resultado.catsAntes, para: resultado.novo.categorias };
       if (Object.keys(mudou).length || midias !== null) await auditar(ctx, 'meme.editar', 'memes:' + params[0], { campos: mudou, ...(midias !== null ? { midias: midias.length } : {}) });
+      await completarVideoX(pool, params[0], { forcar: 'video_url' in lido.dados }); // trocou o link: lê o vídeo de novo
       return send(res, 200, { ok: true, meme: resultado.novo });
     } catch (e) { return erroDeBanco(res, e); }
   });

@@ -75,3 +75,69 @@ test("formulário de link: lê o minuto de todos os jeitos de link", opts, async
   assert.deepStrictEqual(r, [90, 90, 90, 120, 45, 3723, 0, 0]);
   await ctx.close();
 });
+
+test("post do X com vídeo lido pela API: o player toca só o vídeo (sem o card do post), num quadro sem Referer", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  const pedidos = [];
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => { pedidos.push([r.request().url(), r.request().headers().referer || ""]); return r.fulfill({ status: 404, body: "" }); });
+  const X = { id: "meme-do-x", titulo: "Do X", ano: 2025, categoria: "Vídeos", tipo: "video", raridade: "Comum", youtube_id: null, video_url: "https://x.com/qqrmeme/status/2096385473044160925",
+    video_arquivo: "https://video.twimg.com/amplify_video/1/vid/avc1/450x360/b.mp4", video_capa: "https://pbs.twimg.com/amplify_video_thumb/1/img/capa.jpg", video_largura: 360, video_altura: 640, categorias: [], midias: [] };
+  await ctx.route("**/api/**", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/api/memes") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ total: 1, itens: [X] }) });
+    return r.fulfill({ status: 401, contentType: "application/json", body: "{}" });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForFunction(() => MEMES.length === 1 && MEMES[0].mp4);
+  const m = await page.evaluate(() => ({ mp4: MEMES[0].mp4, img: MEMES[0].img, vert: !!MEMES[0].vert }));
+  assert.equal(m.mp4.src, X.video_arquivo); assert.equal(m.img, X.video_capa, "a capa vira a miniatura"); assert.equal(m.vert, true, "vídeo em pé");
+  await page.evaluate(() => openM("meme-do-x"));
+  await page.waitForSelector(".vp iframe.vp-mp4", { state: "attached" });
+  const r = await page.evaluate(() => { const f = document.querySelector(".vp-mp4"); return { srcdoc: f.srcdoc, rede: !!document.querySelector(".vp-rede"), pedeLink: /Vídeo original não encontrado/.test(document.body.innerText) }; });
+  assert.match(r.srcdoc, /<meta name="referrer" content="no-referrer">/);
+  assert.match(r.srcdoc, /<video [^>]*src="https:\/\/video\.twimg\.com\/amplify_video\/1\/vid\/avc1\/450x360\/b\.mp4"/);
+  assert.equal(r.rede, false, "sem o card do post");
+  assert.equal(r.pedeLink, false, "não pede link do YouTube para meme que já tem vídeo");
+  await page.waitForTimeout(300);
+  const tw = pedidos.filter(([u]) => /video\.twimg\.com/.test(u));
+  assert.ok(tw.length > 0 && tw.every(([, ref]) => ref === ""), "o vídeo é pedido sem Referer: " + JSON.stringify(tw));
+  await ctx.close();
+});
+
+test("Reel do Instagram e vídeo do TikTok: sempre em pé, com o app de origem, e a tela recorta só o vídeo (sem cabeçalho, curtidas nem rodapé da rede)", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<body style='margin:0;background:#123'></body>" }));
+  const base0 = { ano: 2024, categoria: "Vídeos", tipo: "video", raridade: "Comum", youtube_id: null, categorias: [], midias: [] };
+  const itens = [{ ...base0, id: "reel", titulo: "Reel", video_url: "https://www.instagram.com/reel/DBDpN1fuNtP/" },
+    { ...base0, id: "tk", titulo: "Tk", video_url: "https://www.tiktok.com/@scout2015/video/6718335390845095173" }];
+  await ctx.route("**/api/**", (r) => {
+    const u = new URL(r.request().url());
+    if (u.pathname === "/api/memes") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ total: 2, itens }) });
+    return r.fulfill({ status: 401, contentType: "application/json", body: "{}" });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/index.html");
+  await page.waitForFunction(() => MEMES.length === 2);
+  assert.deepStrictEqual(await page.evaluate(() => MEMES.map((m) => [!!m.vert, appCurto(m)])), [[true, "reels"], [true, "tiktok"]]);
+  for (const [id, w, h, vw, vh] of [["reel", 400, 708, 281, 500], ["tk", 360, 1240, 360, 640]]) {
+    await page.evaluate((i) => openM(i), id);
+    await page.waitForSelector(".vp-screen");
+    await page.evaluate(() => (document.querySelector(".vp-big") || document.querySelector(".vp-screen")).click());
+    await page.waitForSelector(".vp-rcorte iframe.vp-rede", { state: "attached" });
+    const r = await page.evaluate(() => {
+      const s = document.querySelector(".vp-screen").getBoundingClientRect(), c = document.querySelector(".vp-rcorte"), f = c.querySelector("iframe"), b = f.getBoundingClientRect();
+      return { s: [s.left, s.top, s.width, s.height], b: [b.left, b.top, b.width, b.height], w: f.offsetWidth, h: f.offsetHeight, ov: getComputedStyle(c).overflow, pe: getComputedStyle(f).pointerEvents };
+    });
+    assert.deepStrictEqual([r.w, r.h], [w, h]);
+    assert.equal(r.ov, "hidden"); assert.equal(r.pe, "auto", "dá para tocar no player da rede");
+    const k = r.b[2] / w, [sx, sy, sw, sh] = r.s;
+    // a área do vídeo (vw×vh) ocupa a tela inteira: o que sobra do player da rede fica fora do recorte
+    const vx = r.b[0] + (w - vw) / 2 * k, vy = r.b[1] + ({ reel: 54, tk: 300 })[id] * k;
+    assert.ok(Math.abs(vx - sx) < 2 && Math.abs(vy - sy) < 2 && Math.abs(vw * k - sw) < 3 && Math.abs(vh * k - sh) < 3, JSON.stringify({ id, r, vx, vy }));
+    await page.evaluate(() => closeViewer());
+  }
+  await ctx.close();
+});
