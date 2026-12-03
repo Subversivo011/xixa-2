@@ -161,8 +161,9 @@ test("home: o link pequeno Aleatório saiu do Hoje na história; o cartão Meme 
     await page.waitForSelector(".hoje-top .dado-btn");
     const r = await page.evaluate(() => { const b = document.querySelector(".hoje-top .dado-btn"), t = document.getElementById("today").getBoundingClientRect(), br = b.getBoundingClientRect();
       return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim(),
-        // compacto e centralizado embaixo das bolinhas do carrossel
-        estreito: br.width < t.width * 0.8, centro: (() => { const d = document.querySelector("#today .hj-dots"); if (!d) return true; const dr = d.getBoundingClientRect(); return Math.abs((dr.left + dr.right) / 2 - (br.left + br.right) / 2) <= 2; })() }; });
+        // compacto e centralizado, junto com as bolinhas, embaixo do vídeo (coluna ao lado da folhinha)
+        estreito: br.width < t.width * 0.8, centro: (() => { const meio = (e) => { const q = e.getBoundingClientRect(); return (q.left + q.right) / 2; }, c = document.querySelector("#today .hj-corpo"), d = document.querySelector("#today .hj-dots");
+          if (!c) return false; const m = meio(c); return Math.abs(meio(b) - m) <= 2 && (!d || Math.abs((d.getBoundingClientRect().left + parseFloat(getComputedStyle(d).paddingLeft) + d.getBoundingClientRect().right) / 2 - m) <= 2); })() }; });
     assert.strictEqual(r.link, 0, "sem o link Aleatório no título");
     assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw && r.estreito && r.centro, JSON.stringify(r));
     assert.match(r.nome, /^Meme aleatório\s*Joga o dado/);
