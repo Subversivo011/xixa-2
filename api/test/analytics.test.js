@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { bancoDeTeste, servidor, semBanco } from './helpers.js';
 import { paginaDe, origemDe, dispositivoDe, ehRobo } from '../lib/navegacao.js';
+process.env.ANALYTICS_CACHE_MS = '0'; // estes testes mudam os dados e releem na hora; o cache tem teste próprio em analytics-cache.test.js
 
 test('classificação: página, origem, dispositivo e robô', () => {
   assert.equal(paginaDe('/'), 'home'); assert.equal(paginaDe('/index.html'), 'home'); assert.equal(paginaDe('/album.html?x=1'), 'album');
