@@ -23,8 +23,10 @@ export default function registrar(r) {
     const ids = [...new Set((url.searchParams.get('ids') || '').split(',').filter((i) => /^[\w-]{11}$/.test(i)))].slice(0, 50);
     return send(res, 200, ids.length ? await ytStats(ytKey, ids) : {}, { 'Cache-Control': 'public, max-age=600' });
   });
-  r.get('/api/yt-info', async ({ res, url, ytKey }) => {
-    const ids = [...new Set((url.searchParams.get('ids') || '').split(',').filter((i) => /^[\w-]{11}$/.test(i)))].slice(0, 50);
+  r.get('/api/yt-info', async ({ res, url, ytKey, pool }) => {
+    const pedidos = [...new Set((url.searchParams.get('ids') || '').split(',').filter((i) => /^[\w-]{11}$/.test(i)))].slice(0, 50);
+    // só ids que estão no acervo: endpoint público não pode servir de proxy (nem gastar a cota) para qualquer vídeo
+    const ids = pedidos.length ? (await pool.query("SELECT DISTINCT youtube_id FROM memes WHERE youtube_id = ANY($1) AND status <> 'removido'", [pedidos])).rows.map((x) => x.youtube_id) : [];
     return send(res, 200, ids.length ? await infoYt(ytKey, ids) : {}, { 'Cache-Control': 'public, max-age=3600' });
   });
 }
