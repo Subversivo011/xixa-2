@@ -628,8 +628,8 @@ body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#fff7f
 .pop button.pop-ala .flag{width:24px;height:16px;border-radius:3px;margin-right:8px;flex:none;box-shadow:0 0 0 1px #0000001a}
 /* botões da marca na ala: sem mudar contraste, só um detalhe colorido */
 body.ala .btn{box-shadow:0 6px 22px #73298233,inset 0 1px 0 #ffffff44}
-/* linha do tempo na ala: a chave "Imersivo" some (a ala manda) e a seção ganha a faixa da bandeira no topo */
-body.ala #imvBtn{display:none}
+/* home na ala: a chave "Imersivo" da linha do tempo da home some (a ala manda); na linha do tempo completa ela continua */
+body.ala #tl #imvBtn{display:none}
 body.ala #tl{position:relative;overflow:hidden}
 body.ala #tl::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
 body.ala .lt-stage{box-shadow:0 0 0 2px transparent}

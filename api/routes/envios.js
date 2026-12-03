@@ -7,7 +7,10 @@
 import { send, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
-import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube } from '../lib/envios.js';
+import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede } from '../lib/envios.js';
+import { TEMAS_CUIDADO } from '../lib/acervo-validacao.js';
+import { gravarCategorias } from '../lib/memes-db.js';
+import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 
@@ -39,11 +42,15 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (!envio.ano || !envio.categoria) throw new ErroNegocio(409, 'envio sem ano ou categoria: peça ajuste ao autor');
     const { rows: [autor] } = await cli.query('SELECT apelido FROM usuarios WHERE id = $1', [envio.usuario_id]);
     memeId = await slugLivre(cli, envio.titulo);
+    // vídeo do YouTube (com o minuto escolhido ou o do link …?t=1m30s) ou post de rede (X, Instagram, TikTok) tocado no player da época
+    const yt = youtubeId(envio.url), rede = yt ? null : videoDeRede(envio.url);
+    const dataTxt = envio.data ? (envio.data instanceof Date ? envio.data.toISOString().slice(0, 10) : String(envio.data).slice(0, 10)) : null;
     await cli.query(
-      // link enviado com o minuto (…?t=1m30s): o vídeo começa ali
-      `INSERT INTO memes (id, titulo, ano, categoria, tipo, raridade, descricao, autor, youtube_id, inicio, status)
-       VALUES ($1,$2,$3,$4,'video','Clássico',$5,$6,$7,$8,'publicado')`,
-      [memeId, envio.titulo, envio.ano, envio.categoria, envio.descricao, autor?.apelido || null, youtubeId(envio.url), inicioDoLinkYoutube(envio.url)]);
+      `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, raridade, descricao, autor, youtube_id, inicio, vertical, video_url, cuidado_tipo, status)
+       VALUES ($1,$2,$3,$4,$5,'video','Clássico',$6,$7,$8,$9,$10,$11,$12,'publicado')`,
+      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
+        yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, envio.cuidado_tipo || null]);
+    if (Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);
   }
   await cli.query(
     'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
@@ -74,13 +81,42 @@ export default function registrar(r) {
     const { req, res, pool, usuario } = ctx;
     if (limited('envio:' + usuario.id, 10)) return send(res, 429, { erro: 'Muitos envios seguidos. Aguarde um pouco.' });
     const b = await corpo(req, res); if (!b) return;
-    const url = urlValida(b.url) && b.url.trim(), titulo = texto(b.titulo, 3, 200), categoria = categoriaCanonica(texto(b.categoria, 1, 40));
+    const url = urlValida(b.url) && b.url.trim(), titulo = texto(b.titulo, 3, 200);
     const descricao = b.descricao == null || b.descricao === '' ? null : texto(b.descricao, 1, 2000);
     const erros = {};
+    // o vídeo precisa tocar no site: YouTube, ou post do X, Instagram ou TikTok
+    const yt = url ? youtubeId(url) : null, rede = url && !yt ? videoDeRede(url) : null;
     if (!url) erros.url = 'link http(s) válido, até 500 caracteres';
+    else if (!yt && (!rede || rede.rede === 'facebook')) erros.url = 'link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram';
     if (!titulo) erros.titulo = 'de 3 a 200 caracteres';
     if (!Number.isInteger(b.ano) || b.ano < 1990 || b.ano > new Date().getFullYear()) erros.ano = 'ano entre 1990 e o atual';
-    if (!categoria) erros.categoria = 'obrigatória';
+    // categorias: opcionais. A primeira é a principal; sem nenhuma, o meme fica em "Vídeos"
+    let cats = [];
+    if (b.categorias != null) {
+      if (!Array.isArray(b.categorias) || b.categorias.length > 8 || b.categorias.some((c) => !texto(c, 1, 40))) erros.categorias = 'lista de até 8 categorias';
+      else cats = [...new Set(b.categorias.map((c) => categoriaCanonica(c.trim())))];
+    }
+    if (b.categoria != null && b.categoria !== '') { const c = categoriaCanonica(texto(b.categoria, 1, 40)); if (!c) erros.categoria = 'até 40 caracteres'; else cats = [c, ...cats.filter((x) => x !== c)]; }
+    const categoria = cats[0] || 'Vídeos', extras = cats.slice(1);
+    // data: AAAA-MM-DD do mesmo ano (dia e mês são opcionais; o ano vem do campo ano)
+    let data = null;
+    if (b.data != null && b.data !== '') {
+      const m = typeof b.data === 'string' && /^(\d{4})-(\d{2})-(\d{2})$/.exec(b.data), d = m && new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      if (!m || !d || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) erros.data = 'data AAAA-MM-DD válida';
+      else if (+m[1] !== b.ano) erros.data = 'a data precisa ser do ano escolhido';
+      else data = b.data;
+    }
+    // começar em: segundos ou "1:30"; só vale para YouTube
+    let inicio = null;
+    if (b.inicio != null && b.inicio !== '' && b.inicio !== 0) {
+      const s = segundosDoTempo(typeof b.inicio === 'number' ? b.inicio : String(b.inicio));
+      if (s === null || s < 1) erros.inicio = 'tempo como 90 ou 1:30';
+      else if (url && !yt) erros.inicio = 'só para vídeo do YouTube';
+      else inicio = s;
+    }
+    if (b.vertical != null && typeof b.vertical !== 'boolean') erros.vertical = 'true, false ou vazio (automático)';
+    const cuidado = b.cuidado_tipo == null || b.cuidado_tipo === '' ? null : b.cuidado_tipo;
+    if (cuidado !== null && !TEMAS_CUIDADO.includes(cuidado)) erros.cuidado_tipo = 'tema do selo de cuidado';
     if (b.descricao != null && b.descricao !== '' && !descricao) erros.descricao = 'até 2000 caracteres';
     if (Object.keys(erros).length) return send(res, 422, { erro: 'campos inválidos', campos: erros });
 
@@ -89,18 +125,24 @@ export default function registrar(r) {
     if (abertos.n >= MAX_ABERTOS) return send(res, 429, { erro: `Você já tem ${MAX_ABERTOS} envios aguardando moderação.` });
     const { rows: [jaEnvio] } = await pool.query("SELECT id, status FROM envios WHERE url_normalizada = $1 AND status IN ('aberto','aprovado') LIMIT 1", [norm]);
     if (jaEnvio) return send(res, 409, { erro: 'esse link já foi enviado', duplicado_de: { envio: jaEnvio.id, status: jaEnvio.status } });
-    const yt = youtubeId(url);
+    if (rede) {
+      const { rows: [jaMeme] } = await pool.query("SELECT id, titulo FROM memes WHERE video_url = $1 AND status <> 'removido' LIMIT 1", [rede.url]);
+      if (jaMeme) return send(res, 409, { erro: 'esse vídeo já está no acervo', duplicado_de: { meme: jaMeme.id, titulo: jaMeme.titulo } });
+    }
+    // yt: o id do YouTube, lido na validação
     if (yt) {
       const { rows: [jaMeme] } = await pool.query("SELECT id, titulo FROM memes WHERE youtube_id = $1 AND status <> 'removido' LIMIT 1", [yt]);
       if (jaMeme) return send(res, 409, { erro: 'esse vídeo já está no acervo', duplicado_de: { meme: jaMeme.id, titulo: jaMeme.titulo } });
     }
     try {
       const { rows: [e] } = await pool.query(
-        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao) VALUES ($1,$2,$3,$4,$5,$6,$7)
-         RETURNING id, titulo, ano, categoria, url, status, criado_em`, [usuario.id, titulo, b.ano, categoria, url, norm, descricao]);
+        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)
+         RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, categorias, cuidado_tipo`,
+        [usuario.id, titulo, b.ano, categoria, url, norm, descricao, data, inicio, b.vertical ?? null, extras, cuidado]);
       return send(res, 201, { ok: true, envio: e });
     } catch (e) {
-      if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categoria: 'categoria inexistente' } });
+      if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categorias: 'categoria inexistente' } });
       throw e;
     }
   }, { patente: 'banda_larga' });
@@ -116,6 +158,7 @@ export default function registrar(r) {
   r.get('/api/mod/fila', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
+              to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.categorias, e.cuidado_tipo,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
@@ -131,6 +174,7 @@ export default function registrar(r) {
     if (!VOTOS.includes(b.voto)) return send(res, 400, { erro: 'voto inválido', validos: VOTOS });
     const motivo = b.motivo == null || b.motivo === '' ? null : texto(b.motivo, 1, 300);
     if (b.motivo != null && b.motivo !== '' && !motivo) return send(res, 422, { erro: 'motivo de 1 a 300 caracteres' });
+    let memeAprovado = null;
     try {
       const out = await transacao(pool, async (cli) => {
         const { rows: [e] } = await cli.query('SELECT * FROM envios WHERE id = $1 FOR UPDATE', [params[0]]);
@@ -150,9 +194,11 @@ export default function registrar(r) {
         await auditar({ ...ctx, pool: cli }, 'envio.votar', 'envios:' + e.id, { voto: b.voto }); // no mesmo cliente: se a transação desfizer, o log some junto
         if (!d.resultado) return { decidido: null, votos: votos.length };
         const fim = await fechar(cli, ctx, e, votos, d.resultado, d.por);
+        if (fim.memeId) memeAprovado = fim.memeId;
         await auditar({ ...ctx, pool: cli }, 'envio.decidir', 'envios:' + e.id, { resultado: d.resultado, por: d.por, votos: votos.length, ...(fim.memeId ? { meme: fim.memeId } : {}) });
         return { decidido: d.resultado, por: d.por, meme_id: fim.memeId, votos: votos.length };
       });
+      if (memeAprovado) await completarVideoX(pool, memeAprovado); // post do X: guarda o vídeo para tocar no player do site (melhor esforço)
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });

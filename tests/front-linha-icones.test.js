@@ -150,3 +150,24 @@ test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos o
     await ctx.close();
   }
 });
+
+test("linha do tempo da home: o ano escolhido fica na frente da bolinha (e a bolinha na frente do trilho)", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+  const page = await ctx.newPage();
+  // todos os anos, com o imersivo ligado e desligado
+  for (const imv of ["1", "0"]) {
+    await page.goto(base + "/index.html");
+    await page.evaluate((v) => localStorage.setItem("ns_imersiva", v), imv);
+    await page.reload();
+    await page.waitForSelector(".timeline .y.on");
+    const anos = await page.evaluate(() => [...new Set(Object.keys(YEAR_INFO))]);
+    for (const k of anos) {
+      await page.evaluate((k) => go(k), k);
+      const z = await page.$eval(".timeline .y.on", (e) => [getComputedStyle(e).zIndex, getComputedStyle(e, "::after").zIndex, getComputedStyle(e, "::before").zIndex].map(Number));
+      assert.ok(z[0] === 0 && z[2] < z[1] && z[1] < 0, `${k} (imersivo ${imv}): texto > bolinha > trilho: ${z}`);
+    }
+  }
+  await ctx.close();
+});

@@ -97,6 +97,29 @@ function confirmar(opts) {
   });
 }
 
+// envio: "2015-06-01" = só o mês (junho de 2015); 90 = 1:30
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const dataEnvio = (d) => { const [a, m, di] = String(d).split("-").map(Number); return di === 1 ? MESES[m - 1] + " de " + a : di + " de " + MESES[m - 1] + " de " + a; };
+const tempoEnvio = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+
+/** Data presa ao campo Ano do mesmo formulário: o ano vem de lá sozinho; dia e mês são opcionais (sem dia = só o mês, como no acervo). */
+function campoDiaMes(v0, id, desc, anoRef) {
+  const [, , m0, d0] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v0 || "") || [];
+  const mes = h("select", { id, "aria-describedby": desc }, h("option", { value: "" }, "Mês (opcional)"), MESES.map((n, i) => h("option", { value: String(i + 1).padStart(2, "0") }, n)));
+  const dia = h("select", { "aria-label": "Dia (opcional)", "aria-describedby": desc });
+  const ano = h("span", { class: "dm-ano", "aria-live": "polite" });
+  const anoAtual = () => { const a = anoRef() && String(anoRef().value || "").trim(); return /^\d{4}$/.test(a) ? a : ""; };
+  const dias = () => { const a = +anoAtual() || 2000, m = +mes.value, n = m ? new Date(a, m, 0).getDate() : 31, sel = dia.value;
+    dia.replaceChildren(h("option", { value: "" }, "Dia (opcional)"), ...Array.from({ length: n }, (_, i) => h("option", { value: String(i + 1).padStart(2, "0") }, String(i + 1))));
+    dia.value = +sel <= n ? sel : ""; dia.disabled = !mes.value; ano.textContent = anoAtual() ? "de " + anoAtual() : "escolha o ano"; };
+  if (m0) mes.value = m0;
+  dias(); if (d0 && d0 !== "01") dia.value = d0;
+  mes.addEventListener("change", dias);
+  setTimeout(() => { const a = anoRef(); if (a) a.addEventListener("input", dias); dias(); if (d0 && d0 !== "01") dia.value = d0; }, 0);
+  const el = h("div", { class: "diames" }, dia, mes, ano);
+  return { el, ler: () => (mes.value && anoAtual() ? anoAtual() + "-" + mes.value + "-" + (dia.value || "01") : null), foco: mes };
+}
+
 /** Formulário em diálogo. campos: [{n,r,t:'texto|area|num|data|sel|lista|midias',ops,max,dica,req,nulo,ro}] */
 function formulario({ titulo, intro, campos, valores, ok, salvar }) {
   valores = valores || {};
@@ -117,6 +140,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
       else if (c.t === "sel") { entrada = h("select", { id, value: norm(v0), "aria-describedby": desc }, (c.ops || []).map((o) => { const [v, r] = Array.isArray(o) ? o : [o, o]; return h("option", { value: v }, r); })); ler = () => entrada.value; }
       else if (c.t === "num") { entrada = h("input", { id, type: "number", inputmode: "numeric", value: norm(v0), "aria-describedby": desc }); ler = () => (entrada.value.trim() === "" ? (c.nulo ? null : undefined) : Number(entrada.value)); }
       else if (c.t === "data") { entrada = h("input", { id, type: "date", value: norm(v0), "aria-describedby": desc }); ler = () => entrada.value || null; }
+      else if (c.t === "diames") { const ed = campoDiaMes(norm(v0), id, desc, () => refs[c.ano || "ano"] && refs[c.ano || "ano"].entrada); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "lista") { entrada = h("input", { id, type: "text", value: (v0 || []).join(", "), "aria-describedby": desc }); ler = () => entrada.value.split(",").map((s) => s.trim()).filter(Boolean); }
       else if (c.t === "meme") { const ed = campoMeme(v0, valores.meme_titulo, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "imagemCarta") { const ed = campoImagem(v0, "carta", id, desc); entrada = ed.el; ler = ed.ler; }
@@ -688,9 +712,12 @@ function cartaoEnvio(i, box) {
   }
   return h("li", { class: "item mod-item" },
     h("div", { class: "item-h" }, h("h3", null, i.titulo), i.ano ? chip(i.ano) : null, i.categoria ? chip(i.categoria) : null,
+      ...(i.categorias || []).map((c) => chip(c)), i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
       i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null),
     h("div", { class: "meta" }, h("span", null, "Enviado por " + (i.autor || "—") + " · " + quando(i.criado_em)), h("span", null, (i.votos || 0) + (i.votos === 1 ? " voto" : " votos"))),
     url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, url)) : (i.url ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
+    (i.data || i.inicio || i.vertical != null) ? h("p", { class: "mini" }, [i.data ? "Data: " + dataEnvio(i.data) : null, i.inicio ? "Começa em " + tempoEnvio(i.inicio) : null,
+      i.vertical == null ? null : i.vertical ? "Vídeo vertical" : "Vídeo deitado"].filter(Boolean).join(" · ")) : null,
     i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
     i.meu_voto ? h("p", { class: "mini" }, "Você já votou neste envio. Aguardando os outros votos.")
       : h("div", null, h("div", { class: "campo" }, h("label", { for: idM }, "Motivo (opcional, até 300 caracteres)"), motivo), h("div", { class: "acts" }, botoes)));
@@ -995,7 +1022,7 @@ function camposMeme(criando) {
   return (cats) => [
     ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). Não dá para mudar depois." }] : []),
     { n: "titulo", r: "Título", t: "texto", req: true, max: 200 },
-    { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "data", r: "Data (opcional)", t: "data", meia: true },
+    { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", meia: true, dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categoria", r: "Categoria", t: "sel", req: true, ops: cats, meia: true }, { n: "raridade", r: "Raridade", t: "sel", req: true, ops: RARIDADES_MEME, meia: true },
     { n: "tipo", r: "Tipo", t: "sel", ops: [["video", "Vídeo"], ["foto", "Foto"]], meia: true }, { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
     { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true }, { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80, meia: true },
