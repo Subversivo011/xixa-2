@@ -140,8 +140,9 @@ test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Rankin
 test("calendário do 'Do acervo' mostra o ano inteiro, sem apóstrofo", opts, async () => {
   const { ctx, page } = await abrir({ vp: { width: 1280, height: 900 } });
   await page.evaluate(() => { HJ.livre = true; HJ.L = ALL.filter((a) => a.y).slice(0, 2); HJ.i = 0; pintarHoje(); });
-  const cal = await page.$eval("#today .cal", (c) => c.textContent);
+  // a folhinha (#207) trocou o .cal: "Do acervo", o ano inteiro e "há N anos"
+  const cal = await page.$eval("#today .folha.livre", (c) => c.textContent);
   assert.doesNotMatch(cal, /[’']/);
-  assert.match(cal, /^ano\d{4}$/i);
+  assert.match(cal, /^Do acervo\d{4}(Hoje|há \d+ anos?)$/);
   await ctx.close();
 });
