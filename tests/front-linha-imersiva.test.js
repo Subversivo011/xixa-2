@@ -153,3 +153,15 @@ test("imersivo: comentários de cenário sem emoji (ícones desenhados, como no 
   const js = fs.readFileSync(path.join(RAIZ, "linha-imersiva.js"), "utf8");
   assert.doesNotMatch(js, /[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2607}-\u{27BF}\u{2B50}\u{2B06}\u{2B07}]/u);
 });
+
+test("imersivo: no YouTube o Não Salvo já está inscrito; no WhatsApp o grupo é só a família por apelido (sem respostas de parentes)", opts, async () => {
+  const { ctx, page } = await abrir({ ano: "2018" });
+  const yt = await page.evaluate(() => [...document.querySelectorAll(".ii-insc")].map((e) => e.textContent));
+  assert.ok(yt.length > 0 && yt.every((t) => t === "INSCRITO"), JSON.stringify(yt));
+  await page.evaluate(() => ir("2014"));
+  const zap = await page.evaluate(() => ({ cab: document.querySelector(".ii-zh").textContent, respostas: document.querySelectorAll(".ii-zr").length }));
+  assert.match(zap.cab, /Tia chata/);
+  assert.doesNotMatch(zap.cab, /Cida|Léo|Lurdes/);
+  assert.equal(zap.respostas, 0);
+  await ctx.close();
+});

@@ -29,7 +29,6 @@
     fb:[["Ana Clara","kkkkkkkkk"],["Pedro Henrique","marquei vc aqui embaixo"],["Juliana Souza","não aguento kkkk"],["Lucas Oliveira","compartilhei"],["Fernanda Lima","eu vi ao vivo isso!"],["Rafael Costa","clássico"]],
     fbAt:["curtiu","comentou em","compartilhou"],
     ask:["vc conhece {t}??","qual seu meme favorito?","já mostrou {t} pra sua mãe?","o que vc acha de {t}?","conta um vídeo que vc assistiu mil vezes","se vc fosse um meme, qual seria?"],
-    zap:[["Tia Cida","kkkkkkkk que isso menino"],["Primo Léo","esse é muito bom kkkk"],["Vó Lurdes","Bom dia. Que Deus abençoe."],["Pai","Recebi de um grupo. Muito bom."],["Mãe","Kkkk manda mais"],["Tio Beto","Já tinha visto. Mas é bom"]],
     ig:[["ana.clara","kkkkkkkk"],["pedrinho_02","marca quem é assim kkkk"],["ju.souza","clássico demais"],["lucas.oli","melhor conta"],["fer_lima","eu vendo isso de novo"]],
     yt:[["Lucas Gamer","quem veio pelo grupo da família deixa o like"],["Ana Clara","2026 e ainda assistindo kkkkk"],["Pedro Henrique","quem tá vendo em 2026?"],["Julia S.","eu sei de cor e mesmo assim rio"],["Marcos Vinícius","o algoritmo me trouxe de volta"],["Bia","só eu que assisto isso todo dia?"]],
     tw19:["ninguém:\nabsolutamente ninguém:\neu às 3 da manhã vendo {t}:","o twitter não está pronto pra essa conversa: {t}","me desculpem mas {t} ainda me quebra","patrimônio da internet brasileira: {t}","eu explicando {t} pra quem não é daqui:","bom dia só pra quem lembra de {t}"],
@@ -121,9 +120,8 @@
   LTI.topo.ask=c=>{const H=c.H;return`<div class="ii-askp" aria-hidden="true"><i class="ii-av"></i><div><b>@naosalvo</b><span>${c.L.length*37+1302} respostas · 9.870 curtidas</span></div></div><div class="ii-askq" aria-hidden="true"><span class="ii-in">Faça uma pergunta para @naosalvo…</span><span class="ii-chk">${H.icon("check")}Perguntar anonimamente</span><span class="ii-bt">Perguntar</span></div>`};
   LTI.item.ask=(m,j,c)=>{const H=c.H;return art("ask",m,`<p class="ii-q" aria-hidden="true">${T(um(C.ask,m,j),m,H)}</p><div class="ii-anon" aria-hidden="true">Pergunta anônima · respondida há ${num(m,1,9)} horas</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">${H.icon("heart")}${H.short(m.saves||100)} curtidas · Responder · Compartilhar</div>`)};
 
-  // ===== 2014: WhatsApp (os vídeos já são as mensagens; ganha o grupo da família respondendo) =====
-  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av"></i><div><b>Família</b><span>Tia Cida, Primo Léo, Vó Lurdes, Mãe, Pai, você</span></div></div>`;
-  LTI.apos.zap=(m,j,c)=>{const H=c.H,[q,t]=um(C.zap,m,j);return j%2===0?`<div class="ii-zr" aria-hidden="true"><b>${q}</b>${j%6===4?`<span class="ii-aud">${H.icon("mic")}<i></i>0:${String(num(m,10,49))}</span>`:H.esc(t)}<small>${hora(m,j+1)}</small></div>`:""};
+  // ===== 2014: WhatsApp (os vídeos já são as mensagens no grupo da família) =====
+  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av"></i><div><b>Família</b><span>Tia chata, Primo caloteiro, Vó do bom dia, Tio do pavê, Mãe coruja, você</span></div></div>`;
   LTI.fim.zap=()=>`<div class="ii-zin" aria-hidden="true"><span class="ii-in">Digite uma mensagem</span><span class="ii-mic">${icon("mic")}</span></div>`;
 
   // ===== 2015: Vine =====
@@ -143,7 +141,7 @@
   LTI.topo.yt=c=>`<div class="ii-ytb" aria-hidden="true"><b class="ii-ytl"><i></i>YouTube</b><span class="ii-in">memes ${c.H.esc(c.lab)}</span></div>`;
   LTI.lado.yt=c=>{const H=c.H;return`<div class="ii-ytn"><b aria-hidden="true">A seguir</b>${c.L.slice(-5).map(m=>`<button class="ii-ytr" data-ver="${H.esc(m.id)}">${H.th(m)}<span><b>${H.esc(m.t)}</b><small>Não Salvo · ${H.short(m.views||1000)} visualizações</small></span></button>`).join("")}</div>`};
   LTI.item.yt=(m,j,c)=>{const H=c.H;return art("yt",m,`${H.th(m)}<div class="ii-ytx"><h3>${ab(m,H)}</h3><div class="ii-ytv"><span>${H.fmt(m.views||1000)} visualizações</span><span>${H.esc(H.data(m))}</span><span aria-hidden="true">${H.icon("thumbUp")}${H.short(m.saves||100)}</span></div>
-    <div class="ii-ytc" aria-hidden="true"><i class="ii-av"></i><div><b>Não Salvo</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCREVER-SE</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}${cms("yt",m,j,2,H)}</div>`)};
+    <div class="ii-ytc" aria-hidden="true"><i class="ii-av"></i><div><b>Não Salvo</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCRITO</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}${cms("yt",m,j,2,H)}</div>`)};
 
   // ===== 2019: Twitter BR (tema escuro) =====
   LTI.topo.tw19=()=>`<div class="ii-pgh" aria-hidden="true">Página inicial</div><div class="ii-wq" aria-hidden="true"><i class="ii-av"></i><span>O que está acontecendo?</span><span class="ii-bt">Tweetar</span></div>`;
