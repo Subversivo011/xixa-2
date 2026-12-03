@@ -90,7 +90,7 @@ for (const vp of VPS) {
       // visual atual: marcado, com foco e à vista dentro do corpo rolável do diálogo
       const foco = await page.evaluate(() => { const a = document.activeElement; return a && a.name === "lay" && a.checked && a.value; });
       assert.strictEqual(foco, layout, "foco inicial no visual atual");
-      assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), `Visual ${Object.keys(await page.evaluate(() => LAYOUTS)).indexOf(layout) + 1} de 13`, "contador");
+      assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), `Visual ${Object.keys(await page.evaluate(() => LAYOUTS)).indexOf(layout) + 1} de 17`, "contador");
       if (vp.width <= 520) {
         assert.strictEqual(await page.$eval("#lays", (e) => getComputedStyle(e).display), "grid", "grade");
         const lefts = await page.$$eval("#lays .pf-lay", (l) => new Set(l.map((x) => Math.round(x.getBoundingClientRect().left))).size);
@@ -137,7 +137,7 @@ test("trocar o visual na grade mobile atualiza o contador e salva o visual novo"
   await page.click("[data-ed=visual]");
   await page.locator('#lays input[value="tiktok"]').evaluate((i) => i.closest("label").scrollIntoView({ block: "center" }));
   await page.click('#lays label.l-tiktok');
-  assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), "Visual 13 de 13");
+  assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), "Visual 13 de 17");
   await page.click("#btSalvar");
   await page.waitForSelector(".pf-tiktok");
   assert.strictEqual(st.patches.at(-1).perfil_layout, "tiktok");

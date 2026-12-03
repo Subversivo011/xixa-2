@@ -38,18 +38,18 @@ export function validarApelido(v) {
   return a;
 }
 
-// visual do perfil público (lista fechada; a mesma do CHECK da migração 015)
-export const LAYOUTS = Object.freeze(['homepage', 'icq', 'orkut', 'fotolog', 'msn', 'twitter', 'facebook', 'ask', 'whatsapp', 'vine', 'snapchat', 'instagram', 'tiktok']);
+// visual do perfil público (lista fechada; a mesma do CHECK da migração 045)
+export const LAYOUTS = Object.freeze(['homepage', 'icq', 'orkut', 'fotolog', 'msn', 'twitter', 'facebook', 'ask', 'whatsapp', 'vine', 'snapchat', 'instagram', 'tiktok', 'batepapo', 'winamp', 'kazaa', 'youtube']);
 const CARTA_ID = /^[a-z0-9_-]{1,60}$/i;
 
-const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'sons_epoca', 'alertas_epoca', 'linha_imersiva'];
+const CAMPOS = ['apelido', 'avatar_gato', 'usar_foto', 'perfil_layout', 'carta_favorita', 'sons_epoca', 'alertas_epoca', 'linha_imersiva', 'mostrar_trocas'];
 // preferências do player: true/false = escolha da pessoa; null = volta ao padrão do site
 const PREFS_PLAYER = ['sons_epoca', 'alertas_epoca', 'linha_imersiva'];
 
 /** Perfil público do próprio usuário (o que /api/eu devolve em "usuario"). */
 export async function lerPerfil(db, usuarioId) {
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.sons_epoca, u.alertas_epoca, u.linha_imersiva
+    `SELECT u.id, u.apelido, u.avatar_gato, u.cadastro_completo_em, u.perfil_layout, u.carta_favorita, u.sons_epoca, u.alertas_epoca, u.linha_imersiva, u.mostrar_trocas
        FROM usuarios u WHERE u.id = $1`, [usuarioId]);
   if (!rows.length) throw new ErroNegocio(401, 'usuário não encontrado');
   const u = rows[0];
@@ -57,7 +57,8 @@ export async function lerPerfil(db, usuarioId) {
     id: Number(u.id), apelido: u.apelido, avatar_gato: u.avatar_gato || {},
     cadastro_completo: u.cadastro_completo_em != null,
     perfil_layout: u.perfil_layout || 'orkut', carta_favorita: u.carta_favorita ?? null,
-    sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null, linha_imersiva: u.linha_imersiva ?? null
+    sons_epoca: u.sons_epoca ?? null, alertas_epoca: u.alertas_epoca ?? null, linha_imersiva: u.linha_imersiva ?? null,
+    mostrar_trocas: !!u.mostrar_trocas
   };
 }
 
@@ -70,7 +71,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
   if (corpo === null || typeof corpo !== 'object' || Array.isArray(corpo)) throw new ErroPerfil(400, 'corpo deve ser um objeto JSON');
   const desconhecida = Object.keys(corpo).find((k) => !CAMPOS.includes(k));
   if (desconhecida !== undefined) throw new ErroPerfil(400, `campo não permitido: ${desconhecida.slice(0, 40)}`);
-  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, perfil_layout, carta_favorita, sons_epoca, alertas_epoca ou linha_imersiva');
+  if (!CAMPOS.some((k) => k in corpo)) throw new ErroPerfil(400, 'envie ao menos um campo: apelido, avatar_gato, perfil_layout, carta_favorita, sons_epoca, alertas_epoca, linha_imersiva ou mostrar_trocas');
 
   // validação de formato antes de abrir transação
   const novo = {};
@@ -86,6 +87,11 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     const c = corpo.carta_favorita;
     if (c !== null && (typeof c !== 'string' || !CARTA_ID.test(c))) throw new ErroPerfil(422, 'carta_favorita inválida', 'carta_favorita');
     novo.carta_favorita = c;
+  }
+  // vitrine de trocas no perfil: só true ou false
+  if ('mostrar_trocas' in corpo) {
+    if (typeof corpo.mostrar_trocas !== 'boolean') throw new ErroPerfil(422, 'mostrar_trocas deve ser true ou false', 'mostrar_trocas');
+    novo.mostrar_trocas = corpo.mostrar_trocas;
   }
   for (const k of PREFS_PLAYER) {
     if (!(k in corpo)) continue;
@@ -116,6 +122,7 @@ export async function atualizarPerfil(pool, usuario, corpo) {
     if (novo.alertas_epoca !== undefined) await cli.query('UPDATE usuarios SET alertas_epoca = $2 WHERE id = $1', [u.id, novo.alertas_epoca]);
     if (novo.linha_imersiva !== undefined) await cli.query('UPDATE usuarios SET linha_imersiva = $2 WHERE id = $1', [u.id, novo.linha_imersiva]);
     if (novo.perfil_layout !== undefined) await cli.query('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [u.id, novo.perfil_layout]);
+    if (novo.mostrar_trocas !== undefined) await cli.query('UPDATE usuarios SET mostrar_trocas = $2 WHERE id = $1', [u.id, novo.mostrar_trocas]);
     if (novo.carta_favorita !== undefined) {
       // só uma carta que a pessoa TEM (quantidade > 0) pode ser a favorita
       if (novo.carta_favorita !== null) {
