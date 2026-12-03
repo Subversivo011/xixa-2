@@ -36,7 +36,7 @@ Este projeto nasceu da união da comunidade (comunidade XET, Cid Cidoso, moderad
 
 ### ⏱️ 2. Linha do Tempo Histórica (2004 - Presente)
 - Navegação ano a ano (2004 a 2019 e **2020+**) com lema e resumo cultural de cada época (`YEAR_INFO`). Setas `←`/`→` do teclado e botões laterais trocam de ano; os 3 registros mais vistos do ano aparecem como destaque e, se faltarem, entram cartões "Salvar um viral de AAAA".
-- Grade de registros com busca (ignora acentos) e filtros por categoria: Vídeos, TV, Música, Cultura, Zoeira, Fotos e Esportes (também pelo menu **Categorias**).
+- Grade de registros com busca (ignora acentos) e filtros por categoria (TV, Música, Cultura, Zoeira, Esportes…) e por formato (só vídeos ou só imagens), também pelo menu **Categorias**. A antiga categoria "Fotos" agora se chama "Imagens" (a API ainda aceita "Fotos" como apelido).
 - Classificação do acervo por raridade cultural: *Clássico*, *Relíquia*, *Lendário* e *Mítico*. A seção **Clássicos da internet brasileira** destaca os Míticos.
 - O acervo (`data.js`) tem **283 registros** (de 1989 a 2026): 257 com vídeo do YouTube, 75 com capa local em `memes/` e 1 com vídeo só no Facebook (campo `fb`). O Postgres também guarda o acervo (carregado por `api/seed/acervo.js` e pelas migrações), e novos memes entram pelo painel admin ou pelo MCP.
 
@@ -106,10 +106,10 @@ Dentro da mesma raridade, todas as cartas têm a mesma chance. A chance de uma c
 - **Estoque e botão de pacotes:** um botão flutuante mostra quantos pacotes estão esperando. Com 1 pacote ele abre direto; com vários, abre a lista "Seus pacotes". Sem pacotes, leva à loja.
 - **Animação de abertura:** o pacote flutua, balança ao passar o mouse e é rasgado com um clique; as cartas aparecem viradas para baixo, são reveladas uma a uma (ou todas em *Revelar tudo*), com faíscas na cor da raridade para Relíquia ou melhor, selo **NOVA!** e resumo (novas, XP, valor das repetidas, coleções completas).
 - **Loja de pacotes:** cartões com as chances por raridade, saldo, tabela *Como ganhar moedas* e atalho para converter repetidas.
-- **Repetidas viram moeda:** botão *Converter repetidas* (todas) ou *Converter 1 repetida* no detalhe da carta. Fica sempre 1 cópia de cada.
+- **Repetidas viram troca, não moeda:** a conversão de repetida em moeda foi desligada (`POST /api/album/reciclar` responde 410). Só o excedente (`quantidade - 1`) pode ser trocado, 1 por 1 e na mesma raridade.
 - **Carta favorita** (estrela), **compartilhar** (copia um texto) e **Ranking de colecionadores** (`/api/ranking?metrica=cartas`).
 - **Painel do perfil:** clicar na carteira do cabeçalho mostra moedas, XP, patente e envios aprovados, que vêm do servidor.
-- **Troca de cartas entre usuários:** ainda não existe (planejado para o backend, ver `docs/subversivo011/economia-e-escassez.md`).
+- **Troca de cartas entre usuários:** existe (`trocas.html`, `/api/trocas`): mural de ofertas e proposta direta pelo perfil, com limites diários e razão idempotente. Regras e pendências em [`docs/STATUS.md`](docs/STATUS.md) e na issue #159.
 
 **Economia e escassez:** a análise da economia do álbum (chances, preço do pacote, simulação de quanto tempo cada perfil leva para completar, diagnóstico e recomendações de game design) está em [`docs/subversivo011/economia-e-escassez.md`](docs/subversivo011/economia-e-escassez.md), com o simulador em [`docs/subversivo011/simulacao.js`](docs/subversivo011/simulacao.js). Ela foi feita com o catálogo antigo (109 cartas e 8 coleções, hoje são 603 cartas e 11 coleções) e supõe um único pacote comprado a 150 moedas; o Pacote Clássico custa 150 e o Ouro, 450. Os números do simulador precisam ser refeitos para o catálogo atual.
 
@@ -604,7 +604,7 @@ A paleta vem do logo (azul do céu e azul da marca) e o fundo tem raios de luz. 
 - **Envio e moderação:** seção 1.6 (protótipo).
 
 **Pendências conhecidas**
-- Conta real (Google, Discord e e-mail), persistência de XP, moedas, cartas, envios e moderação, e trocas de cartas ainda não têm backend.
+- Login por Google e e-mail ainda não existe (só Discord). Status atualizado do projeto, PRs em revisão e decisões: [`docs/STATUS.md`](docs/STATUS.md).
 - Sete das oito coleções não têm registros do acervo ligados às cartas (só Memes Icônicos tem), então só elas abrem o player a partir da carta.
 - A referência visual anterior era a demo pública **<https://nao-salvo-2.netlify.app/>** (SPA com rotas `#/...`), usada na versão antiga do `index.html`. O código dela não é copiado para este repositório.
 

@@ -150,6 +150,33 @@ test("formato: Vídeos e Imagens viram subopções de Todas; categoria ganha o s
   await ctx.close();
 });
 
+test("teclado: ArrowUp sem item ativo vai para o ÚLTIMO; Enter dentro do debounce busca o texto digitado", opts, async () => {
+  const { ctx, page } = await abrirHome();
+  await digitar(page, "tv");
+  const n = await page.$$eval("#qSug [role=option]", (l) => l.length);
+  assert.ok(n >= 2, "há opções: " + n);
+  await page.keyboard.press("ArrowUp");
+  assert.strictEqual(await page.getAttribute("#q", "aria-activedescendant"), "bz-o" + (n - 1), "ArrowUp sem ativo = última opção");
+  await page.keyboard.press("ArrowDown");
+  assert.strictEqual(await page.getAttribute("#q", "aria-activedescendant"), "bz-o0", "ArrowDown depois da última volta à primeira");
+  // digita outra coisa e dá Enter antes dos 110 ms do debounce: não pode escolher a opção ativa da busca anterior
+  await page.fill("#q", "");
+  await page.evaluate(() => { const q = document.getElementById("q"); q.value = "copa"; q.dispatchEvent(new Event("input", { bubbles: true })); });
+  await page.keyboard.press("Enter");
+  assert.match(await page.textContent("#browseTitle"), /^Busca: “copa”$/);
+  await ctx.close();
+});
+
+test("busca nova não herda o formato 'só imagens' da navegação anterior", opts, async () => {
+  const { ctx, page } = await abrirHome();
+  await page.evaluate(() => { formato = "imagem"; });
+  await digitar(page, "copa");
+  await page.keyboard.press("Enter");
+  assert.strictEqual(await page.evaluate(() => formato), "todos");
+  await ctx.close();
+});
+
+
 test("pessoas: nome que também é palavra comum só vale no título; nada de 'Wanessa Wolf' na Wanessa Camargo", opts, async () => {
   const { ctx, page } = await abrirHome();
   const r = await page.evaluate(() => {
