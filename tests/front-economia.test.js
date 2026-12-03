@@ -152,15 +152,30 @@ test("abrir pacote sem spoiler: carteira e álbum só são buscados depois da re
   const cart0 = api.n("GET /api/carteira"), alb0 = api.n("GET /api/album");
   await abrirPacoteERasgar(page);
   assert.strictEqual(api.st.corpoAbrir.tipo, "boas");
-  const novas = await page.$$eval(".slot > .new", (els) => els.map((e) => getComputedStyle(e).visibility));
-  assert.ok(novas.length === 5 && novas.every((v) => v === "hidden"), "NOVA! visível antes de virar: " + novas);
+  // NOVA! só aparece na carta já virada (escala 0 antes)
+  const novas = await page.$$eval(".pa-nova", (els) => els.map((e) => e.closest(".pa-cd").classList.contains("up") || getComputedStyle(e).transform === "matrix(0, 0, 0, 0, 0, 0)"));
+  assert.ok(novas.length === 5 && novas.every(Boolean), "NOVA! visível antes de virar: " + novas);
   assert.strictEqual(await carteiraTxt(page), antes, "cabeçalho mudou antes de revelar");
-  await page.click(".flip");
+  // a primeira figurinha vira sozinha, grande; arrastar para o lado passa para a próxima
+  await page.waitForSelector("#pkC .pa-c.topo .pa-cd.up");
+  assert.strictEqual(await page.textContent("#paCnt"), "1 de 5");
+  const r = await page.$eval("#pkC .pa-c.topo", (e) => { const q = e.getBoundingClientRect(); return { x: q.left + q.width / 2, y: q.top + q.height / 2, w: q.width }; });
+  assert.ok(r.w > 200, "figurinha grande: " + r.w);
+  await page.mouse.move(r.x, r.y); await page.mouse.down(); await page.mouse.move(r.x + 60, r.y, { steps: 5 }); await page.mouse.up();
+  await page.waitForTimeout(700);
+  assert.strictEqual(await page.textContent("#paCnt"), "1 de 5", "arrasto curto volta a carta");
+  await page.mouse.move(r.x, r.y); await page.mouse.down(); await page.mouse.move(r.x + 220, r.y, { steps: 8 }); await page.mouse.up();
+  await page.waitForFunction(() => document.getElementById("paCnt").textContent === "2 de 5");
+  assert.strictEqual(await page.$$eval("#paVit i.ok", (l) => l.length), 1, "a vista vai para a vitrine");
   await page.waitForTimeout(300);
-  assert.strictEqual(api.n("GET /api/carteira"), cart0, "carteira buscada com 1 carta virada");
-  assert.strictEqual(api.n("GET /api/album"), alb0, "álbum buscado com 1 carta virada");
+  assert.strictEqual(api.n("GET /api/carteira"), cart0, "carteira buscada com 1 carta vista");
+  assert.strictEqual(api.n("GET /api/album"), alb0, "álbum buscado com 1 carta vista");
   assert.strictEqual(await carteiraTxt(page), antes);
-  await page.click("#pkB"); // Revelar tudo
+  // teclado também passa (seta)
+  await page.waitForFunction(() => PA && PA.ativo);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => document.getElementById("paCnt").textContent === "3 de 5");
+  await page.click("#paPular"); // pula para o resumo
   await page.waitForFunction(() => getComputedStyle(document.getElementById("pkS")).visibility === "visible");
   await page.waitForFunction(() => /Colaborador/.test(document.getElementById("wallet").textContent));
   assert.strictEqual(api.n("GET /api/carteira"), cart0 + 1);
@@ -189,7 +204,7 @@ test("fechar e abrir a loja durante o Revelar tudo não gera erro", opts, async 
   await esperarEconomia(page);
   await page.waitForFunction(() => invCount() === 1);
   await abrirPacoteERasgar(page);
-  await page.click("#pkB");
+  await page.click("#paPular");
   await page.waitForTimeout(300);
   await page.keyboard.press("Escape");
   await page.evaluate(() => openShop());
@@ -253,7 +268,7 @@ test("localStorage: chaves antigas de economia são descartadas; tema e o resto 
   await ctx.close();
 });
 
-test("animação NOVA! é desligada com prefers-reduced-motion", opts, async () => {
+test("animações do pacote e do NOVA! são desligadas com prefers-reduced-motion", opts, async () => {
   const api = criarApi();
   const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1280, height: 900 } });
   await api.instalar(ctx);
@@ -262,9 +277,9 @@ test("animação NOVA! é desligada com prefers-reduced-motion", opts, async () 
   await esperarEconomia(page);
   await page.waitForFunction(() => invCount() === 1);
   await abrirPacoteERasgar(page);
-  await page.click(".flip");
-  const anim = await page.$eval(".slot.rev > .new", (e) => getComputedStyle(e).animationName);
-  assert.strictEqual(anim, "none");
+  const m = await page.evaluate(() => ({ est: getComputedStyle(document.querySelector(".pk-est")).animationName, nova: getComputedStyle(document.querySelector(".pa-nova")).transitionDuration }));
+  assert.strictEqual(m.est, "none");
+  assert.ok(parseFloat(m.nova) < 0.01, "transição do NOVA!: " + m.nova);
   await ctx.close();
 });
 

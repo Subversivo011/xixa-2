@@ -7,6 +7,23 @@ const HOJE = "(now() AT TIME ZONE 'America/Sao_Paulo')::date";
 const FILTRO = { hoje: `dia = ${HOJE}`, '7d': `dia >= ${HOJE} - 6`, '30d': `dia >= ${HOJE} - 29`, total: 'TRUE' };
 const periodoDe = (q) => (Object.hasOwn(FILTRO, q) ? q : 'hoje');
 
+// Cache de resposta do painel, em memória da API: o dado é agregado por dia e o painel pode atrasar alguns segundos.
+// ANALYTICS_CACHE_MS (padrão 30000; 0 desliga). Uma entrada por banco (pool) e chave; pedidos iguais ao mesmo tempo dividem a mesma consulta.
+const caches = new WeakMap();
+const ttlCache = () => { const n = Number(process.env.ANALYTICS_CACHE_MS); return Number.isFinite(n) && n >= 0 ? n : 30000; };
+async function comCache(pool, chave, calcular) {
+  const ttl = ttlCache();
+  if (!ttl) return calcular();
+  let m = caches.get(pool); if (!m) caches.set(pool, m = new Map());
+  const agora = Date.now(), e = m.get(chave);
+  if (e && (e.pronto ? e.ate > agora : true)) return e.p;
+  const p = calcular();
+  const nova = { p, ate: agora + ttl, pronto: false };
+  m.set(chave, nova);
+  p.then(() => { nova.pronto = true; nova.ate = Date.now() + ttl; }, () => { if (m.get(chave) === nova) m.delete(chave); });
+  return p;
+}
+
 export default function registrar(r) {
   r.post('/api/nav', async ({ req, res, pool, ip, chaveHmac }) => {
     if (limited('nav:' + ip, 400)) return send(res, 429, { erro: 'calma' });
@@ -38,39 +55,45 @@ export default function registrar(r) {
   });
 
   // resumo por período + série dos últimos 30 dias + quebras (páginas, origens, dispositivos) do período pedido
+  // 2 consultas para os 4 períodos (antes eram 8, uma depois da outra) + série e quebras em paralelo; resposta guardada por poucos segundos
   r.get('/api/admin/analytics', async ({ res, pool, url }) => {
     const per = periodoDe(url.searchParams.get('periodo'));
-    const somaPeriodo = async (f) => {
-      const [a, v] = await Promise.all([
-        pool.query(`SELECT coalesce(sum(visualizacoes),0)::int AS visualizacoes, coalesce(sum(sessoes),0)::int AS sessoes, coalesce(sum(segundos),0)::bigint AS segundos FROM analytics_dia WHERE ${f}`),
-        pool.query(`SELECT coalesce(sum(visitantes),0)::int AS visitantes FROM analytics_visitantes WHERE ${f}`)]);
-      const x = a.rows[0], seg = Number(x.segundos);
-      return { visualizacoes: x.visualizacoes, sessoes: x.sessoes, visitantes: v.rows[0].visitantes, segundos: seg, tempo_medio_sessao: x.sessoes ? Math.round(seg / x.sessoes) : 0 };
-    };
-    const quebra = async (col) => (await pool.query(
-      `SELECT ${col} AS nome, sum(visualizacoes)::int AS visualizacoes, sum(sessoes)::int AS sessoes, sum(segundos)::bigint AS segundos
-         FROM analytics_dia WHERE ${FILTRO[per]} GROUP BY ${col} ORDER BY sum(visualizacoes) DESC, ${col} LIMIT 15`)).rows
-      .map((x) => ({ ...x, segundos: Number(x.segundos) }));
-    const periodos = {};
-    for (const k of Object.keys(FILTRO)) periodos[k] = await somaPeriodo(FILTRO[k]);
-    const [serie, paginas, origens, dispositivos] = await Promise.all([
-      pool.query(
-        `SELECT d::date::text AS dia, coalesce(a.visualizacoes,0)::int AS visualizacoes, coalesce(a.sessoes,0)::int AS sessoes, coalesce(v.visitantes,0)::int AS visitantes, coalesce(a.segundos,0)::int AS segundos
-           FROM generate_series(${HOJE} - 29, ${HOJE}, interval '1 day') d
-           LEFT JOIN (SELECT dia, sum(visualizacoes) AS visualizacoes, sum(sessoes) AS sessoes, sum(segundos) AS segundos FROM analytics_dia GROUP BY dia) a ON a.dia = d::date
-           LEFT JOIN analytics_visitantes v ON v.dia = d::date ORDER BY d`),
-      quebra('pagina'), quebra('origem'), quebra('dispositivo')]);
-    return send(res, 200, { periodo: per, periodos, serie: serie.rows, paginas, origens, dispositivos }, { 'Cache-Control': 'no-store' });
+    const dado = await comCache(pool, 'resumo:' + per, async () => {
+      const quebra = async (col) => (await pool.query(
+        `SELECT ${col} AS nome, sum(visualizacoes)::int AS visualizacoes, sum(sessoes)::int AS sessoes, sum(segundos)::bigint AS segundos
+           FROM analytics_dia WHERE ${FILTRO[per]} GROUP BY ${col} ORDER BY sum(visualizacoes) DESC, ${col} LIMIT 15`)).rows
+        .map((x) => ({ ...x, segundos: Number(x.segundos) }));
+      const chaves = Object.keys(FILTRO);
+      // chaves e filtros são constantes do código (nada vem da requisição)
+      const colsDia = chaves.map((k) => `coalesce(sum(visualizacoes) FILTER (WHERE ${FILTRO[k]}),0)::int AS "${k}_v", coalesce(sum(sessoes) FILTER (WHERE ${FILTRO[k]}),0)::int AS "${k}_s", coalesce(sum(segundos) FILTER (WHERE ${FILTRO[k]}),0)::bigint AS "${k}_t"`).join(', ');
+      const colsVis = chaves.map((k) => `coalesce(sum(visitantes) FILTER (WHERE ${FILTRO[k]}),0)::int AS "${k}"`).join(', ');
+      const [dia, vis, serie, paginas, origens, dispositivos] = await Promise.all([
+        pool.query(`SELECT ${colsDia} FROM analytics_dia`),
+        pool.query(`SELECT ${colsVis} FROM analytics_visitantes`),
+        pool.query(
+          `SELECT d::date::text AS dia, coalesce(a.visualizacoes,0)::int AS visualizacoes, coalesce(a.sessoes,0)::int AS sessoes, coalesce(v.visitantes,0)::int AS visitantes, coalesce(a.segundos,0)::int AS segundos
+             FROM generate_series(${HOJE} - 29, ${HOJE}, interval '1 day') d
+             LEFT JOIN (SELECT dia, sum(visualizacoes) AS visualizacoes, sum(sessoes) AS sessoes, sum(segundos) AS segundos FROM analytics_dia WHERE dia >= ${HOJE} - 29 GROUP BY dia) a ON a.dia = d::date
+             LEFT JOIN analytics_visitantes v ON v.dia = d::date ORDER BY d`),
+        quebra('pagina'), quebra('origem'), quebra('dispositivo')]);
+      const periodos = {};
+      for (const k of chaves) {
+        const seg = Number(dia.rows[0][k + '_t']), ses = dia.rows[0][k + '_s'];
+        periodos[k] = { visualizacoes: dia.rows[0][k + '_v'], sessoes: ses, visitantes: vis.rows[0][k], segundos: seg, tempo_medio_sessao: ses ? Math.round(seg / ses) : 0 };
+      }
+      return { periodo: per, periodos, serie: serie.rows, paginas, origens, dispositivos };
+    });
+    return send(res, 200, dado, { 'Cache-Control': 'no-store' });
   });
 
   // memes mais vistos: ?periodo=hoje|7d|30d|total & tipo=visita|clique
   r.get('/api/admin/analytics/memes', async ({ res, pool, url }) => {
     const per = periodoDe(url.searchParams.get('periodo')), tipo = url.searchParams.get('tipo') === 'clique' ? 'clique' : 'visita';
-    const { rows } = await pool.query(
+    const rows = await comCache(pool, 'memes:' + per + ':' + tipo, async () => (await pool.query(
       `SELECT m.id, m.titulo, m.status, sum(e.total)::int AS total
          FROM eventos_meme_dia e JOIN memes m ON m.id = e.meme_id
         WHERE e.tipo = $1 AND ${FILTRO[per].replace(/\bdia\b/g, 'e.dia')} GROUP BY m.id, m.titulo, m.status
-        ORDER BY total DESC, m.titulo LIMIT 10`, [tipo]);
+        ORDER BY total DESC, m.titulo LIMIT 10`, [tipo])).rows);
     return send(res, 200, { periodo: per, tipo, itens: rows }, { 'Cache-Control': 'no-store' });
   });
 }

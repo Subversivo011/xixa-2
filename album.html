@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231l"></script>
-<script src="cliente-economia.js?v=20261231l"></script>
+<script src="gate.js?v=20261231n"></script>
+<script src="cliente-economia.js?v=20261231n"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231l">
-<link rel="stylesheet" href="viewer.css?v=20261231l">
+<link rel="stylesheet" href="theme.css?v=20261231n">
+<link rel="stylesheet" href="viewer.css?v=20261231n">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -134,37 +134,12 @@
 .shr-bt .mclose{margin:0;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 @media(max-width:560px){.mbox.shrbox h3{font-size:22px}.shr{grid-template-columns:1fr}.shr>.card,.shr>div:first-child{max-width:170px;margin:0 auto}.shr-bt .mclose{flex:1 1 100%}}
 .mbox>p{text-align:center;color:var(--mut);font-size:13px;margin-bottom:16px}
-.pack{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;perspective:900px}
-.flip{position:relative;aspect-ratio:3/4.1;transform-style:preserve-3d;transition:transform .7s;cursor:pointer}
-.flip.f{transform:rotateY(180deg)}
-.flip>div{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px}
-.flip .back{background:linear-gradient(135deg,#1597d3,#05384a);border:2px solid #4fc3f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:Rajdhani;font-weight:700;font-size:13px;letter-spacing:1px;color:#d8f1fc;box-shadow:0 0 24px var(--glow)}
-.flip .back b{font-size:46px;line-height:1}
-.flip .back.glow{border-color:var(--rc);box-shadow:0 0 26px var(--rc),inset 0 0 22px color-mix(in srgb,var(--rc) 40%,transparent)}
-.flip .front{transform:rotateY(180deg)}
-.flip .front .card{width:100%;height:100%;pointer-events:none}
 .new{position:absolute;top:-8px;right:-6px;background:#ff3b6b;color:#fff;font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;z-index:5;letter-spacing:.5px}
 .mclose{margin:18px auto 0;display:block;padding:12px 28px;border-radius:12px;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);font-weight:800;letter-spacing:.6px;box-shadow:0 6px 20px var(--glow)}
 .rk{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);font-size:13px}
 .rk.cid{background:linear-gradient(90deg,#ffd23f22,transparent);border-radius:8px}.rk.cid b{font-size:16px}.rk small{display:block;font-size:12px;color:var(--mut)}
 .rk b{width:22px;text-align:center;color:var(--mut)}.rk .av{width:30px;height:30px;border-radius:50%;overflow:hidden}.rk .av svg{width:100%;height:100%;display:block}.rk span{flex:1}.rk em{font-style:normal;color:var(--brand-text);font-weight:700}
 .note{grid-column:1/-1;text-align:center;font-size:12px;color:var(--faint);margin-top:6px}
-.pk-wrap{display:grid;place-items:center;padding:10px 0 4px;perspective:900px}
-.pk{position:relative;width:220px;height:310px;cursor:pointer;animation:float 2.6s ease-in-out infinite}
-.pk:hover{animation:shake .35s linear infinite}
-@keyframes float{50%{transform:translateY(-8px) rotate(-1deg)}}
-@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateX(-2px)}75%{transform:rotate(3deg) translateX(2px)}}
-.pk>div{position:absolute;left:0;right:0;border:2px solid #ffffff66;overflow:hidden;color:#fff}
-.pk .lid{top:0;height:46px;border-radius:14px 14px 4px 4px;background:var(--pg);border-bottom:2px dashed #ffffffaa;transition:transform .55s cubic-bezier(.5,-0.3,.6,1),opacity .55s;z-index:2;display:grid;place-items:center;font-family:Rajdhani;font-weight:700;font-size:11px;letter-spacing:3px;color:#fffc}
-.pk .bod{top:44px;bottom:0;border-radius:4px 4px 14px 14px;background:var(--pg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;transition:transform .6s .25s,opacity .6s .25s}
-.pk .bod::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,#ffffff44 45%,transparent 60%);background-size:250% 100%;animation:holo 2.6s linear infinite}
-.pk .ic{font-size:64px;filter:drop-shadow(0 6px 12px #0008)}
-.pk .wm{width:160px;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 3px 6px #0007)}
-.pk .t2{font-size:11px;letter-spacing:1.5px;color:#fffc;font-weight:800;text-transform:uppercase;padding:0 12px}
-.pk .t3{font-size:10px;color:#fff9}
-.pk.torn{animation:none}
-.pk.torn .lid{transform:translate(60px,-140px) rotate(35deg);opacity:0}
-.pk.torn .bod{transform:translateY(120px) scale(.9);opacity:0}
 .sum{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .sum span{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;background:var(--sunk)}
 .sum .gd{border-color:var(--gold);color:var(--gold)}
@@ -188,8 +163,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231l">
-<link rel="stylesheet" href="trocas.css?v=20261231l">
+<link rel="stylesheet" href="album.css?v=20261231n">
+<link rel="stylesheet" href="trocas.css?v=20261231n">
 </head>
 <body>
 
@@ -241,12 +216,12 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231l"></script>
-<script src="data.js?v=20261231l"></script>
-<script src="player.js?v=20261231l"></script>
-<script src="viewer.js?v=20261231l"></script>
-<script src="alertas.js?v=20261231l"></script>
-<script src="trocas.js?v=20261231l"></script>
+<script src="common.js?v=20261231n"></script>
+<script src="data.js?v=20261231n"></script>
+<script src="player.js?v=20261231n"></script>
+<script src="viewer.js?v=20261231n"></script>
+<script src="alertas.js?v=20261231n"></script>
+<script src="trocas.js?v=20261231n"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -554,7 +529,7 @@ function settlePack(){
   if(!packOpen)return;packOpen=false;
   return Promise.all([holdWallet(false),carregarAlbum().catch(()=>{})]).then(()=>renderAll());
 }
-function closeModal(){vpl&&vpl.stop();$("modal").classList.remove("open");settlePack()}
+function closeModal(){vpl&&vpl.stop();$("modal").classList.remove("open");$("mbox").classList.remove("pa-on","pa-acabou");PA=null;settlePack()}
 function watch(id){const m=MEMES.find(x=>x.id===id);if(!m)return;closeModal();const rel=MEMES.filter(x=>x.id!==m.id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));openViewer(m,{related:rel,onPick:watch,onYear:y=>{location.href="linha-do-tempo.html#"+y}})}
 
 // ---- pacotes (estoque vem de /api/carteira; sorteio e resultado vêm do servidor) ----
@@ -596,8 +571,9 @@ async function buyPack(id){
   toast(`${p.nome} guardado! Abra pelo botão de pacotes.`,3000);
 }
 function packArt(a,colecaoId,mini){
-  const col=colecaoId&&COLLECTIONS.find(c=>c.id===colecaoId),colName=col?col.n:"Todas as coleções";
-  return `<div class="pk${mini?" mini":""}" style="--pg:${escapeHtml(a.pg)}"><div class="lid"><span>rasgue aqui</span></div><div class="bod"><div class="pk-ray"></div><div class="ic">${icon(a.ic)}</div><img class="wm" src="logo-word.png" alt="Não Salvo" width="380" height="73"><div class="t2">${escapeHtml(a.name)}</div><div class="t3">${escapeHtml(colName)} · ${a.cartas} cartas</div></div></div>`;
+  const col=colecaoId&&COLLECTIONS.find(c=>c.id===colecaoId),colName=col?col.n:"Todas as coleções",nm=a.name||"Pacote";
+  // pacote de banca: bordas serrilhadas, estrela girando, o Jesus do logo colado na faixa com o nome
+  return `<div class="pk${mini?" mini":""}" style="--pg:${escapeHtml(a.pg)}"><div class="lid"><span>rasgue aqui</span><i class="pk-brilho"></i></div><div class="bod"><div class="pk-raios"></div><div class="pk-est2"></div><div class="pk-est"></div><img class="pk-jesus" src="pacote-jesus.webp?v=1" alt="" width="480" height="248"><div class="pk-faixa${nm.length>17?" longa":""}"><b>${escapeHtml(nm)}</b></div><div class="pk-info"><small>${a.cartas} figurinhas</small><em>${escapeHtml(colName)}</em></div><i class="pk-brilho"></i></div></div>`;
 }
 // abrir = o servidor sorteia, grava e credita tudo; aqui só se anima o resultado que ele devolveu.
 // ANTI-SPOILER: a carteira e o álbum só são buscados depois da última carta virada (ou do pacote fechado).
@@ -617,24 +593,67 @@ async function abrirTipo(tipo,colecaoId){
   }
   abrindo=false;mostrarPacote(r,colecaoId||null);
 }
+// abertura: o pacote rasga, as figurinhas sobem numa pilha e se vê uma por vez, grande; arrasta (ou toca) para a próxima
+let PA=null;
 function mostrarPacote(r,colecaoId){
   const a=artDe(r.tipo,r.nome);
   const got=(r.cartas||[]).map(x=>{const c=byId[x.id]||{id:x.id,name:x.nome,e:x.emoji,r:x.raridade,ci:Math.max(0,COLLECTIONS.findIndex(k=>k.id===x.colecao_id)),num:"???"};return{c,isNew:!!x.nova}});
   const done=(r.colecoes_completas||[]).map(id=>COLLECTIONS.find(k=>k.id===id)).filter(Boolean);
   const nNew=typeof r.novas==="number"?r.novas:got.filter(g=>g.isNew).length,nRep=got.filter(g=>!g.isNew).length;
-  packOpen=true;
-  openModal(`<div class="stage-rays"></div><div class="pk-head"><h3>${escapeHtml(a.name)}</h3><p id="pkP">Clique no pacote para rasgar</p></div>
-   <div class="pk-wrap" id="pkW" onclick="tear(this.firstElementChild)">${packArt(a,colecaoId)}</div>
-   <div id="pkC" style="display:none"><div class="pack">${got.map((g,i)=>{const ri=RARITIES.indexOf(g.c.r);return`<div class="slot" style="--d:${i*110}ms;--rc:var(--${g.c.r})">${g.isNew?'<span class="new">NOVA!</span>':''}<div class="flip r${ri}" onclick="flipOne(this)"><div class="back ${ri>=3?'glow':''}"><img src="logo-word.png" alt=""><span>${icon("star")}</span></div><div class="front">${cardHTML(g.c,{force:true})}</div></div></div>`}).join("")}</div>
-   <div class="sum" id="pkS" style="visibility:hidden"><span class="nw">${icon("new")}${nNew} nova${nNew!==1?"s":""}</span><span class="cp">+${fmt(r.xp_ganho||0)} XP</span>${nRep?`<span class="gd">${icon("convert")}${nRep} repetida${nRep>1?"s":""}: dá pra trocar em Trocas</span>`:""}${done.map(c=>`<span class="gd">${icon("ranking")}${escapeHtml(c.n)} completa!${done.length===1&&r.moedas_ganhas?` +${fmt(r.moedas_ganhas)} moedas`:""}</span>`).join("")}</div>
-   <div class="pk-btns"><button class="mclose" id="pkB" onclick="revealAll(this)">Revelar tudo</button></div></div>`,"pkstage");
+  packOpen=true;PA={got,i:0,ativo:false};
+  const giro=[0,-5,6,-3,4,-6,5,-2];
+  openModal(`<div class="pa-hd"><h3>${escapeHtml(a.name)}</h3><p id="pkP">Toque no pacote para rasgar</p><span class="pa-cnt" id="paCnt" aria-live="polite"></span></div>
+   <div class="pa-area"><div class="pa-halo" id="paHalo"></div><div class="pa-raio" id="paRaio"></div>
+    <div class="pa-esc"><div class="pk-wrap" id="pkW" role="button" tabindex="0" aria-label="Rasgar o pacote" onclick="tear()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();tear()}">${packArt(a,colecaoId)}</div>
+     <div class="pa-pilha" id="pkC" style="display:none">${got.map((g,i)=>{const ri=RARITIES.indexOf(g.c.r);return`<div class="pa-c" data-k="${i}" style="z-index:${50-i};--t:translate(${(i%2?1:-1)*i*3}px,${i*4}px) rotate(${giro[i%8]}deg);--rc:var(--${g.c.r})"><div class="pa-cd${ri>=2?" brilha":""}${ri>=3?" raro":""}" data-r="${ri}"><div class="pa-v"><img src="logo-hero.webp?v=4" alt="" width="640" height="528"></div><div class="pa-f">${cardHTML(g.c,{force:true})}${g.isNew?'<span class="pa-nova">NOVA!</span>':""}</div></div></div>`}).join("")}</div></div></div>
+   <p class="pa-dica" id="paDica">Arraste para o lado (ou toque) para ver a próxima</p>
+   <div class="pa-vit" id="paVit" aria-hidden="true">${got.map(()=>"<i></i>").join("")}</div>
+   <div class="pa-fim" id="pkS" style="visibility:hidden"><h3>Pacote aberto!</h3><div class="pa-row">${got.map(g=>`<span style="--rc:var(--${g.c.r})">${cardHTML(g.c,{force:true})}</span>`).join("")}</div>
+    <div class="sum"><span class="nw">${icon("new")}${nNew} nova${nNew!==1?"s":""}</span><span class="cp">+${fmt(r.xp_ganho||0)} XP</span>${nRep?`<span class="gd">${icon("convert")}${nRep} repetida${nRep>1?"s":""}: dá pra trocar em Trocas</span>`:""}${done.map(c=>`<span class="gd">${icon("ranking")}${escapeHtml(c.n)} completa!${done.length===1&&r.moedas_ganhas?` +${fmt(r.moedas_ganhas)} moedas`:""}</span>`).join("")}</div>
+    <div class="pk-btns"><button class="mclose" id="pkB" onclick="closeModal()">Guardar no álbum</button></div></div>
+   <button type="button" class="pa-pular" id="paPular" onclick="revealAll()">Pular<span class="pa-pl"> para o resumo</span></button>`,"pkstage");
+  paCaber();
 }
-function tear(el){if(!el||!el.isConnected||el.classList.contains("torn"))return;el.classList.add("torn");burst($("pkW"),"#fff",26);$("pkP").textContent="Toque nas cartas para revelar. As que brilham são Relíquia ou melhor";setTimeout(()=>{const w=$("pkW"),c=$("pkC");if(w&&c){w.style.display="none";c.style.display="block"}},700)}
-function burst(host,color,n){if(!host||!host.isConnected)return;const r=host.getBoundingClientRect(),box=$("mbox").getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement("i");s.className="spark";const a=Math.random()*Math.PI*2,d=80+Math.random()*160;s.style.cssText=`left:${r.left-box.left+r.width/2}px;top:${r.top-box.top+r.height/2}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${color};animation-delay:${Math.random()*80}ms`;$("mbox").appendChild(s);setTimeout(()=>s.remove(),1000)}}
-function flipOne(el){if(!el||!el.isConnected||el.classList.contains("f"))return;el.classList.add("f");el.parentElement.classList.add("rev");const ri=+el.className.match(/r(\d)/)[1];if(ri>=3)burst(el,getComputedStyle(el.parentElement).getPropertyValue("--rc")||"#fff",ri*6);checkAll()}
-function checkAll(){const s=$("pkS"),b=$("pkB");if(!s||!b)return;const f=[...document.querySelectorAll(".flip")];if(f.every(x=>x.classList.contains("f"))){const p=settlePack();s.style.visibility="visible";b.textContent="Guardar no álbum";
-  Promise.resolve(p).then(()=>{const bb=$("pkB");if(bb&&invCount()&&!$("pkN"))bb.insertAdjacentHTML("afterend",`<button class="mclose alt" id="pkN" onclick="closeModal();packFab()">Abrir o próximo (${invCount()})</button>`)})}}
-function revealAll(b){const f=[...document.querySelectorAll(".flip")];if(f.every(x=>x.classList.contains("f"))){closeModal();return}f.forEach((x,i)=>setTimeout(()=>flipOne(x),i*260))}
+// o palco usa a altura que tiver: a pilha e o pacote crescem ou encolhem para caber entre o título e a vitrine
+function paCaber(){const m=$("mbox");if(!m||!m.classList.contains("pkstage"))return;const h=m.clientHeight-(innerWidth<600?270:300);m.style.setProperty("--s",Math.max(.5,Math.min(1.15,h/400)).toFixed(3))}
+addEventListener("resize",paCaber);
+function burst(host,color,n){if(!host||!host.isConnected||reduzPA())return;const r=host.getBoundingClientRect(),box=$("mbox").getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement("i");s.className="spark";const a=Math.random()*Math.PI*2,d=80+Math.random()*160;s.style.cssText=`left:${r.left-box.left+r.width/2}px;top:${r.top-box.top+r.height/2}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${color};animation-delay:${Math.random()*80}ms`;$("mbox").appendChild(s);setTimeout(()=>s.remove(),1000)}}
+const reduzPA=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tear(){const w=$("pkW"),el=w&&w.firstElementChild;if(!el||!el.isConnected||el.classList.contains("torn"))return;
+  el.classList.add("treme");setTimeout(()=>{if(!el.isConnected)return;el.classList.add("torn");burst(el.querySelector(".lid"),"#ffd23f",22);burst(el.querySelector(".lid"),"#fff",14);$("pkP").textContent="";
+    const c=$("pkC");c.style.display="block";const ws=[...c.children];
+    ws.forEach((x,k)=>{x.style.transform="translateY(160px) scale(.8)";x.style.opacity=0;setTimeout(()=>{x.style.transform="";x.style.opacity=""},reduzPA()?0:160+(ws.length-1-k)*90)});
+    setTimeout(()=>el.classList.add("cai"),reduzPA()?0:650);
+    setTimeout(()=>{if(!w.isConnected)return;w.style.display="none";$("mbox").classList.add("pa-on");paRevelar()},reduzPA()?50:1200)},reduzPA()?0:330)}
+const paTopo=()=>PA&&document.querySelector(`#pkC .pa-c[data-k="${PA.i}"]`);
+function paRevelar(){const w=paTopo();if(!w)return;const cd=w.firstElementChild,ri=+cd.dataset.r,g=PA.got[PA.i];
+  w.classList.add("topo");$("paCnt").textContent=`${PA.i+1} de ${PA.got.length}`;
+  const cor=getComputedStyle(document.documentElement).getPropertyValue("--"+g.c.r).trim();
+  $("paHalo").style.setProperty("--hc",cor);$("paRaio").style.setProperty("--hc",cor);
+  const vira=()=>{if(!cd.isConnected)return;cd.classList.add("up");$("paHalo").classList.toggle("on",ri>=2);$("paRaio").classList.toggle("on",ri>=3);
+    if(ri>=3)setTimeout(()=>burst(cd,cor,ri*7),380);
+    const p=$("pkP");p.textContent=ri>=3?`✦ ${g.c.r.toUpperCase()}! ✦`:"";p.style.color=ri>=3?`color-mix(in srgb,${cor} 62%,var(--txt))`:"";
+    $("paDica").classList.toggle("on",PA.i===0);PA.ativo=true;
+    if(PA.i===PA.got.length-1)$("paPular").innerHTML="Ver<span class=\"pa-pl\"> o</span> resumo"};
+  if(ri>=3&&!reduzPA()){$("paHalo").classList.add("on");cd.classList.add("suspense");setTimeout(()=>{cd.classList.remove("suspense");vira()},560)}else setTimeout(vira,reduzPA()?0:220)}
+function paJogar(dir){const w=paTopo();if(!w||!PA.ativo)return;PA.ativo=false;const g=PA.got[PA.i];
+  w.classList.remove("arr");w.style.transform=`translate(${dir*Math.max(innerWidth,600)*.8}px,-60px) rotate(${dir*28}deg)`;w.classList.add("sai");
+  $("paHalo").classList.remove("on");$("paRaio").classList.remove("on");$("pkP").textContent="";$("paDica").classList.remove("on");
+  const m=$("paVit").children[PA.i];if(m){m.style.setProperty("--rc",`var(--${g.c.r})`);m.textContent=g.c.e||"";setTimeout(()=>m.classList.add("ok"),200)}
+  PA.i++;setTimeout(()=>{w.remove();if(PA&&PA.i<PA.got.length)paRevelar();else paFim()},reduzPA()?0:320)}
+function paFim(){const s=$("pkS");if(!s||s.style.visibility==="visible")return;PA.ativo=false;
+  $("mbox").classList.remove("pa-on");$("mbox").classList.add("pa-acabou");s.style.visibility="visible";
+  const p=settlePack();burst($("pkS").querySelector("h3"),"#ffd23f",26);$("pkB").focus({preventScroll:true});
+  Promise.resolve(p).then(()=>{const bb=$("pkB");if(bb&&invCount()&&!$("pkN"))bb.insertAdjacentHTML("afterend",`<button class="mclose alt" id="pkN" onclick="closeModal();packFab()">Abrir o próximo (${invCount()})</button>`)})}
+// pula a pilha: tudo vai para a vitrine e aparece o resumo
+function revealAll(){if(!PA)return;const w=$("pkW");if(w&&w.style.display!=="none"){w.style.display="none";$("pkC").style.display="block"}
+  [...document.querySelectorAll("#pkC .pa-c")].forEach(x=>x.remove());PA.got.forEach((g,k)=>{const m=$("paVit").children[k];if(m){m.style.setProperty("--rc",`var(--${g.c.r})`);m.textContent=g.c.e||"";m.classList.add("ok")}});PA.i=PA.got.length;paFim()}
+// arrastar com mouse ou dedo; um toque sem arrastar também passa para a próxima
+(()=>{let x0=null,y0=0,w=null;
+  document.addEventListener("pointerdown",e=>{const t=paTopo();if(!PA||!PA.ativo||!t||!t.contains(e.target))return;w=t;x0=e.clientX;y0=e.clientY;w.classList.add("arr");try{w.setPointerCapture(e.pointerId)}catch(_){}});
+  document.addEventListener("pointermove",e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;w.style.transform=`translate(${dx}px,${dy*.4}px) rotate(${dx/14}deg)`});
+  const solta=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(e.type==="pointercancel"){w.classList.remove("arr");w.style.transform="";return}if(Math.abs(dx)>90)paJogar(Math.sign(dx));else if(Math.abs(dx)<6&&e.type==="pointerup")paJogar(1);else{w.classList.remove("arr");w.style.transform=""}};
+  document.addEventListener("pointerup",solta);document.addEventListener("pointercancel",solta)})();
 
 async function openShop(){
   if(ECO.convidado)return avisoLogin("comprar pacotes");
@@ -661,6 +680,7 @@ document.addEventListener("keydown",e=>{
     if(e.key==="Escape"){e.preventDefault();fecharMesa()}else if(e.key==="ArrowRight"){e.preventDefault();virar(1)}else if(e.key==="ArrowLeft"){e.preventDefault();virar(-1)}
     else if(e.key==="Tab"){const f=[...$("mesa").querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}}
     return}
+  if(PA&&PA.ativo&&$("mbox").classList.contains("pa-on")&&["ArrowRight","ArrowLeft","Enter"," "].includes(e.key)){e.preventDefault();paJogar(e.key==="ArrowLeft"?-1:1);return}
   if(e.key==="Escape")closeModal();if(document.querySelector(".modal.open"))return;if(e.key==="ArrowRight")pg(page+1);if(e.key==="ArrowLeft")pg(page-1)});
 function onAccountChange(){renderAll()}
 // chamado por renderWallet (common.js) a cada redesenho da carteira; durante a revelação renderWallet nem chega aqui
@@ -703,6 +723,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231l"></script>
+<script src="/nav.js?v=20261231n"></script>
 </body>
 </html>
