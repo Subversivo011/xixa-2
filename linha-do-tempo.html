@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231i"></script>
+<script src="cliente-economia.js?v=20261231j"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231i">
-<link rel="stylesheet" href="viewer.css?v=20261231i">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231i">
+<link rel="stylesheet" href="theme.css?v=20261231j">
+<link rel="stylesheet" href="viewer.css?v=20261231j">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231j">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -534,12 +534,12 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231i"></script>
+<script src="common.js?v=20261231j"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231i"></script>
-<script src="viewer.js?v=20261231i"></script>
+<script src="player.js?v=20261231j"></script>
+<script src="viewer.js?v=20261231j"></script>
 <script src="alertas.js?v=20261125b"></script>
-<script src="linha-imersiva.js?v=20261231i"></script>
+<script src="linha-imersiva.js?v=20261231j"></script>
 <script>
 renderHeader("tl",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -582,11 +582,11 @@ const DETALHE={
  "2004":["💜 Você tem 3 scraps novos","O Orkut chegou · Comunidade “Eu odeio acordar cedo” · Fulano quer ser seu amigo"],
  "2005":["📷 12 assinaturas novas no seu flog","Nasce o YouTube · Fotolog com fila para postar · Lan house lotada · Joseph Climber no e-mail"],
  "2006":["📼 Vídeos caseiros","Tapa na Pantera · Sanduíche-íche · Cansei de ser sexy"],
- "2007":["🦋 Fernandinha acabou de entrar","Deixem a Britney em paz! · Tropa de Elite pirata · Nick com ~*~ estrelinhas"],
+ "2007":["🦋 Cid acabou de entrar","Deixem a Britney em paz! · Tropa de Elite pirata · Nick com ~*~ estrelinhas"],
  "2008":["✨ Windows Vista com vidro","Funk do Créu · Caetano: como você é burro · Orkut com tema rosa"],
  "2009":["🐦 Trending topics","Stefhany do Crossfox · Twitter chega forte · Iaririarai, dorgas mano"],
  "2010":["📯 Vuuuuuuuuuu","Copa da África · Cala Boca Galvão · Restart e Avassaladores"],
- "2011":["👉 Cutucar","Ai se eu te pego · Mamilos polêmicos · Facebook passa a bombar"],
+ "2011":["Cutucar","Ai se eu te pego · Mamilos polêmicos · Facebook passa a bombar"],
  "2012":["⏳ Contagem para o fim do mundo: 21/12/2012","Para Nossa Alegria · Grávida de Taubaté · Gina Indelicada · Fim do mundo?"],
  "2013":["❓ Você tem 5 perguntas anônimas","Junho de 2013 · Rei do Camarote · Ave Maria, doido!"],
  "2014":["⚽ Brasil 1 x 7 Alemanha","Copa no Brasil · Taca-le pau, Marcos! · Eita, Giovana!"],
@@ -603,6 +603,8 @@ const DETALHE={
  "2025":["🤖 feito por IA","Marisa Maiô · Morango do amor · Passinho do Jamal"],
  "2026":["4️⃣2️⃣ 67 ou 42?","Gabi Panquequinha · Tu, finish! · Copa do Mundo"]
 };
+// ícone no lugar do emoji na faixinha do ano: a mãozinha de "Cutucar" do Facebook antigo (desenhada, não emoji)
+const DETALHE_IC={"2011":`<svg class="poke" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M2.5 9.2c0-.9.7-1.5 1.6-1.5h6.8c.7 0 1.2.5 1.2 1.1s-.5 1.1-1.2 1.1H8.8l.2.1h7.4c.8 0 1.3.6 1.3 1.3s-.6 1.3-1.3 1.3h-5.2v.1h.9c.7 0 1.2.5 1.2 1.2s-.5 1.2-1.2 1.2h-.9c.6 0 1 .5 1 1.1s-.5 1.1-1.1 1.1H6.3c-2.1 0-3.8-1.7-3.8-3.8z" fill="#fff" stroke="#3b5998" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.8 10.2c-.9.1-1.6.8-1.6 1.7" fill="none" stroke="#3b5998" stroke-width="1" stroke-linecap="round"/></svg>`};
 const ST={ano:"2012",cat:"Todas",fmt:"todos"};
 const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rolar=()=>calmo()?"auto":"smooth";
@@ -629,7 +631,8 @@ function anos(){
   const on=$("yrs").querySelector(".on"),nv=$("yrs");if(on){const d=on.getBoundingClientRect().left-nv.getBoundingClientRect().left;nv.scrollTo({left:nv.scrollLeft+d-nv.clientWidth/2+on.clientWidth/2,behavior:rolar()})}
 }
 function palco(){
-  const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),info=temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},det=Object.hasOwn(DETALHE,k)?DETALHE[k]:["",""];
+  const k=ST.ano,i=KEYS.indexOf(k),p=KEYS[i-1],n=KEYS[i+1],e=EPOCA(k),det=Object.hasOwn(DETALHE,k)?DETALHE[k]:["",""];
+  const info=Object.assign({},temAno(k)?YEAR_INFO[k]:{lema:"",txt:""},imvOn()&&typeof LTI!=="undefined"&&LTI.cab&&LTI.cab[e]||{});
   const L=doAno(k).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const cats=["Todas",...new Set(L.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT));if(!cats.includes(ST.cat))ST.cat="Todas";
   // formato (só vídeos / só imagens): aparece quando o ano tem os dois
@@ -639,13 +642,14 @@ function palco(){
   const F=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
   const imv=imvOn();let idx=0;
+  if(imv&&LTI.precisaYt&&LTI.precisaYt[e])LTI.carregarYt(L,()=>{if(ST.ano===k)palco()});
   const ctx={k,e,L:F,todos:L,lab:yLab(k),H:{esc:escapeHtml,th:thumbHTML,icon,fi,short,fmt,data:dataTxt,rod:m=>rodape[e]?rodape[e](m):""}};
   const ex=imv?{topo:LTI.topo[e]?LTI.topo[e](ctx):"",lado:LTI.lado[e]?LTI.lado[e](ctx):"",fim:LTI.fim[e]?LTI.fim[e](ctx):"",esq:!!LTI.esq[e]}:{topo:"",lado:"",fim:""};
   const st=$("stage");st.className="lt-stage th-"+e+(imv?" ii-on":"");document.body.className=document.body.className.replace(/\bep-\w+/g,"").trim()+" ep-"+e;
   st.innerHTML=`
    <div class="lt-hero"><button class="nav" ${p?`data-k="${escapeHtml(p)}" data-f="prev"`:"disabled"} aria-label="Ano anterior">‹</button>
      <div><div class="lt-era">${EPOCA_NOME[e]} · ${escapeHtml(epAnos(e))}</div><div class="lt-big" role="heading" aria-level="2">${escapeHtml(yLab(k))}</div><div class="lt-lema">${escapeHtml(info.lema)}</div>
-      <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]?`<span class="lt-deco">${escapeHtml(det[0])}</span>`:""}</div>
+      <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]?`<span class="lt-deco">${DETALHE_IC[k]||""}${escapeHtml(det[0])}</span>`:""}</div>
      <button class="nav" ${n?`data-k="${escapeHtml(n)}" data-f="next"`:"disabled"} aria-label="Próximo ano">›</button></div>
    <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}${fmts.length?`<span class="lt-sep" aria-hidden="true"></span>`+fmts.map(([f,l,ic,n])=>`<button class="lt-fmt ${ST.fmt===f?"on":""}" data-fmt="${f}" aria-pressed="${ST.fmt===f}">${icon(ic)}${l} <small>${n}</small></button>`).join(""):""}</div>
     ${imv?`<div class="ii-cols${ex.lado?" tem-lado":""}${ex.esq?" esq":""}"><div class="ii-main">${ex.topo}`:""}<div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>{const j=idx++;return imv&&LTI.item[e]?LTI.item[e](m,j,ctx):itemPadrao(m,e)+(imv&&LTI.apos[e]?LTI.apos[e](m,j,ctx):"")}).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>${imv?`${ex.fim}</div>${ex.lado?`<aside class="ii-lado">${ex.lado}</aside>`:""}</div>`:""}
@@ -684,6 +688,7 @@ function alternarImersiva(){const on=!imvOn();if(typeof salvarPrefPlayer==="func
   anos();palco();avisar(on?"Imersivo ligado: cada ano vira a rede social da época":"Imersivo desligado")}
 $("imvBtn").onclick=alternarImersiva;
 document.addEventListener("ns:prefs",()=>{anos();palco()});
+function onEconomiaPronta(){if(imvOn()&&EPOCA(ST.ano)==="kwai")palco()}
 anosAlaLT();
 let h0=decodeURIComponent(location.hash.slice(1));h0=ANO_LEGADO[h0]||h0;ST.ano=temAno(h0)?h0:/^\d{4}$/.test(h0)?yKey(h0):anoSorteado();
 // na ala o data.js só tem alguns memes: o ano pedido pela URL pode ainda não estar na régua. Guarda o pedido e vai para ele

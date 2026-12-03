@@ -165,3 +165,51 @@ test("imersivo: no YouTube o Não Salvo já está inscrito; no WhatsApp o grupo 
   assert.equal(zap.respostas, 0);
   await ctx.close();
 });
+
+test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal reais do YouTube, Atividade, Cid, YouTube sem logo e sem comentários, moedas da conta", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  let pedidosYt = 0;
+  await ctx.route("**/api/**", (route) => {
+    const u = new URL(route.request().url()), json = (s, c) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(c) });
+    if (u.pathname === "/api/yt-info") { pedidosYt++; const o = {}; u.searchParams.get("ids").split(",").forEach((id) => { o[id] = { canal: "Canal " + id.slice(0, 3), canal_url: null, foto: null, duracao: 100 }; }); return json(200, o); }
+    if (u.pathname === "/api/eu") return json(200, { usuario: { id: 1, apelido: "Ana", avatar_gato: { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 }, cadastro_completo: true }, csrf: "t" });
+    if (u.pathname === "/api/carteira") return json(200, { usuario: { id: 1, apelido: "Ana" }, moedas: 37, xp: 300, patente: { id: "banda_larga", nome: "Banda larga", cor: "#2fbf5b", xp_minimo: 150 }, proxima_patente: null, pacotes: [], cartas: { distintas: 0, total_no_album: 1, quantidade_total: 0, repetidas: 0 } });
+    if (u.pathname === "/api/visita") return json(200, { dia: "2026-12-03", primeira_visita_do_dia: false, xp_ganho: 0, pacotes_ganhos: [], carteira: { xp: 300, moedas: 37 } });
+    return json(404, {});
+  });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_imersiva", "1"); } catch (e) { /* */ } });
+  const page = await ctx.newPage();
+  const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+  await page.goto(`${base}/linha-do-tempo.html#2000`);
+  await page.waitForSelector(".ii-uol");
+  const falas = await page.$$eval(".ii-uol .ii-rs p", (l) => l.map((p) => p.textContent.replace(/^\(\d\d:\d\d\) /, "")));
+  const quem = new Set(falas.map((f) => f.split(" fala")[0])), oque = new Set(falas.map((f) => f.split(": ").pop()));
+  assert.ok(quem.size >= 4 && oque.size >= 4, "falas variadas: " + falas.join(" | "));
+  await page.evaluate(() => ir("2001"));
+  await page.waitForFunction(() => /Tempo do vídeo: 1:40/.test(document.querySelector(".ii-icq").textContent));
+  assert.doesNotMatch(await page.textContent("#stage"), /Tempo estimado|56k/);
+  await page.evaluate(() => ir("2002"));
+  await page.waitForFunction(() => /tempo total: \d+:\d\d/.test(document.querySelector(".ii-pf").textContent));
+  const n = await page.$$eval(".ii-wamp", (l) => l.length);
+  const tot = await page.$eval(".ii-pf .ii-tot", (e) => e.textContent);
+  const s = n * 100; assert.strictEqual(tot, `tempo total: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, "soma dos vídeos do ano");
+  await page.evaluate(() => ir("2004"));
+  await page.waitForFunction(() => /Canal /.test(document.querySelector(".ii-ork .ii-de").textContent));
+  await page.evaluate(() => ir("2007"));
+  assert.match(await page.textContent(".lt-deco"), /Cid acabou de entrar/);
+  await page.evaluate(() => ir("2011"));
+  assert.match(await page.textContent(".ii-tk"), /^Atividade/);
+  assert.ok(await page.$(".lt-deco svg.poke"), "cutucar com o ícone desenhado");
+  assert.doesNotMatch(await page.textContent(".lt-deco"), /👉/);
+  await page.evaluate(() => ir("2018"));
+  const yt = await page.evaluate(() => ({ depois: getComputedStyle(document.querySelector(".lt-big"), "::after").content, logo: !!document.querySelector(".ii-ytl svg"), cms: document.querySelectorAll(".ii-yt .ii-cms").length, lema: document.querySelector(".lt-lema").textContent, sub: document.querySelector(".lt-sub").textContent }));
+  assert.ok(yt.depois === "none" || yt.depois === "normal", "sem logo do YouTube ao lado do ano");
+  assert.ok(yt.logo); assert.strictEqual(yt.cms, 0, "sem comentários embaixo do canal");
+  assert.doesNotMatch(yt.lema + yt.sub, /TikTok/);
+  await page.evaluate(() => ir("2021"));
+  await page.waitForFunction(() => /37 moedas/.test(document.querySelector(".ii-kwt").textContent));
+  assert.ok(pedidosYt <= 3, "um pedido por ano: " + pedidosYt);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
