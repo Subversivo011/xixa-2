@@ -173,3 +173,24 @@ test('imagens do painel chegam ao perfil: carta (álbum, favorita, figurinha pub
   assert.equal(p.publicacoes.find((x) => x.tipo === 'figurinha').carta.imagem, 'midias/carta-aabbccddeeff.webp');
   assert.equal(p.publicacoes.find((x) => x.tipo === 'meme').meme.imagem, 'midias/meme-primeira.webp', 'primeira imagem por ordem; vídeo-arquivo não conta');
 });
+
+test('vitrine de trocas: só repetidas trocáveis (excedente sem reserva, sem raridade bloqueada); visitante só vê se a pessoa escolheu mostrar', { skip }, async () => {
+  const a = await novo(), b = await novo();
+  const cs = await q(`SELECT id, raridade FROM cartas WHERE raridade <> 'Mítico' ORDER BY colecao_id, numero LIMIT 3`);
+  const [mit] = await q(`SELECT id FROM cartas WHERE raridade = 'Mítico' LIMIT 1`);
+  await q('INSERT INTO inventario_cartas (usuario_id, carta_id, quantidade) VALUES ($1,$2,3),($1,$3,1),($1,$4,2),($1,$5,4)', [a.id, cs[0].id, cs[1].id, cs[2].id, mit.id]);
+  // uma cópia da terceira já está reservada numa oferta aberta: não sobra nada dela
+  await q(`INSERT INTO trocas (proponente_id, carta_oferecida, carta_pedida, expira_em) VALUES ($1,$2,$3, now() + interval '1 day')`, [a.id, cs[2].id, cs[1].id]);
+  // padrão: não mostra para visitante, mas o dono vê a prévia
+  let p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  assert.equal(p.trocas.mostrar, false); assert.deepEqual(p.trocas.para_trocar, []);
+  p = (await GET('/api/perfil/' + a.u, a.u)).json;
+  assert.deepEqual(p.trocas.para_trocar.map((c) => [c.id, c.sobra]), [[cs[0].id, 2]], 'só o excedente livre, sem Mítico');
+  let r = await PATCH('/api/eu', { mostrar_trocas: 'sim' }, a.u); assert.equal(r.status, 422); assert.equal(r.json.campo, 'mostrar_trocas');
+  r = await PATCH('/api/eu', { mostrar_trocas: true }, a.u); assert.equal(r.status, 200); assert.equal(r.json.usuario.mostrar_trocas, true);
+  p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  assert.equal(p.trocas.mostrar, true); assert.equal(p.perfil.mostrar_trocas, true);
+  assert.deepEqual(p.trocas.para_trocar.map((c) => c.id), [cs[0].id]);
+  // novos visuais da linha do tempo
+  for (const lay of ['batepapo', 'winamp', 'kazaa', 'youtube']) assert.equal((await PATCH('/api/eu', { perfil_layout: lay }, a.u)).status, 200, lay);
+});

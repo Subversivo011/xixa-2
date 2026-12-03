@@ -189,9 +189,10 @@
 
   // ---- proposta direta a partir do perfil: o que ela tem e falta pra você / o que você tem e falta pra ela ----
   // match: { ela_tem: [carta], voce_tem: [carta] } (calculado pelo perfil com o álbum de quem visita; o servidor confere de novo). Escolher um de cada lado (mesma raridade) monta a proposta.
-  function propor(apelido, match, depois) {
+  // opt.pedir: id da figurinha dela já escolhida (veio da vitrine de trocas do perfil)
+  function propor(apelido, match, depois, opt) {
     var A = ((match && match.ela_tem) || []).map(info), B = ((match && match.voce_tem) || []).map(info);
-    var pedir = null, dar = null;
+    var pedir = (opt && opt.pedir && A.filter(function (c) { return c.id === opt.pedir; })[0]) || null, dar = null;
     function lado(lista, nome, sel, outro, titulo, vazio) {
       var ok = function (c) { return !outro || outro.r === c.r; };
       return '<fieldset class="tr-lado"><legend>' + esc(titulo) + '</legend>' + (lista.length ?
