@@ -150,3 +150,22 @@ test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos o
     await ctx.close();
   }
 });
+
+test("home: o link pequeno Aleatório saiu do Hoje na história; o cartão Meme aleatório embaixo dele abre um meme (44px+, sem estouro)", opts, async () => {
+  for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+    const page = await ctx.newPage();
+    await page.goto(base + "/index.html");
+    await page.waitForSelector(".hoje-top .dado-btn");
+    const r = await page.evaluate(() => { const b = document.querySelector(".hoje-top .dado-btn"), t = document.getElementById("today").getBoundingClientRect(), br = b.getBoundingClientRect();
+      return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim() }; });
+    assert.strictEqual(r.link, 0, "sem o link Aleatório no título");
+    assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw, JSON.stringify(r));
+    assert.match(r.nome, /^Meme aleatório\s*Joga o dado/);
+    await page.click(".dado-btn");
+    await page.waitForSelector(".vw");
+    await ctx.close();
+  }
+});

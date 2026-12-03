@@ -643,3 +643,16 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .env-cat input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:2px}
 .env-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 @media(max-width:600px){.env-s{padding:2px 10px 12px}.env-link input{padding-right:12px}.env-rede{position:static;transform:none;display:inline-block;margin-top:6px}.env-acts .btn{flex:1}}
+/* ===== "Meme aleatório" embaixo do Hoje na história: cartão com o dado azul, que gira ao passar o mouse ===== */
+.dado-btn{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:10px 16px;border:0;border-radius:16px;background:var(--panel);color:var(--txt);text-align:left;cursor:pointer;
+  box-shadow:0 0 0 1px var(--line2),0 4px 14px var(--glow);font:inherit;transition:transform .15s,box-shadow .15s}
+.dado-btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--brand),0 8px 22px var(--glow)}
+.dado-btn:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+.dado-btn .dado{display:grid;place-items:center;flex:none;width:52px;height:52px;border-radius:14px;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);transform:rotate(-12deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.dado-btn .dado .ico{width:30px;height:30px;margin:0;color:inherit}
+.dado-btn:hover .dado,.dado-btn:focus-visible .dado{transform:rotate(348deg)}
+.dado-btn:active .dado{transform:rotate(348deg) scale(.9)}
+.dado-tx{flex:1;min-width:0}.dado-tx b{display:block;font:800 17px Inter,sans-serif}.dado-tx small{display:block;font-size:13px;color:var(--mut)}
+.dado-seta{font:800 20px Inter,sans-serif;color:var(--brand-text);transition:transform .15s}.dado-btn:hover .dado-seta{transform:translateX(3px)}
+@media(prefers-reduced-motion:reduce){.dado-btn,.dado-btn .dado,.dado-seta{transition:none}.dado-btn:hover{transform:none}}
+@media(max-width:600px){.dado-btn{min-height:64px}}
