@@ -117,6 +117,8 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
 .y:hover::after{background:var(--brand)}
 .y.on{font-size:30px;color:var(--brand-ink);text-shadow:none}
 .y.on::after{width:16px;height:16px;margin-left:-8px;bottom:7px;background:var(--brand);border:3px solid var(--panel);box-shadow:0 0 0 3px var(--brand)}
+/* o ano fica na frente da bolinha (a parte de baixo dos números passa por cima do topo dela); a bolinha, na frente do trilho */
+.timeline .y{z-index:0}.timeline .y::before{z-index:-2}.timeline .y::after{z-index:-1}
 .stage{grid-template-columns:64px 1fr 64px}
 .side{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut)}
 .side .arw{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:var(--sunk);box-shadow:0 0 0 1px var(--line);transition:all .15s}
