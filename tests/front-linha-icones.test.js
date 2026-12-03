@@ -160,9 +160,11 @@ test("home: o link pequeno Aleatório saiu do Hoje na história; o cartão Meme 
     await page.goto(base + "/index.html");
     await page.waitForSelector(".hoje-top .dado-btn");
     const r = await page.evaluate(() => { const b = document.querySelector(".hoje-top .dado-btn"), t = document.getElementById("today").getBoundingClientRect(), br = b.getBoundingClientRect();
-      return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim() }; });
+      return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim(),
+        // compacto e centralizado embaixo das bolinhas do carrossel
+        estreito: br.width < t.width * 0.8, centro: (() => { const d = document.querySelector("#today .hj-dots"); if (!d) return true; const dr = d.getBoundingClientRect(); return Math.abs((dr.left + dr.right) / 2 - (br.left + br.right) / 2) <= 2; })() }; });
     assert.strictEqual(r.link, 0, "sem o link Aleatório no título");
-    assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw, JSON.stringify(r));
+    assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw && r.estreito && r.centro, JSON.stringify(r));
     assert.match(r.nome, /^Meme aleatório\s*Joga o dado/);
     await page.click(".dado-btn");
     await page.waitForSelector(".vw");

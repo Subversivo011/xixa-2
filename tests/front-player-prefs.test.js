@@ -199,7 +199,8 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   assert.strictEqual(await page.$("#today .hj-a, #today .hj-nav"), null, "sem botões de ano");
   const ehDoDia = () => page.evaluate((md) => { const id = HJ.L[HJ.i].id; return MEMES.find((m) => m.id === id).date.slice(5) === md; }, md);
   assert.ok(await page.evaluate((md) => HJ.L.every((a) => a.date.slice(5) === md), md), "todos do mesmo dia e mês");
-  assert.match(await page.textContent("#today .ago-b"), /^(Neste dia, há \d+ anos?|Hoje)$/);
+  assert.match(await page.textContent("#today .ago-b"), /^(há \d+ anos?|Hoje)$/);
+  assert.match(await page.textContent("#today .folha"), /^(janeiro|fevereiro|março|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\d{1,2}\d{4}/i, "folhinha com mês, dia e ano");
   // clicar na bolinha leva ao slide dela
   const alvo = await page.$$eval("#today .hj-dot:not(.on)", (l) => l[0].dataset.hj);
   await page.click(`#today .hj-dot[data-hj="${alvo}"]`);
@@ -215,10 +216,11 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   await page.waitForFunction((i0) => HJ.i !== i0, i0, { timeout: 9000 });
   // dia sem meme: nunca mostra outro dia; avisa e passa memes aleatórios do acervo, com o ano de cada um
   await page.evaluate((md) => { window.__ALL = ALL; ALL = ALL.filter((a) => !a.date || a.date.slice(5) !== md); montarHoje(); pintarHoje(); }, md);
-  const sem = await page.evaluate(() => ({ livre: HJ.livre, n: HJ.L.length, nota: document.querySelector("#today .hj-nota")?.textContent || "", selo: document.querySelector("#today .ago-b").textContent }));
+  const sem = await page.evaluate(() => ({ livre: HJ.livre, n: HJ.L.length, nota: document.querySelector("#today .hj-nota")?.textContent || "", selo: document.querySelector("#today .ago-b").textContent, folha: document.querySelector("#today .folha").textContent }));
   assert.ok(sem.livre && sem.n >= 1);
   assert.match(sem.nota, /^Nenhum meme do acervo caiu em \d+ de \w+ ainda/);
-  assert.match(sem.selo, /^Do acervo de \d{4}$/);
+  assert.match(sem.selo, /^(há \d+ anos?|Hoje)$/);
+  assert.match(sem.folha, /^Do acervo\d{4}/);
   await page.evaluate(() => { ALL = window.__ALL; renderPulse(); });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
