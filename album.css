@@ -166,6 +166,7 @@
 .pk-wrap{position:absolute;left:50%;top:50%;width:240px;height:350px;margin:-175px 0 0 -120px;transform:scale(var(--s,1));z-index:4}
 .pa-pilha{position:absolute;left:50%;top:50%;width:180px;height:246px;margin:-123px 0 0 -90px;transform:scale(calc(var(--s,1) * 1.42));z-index:3}
 .pa-c{position:absolute;inset:0;transform:var(--t);transition:transform .5s cubic-bezier(.2,.9,.3,1),opacity .45s;touch-action:none}
+.pa-c img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .pa-c.topo{transform:scale(1.03);cursor:grab}
 .pa-c.arr{transition:none;cursor:grabbing}
 .pa-c.sai{opacity:0}
