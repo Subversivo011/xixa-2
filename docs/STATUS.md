@@ -34,6 +34,17 @@ Os PRs #183 a #191 do Subversivo011 são **empilhados**: cada um contém os ante
 
 PR de correções: `fix/pos-revisao-pilha` (em cima do #191). Migrações em uso: até a **043**; a próxima livre é a 044.
 
+## Pilha #195–#198 (integrada em um PR)
+
+| PR | O que é | Observação |
+|---|---|---|
+| #195 | Vídeo do X toca só o mp4; Reels/TikTok recortados (migração 044) | Lê o endpoint público de incorporação do X; falhou, volta ao embed. `VIDEO_X=0` desliga a busca. Risco de termos do X aceito pelo dono |
+| #196 | Cabeçalho de 2009/2010 no molde dos outros anos | |
+| #197 | Chave "Imersivo" na linha do tempo completa | Ligado por padrão, **menos** com economia de dados, rede 2g/3g ou movimento reduzido (`imersivaPadrao()` em `common.js`). A escolha explícita sempre vale |
+| #198 | Sino do player do YouTube vira o botão de alertas | |
+
+Pendente do #197: carregar `linha-imersiva.js`/`.css` (~69 KB, ~15 KB comprimido) só quando o imersivo estiver ligado.
+
 ## Decisões
 
 - **IA fica segurada**: primeiro pelas implicações legais (LGPD, miniaturas com rostos, dado de usuário no prompt), depois pelo custo no servidor.
