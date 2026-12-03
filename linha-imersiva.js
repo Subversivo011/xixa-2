@@ -19,7 +19,7 @@
   // ---------- comentários de cenário (nicks inventados) ----------
   const C={
     "95":[["Webmaster_Ze","Adorei sua página!!! Já coloquei no meu webring"],["Kaká","Muito legal!!! Visita a minha também"],["Surfista_SC","Melhor home page da internet, passei aqui"],["Ana_Paula","A música de fundo é muito linda"],["Marcos","Primeira vez aqui, assinando o livro de visitas"]],
-    uol:[["Gatinha_RJ","kkkkkkkk"],["Moreno_SP","alguém de Campinas??"],["Garota_Linda","que isso kkkk"],["Surfista_23","quem tc de floripa?"],["Carioca_Zl","to rindo d+"],["Princesa_15","rsrsrsrs"]],
+    uol:["kkkkkkkk","alguém de Campinas??","que isso kkkk","quem tc de floripa?","to rindo d+","rsrsrsrs","alguém tem o link?","manda no meu e-mail!!","passou ontem no SBT","eu vi isso no Domingo Legal","kkkkkk muito bom","alguém afim de tc?","cadê o resto do vídeo?","isso é montagem né","demorou 20 min pra carregar kkk","hahahaha","meu irmão adora isso","to baixando no kazaa"],
     icq:[],
     ork:[["Carol","vc já viu esse? to rindo até agora kkkkkk"],["Dudu","manda pra todo mundo da comunidade kkkk"],["~Ju~","aiii q mto bom, add nos favoritos"],["Rafa","passando pra deixar um scrap, olha isso!!!"],["Tati","jah viu {t}? kkkkkk"],["Léo","isso aqui é muito bom kkkkk"]],
     flog:[["~*mAh*~","aiii q liindu, passa no meu flog!! bjuss"],["dudu_skt","kkkkkkk melhor coisa, add nos favoritos"],["ka_emo","1º a comentar!!! visita o meu tb"],["Jéh","morri kkkkk passa lá no meu"],["gabi_xD","flog lindo, add!! bjoks"]],
@@ -39,6 +39,11 @@
     koo:["Kooando: {t}","alguém mais entrou no Koo por causa do nome? {t}","meu primeiro Koo: {t}","Koo do dia: {t}"]
   };
   const cms=(e,m,j,n,H,cls="ii-cms")=>`<div class="${cls}" aria-hidden="true">${pega(C[e],m,j,n).map(([q,t])=>`<p><b>${H.esc(q)}</b> ${T(t,m,H)}</p>`).join("")}</div>`;
+  // canal e duração do vídeo do YouTube (/api/yt-info): o Orkut mostra quem publicou, o ICQ e o Winamp o tempo do vídeo
+  const YT={};
+  const dur=m=>{const x=m.yt&&YT[m.yt];return (x&&x.duracao)||m.dur||null};
+  const mmss=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+  const canal=m=>m.yt&&YT[m.yt]&&YT[m.yt].canal||null;
   const hora=(m,j)=>`${String(8+(hs(m.id)+j)%15).padStart(2,"0")}:${String((hs(m.id)>>>3)%60).padStart(2,"0")}`;
 
   // lista de contatos (ICQ e MSN): os memes do ano são os contatos, e abrem o meme
@@ -57,7 +62,14 @@
     anos:{"2018":"yt","2019":"tw19","2020":"live","2023":"thr"},
     rodape:{yt:m=>`${m.views||1000} visualizações`,tw19:()=>"",live:()=>"",thr:()=>""},
     esq:{ork:1},
-    topo:{},lado:{},fim:{},item:{},apos:{}
+    topo:{},lado:{},fim:{},item:{},apos:{},
+    // cabeçalho do ano com o assunto da rede do layout (o texto padrão do ano pode falar de outra rede)
+    cab:{yt:{lema:"A era dos youtubers",txt:"Vlog, react e desafio de canal: \u201cdeixa o like e ativa o sininho\u201d virou bordão e qualquer vídeo caseiro podia virar meme."}},
+    precisaYt:{icq:1,wamp:1,ork:1},
+    // canal e duração dos vídeos do ano: um pedido por ano (até 50 vídeos), redesenha quando chega
+    carregarYt(L,pronto){const ids=[...new Set(L.map(m=>m.yt).filter(y=>y&&!(y in YT)))].slice(0,50);if(!ids.length||typeof apiGet!=="function")return;
+      ids.forEach(y=>YT[y]=null);apiGet("/api/yt-info?ids="+ids.join(",")).then(d=>{if(!d||typeof d!=="object")return;let n=0;for(const y of ids)if(d[y]){YT[y]=d[y];n++}if(n)pronto()})},
+    yt:YT
   };
 
   // ===== anos 90: home page pessoal =====
@@ -66,22 +78,27 @@
 
   // ===== 2000: bate-papo =====
   const NICKS_UOL=["Gatinha_RJ","Moreno_SP","Garota_Linda","Surfista_23","Carioca_Zl","Princesa_15","Gato_Mineiro","Timidinha","Coroa_Enxuto","Japa_SP"];
+  // 2 falas por meme: quem fala sai da lista de quem está na sala, cada um com uma fala diferente (o mesmo meme sempre com as mesmas)
+  const falasUol=(m,j)=>{const h=hs(m.id+"|"+j),a=h%NICKS_UOL.length,b=(a+1+(h>>>4)%(NICKS_UOL.length-1))%NICKS_UOL.length,f=h>>>9;
+    return [[NICKS_UOL[a],C.uol[f%C.uol.length]],[NICKS_UOL[b],C.uol[(f+1+(h>>>3)%(C.uol.length-1))%C.uol.length]]]};
   LTI.lado.uol=()=>`<div class="ii-sala" aria-hidden="true"><b>Pessoas na sala (49)</b>${["NãoSalvo",...NICKS_UOL].map(n=>`<span>${n}</span>`).join("")}</div>`;
   LTI.item.uol=(m,j,c)=>{const H=c.H;return art("uol",m,`<div class="ii-fl"><span class="ii-hr" aria-hidden="true">(${hora(m,j)})</span> <b class="ii-ns">NãoSalvo</b> <span aria-hidden="true">fala para</span> <b aria-hidden="true">Todos</b>:</div><h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}
-    <div class="ii-rs" aria-hidden="true">${pega(C.uol,m,j,2).map(([q,t],i)=>`<p>(${hora(m,j+i+1)}) <b>${q}</b> fala para <b>NãoSalvo</b>: ${H.esc(t)}</p>`).join("")}</div>`)};
+    <div class="ii-rs" aria-hidden="true">${falasUol(m,j).map(([q,t],i)=>`<p>(${hora(m,j+i+1)}) <b>${q}</b> fala para <b>NãoSalvo</b>: ${H.esc(t)}</p>`).join("")}</div>`)};
   LTI.fim.uol=()=>`<div class="ii-falar" aria-hidden="true"><span>Falar para: <b>Todos ▾</b></span><span class="ii-in">Digite sua mensagem…</span><span class="ii-bt">ENVIAR</span></div>`;
 
   // ===== 2001: ICQ =====
   LTI.lado.icq=c=>contatos(c,"ii-icqct",`<i class="ii-flor"></i>ICQ · #31415926`);
   LTI.item.icq=(m,j,c)=>{const H=c.H,ext=vid(m)?"avi":"jpg";return art("icq",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-flor"></i>Mensagem de NãoSalvo (#31415926)<span class="ii-uh">uh-oh!</span></div>
     <div class="ii-cp"><div class="ii-de">Recebida em ${H.esc(H.data(m))}, ${hora(m,j)}</div><div class="ii-txt"><h3>${ab(m,H)}</h3>${ds(m,H)}</div>
-     <div class="ii-arq">${H.th(m)}<div aria-hidden="true">Arquivo recebido: <b>${H.esc(m.id)}.${ext}</b> (${num(m,1,9)},${num(m,0,10)} MB)<br><span class="ii-mut">Tempo estimado: ${num(m,2,40)} min no 56k</span></div></div>
+     <div class="ii-arq">${H.th(m)}<div aria-hidden="true">Arquivo recebido: <b>${H.esc(m.id)}.${ext}</b> (${num(m,1,9)},${num(m,0,10)} MB)<br>${dur(m)?`<span class="ii-mut">Tempo do vídeo: ${mmss(dur(m))}</span>`:""}</div></div>
      <div class="ii-bts" aria-hidden="true"><span>Responder</span><span>Aceitar</span><span>Fechar</span></div></div>`)};
 
   // ===== 2002: Winamp =====
-  LTI.topo.wamp=c=>{const m=c.L[0];return`<div class="ii-wa" aria-hidden="true"><div class="ii-wat">WINAMP</div><div class="ii-lcd"><div><div class="ii-tm">01:37</div><div class="ii-esp">${"<i></i>".repeat(14)}</div></div><div class="ii-scr"><span>${m?`1. ${c.H.esc(m.t)} (3:12) *** `.repeat(2):"musica_nova.mp3"}</span></div><div class="ii-kb">128 kbps · 44 kHz · estéreo</div></div><div class="ii-wb"><b>⏮</b><b>▶</b><b>▮▮</b><b>■</b><b>⏭</b></div></div><div class="ii-plt" aria-hidden="true">WINAMP PLAYLIST EDITOR</div>`};
-  LTI.item.wamp=(m,j,c)=>{const H=c.H;return art("wamp",m,`<span class="ii-n" aria-hidden="true">${j+1}.</span>${H.th(m)}<div class="ii-pt"><h3>${ab(m,H)}</h3>${ds(m,H)}</div><span class="ii-dur" aria-hidden="true">${num(m,1,5)}:${String(num(m,0,60)).padStart(2,"0")}</span>`)};
-  LTI.fim.wamp=()=>`<div class="ii-pf" aria-hidden="true"><span>+ ADD</span><span>- REM</span><span>SEL</span><span>MISC</span><span class="ii-tot">tempo total: 47:12</span></div>`;
+  LTI.topo.wamp=c=>{const m=c.L[0];return`<div class="ii-wa" aria-hidden="true"><div class="ii-wat">WINAMP</div><div class="ii-lcd"><div><div class="ii-tm">${m&&dur(m)?mmss(dur(m)):"0:00"}</div><div class="ii-esp">${"<i></i>".repeat(14)}</div></div><div class="ii-scr"><span>${m?`1. ${c.H.esc(m.t)}${dur(m)?` (${mmss(dur(m))})`:""} *** `.repeat(2):"musica_nova.mp3"}</span></div><div class="ii-kb">128 kbps · 44 kHz · estéreo</div></div><div class="ii-wb"><b>⏮</b><b>▶</b><b>▮▮</b><b>■</b><b>⏭</b></div></div><div class="ii-plt" aria-hidden="true">WINAMP PLAYLIST EDITOR</div>`};
+  LTI.item.wamp=(m,j,c)=>{const H=c.H;return art("wamp",m,`<span class="ii-n" aria-hidden="true">${j+1}.</span>${H.th(m)}<div class="ii-pt"><h3>${ab(m,H)}</h3>${ds(m,H)}</div><span class="ii-dur" aria-hidden="true">${dur(m)?mmss(dur(m)):""}</span>`)};
+  // tempo total: a soma dos vídeos do ano (os que ainda não têm duração ficam de fora, com "+")
+  LTI.fim.wamp=c=>{const ds=c.L.map(dur),soma=ds.reduce((a,x)=>a+(x||0),0),falta=ds.some(x=>!x);
+    return`<div class="ii-pf" aria-hidden="true"><span>+ ADD</span><span>- REM</span><span>SEL</span><span>MISC</span>${soma?`<span class="ii-tot">tempo total: ${mmss(soma)}${falta?"+":""}</span>`:""}</div>`};
 
   // ===== 2003: Kazaa =====
   LTI.topo.xp=c=>`<div class="ii-kz" aria-hidden="true">Procurar: <span class="ii-in">memes ${c.H.esc(c.lab)}</span><span class="ii-bt">Procurar agora</span><span class="ii-mut">${c.L.length} resultados · 238 usuários</span></div><div class="ii-kzh" aria-hidden="true"><span>Nome do arquivo</span><span>Tamanho</span><span>Usuários</span><span>Status</span></div>`;
@@ -91,7 +108,9 @@
   // ===== 2004 e 2006: Orkut =====
   LTI.topo.ork=c=>`<div class="ii-okt" aria-hidden="true"><b>orkut</b><span>Início</span><span>Scraps</span><span>Amigos</span><span>Comunidades</span></div><div class="ii-okh">Página de recados de Não Salvo (${c.L.length})</div>`;
   LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd>★★★</dd><dt>confiável</dt><dd>●●●</dd><dt>legal</dt><dd>●●●</dd><dt>sexy</dt><dd>●○○</dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
-  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j);return art("ork",m,`<i class="ii-av" aria-hidden="true"></i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(q)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
+  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade, quando a API responde)
+  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||q,foto=x&&x.foto;
+    return art("ork",m,`<i class="ii-av" aria-hidden="true">${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
   LTI.topo.flog=()=>`<div class="ii-flh" aria-hidden="true"><b>fotolog.net/naosalvo</b><span>membro grátis · 1 foto por dia</span></div>`;
@@ -108,7 +127,7 @@
   LTI.topo.tw=()=>`<div class="ii-twq" aria-hidden="true"><b>O que você está fazendo?</b><span class="ii-in"></span><div><span class="ii-cnt">140</span><span class="ii-bt">atualizar</span></div></div>`;
 
   // ===== 2011 e 2012: Facebook =====
-  LTI.lado.fb=c=>{const H=c.H,L=mesmos(c,6);return`<div class="ii-tk"><b aria-hidden="true">Ticker</b>${L.map((m,i)=>`<p><span aria-hidden="true">${H.esc(C.fb[i%C.fb.length][0])} ${C.fbAt[i%3]} </span><button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button></p>`).join("")}</div><div class="ii-chat" aria-hidden="true">Bate-papo (12)</div>`};
+  LTI.lado.fb=c=>{const H=c.H,L=mesmos(c,6);return`<div class="ii-tk"><b aria-hidden="true">Atividade</b>${L.map((m,i)=>`<p><span aria-hidden="true">${H.esc(C.fb[i%C.fb.length][0])} ${C.fbAt[i%3]} </span><button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button></p>`).join("")}</div><div class="ii-chat" aria-hidden="true">Bate-papo (12)</div>`};
   LTI.item.fb=(m,j,c)=>{const H=c.H,lk=m.saves||100,cut=c.k==="2011";return art("fb",m,`<div class="ii-who"><i class="ii-av" aria-hidden="true"></i><div><b aria-hidden="true">Não Salvo</b><span aria-hidden="true"> compartilhou ${vid(m)?"um vídeo":"uma foto"}.</span><br><span class="ii-mut">${H.esc(H.data(m))}</span></div></div>
     <h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}<div class="ii-ac" aria-hidden="true">${cut?"Cutucar":"Curtir"} · Comentar · Compartilhar</div>
     <div class="ii-cur" aria-hidden="true">${H.icon("thumbUp")}Você e outras ${H.fmt(lk)} pessoas curtiram isso.</div>${cms("fb",m,j,2,H)}<div class="ii-esc" aria-hidden="true"><span>Escreva um comentário…</span></div>`)};
@@ -138,10 +157,11 @@
     <h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-igv" aria-hidden="true">Ver todos os ${num(m,12,300)} comentários</div>${cms("ig",m,j,2,H)}<div class="ii-igd">${H.esc(H.data(m))}</div>`)};
 
   // ===== 2018: YouTube (a era dos youtubers) =====
-  LTI.topo.yt=c=>`<div class="ii-ytb" aria-hidden="true"><b class="ii-ytl"><i></i>YouTube</b><span class="ii-in">memes ${c.H.esc(c.lab)}</span></div>`;
+  // o logo é o desenhado do player do site (TV com antena), não o do YouTube
+  LTI.topo.yt=c=>`<div class="ii-ytb" aria-hidden="true"><b class="ii-ytl"><svg viewBox="0 0 34 30" aria-hidden="true"><path d="M11 2l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="1.5" y="8" width="31" height="20.5" rx="5" fill="currentColor"/><rect x="5" y="11.5" width="24" height="13.5" rx="3" fill="#fff"/><path d="M14.5 14.5v7.5l6.5-3.75z" fill="currentColor"/></svg>YouTube</b><span class="ii-in">memes ${c.H.esc(c.lab)}</span></div>`;
   LTI.lado.yt=c=>{const H=c.H;return`<div class="ii-ytn"><b aria-hidden="true">A seguir</b>${c.L.slice(-5).map(m=>`<button class="ii-ytr" data-ver="${H.esc(m.id)}">${H.th(m)}<span><b>${H.esc(m.t)}</b><small>Não Salvo · ${H.short(m.views||1000)} visualizações</small></span></button>`).join("")}</div>`};
   LTI.item.yt=(m,j,c)=>{const H=c.H;return art("yt",m,`${H.th(m)}<div class="ii-ytx"><h3>${ab(m,H)}</h3><div class="ii-ytv"><span>${H.fmt(m.views||1000)} visualizações</span><span>${H.esc(H.data(m))}</span><span aria-hidden="true">${H.icon("thumbUp")}${H.short(m.saves||100)}</span></div>
-    <div class="ii-ytc" aria-hidden="true"><i class="ii-av"></i><div><b>Não Salvo</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCRITO</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}${cms("yt",m,j,2,H)}</div>`)};
+    <div class="ii-ytc" aria-hidden="true"><i class="ii-av"></i><div><b>Não Salvo</b><small>1,2 mi de inscritos</small></div><span class="ii-insc">INSCRITO</span><span class="ii-sino">${H.icon("bell")}</span></div>${ds(m,H)}</div>`)};
 
   // ===== 2019: Twitter BR (tema escuro) =====
   LTI.topo.tw19=()=>`<div class="ii-pgh" aria-hidden="true">Página inicial</div><div class="ii-wq" aria-hidden="true"><i class="ii-av"></i><span>O que está acontecendo?</span><span class="ii-bt">Tweetar</span></div>`;
@@ -161,7 +181,9 @@
   // ===== 2021: Kwai e 2025/2026: vídeo curto (TikTok) =====
   const curto=(e,m,j,c,extra)=>{const H=c.H,lk=m.saves||100;return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true"><i class="ii-av"></i><span>${H.icon("heart")}${H.short(Math.round((m.views||1000)/3))}</span><span>${H.icon("comment")}${H.short(lk)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
     <div class="ii-cap"><b aria-hidden="true">@naosalvo</b><h3>${ab(m,H)}</h3>${ds(m,H)}<span class="ii-som" aria-hidden="true">${H.icon("music")}${extra}</span></div>`)};
-  LTI.topo.kwai=()=>`<div class="ii-kwt" aria-hidden="true"><span>Seguindo</span><b>Descobrir</b><span>Perto</span><span class="ii-coin">${icon("coin")}1.240 moedas</span></div>`;
+  // moedas: as da conta de quem está vendo (convidado não tem)
+  LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;
+    return`<div class="ii-kwt" aria-hidden="true"><span>Seguindo</span><b>Descobrir</b><span>Perto</span>${eco?`<span class="ii-coin">${icon("coin")}${fmt(eco.moedas)} moeda${eco.moedas===1?"":"s"}</span>`:""}</div>`};
   LTI.item.kwai=(m,j,c)=>curto("kwai",m,j,c,"+10 moedas por assistir");
   LTI.topo.tt=()=>`<div class="ii-ttt" aria-hidden="true"><span>Seguindo</span><b>Para você</b></div>`;
   LTI.item.tt=(m,j,c)=>curto("tt",m,j,c,um(C.tt,m,j));

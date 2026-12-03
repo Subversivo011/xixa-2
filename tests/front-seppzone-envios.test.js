@@ -127,7 +127,8 @@ test("envio de meme: POST /api/envios com CSRF, corpo certo e sem fila de exempl
   const req = log.find((l) => l.m === "POST" && l.p === "/api/envios");
   assert.ok(req, "chamou a API");
   assert.strictEqual(req.csrf, "tok");
-  assert.deepStrictEqual(req.corpo, { url: "https://youtu.be/abcdefghijk", titulo: "Meme Novo Muito Engraçado", ano: 2012, categoria: await page.evaluate(() => Object.keys(CAT_EMO)[0]), descricao: "Contexto do vídeo." });
+  // só os obrigatórios: categorias, data, começar em, vertical e selo ficam de fora (o servidor usa os padrões)
+  assert.deepStrictEqual(req.corpo, { url: "https://youtu.be/abcdefghijk", titulo: "Meme Novo Muito Engraçado", ano: 2012, descricao: "Contexto do vídeo." });
   assert.strictEqual(await page.evaluate(() => document.getElementById("modal").classList.contains("open")), false, "fechou o formulário");
   assert.strictEqual(await page.evaluate(() => NS.subs.length), 0, "não cria ticket falso local");
   assert.deepStrictEqual(erros, []);
@@ -139,7 +140,7 @@ test("envio de meme: erros do servidor aparecem no formulário e ele continua ab
     [[409, { erro: "esse vídeo já está no acervo", duplicado_de: { meme: "x", titulo: "X" } }], /já está no acervo/],
     [[403, { erro: "exige a patente Banda larga", patente_atual: "Discado" }], /patente Banda larga/],
     [[429, { erro: "Você já tem 5 envios aguardando moderação." }], /5 envios aguardando/],
-    [[422, { erro: "campos inválidos", campos: { url: "link http(s) válido" } }], /url.*link http/]
+    [[422, { erro: "campos inválidos", campos: { url: "link http(s) válido" } }], /Confira os campos marcados/]
   ];
   for (const [envio, re] of casos) {
     const { ctx, page, erros } = await abrir("/index.html", { envio });
@@ -147,6 +148,7 @@ test("envio de meme: erros do servidor aparecem no formulário e ele continua ab
     await page.click("#sGo");
     await page.waitForFunction(() => /chk bad/.test(document.getElementById("dup").innerHTML));
     assert.match(await page.textContent("#dup"), re);
+    if (envio[0] === 422) assert.match(await page.textContent("#sUe"), /Link http\(s\) válido/, "o erro aparece embaixo do campo");
     assert.strictEqual(await page.evaluate(() => document.getElementById("modal").classList.contains("open")), true, "continua aberto");
     assert.strictEqual(await page.evaluate(() => document.getElementById("sGo").disabled), false, "botão liberado para tentar de novo");
     assert.deepStrictEqual(erros, []);
@@ -224,5 +226,43 @@ test("/seppzone/ abre a área adm e /admin/ não existe mais", opts, async () =>
   await page.goto(base + "/seppzone/");
   await page.waitForSelector("#app a.b");
   assert.strictEqual(await page.getAttribute("#app a.b", "href"), "/entrar.html?voltar=/seppzone/");
+  await ctx.close();
+});
+
+
+test("envio de meme completo: rede reconhecida, minuto do link, data presa ao ano (dia e mês opcionais), categorias em ordem, vertical e selo", opts, async () => {
+  const { ctx, page, log, erros } = await abrir("/index.html");
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  // obrigatórios: link, nome e ano
+  await page.click("#sGo");
+  assert.deepStrictEqual(await page.$$eval(".env-err", (l) => l.filter((e) => e.textContent).map((e) => e.id)), ["sUe", "sNe", "sYe"]);
+  assert.strictEqual(await page.evaluate(() => document.activeElement.id), "sU");
+  // link de outra rede: não aceita
+  await page.fill("#sU", "https://vimeo.com/123");
+  assert.match(await page.textContent("#sUr"), /não reconhecido/);
+  await page.fill("#sU", "https://www.tiktok.com/@alguem/video/1234567890123");
+  assert.strictEqual(await page.textContent("#sUr"), "TikTok");
+  assert.ok(await page.isDisabled("#sI"), "começar em só no YouTube");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=abcdefghijk&t=2m5s");
+  assert.strictEqual(await page.inputValue("#sI"), "2:05", "minuto do link");
+  // data: sem ano, nada; com ano, o ano aparece sozinho e o dia segue o mês
+  assert.ok(await page.isDisabled("#sM"));
+  await page.selectOption("#sY", "2016");
+  assert.strictEqual(await page.textContent("#sDa"), "de 2016");
+  await page.selectOption("#sM", "02");
+  assert.strictEqual(await page.$$eval("#sDd option", (l) => l.length - 1), 29, "fevereiro de 2016 tem 29 dias");
+  await page.selectOption("#sDd", "29");
+  await page.fill("#sN", "Um Meme Completo");
+  await page.click("#sC >> text=Música"); await page.click("#sC >> text=TV");
+  await page.click(".env-seg >> text=Não");
+  await page.selectOption("#sS", "machismo");
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  const req = log.filter((l) => l.m === "POST" && l.p === "/api/envios").at(-1);
+  assert.deepStrictEqual(req.corpo, { url: "https://www.youtube.com/watch?v=abcdefghijk&t=2m5s", titulo: "Um Meme Completo", ano: 2016, categorias: ["Música", "TV"],
+    data: "2016-02-29", inicio: "2:05", vertical: false, cuidado_tipo: "machismo" });
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

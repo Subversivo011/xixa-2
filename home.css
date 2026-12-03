@@ -117,6 +117,8 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
 .y:hover::after{background:var(--brand)}
 .y.on{font-size:30px;color:var(--brand-ink);text-shadow:none}
 .y.on::after{width:16px;height:16px;margin-left:-8px;bottom:7px;background:var(--brand);border:3px solid var(--panel);box-shadow:0 0 0 3px var(--brand)}
+/* o ano fica na frente da bolinha (a parte de baixo dos números passa por cima do topo dela); a bolinha, na frente do trilho */
+.timeline .y{z-index:0}.timeline .y::before{z-index:-2}.timeline .y::after{z-index:-1}
 .stage{grid-template-columns:64px 1fr 64px}
 .side{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--mut)}
 .side .arw{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:26px;line-height:1;background:var(--sunk);box-shadow:0 0 0 1px var(--line);transition:all .15s}
@@ -534,13 +536,33 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec] .vt-bottom{position:relative;z-index:3;max-width:max-content;margin:12px auto 0;padding:0 18px;border-radius:99px;background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 :root[data-theme="dark"] #tl[data-dec] .vt-bottom{background:#111;color:#fff;box-shadow:0 0 0 1px #ffffff33}
 /* "Hoje na história" ao lado do logo (no lugar dos Clássicos): vídeo grande à esquerda, texto à direita */
-.hoje-top .hj-slide{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center}
-.hoje-top .tthumb{aspect-ratio:16/10}
-.hoje-top .tinfo{grid-template-columns:62px 1fr}
-.hoje-top .tinfo h3{font-size:22px;line-height:1.15}
-.hoje-top .tinfo p{font-size:14px}
+/* "Hoje na história" ao lado do logo: folhinha de calendário arrancada à esquerda; vídeo, título e texto à direita */
+.hoje-top{--folha:112px;--folha-gap:16px;width:100%;max-width:560px;justify-self:center;margin-inline:auto}
+.hoje-top .hj-slide{display:grid;grid-template-columns:var(--folha) 1fr;gap:var(--folha-gap);align-items:center}
+/* bolinhas e botão do dado centralizados embaixo do vídeo (a coluna à direita da folhinha) */
+.hoje-top .hj-dots{padding-left:calc(var(--folha) + var(--folha-gap))}
+.hoje-top .dado-btn{position:relative;left:calc((var(--folha) + var(--folha-gap)) / 2)}
 .hoje-top .hj-nota{font-size:14px}
-@media(max-width:1100px){.hoje-top .hj-slide{grid-template-columns:1fr}.hoje-top .tinfo h3{font-size:19px}}
+.folha{position:relative;margin-top:10px;padding:0 0 14px;border-radius:12px;background:#fff;color:#13233a;text-align:center;transform:rotate(-3deg);
+  box-shadow:0 12px 26px #0a6a9a33,0 0 0 1px #0a6a9a14;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+.folha:before{content:"";position:absolute;left:14px;right:14px;top:-9px;height:16px;background:repeating-linear-gradient(90deg,#6b7a90 0 4px,transparent 4px 13px);border-radius:3px}
+.hj-slide:hover .folha{transform:rotate(0)}
+.folha small{display:block;padding:8px 4px 6px;border-radius:12px 12px 0 0;background:#c4343a;color:#fff;font:800 12px Inter,sans-serif;letter-spacing:1.5px;text-transform:uppercase}
+.folha b{display:block;margin-top:2px;font:700 56px/1 Rajdhani,sans-serif;color:#13233a}
+.folha b.a4{font-size:36px;padding:10px 0 4px}
+.folha em{display:block;font-style:normal;font:700 14px Inter,sans-serif;color:#4a5b72}
+.folha .ago-b{position:static;display:inline-block;margin-top:8px;padding:3px 8px;box-shadow:none}
+:root[data-theme="dark"] .folha{background:#1d2433;color:#f1f4fa;box-shadow:0 12px 26px #0008,0 0 0 1px #ffffff1f}
+:root[data-theme="dark"] .folha b{color:#fff}:root[data-theme="dark"] .folha em{color:#b9c4d6}
+.hj-corpo{min-width:0}
+.hj-corpo .tthumb{width:100%;aspect-ratio:16/9;border:0;padding:0;cursor:pointer}
+.hj-corpo h3{margin:9px 0 2px;font:700 19px/1.15 Rajdhani,sans-serif}
+.hj-corpo p{margin:0 0 6px;font-size:13.5px;line-height:1.45;color:var(--mut)}
+@media(max-width:600px){.hoje-top{--folha:92px;--folha-gap:14px;max-width:none}.hoje-top .hj-slide{align-items:start}
+  .folha{margin-top:12px}.folha small{font-size:12px;letter-spacing:.5px;padding:8px 2px 6px}.folha b{font-size:48px}.folha b.a4{font-size:30px;padding:10px 0 4px}
+  .folha em{font-size:13px}.folha .ago-b{font-size:12px;padding:3px 7px;margin-top:6px}.folha:before{left:8px;right:8px}
+  .hj-corpo h3{font-size:18px;margin-top:10px}.hj-corpo p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.folha{transition:none}.hj-slide:hover .folha{transform:rotate(-3deg)}}
 .cal b.a4{font-size:21px;padding:9px 0 10px}
 /* Ranking de XP na página inicial: top 5 */
 .rkh{display:flex;flex-direction:column;gap:2px;margin-top:6px}
@@ -610,3 +632,47 @@ body:has(main .facts) .nsft2{margin-top:22px}
    de 2 linhas ficava mais alto e a miniatura descia. Agora tudo começa do topo: miniaturas sempre alinhadas. */
 .card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0}
 .card>.thumb{flex:none;width:100%}.card>.meta{flex:1 1 auto}
+/* ===== "Enviar meme": 3 blocos (vídeo, meme, selo), obrigatórios com *, rede reconhecida no link, data presa ao ano ===== */
+.box.form:has(.env){max-width:640px}
+.env .env-intro{margin:4px 0 6px;color:var(--mut);font-size:13.5px}
+.env .env-req{color:#d0353e;margin-left:2px}
+.env-s{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:14px 0 0;background:color-mix(in srgb,var(--sunk) 45%,transparent);min-width:0}
+.env-s legend{display:flex;align-items:center;gap:8px;padding:0 6px;font:800 14px Inter,sans-serif;color:var(--txt)}
+.env-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);font-size:12px}
+.f .env-lb{display:block;font-size:12px;letter-spacing:1px;color:var(--mut);margin:12px 0 5px;font-weight:700;text-transform:uppercase}
+.env .env-hint{margin:5px 0 0;font-size:12px;color:var(--mut)}
+.env .env-err{margin:4px 0 0;font-size:12.5px;font-weight:700;color:var(--bad)}.env .env-err:empty{display:none}
+.env [aria-invalid="true"]{border-color:var(--bad)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.env-link{position:relative}.env-link input{padding-right:150px}
+.env-rede{position:absolute;right:8px;top:50%;transform:translateY(-50%);padding:3px 10px;border-radius:99px;font:700 12px Inter,sans-serif;pointer-events:none}
+.env-rede:empty{display:none}
+.env-rede.ok{background:#17703d;color:#fff}.env-rede.r-youtube{background:#c00}.env-rede.r-tiktok{background:#111}.env-rede.r-x{background:#111}.env-rede.r-instagram{background:#b8327a}
+.env-rede.ruim{background:color-mix(in srgb,var(--bad) 14%,var(--panel));color:var(--bad)}
+.env input:disabled,.env select:disabled{opacity:.55;cursor:not-allowed}
+.env-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.env-seg label{flex:1;margin:0;text-transform:none;letter-spacing:0;font-size:13px;color:var(--txt)}
+.env-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.env-seg span{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;cursor:pointer;font-weight:700}
+.env-seg input:checked+span{background:var(--panel);box-shadow:0 1px 3px #0002,0 0 0 1px var(--line);color:var(--brand-text)}
+.env-seg input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:1px}
+.env-dm{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) auto;gap:6px;align-items:center}
+.env-ano{font-weight:800;font-size:13px;white-space:nowrap;color:var(--txt)}
+.env-cats{display:flex;flex-wrap:wrap;gap:8px}
+.env-cat{margin:0!important;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--txt)!important}
+.env-cat input{position:absolute;opacity:0;width:1px;height:1px}
+.env-cat span{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:99px;background:var(--sunk);box-shadow:0 0 0 1px var(--line);cursor:pointer;font-weight:700}
+.env-cat input:checked+span{background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);box-shadow:none}
+.env-cat input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:2px}
+.env-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:600px){.env-s{padding:2px 10px 12px}.env-link input{padding-right:12px}.env-rede{position:static;transform:none;display:inline-block;margin-top:6px}.env-acts .btn{flex:1}}
+/* ===== "Meme aleatório" embaixo do Hoje na história: cartão com o dado azul, que gira ao passar o mouse ===== */
+.dado-btn{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;margin:2px auto 0;padding:8px 20px 8px 10px;border:0;border-radius:99px;background:var(--panel);color:var(--txt);text-align:left;cursor:pointer;
+  box-shadow:0 0 0 1px var(--line2),0 4px 14px var(--glow);font:inherit;transition:transform .15s,box-shadow .15s}
+.dado-btn:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--brand),0 8px 22px var(--glow)}
+.dado-btn:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+.dado-btn .dado{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--brand-fill,#0a6a9a);color:var(--on-brand,#fff);transform:rotate(-12deg);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.dado-btn .dado .ico{width:24px;height:24px;margin:0;color:inherit}
+.dado-btn:hover .dado,.dado-btn:focus-visible .dado{transform:rotate(348deg)}
+.dado-btn:active .dado{transform:rotate(348deg) scale(.9)}
+.dado-tx{min-width:0}.dado-tx b{display:block;font:800 15px/1.2 Inter,sans-serif}.dado-tx small{display:block;font-size:12.5px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.dado-btn,.dado-btn .dado{transition:none}.dado-btn:hover{transform:none}}

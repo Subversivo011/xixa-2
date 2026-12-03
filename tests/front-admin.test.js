@@ -768,3 +768,31 @@ test("memes: selo de cuidado no cadastro (tema + porquê), pergunta quando o tex
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("memes: data que viralizou presa ao Ano (dia e mês opcionais; sem dia vale o mês) no editar e no criar", opts, async () => {
+  const { ctx, page, api, erros } = await abrir();
+  await irPara(page, "Memes");
+  await page.waitForSelector("#p-memes .item");
+  await page.click('#p-memes .item:has-text("Nyan Cat") button:has-text("Editar")');
+  await page.waitForSelector("dialog .diames");
+  const r = await page.evaluate(() => { const d = document.querySelector("dialog .diames"), [dia, mes] = d.querySelectorAll("select"); return [dia.value, mes.value, d.querySelector(".dm-ano").textContent]; });
+  assert.deepStrictEqual(r, ["02", "04", "de 2011"]);
+  await page.fill('dialog input[id^="f-ano-"]', "2012");
+  assert.strictEqual(await page.textContent("dialog .dm-ano"), "de 2012", "o ano acompanha o campo Ano");
+  await page.click('dialog button:has-text("Salvar meme")');
+  await page.waitForSelector("#av-ok .aviso");
+  assert.deepStrictEqual(api.st.log.filter((l) => l.m === "PATCH").pop().corpo, { ano: 2012, data: "2012-04-02" });
+  // novo meme: só o mês
+  await page.click('#p-memes button:has-text("Novo meme")');
+  await page.fill('dialog input[id^="f-id-"]', "meme-com-mes");
+  await page.fill('dialog input[id^="f-titulo-"]', "Meme com mês");
+  assert.ok(await page.$eval("dialog .diames select:first-child", (s) => s.disabled), "sem mês, dia desligado");
+  await page.fill('dialog input[id^="f-ano-"]', "2020");
+  await page.selectOption('dialog select[id^="f-data-"]', "03");
+  await page.click('dialog button:has-text("Criar meme")');
+  await page.waitForSelector("#av-ok .aviso");
+  const post = api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").pop();
+  assert.strictEqual(post.corpo.data, "2020-03-01");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});

@@ -182,7 +182,7 @@ test("hover dos links e botões de marca mantém >= 4,5:1 (claro e escuro)", opt
     const { ctx, page } = await abrir("/index.html", { w: 1280, h: 900, tema });
     const falhas = [];
     for (const sel of [".sec-title a", ".lnk", ".ft-cols button", ".side", ".chip:not(.on)"]) {
-      const el = (await page.$$(sel))[0]; if (!el) continue;
+      let el = null; for (const x of await page.$$(sel)) if (await x.isVisible()) { el = x; break; } if (!el) continue; // o primeiro visível (links da equipe ficam escondidos)
       await el.scrollIntoViewIfNeeded(); await el.hover(); await page.waitForTimeout(350);
       const r = await el.evaluate((e) => {
         const parse = (s) => { const m = /rgba?\(([^)]+)\)/.exec(s); const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: p[0], g: p[1], b: p[2], a: p[3] === undefined ? 1 : p[3] }; };

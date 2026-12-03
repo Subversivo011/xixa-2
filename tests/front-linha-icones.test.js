@@ -150,3 +150,46 @@ test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos o
     await ctx.close();
   }
 });
+
+test("home: o link pequeno Aleatório saiu do Hoje na história; o cartão Meme aleatório embaixo dele abre um meme (44px+, sem estouro)", opts, async () => {
+  for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+    const ctx = await browser.newContext({ viewport: vp });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+    const page = await ctx.newPage();
+    await page.goto(base + "/index.html");
+    await page.waitForSelector(".hoje-top .dado-btn");
+    const r = await page.evaluate(() => { const b = document.querySelector(".hoje-top .dado-btn"), t = document.getElementById("today").getBoundingClientRect(), br = b.getBoundingClientRect();
+      return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim(),
+        // compacto e centralizado, junto com as bolinhas, embaixo do vídeo (coluna ao lado da folhinha)
+        estreito: br.width < t.width * 0.8, centro: (() => { const meio = (e) => { const q = e.getBoundingClientRect(); return (q.left + q.right) / 2; }, c = document.querySelector("#today .hj-corpo"), d = document.querySelector("#today .hj-dots");
+          if (!c) return false; const m = meio(c); return Math.abs(meio(b) - m) <= 2 && (!d || Math.abs((d.getBoundingClientRect().left + parseFloat(getComputedStyle(d).paddingLeft) + d.getBoundingClientRect().right) / 2 - m) <= 2); })() }; });
+    assert.strictEqual(r.link, 0, "sem o link Aleatório no título");
+    assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw && r.estreito && r.centro, JSON.stringify(r));
+    assert.match(r.nome, /^Meme aleatório\s*Joga o dado/);
+    await page.click(".dado-btn");
+    await page.waitForSelector(".vw");
+    await ctx.close();
+  }
+});
+
+test("linha do tempo da home: o ano escolhido fica na frente da bolinha (e a bolinha na frente do trilho)", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
+  const page = await ctx.newPage();
+  // todos os anos, com o imersivo ligado e desligado
+  for (const imv of ["1", "0"]) {
+    await page.goto(base + "/index.html");
+    await page.evaluate((v) => localStorage.setItem("ns_imersiva", v), imv);
+    await page.reload();
+    await page.waitForSelector(".timeline .y.on");
+    const anos = await page.evaluate(() => [...new Set(Object.keys(YEAR_INFO))]);
+    for (const k of anos) {
+      await page.evaluate((k) => go(k), k);
+      const z = await page.$eval(".timeline .y.on", (e) => [getComputedStyle(e).zIndex, getComputedStyle(e, "::after").zIndex, getComputedStyle(e, "::before").zIndex].map(Number));
+      assert.ok(z[0] === 0 && z[2] < z[1] && z[1] < 0, `${k} (imersivo ${imv}): texto > bolinha > trilho: ${z}`);
+    }
+  }
+  await ctx.close();
+});
