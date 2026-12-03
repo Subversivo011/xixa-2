@@ -277,6 +277,12 @@ test("animações do pacote e do NOVA! são desligadas com prefers-reduced-motio
   await esperarEconomia(page);
   await page.waitForFunction(() => invCount() === 1);
   await abrirPacoteERasgar(page);
+  // botão de som: liga/desliga e guarda a escolha
+  assert.strictEqual(await page.textContent("#paSom"), "🔊");
+  await page.click("#paSom");
+  assert.deepStrictEqual(await page.evaluate(() => [document.getElementById("paSom").textContent, localStorage.getItem("ns_som"), SOM.ligado()]), ["🔇", "0", false]);
+  await page.click("#paSom");
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem("ns_som")), "1");
   const m = await page.evaluate(() => ({ est: getComputedStyle(document.querySelector(".pk-est")).animationName, nova: getComputedStyle(document.querySelector(".pa-nova")).transitionDuration }));
   assert.strictEqual(m.est, "none");
   assert.ok(parseFloat(m.nova) < 0.01, "transição do NOVA!: " + m.nova);
