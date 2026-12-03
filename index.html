@@ -402,7 +402,7 @@ const decada=k=>{const y=parseInt(k);return y<2000?"90":y<2010?"2000":y<2020?"20
 const anosDaDecada=d=>KEYS.filter(k=>decada(k)===d);
 function irDecada(d){const l=anosDaDecada(d);if(l.length&&decada(cur)!==d)go(l[0])}
 // linha do tempo imersiva: LIGADA por padrão; quem desligar fica com a versão limpa (salva na conta; sem login, neste navegador).
-const imersiva=()=>{if(ALA)return false;try{return localStorage.getItem("ns_imersiva")!=="0"}catch(e){return true}}; // na ala LGBTQIAPN+ o visual dela manda
+const imersiva=()=>{if(ALA)return false;return imersivaLigada()}; // na ala LGBTQIAPN+ o visual dela manda
 function pintarImersiva(){const tl=$("tl"),on=imersiva();if(on)tl.dataset.dec=decada(cur);else delete tl.dataset.dec;$("imvBtn").setAttribute("aria-checked",String(on))}
 function alternarImersiva(){const on=!imersiva();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}pintarImersiva()}
 function renderYears(){

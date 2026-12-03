@@ -329,7 +329,7 @@ function paginasVisiveis(p,n,v){const S=2*v+5;if(n<=S)return[...Array(n).keys()]
   if(p<=v+2)return[...Array(S-2).keys(),-1,n-1];
   if(p>=n-3-v)return[0,-1,...Array.from({length:S-2},(_,k)=>n-(S-2)+k)];
   return[0,-1,...Array.from({length:2*v+1},(_,k)=>p-v+k),-1,n-1]}
-const PAG_CEL=matchMedia("(max-width:600px)");PAG_CEL.addEventListener("change",()=>{if(typeof renderAlbum==="function")renderAlbum()});
+const PAG_CEL=matchMedia("(max-width:600px)");{const _rp=()=>{if(typeof renderAlbum==="function")renderAlbum()};PAG_CEL.addEventListener?PAG_CEL.addEventListener("change",_rp):PAG_CEL.addListener(_rp)}
 function renderAlbum(){
   const c=COLLECTIONS[ci],list=CARDS.filter(x=>x.ci===ci),tot=list.length,n=list.filter(x=>owned(x)>0).length,p=Math.round(n/tot*100),pages=Math.ceil(tot/PER);
   $("pagina").className="page pg t-"+c.id;$("marca").textContent=c.ic||"";

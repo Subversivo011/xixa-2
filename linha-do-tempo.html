@@ -567,7 +567,7 @@ const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto
 const EPOCA_ANO={"2004":"ork","2005":"flog","2006":"ork","2007":"msn","2008":"msn","2009":"tw","2010":"tw","2011":"fb","2012":"fb","2013":"ask","2014":"zap","2015":"vine","2016":"snap","2017":"ig","2018":"ig","2019":"ig","2022":"koo","2024":"bsky","2021":"kwai","2000":"uol","2001":"icq","2002":"wamp"};
 const EPOCA_BASE=k=>{const y=parseInt(k);return y<2000?"95":Object.hasOwn(EPOCA_ANO,String(y))?EPOCA_ANO[String(y)]:y<2004?"xp":"tt"};
 // "Imersivo" (a mesma chave da home: ns_imersiva, ligada por padrão; na ala LGBTQIAPN+ o visual dela manda)
-const imvOn=()=>{if(ALA||typeof LTI==="undefined")return false;try{return localStorage.getItem("ns_imersiva")!=="0"}catch(e){return true}};
+const imvOn=()=>{if(ALA||typeof LTI==="undefined")return false;return imersivaLigada()};
 const EPOCA=k=>{if(imvOn()){const x=LTI.anos[String(parseInt(k))];if(x)return x}return EPOCA_BASE(k)};
 const EPOCA_NOME={"yt":"Era dos youtubers","tw19":"Era do Twitter BR","live":"Era das lives","thr":"Era do Threads","95":"Era da internet discada","xp":"Era do Kazaa","uol":"Era do bate-papo","icq":"Era do ICQ","wamp":"Era do Winamp e do MP3","ork":"Era do Orkut","msn":"Era do MSN","fb":"Era do Facebook","zap":"Era do Zap","ig":"Era dos Stories","tt":"Era do vídeo curto","flog":"Era do Fotolog","tw":"Era do Twitter (o do passarinho)","ask":"Era do Ask.fm","vine":"Era do Vine","snap":"Era do Snapchat","kwai":"Era do Kwai","koo":"Era do Koo (sim, esse era o nome)","bsky":"A fuga para o Bluesky"};
 // anos de cada época, montados a partir da régua (ex.: "2020–2021 · 2023")

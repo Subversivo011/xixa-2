@@ -10,17 +10,17 @@ ALTER TABLE links_sugeridos ADD COLUMN IF NOT EXISTS inicio INT CHECK (inicio IS
 WITH env AS (
   SELECT DISTINCT ON (e.meme_id) e.meme_id,
          substring(e.url from '(?:youtu\.be/|[?&]v=|/shorts/|/embed/|/live/)([A-Za-z0-9_-]{11})') AS yt,
-         lower(substring(e.url from '[?&#](?:t|start)=([0-9]+[hms0-9]*)')) AS t
+         lower(substring(e.url from '[?&#](?:t|start)=([0-9]{1,6}[hms0-9]{0,12})')) AS t
     FROM envios e
    WHERE e.status = 'aprovado' AND e.meme_id IS NOT NULL AND e.url ~ '[?&#](t|start)=[0-9]'
    ORDER BY e.meme_id, e.id DESC
 ), seg AS (
   SELECT meme_id, yt,
-         CASE WHEN t ~ '^[0-9]+$' THEN t::int
-              ELSE COALESCE(substring(t from '([0-9]+)h')::int, 0) * 3600
-                 + COALESCE(substring(t from '([0-9]+)m')::int, 0) * 60
-                 + COALESCE(substring(t from '([0-9]+)s')::int, 0) END AS s
-    FROM env WHERE t ~ '^([0-9]+|([0-9]+h)?([0-9]+m)?([0-9]+s)?)$'
+         CASE WHEN t ~ '^[0-9]{1,6}$' THEN t::int
+              ELSE COALESCE(substring(t from '([0-9]{1,2})h')::int, 0) * 3600
+                 + COALESCE(substring(t from '([0-9]{1,4})m')::int, 0) * 60
+                 + COALESCE(substring(t from '([0-9]{1,6})s')::int, 0) END AS s
+    FROM env WHERE t ~ '^([0-9]{1,6}|([0-9]{1,2}h)?([0-9]{1,4}m)?([0-9]{1,6}s)?)$'
 )
 UPDATE memes m SET inicio = seg.s
   FROM seg

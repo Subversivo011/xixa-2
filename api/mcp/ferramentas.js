@@ -4,6 +4,7 @@
 // - conferir_duplicado: confere memes e envios por mesmo vídeo, mesmo link, título igual ou parecido
 import { normalizarUrl, youtubeId } from '../lib/envios.js';
 import { ID_MEME } from '../lib/acervo-validacao.js';
+import { categoriaCanonica } from '../lib/categorias.js';
 
 export const RARIDADES_CARTA = ['Comum', 'Relevante', 'Raro', 'Relíquia', 'Lendário', 'Mítico'];
 export const RARIDADES_MEME = [...RARIDADES_CARTA, 'Clássico'];
@@ -109,7 +110,7 @@ export async function buscar_memes(pool, args = {}) {
   if ('categoria' in args) {
     if (typeof args.categoria !== 'string') throw new ErroArgumento('campo "categoria" deve ser texto');
     if (args.categoria.length > 40) throw new ErroArgumento('campo "categoria" muito longo');
-    categoria = args.categoria.trim();
+    categoria = categoriaCanonica(args.categoria);
   }
 
   let status = null;
