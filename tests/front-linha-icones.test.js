@@ -121,6 +121,23 @@ test("chave Imersivo na década de 2000: o pino branco fica centralizado no tril
   }
 });
 
+test("celular: década com um ano só (anos 90) deixa a bolinha no meio da linha do tempo; no PC não muda", opts, async () => {
+  for (const w of [390, 1280]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+    const page = await ctx.newPage();
+    await page.goto(base + "/index.html");
+    await page.waitForSelector("#years .y");
+    // força uma década com um ano só, para não depender do acervo
+    const r = await page.evaluate(() => { const ys = document.getElementById("years"); ys.innerHTML = '<button class="y on">1998</button>'; const a = ys.getBoundingClientRect(), b = ys.firstElementChild.getBoundingClientRect(); return { meio: Math.abs((a.left + a.right) / 2 - (b.left + b.right) / 2), jc: getComputedStyle(ys).justifyContent }; });
+    if (w === 390) assert.ok(r.meio <= 2, "bolinha fora do meio: " + JSON.stringify(r));
+    else assert.notStrictEqual(r.jc, "center", "no PC o trilho segue como antes");
+    await ctx.close();
+  }
+});
+
 test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de título de 2 linhas", opts, async () => {
   for (const w of [390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });

@@ -254,7 +254,7 @@ test("linha do tempo imersiva: ligada por padrão; troca o cenário com a décad
   await b.ctx.close();
 });
 
-test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os anos' desce para o pé da linha do tempo", opts, async () => {
+test("celular: a chave cabe no topo (escrito Imersão, 44 px) e o 'Ver todos os anos' desce para o pé da linha do tempo", opts, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
@@ -263,8 +263,8 @@ test("celular: a chave cabe no topo (escrito Imersivo, 44 px) e o 'Ver todos os 
   await page.goto(base + "/index.html");
   await page.waitForSelector("#imvBtn");
   const b = await page.$eval("#imvBtn", (e) => { const r = e.getBoundingClientRect(); return { h: r.height, w: r.width, tx: getComputedStyle(e.querySelector(".tx")).display }; });
-  assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b)); assert.notStrictEqual(b.tx, "none", "mostra a palavra Imersivo");
-  assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersivo", "sem emoji");
+  assert.ok(b.h >= 44 && b.w >= 44, JSON.stringify(b)); assert.notStrictEqual(b.tx, "none", "mostra a palavra Imersão");
+  assert.strictEqual(await page.$eval("#imvBtn", (e) => e.textContent.trim()), "Imersão", "sem emoji");
   assert.strictEqual(await page.$eval("#tl .sec-title > a", (e) => getComputedStyle(e).display), "none");
   assert.strictEqual(await page.$eval("#tl .vt-bottom", (e) => getComputedStyle(e).display), "block");
   assert.ok(await page.$eval("#tl", (e) => !!e.dataset.dec), "imersiva por padrão também no celular");
