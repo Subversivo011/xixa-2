@@ -103,6 +103,24 @@ test("chave Imersivo com a cara de cada década; desligada volta ao visual norma
   await ctx.close();
 });
 
+test("chave Imersivo na década de 2000: o pino branco fica centralizado no trilho verde (PC e celular)", opts, async () => {
+  for (const w of [1280, 390]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", "light"); } catch (e) { /* */ } });
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+    await ctx.route("**/api/**", (r) => r.fulfill({ status: 401, contentType: "application/json", body: "{}" }));
+    const page = await ctx.newPage();
+    await page.goto(base + "/index.html");
+    await page.waitForSelector("#imvBtn");
+    await page.evaluate(() => irDecada("2000"));
+    const r = await page.$eval("#imvBtn .tg", (t) => { const cs = getComputedStyle(t), k = getComputedStyle(t, "::after"), bw = parseFloat(cs.borderTopWidth), inner = t.clientHeight;
+      return { cima: parseFloat(k.top), baixo: inner - parseFloat(k.top) - parseFloat(k.height), dir: t.clientWidth - parseFloat(k.left) - parseFloat(k.width), bw }; });
+    assert.ok(Math.abs(r.cima - r.baixo) <= 0.5, `pino fora do centro (${w}px): ` + JSON.stringify(r));
+    assert.ok(r.dir >= 0, "pino dentro do trilho: " + JSON.stringify(r));
+    await ctx.close();
+  }
+});
+
 test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de título de 2 linhas", opts, async () => {
   for (const w of [390, 1280]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 } });
@@ -163,7 +181,9 @@ test("home: o link pequeno Aleatório saiu do Hoje na história; o cartão Meme 
       return { link: document.querySelectorAll(".hoje-top .sec-title a").length, abaixo: br.top >= t.bottom - 1, h: br.height, ico: !!b.querySelector("svg.ico"), sw: document.documentElement.scrollWidth <= innerWidth, nome: b.textContent.replace(/\s+/g, " ").trim(),
         // compacto e centralizado, junto com as bolinhas, embaixo do vídeo (coluna ao lado da folhinha)
         estreito: br.width < t.width * 0.8, centro: (() => { const meio = (e) => { const q = e.getBoundingClientRect(); return (q.left + q.right) / 2; }, c = document.querySelector("#today .hj-corpo"), d = document.querySelector("#today .hj-dots");
-          if (!c) return false; const m = meio(c); return Math.abs(meio(b) - m) <= 2 && (!d || Math.abs((d.getBoundingClientRect().left + parseFloat(getComputedStyle(d).paddingLeft) + d.getBoundingClientRect().right) / 2 - m) <= 2); })() }; });
+          if (!c) return false; const m = meio(c); const dotsOk = !d || Math.abs((d.getBoundingClientRect().left + parseFloat(getComputedStyle(d).paddingLeft) + d.getBoundingClientRect().right) / 2 - m) <= 2;
+          // no celular o dado fica no meio da tela; no PC, embaixo do vídeo
+          return dotsOk && Math.abs(meio(b) - (innerWidth <= 600 ? document.documentElement.clientWidth / 2 : m)) <= 2; })() }; });
     assert.strictEqual(r.link, 0, "sem o link Aleatório no título");
     assert.ok(r.abaixo && r.h >= 44 && r.ico && r.sw && r.estreito && r.centro, JSON.stringify(r));
     assert.match(r.nome, /^Meme aleatório\s*Joga o dado/);
