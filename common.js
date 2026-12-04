@@ -1010,7 +1010,8 @@ const JUJUBA_LUGARES={
   memepedia:[[".wk-logo","right","top"]],
   album:[[".side .tot","right","top"],[".side .wallet","right","top"]]
 };
-function paginaDaJujuba(){const p=location.pathname;return /album\.html/.test(p)?"album":/memepedia\.html/.test(p)?"memepedia":/linha-do-tempo\.html/.test(p)?"linha":"index"}
+// só as 4 páginas do esconde-esconde (as outras, como termos, 404 e perfil, nunca têm jujuba)
+function paginaDaJujuba(){const p=location.pathname;return /album\.html/.test(p)?"album":/memepedia\.html/.test(p)?"memepedia":/linha-do-tempo\.html/.test(p)?"linha":/(^|\/)(index\.html)?$/.test(p)?"index":null}
 // o "dia" da jujuba é o mesmo do servidor (fuso de São Paulo): troca à meia-noite de Brasília, não à do UTC
 function diaJujuba(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return nsToday()}}
 const jujubaJaPega=()=>NS.jujuba===diaJujuba()||(ECO.pronto&&ECO.jujuba_hoje===true);
@@ -1032,7 +1033,7 @@ function esconderJujuba(tentativa=0){
   const el=document.querySelector(j.lugar)||j.todos.map(q=>document.querySelector(q)).find(Boolean)||document.getElementById("nsft");if(!el)return;
   if(getComputedStyle(el).position==="static")el.style.position="relative";
   const b=document.createElement("button");b.className="jjb";b.type="button";b.title="?";b.setAttribute("aria-label","Uma jujuba?");b.innerHTML=JUJUBA_SVG;
-  b.style[j.canto[0]]="8px";b.style[j.canto[1]]="6px";
+  b.style[j.canto[0]]="14px";b.style[j.canto[1]]="6px"; // 14px: a área de toque (::after, -11px) não passa da borda
   b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(b.classList.contains("pego"))return;NS.jujuba=diaJujuba();NS.jujubas=(NS.jujubas||0)+1;nsSave();
     b.classList.add("pego");setTimeout(()=>b.remove(),700);
     const achou=NS.jujubas===1?"🍬 Você achou a jujuba escondida!":`🍬 Jujuba nº ${NS.jujubas} encontrada!`;
