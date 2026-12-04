@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231p"></script>
-<script src="cliente-economia.js?v=20261231p"></script>
+<script src="gate.js?v=20261231o"></script>
+<script src="cliente-economia.js?v=20261231o"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231p">
-<link rel="stylesheet" href="viewer.css?v=20261231p">
+<link rel="stylesheet" href="theme.css?v=20261231o">
+<link rel="stylesheet" href="viewer.css?v=20261231o">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -163,8 +163,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231p">
-<link rel="stylesheet" href="trocas.css?v=20261231p">
+<link rel="stylesheet" href="album.css?v=20261231o">
+<link rel="stylesheet" href="trocas.css?v=20261231o">
 </head>
 <body>
 
@@ -216,13 +216,13 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231p"></script>
-<script src="data.js?v=20261231p"></script>
-<script src="player.js?v=20261231p"></script>
-<script src="viewer.js?v=20261231p"></script>
-<script src="alertas.js?v=20261231p"></script>
-<script src="trocas.js?v=20261231p"></script>
-<script src="sons-pacote.js?v=20261231p"></script>
+<script src="common.js?v=20261231o"></script>
+<script src="data.js?v=20261231o"></script>
+<script src="player.js?v=20261231o"></script>
+<script src="viewer.js?v=20261231o"></script>
+<script src="alertas.js?v=20261231o"></script>
+<script src="trocas.js?v=20261231o"></script>
+<script src="sons-pacote.js?v=20261231o"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -535,14 +535,12 @@ function watch(id){const m=MEMES.find(x=>x.id===id);if(!m)return;closeModal();co
 
 // ---- pacotes (estoque vem de /api/carteira; sorteio e resultado vêm do servidor) ----
 const invCount=()=>(ECO.pacotes||[]).reduce((n,p)=>n+p.quantidade,0);
-// botão flutuante: o mesmo pacote da abertura em miniatura, pulando para fora do botão; vazio = pacote rasgado e apagado
 function renderFab(){
   const n=invCount(),f=$("pfab");if(!f)return;
-  const p0=!ECO.convidado&&n?ECO.pacotes[0]:null,a=p0?artDe(p0.tipo,p0.nome):artDe("classico","Pacote");
-  const arte=`<span class="pf-arte" aria-hidden="true">${n>1?`<span class="pf-tras">${packArt(a,p0&&p0.colecao_id,true)}</span>`:""}${packArt(a,p0&&p0.colecao_id,true)}</span><span class="pf-luz" aria-hidden="true"></span>`;
-  if(ECO.convidado){f.classList.add("empty");f.innerHTML=`${arte}<span class="pf-t"><b>Entre para jogar</b><small>álbum, moedas e pacotes precisam de conta</small></span>`;return}
+  if(ECO.convidado){f.classList.add("empty");f.innerHTML=`<span class="pf-pack"><span class="pf-crimp"></span>${icon("pack")}<span class="pf-crimp b"></span></span><span class="pf-t"><b>Entre para jogar</b><small>álbum, moedas e pacotes precisam de conta</small></span>`;return}
   f.classList.toggle("empty",!n);
-  f.innerHTML=`${arte}<span class="pf-t"><b>${n?(n>1?"Abrir pacotes":"Abrir pacote"):"Sem pacotes"}</b><small>${n?`${n} ${n>1?"pacotes esperando":"pacote esperando"}`:"Próximo grátis amanhã · ver loja"}</small></span>${n?`<span class="pf-n">${n}</span>`:""}`;
+  f.innerHTML=`<span class="pf-pack"><span class="pf-crimp"></span>${icon("pack")}<span class="pf-crimp b"></span></span>
+   <span class="pf-t"><b>${n?"Abrir pacote":"Sem pacotes"}</b><small>${n?`${n} ${n>1?"pacotes esperando":"pacote esperando"}`:"Próximo grátis amanhã · ver loja"}</small></span>${n?`<span class="pf-n">${n}</span>`:""}`;
 }
 function bumpFab(){const f=$("pfab");f.classList.remove("bump");void f.offsetWidth;f.classList.add("bump")}
 function packFab(){
@@ -729,6 +727,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231p"></script>
+<script src="/nav.js?v=20261231o"></script>
 </body>
 </html>
