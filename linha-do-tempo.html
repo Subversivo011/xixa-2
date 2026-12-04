@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231n"></script>
+<script src="cliente-economia.js?v=20261231r"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231n">
-<link rel="stylesheet" href="viewer.css?v=20261231n">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231n">
+<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="viewer.css?v=20261231r">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231r">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -527,19 +527,19 @@ body.ep-xp .lt-top small{color:#fff}
 </head>
 <body>
 <main class="lt-wrap">
-  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Imersivo: cada ano vira a rede social da época"><span class="tx" aria-hidden="true">Imersivo</span><span class="tg" aria-hidden="true"></span></button></div><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
+  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva" title="Imersão: cada ano vira a rede social da época"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button></div><p>Escolha um ano e veja o que estava bombando, em ordem cronológica, com a cara da internet daquela época.</p></div>
   <div class="lt-rail"><button class="rl-arr" id="yl" aria-label="Ano anterior">‹</button><nav class="lt-yrs" id="yrs" aria-label="Anos"></nav><button class="rl-arr" id="yr" aria-label="Próximo ano">›</button></div>
   <p id="aviso" class="sr-only" aria-live="polite" aria-atomic="true"></p>
   <section class="lt-stage" id="stage" aria-label="Memes do ano escolhido"></section>
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231n"></script>
+<script src="common.js?v=20261231r"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231n"></script>
-<script src="viewer.js?v=20261231n"></script>
+<script src="player.js?v=20261231r"></script>
+<script src="viewer.js?v=20261231r"></script>
 <script src="alertas.js?v=20261125b"></script>
-<script src="linha-imersiva.js?v=20261231n"></script>
+<script src="linha-imersiva.js?v=20261231r"></script>
 <script>
 renderHeader("tl",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -685,7 +685,7 @@ function marcarAnoVisto(k){try{const v=anosVistos();if(!v.includes(k)){v.push(k)
 function anoSorteado(){const vis=anosVistos(),novos=KEYS.filter(k=>!vis.includes(k));const L=novos.length?novos:KEYS;return L[Math.floor(Math.random()*L.length)]||"2012"}
 // chave "Imersivo": salva na conta (ou neste navegador) e vale também para a home
 function alternarImersiva(){const on=!imvOn();if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({linha_imersiva:on});else try{localStorage.setItem("ns_imersiva",on?"1":"0")}catch(e){}
-  anos();palco();avisar(on?"Imersivo ligado: cada ano vira a rede social da época":"Imersivo desligado")}
+  anos();palco();avisar(on?"Imersão ligada: cada ano vira a rede social da época":"Imersão desligada")}
 $("imvBtn").onclick=alternarImersiva;
 document.addEventListener("ns:prefs",()=>{anos();palco()});
 function onEconomiaPronta(){if(imvOn()&&EPOCA(ST.ano)==="kwai")palco()}

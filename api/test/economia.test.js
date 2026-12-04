@@ -67,12 +67,14 @@ test('visita: XP e pacote diário (sem boas-vindas); idempotente no mesmo dia', 
 
 test('jujuba: dá XP uma vez por dia (diz quanto), mesmo com cliques ao mesmo tempo; sem login 401', { skip }, async () => {
   assert.equal((await s.post('/api/jujuba', {})).status, 401);
-  await GET('/api/carteira', 'cacador');
+  assert.equal((await GET('/api/carteira', 'cacador')).json.jujuba_hoje, false);
   const r = await Promise.all([1, 2, 3].map(() => POST('/api/jujuba', {}, 'cacador')));
   assert.deepEqual(r.map((x) => x.status), [200, 200, 200]);
   assert.deepEqual(r.map((x) => x.json.xp_ganho).sort(), [0, 0, 15]);
   const pago = r.find((x) => x.json.xp_ganho > 0).json;
   assert.equal(pago.nova, true); assert.equal(pago.carteira.xp, 15);
+  // a carteira avisa que a jujuba de hoje já foi achada (vale para qualquer aparelho)
+  assert.equal((await GET('/api/carteira', 'cacador')).json.jujuba_hoje, true);
   // outro dia: ganha de novo
   const id = await uid('cacador');
   const amanha = await jujuba(db.pool, { id }, { agora: new Date(Date.now() + 2 * 86400e3) });

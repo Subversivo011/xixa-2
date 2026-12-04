@@ -60,7 +60,7 @@ function criarApi(over = {}) {
   const n = (k) => st.log.filter((x) => x === k).length;
   const carteira = () => ({
     usuario: { id: 1, apelido: "teste" }, moedas: st.moedas, xp: st.xp, patente: st.patente, proxima_patente: st.proxima,
-    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
+    pacotes: st.pacotes, jujuba_hoje: !!st.jujubaPaga, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
     colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
@@ -277,6 +277,12 @@ test("animações do pacote e do NOVA! são desligadas com prefers-reduced-motio
   await esperarEconomia(page);
   await page.waitForFunction(() => invCount() === 1);
   await abrirPacoteERasgar(page);
+  // botão de som: liga/desliga e guarda a escolha
+  assert.strictEqual(await page.textContent("#paSom"), "🔊");
+  await page.click("#paSom");
+  assert.deepStrictEqual(await page.evaluate(() => [document.getElementById("paSom").textContent, localStorage.getItem("ns_som"), SOM.ligado()]), ["🔇", "0", false]);
+  await page.click("#paSom");
+  assert.strictEqual(await page.evaluate(() => localStorage.getItem("ns_som")), "1");
   const m = await page.evaluate(() => ({ est: getComputedStyle(document.querySelector(".pk-est")).animationName, nova: getComputedStyle(document.querySelector(".pa-nova")).transitionDuration }));
   assert.strictEqual(m.est, "none");
   assert.ok(parseFloat(m.nova) < 0.01, "transição do NOVA!: " + m.nova);
@@ -332,6 +338,31 @@ test("compartilhar figurinha: vira publicação no perfil, no jeito da rede esco
   await page.waitForSelector('.shr-bt a[href="perfil.html?u=teste"]');
   assert.deepStrictEqual(api.st.corpoPublicar, { carta_id: id, legenda: "saiu!!" });
   assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("jujuba já achada hoje (em outro aparelho ou outro navegador) não aparece mais", opts, async () => {
+  const { ctx, page, erros } = await abrirPagina("/album.html", { pacotes: [], jujubaPaga: true });
+  await esperarEconomia(page);
+  // a jujuba de hoje é desta página e este navegador nunca a pegou: mesmo assim a carteira diz que já foi achada
+  await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ pagina: paginaDaJujuba(), lugar: ".side .tot", canto: ["right", "top"], todos: [".side .tot"] }); esconderJujuba(); });
+  await page.waitForTimeout(500);
+  assert.strictEqual(await page.$(".jjb"), null, "jujuba apareceu de novo");
+  assert.strictEqual(await page.evaluate(() => NS.jujuba === diaJujuba()), true, "o navegador guarda que já foi achada");
+  // e se ela já estava na tela quando a carteira chega, some
+  await page.evaluate(() => { NS.jujuba = null; ECO.jujuba_hoje = false; esconderJujuba(); });
+  await page.waitForSelector(".jjb");
+  await page.evaluate(() => atualizarCarteira());
+  await page.waitForFunction(() => !document.querySelector(".jjb"));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("o dia da jujuba segue o fuso de São Paulo (não vira às 21h)", opts, async () => {
+  const { ctx, page } = await abrirPagina("/album.html", { pacotes: [] });
+  // 23h30 em Brasília de 10/12 = 02h30 UTC de 11/12: ainda é o dia 10 para a jujuba (e para o servidor)
+  const r = await page.evaluate(() => { const D = Date; window.Date = class extends D { constructor(...a) { super(...(a.length ? a : ["2026-12-11T02:30:00Z"])); } static now() { return new D("2026-12-11T02:30:00Z").getTime(); } }; const v = diaJujuba(); window.Date = D; return v; });
+  assert.strictEqual(r, "2026-12-10");
   await ctx.close();
 });
 
