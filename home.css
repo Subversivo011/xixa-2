@@ -235,6 +235,8 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
 /* celular: anos com bolinha sobre a linha, igual ao desktop (substitui as pílulas) */
 @media(max-width:860px){
   .timeline .years{gap:0;padding:14px 16px 6px;align-items:flex-end;justify-content:flex-start}
+  /* década com um ano só (ex.: anos 90): a bolinha fica no meio, e não grudada à esquerda */
+  .timeline .years:has(>.y:only-child){justify-content:center}
   .timeline .y{flex:0 0 auto;min-width:60px;min-height:48px;padding:0 6px 22px;border-radius:0;background:none;box-shadow:none;font-size:14px;color:var(--mut)}
   .timeline .y::after{display:block}
   /* o ano ativo já aparece centralizado logo abaixo: some só o número, a bolinha e a área de toque ficam */
@@ -558,7 +560,8 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .hj-corpo .tthumb{width:100%;aspect-ratio:16/9;border:0;padding:0;cursor:pointer}
 .hj-corpo h3{margin:9px 0 2px;font:700 19px/1.15 Rajdhani,sans-serif}
 .hj-corpo p{margin:0 0 6px;font-size:13.5px;line-height:1.45;color:var(--mut)}
-@media(max-width:600px){.hoje-top{--folha:92px;--folha-gap:14px;max-width:none}.hoje-top .hj-slide{align-items:start}
+@media(max-width:600px){.hoje-top{--folha:92px;--folha-gap:14px;max-width:none}.hoje-top .dado-btn{left:0} /* no celular o dado fica no meio da tela */
+ .hoje-top .hj-slide{align-items:start}
   .folha{margin-top:12px}.folha small{font-size:12px;letter-spacing:.5px;padding:8px 2px 6px}.folha b{font-size:48px}.folha b.a4{font-size:30px;padding:10px 0 4px}
   .folha em{font-size:13px}.folha .ago-b{font-size:12px;padding:3px 7px;margin-top:6px}.folha:before{left:8px;right:8px}
   .hj-corpo h3{font-size:18px;margin-top:10px}.hj-corpo p{font-size:13px}}
@@ -610,7 +613,9 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="2000"] .imv{border-radius:4px;background:linear-gradient(180deg,#fff 0,#ece9d8 85%,#d6d0c0);color:#0a246a;border:1px solid #003c74;box-shadow:inset 0 -1px #c9c3b0;font:bold 12px Tahoma,sans-serif}
 #tl[data-dec="2000"] .imv:hover{box-shadow:inset 0 0 0 2px #f7b746,inset 0 -1px #c9c3b0}
 #tl[data-dec="2000"] .imv .tg{border-radius:3px;background:linear-gradient(180deg,#7fd86a,#2e8b22)!important;border:1px solid #1e5f17;height:18px}
-#tl[data-dec="2000"] .imv .tg::after{border-radius:2px;top:1px;background:linear-gradient(#fff,#d8e4f8);box-shadow:0 0 0 1px #3c6fb4}
+/* o trilho tem 16px por dentro (18 - borda): pino de 14px com 1px em cima e embaixo, centralizado */
+#tl[data-dec="2000"] .imv[aria-checked="true"] .tg::after{left:17px}
+#tl[data-dec="2000"] .imv .tg::after{border-radius:2px;top:1px;left:1px;width:14px;height:14px;background:linear-gradient(#fff,#d8e4f8);box-shadow:0 0 0 1px #3c6fb4}
 #tl[data-dec="2010"] .imv{border-radius:4px;background:#f5f6f7;color:#4b4f56;border:1px solid #ccd0d5;font:bold 12px Helvetica,Arial,sans-serif}
 #tl[data-dec="2010"] .imv .tg{background:#4267b2!important}
 #tl[data-dec="2020"] .imv{background:#000000b3;color:#fff;border:1px solid #ffffff33;backdrop-filter:blur(6px);font:800 12px Inter,sans-serif;box-shadow:-2px 0 0 #25f4ee55,2px 0 0 #fe2c5555}

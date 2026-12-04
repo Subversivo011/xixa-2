@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231n"></script>
-<script src="cliente-economia.js?v=20261231n"></script>
+<script src="gate.js?v=20261231r"></script>
+<script src="cliente-economia.js?v=20261231r"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231n">
-<link rel="stylesheet" href="viewer.css?v=20261231n">
+<link rel="stylesheet" href="theme.css?v=20261231r">
+<link rel="stylesheet" href="viewer.css?v=20261231r">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -163,8 +163,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231n">
-<link rel="stylesheet" href="trocas.css?v=20261231n">
+<link rel="stylesheet" href="album.css?v=20261231r">
+<link rel="stylesheet" href="trocas.css?v=20261231r">
 </head>
 <body>
 
@@ -216,12 +216,13 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231n"></script>
-<script src="data.js?v=20261231n"></script>
-<script src="player.js?v=20261231n"></script>
-<script src="viewer.js?v=20261231n"></script>
-<script src="alertas.js?v=20261231n"></script>
-<script src="trocas.js?v=20261231n"></script>
+<script src="common.js?v=20261231r"></script>
+<script src="data.js?v=20261231r"></script>
+<script src="player.js?v=20261231r"></script>
+<script src="viewer.js?v=20261231r"></script>
+<script src="alertas.js?v=20261231r"></script>
+<script src="trocas.js?v=20261231r"></script>
+<script src="sons-pacote.js?v=20261231r"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -534,12 +535,14 @@ function watch(id){const m=MEMES.find(x=>x.id===id);if(!m)return;closeModal();co
 
 // ---- pacotes (estoque vem de /api/carteira; sorteio e resultado vêm do servidor) ----
 const invCount=()=>(ECO.pacotes||[]).reduce((n,p)=>n+p.quantidade,0);
+// botão flutuante: o mesmo pacote da abertura em miniatura, pulando para fora do botão; vazio = pacote rasgado e apagado
 function renderFab(){
   const n=invCount(),f=$("pfab");if(!f)return;
-  if(ECO.convidado){f.classList.add("empty");f.innerHTML=`<span class="pf-pack"><span class="pf-crimp"></span>${icon("pack")}<span class="pf-crimp b"></span></span><span class="pf-t"><b>Entre para jogar</b><small>álbum, moedas e pacotes precisam de conta</small></span>`;return}
+  const p0=!ECO.convidado&&n?ECO.pacotes[0]:null,a=p0?artDe(p0.tipo,p0.nome):artDe("classico","Pacote");
+  const arte=`<span class="pf-arte" aria-hidden="true">${n>1?`<span class="pf-tras">${packArt(a,p0&&p0.colecao_id,true)}</span>`:""}${packArt(a,p0&&p0.colecao_id,true)}</span><span class="pf-luz" aria-hidden="true"></span>`;
+  if(ECO.convidado){f.classList.add("empty");f.innerHTML=`${arte}<span class="pf-t"><b>Entre para jogar</b><small>álbum, moedas e pacotes precisam de conta</small></span>`;return}
   f.classList.toggle("empty",!n);
-  f.innerHTML=`<span class="pf-pack"><span class="pf-crimp"></span>${icon("pack")}<span class="pf-crimp b"></span></span>
-   <span class="pf-t"><b>${n?"Abrir pacote":"Sem pacotes"}</b><small>${n?`${n} ${n>1?"pacotes esperando":"pacote esperando"}`:"Próximo grátis amanhã · ver loja"}</small></span>${n?`<span class="pf-n">${n}</span>`:""}`;
+  f.innerHTML=`${arte}<span class="pf-t"><b>${n?(n>1?"Abrir pacotes":"Abrir pacote"):"Sem pacotes"}</b><small>${n?`${n} ${n>1?"pacotes esperando":"pacote esperando"}`:"Próximo grátis amanhã · ver loja"}</small></span>${n?`<span class="pf-n">${n}</span>`:""}`;
 }
 function bumpFab(){const f=$("pfab");f.classList.remove("bump");void f.offsetWidth;f.classList.add("bump")}
 function packFab(){
@@ -600,7 +603,7 @@ function mostrarPacote(r,colecaoId){
   const got=(r.cartas||[]).map(x=>{const c=byId[x.id]||{id:x.id,name:x.nome,e:x.emoji,r:x.raridade,ci:Math.max(0,COLLECTIONS.findIndex(k=>k.id===x.colecao_id)),num:"???"};return{c,isNew:!!x.nova}});
   const done=(r.colecoes_completas||[]).map(id=>COLLECTIONS.find(k=>k.id===id)).filter(Boolean);
   const nNew=typeof r.novas==="number"?r.novas:got.filter(g=>g.isNew).length,nRep=got.filter(g=>!g.isNew).length;
-  packOpen=true;PA={got,i:0,ativo:false};
+  packOpen=true;PA={got,i:0,ativo:false,nivel:SOM.nivel(a.guar),completa:done.length>0};
   const giro=[0,-5,6,-3,4,-6,5,-2];
   openModal(`<div class="pa-hd"><h3>${escapeHtml(a.name)}</h3><p id="pkP">Toque no pacote para rasgar</p><span class="pa-cnt" id="paCnt" aria-live="polite"></span></div>
    <div class="pa-area"><div class="pa-halo" id="paHalo"></div><div class="pa-raio" id="paRaio"></div>
@@ -611,48 +614,51 @@ function mostrarPacote(r,colecaoId){
    <div class="pa-fim" id="pkS" style="visibility:hidden"><h3>Pacote aberto!</h3><div class="pa-row">${got.map(g=>`<span style="--rc:var(--${g.c.r})">${cardHTML(g.c,{force:true})}</span>`).join("")}</div>
     <div class="sum"><span class="nw">${icon("new")}${nNew} nova${nNew!==1?"s":""}</span><span class="cp">+${fmt(r.xp_ganho||0)} XP</span>${nRep?`<span class="gd">${icon("convert")}${nRep} repetida${nRep>1?"s":""}: dá pra trocar em Trocas</span>`:""}${done.map(c=>`<span class="gd">${icon("ranking")}${escapeHtml(c.n)} completa!${done.length===1&&r.moedas_ganhas?` +${fmt(r.moedas_ganhas)} moedas`:""}</span>`).join("")}</div>
     <div class="pk-btns"><button class="mclose" id="pkB" onclick="closeModal()">Guardar no álbum</button></div></div>
+   <button type="button" class="pa-som" id="paSom" onclick="paSom()" aria-pressed="${SOM.ligado()}" aria-label="Som da abertura">${SOM.ligado()?"🔊":"🔇"}</button>
    <button type="button" class="pa-pular" id="paPular" onclick="revealAll()">Pular<span class="pa-pl"> para o resumo</span></button>`,"pkstage");
-  paCaber();
+  paCaber();SOM.entra(PA.nivel);
+  const pk=$("pkW").firstElementChild;pk.addEventListener("animationiteration",e=>{if(e.animationName==="pkBalanca")SOM.balanca()});
 }
+function paSom(){const on=SOM.alternar(),b=$("paSom");if(b){b.textContent=on?"🔊":"🔇";b.setAttribute("aria-pressed",on)}}
 // o palco usa a altura que tiver: a pilha e o pacote crescem ou encolhem para caber entre o título e a vitrine
 function paCaber(){const m=$("mbox");if(!m||!m.classList.contains("pkstage"))return;const h=m.clientHeight-(innerWidth<600?270:300);m.style.setProperty("--s",Math.max(.5,Math.min(1.15,h/400)).toFixed(3))}
 addEventListener("resize",paCaber);
 function burst(host,color,n){if(!host||!host.isConnected||reduzPA())return;const r=host.getBoundingClientRect(),box=$("mbox").getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement("i");s.className="spark";const a=Math.random()*Math.PI*2,d=80+Math.random()*160;s.style.cssText=`left:${r.left-box.left+r.width/2}px;top:${r.top-box.top+r.height/2}px;--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px;background:${color};animation-delay:${Math.random()*80}ms`;$("mbox").appendChild(s);setTimeout(()=>s.remove(),1000)}}
 const reduzPA=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function tear(){const w=$("pkW"),el=w&&w.firstElementChild;if(!el||!el.isConnected||el.classList.contains("torn"))return;
-  el.classList.add("treme");setTimeout(()=>{if(!el.isConnected)return;el.classList.add("torn");burst(el.querySelector(".lid"),"#ffd23f",22);burst(el.querySelector(".lid"),"#fff",14);$("pkP").textContent="";
+  el.classList.add("treme");setTimeout(()=>{if(!el.isConnected)return;el.classList.add("torn");SOM.rasga(PA?PA.nivel:0);setTimeout(()=>SOM.sobem(PA?PA.got.length:5),reduzPA()?0:200);burst(el.querySelector(".lid"),"#ffd23f",22);burst(el.querySelector(".lid"),"#fff",14);$("pkP").textContent="";
     const c=$("pkC");c.style.display="block";const ws=[...c.children];
     ws.forEach((x,k)=>{x.style.transform="translateY(160px) scale(.8)";x.style.opacity=0;setTimeout(()=>{x.style.transform="";x.style.opacity=""},reduzPA()?0:160+(ws.length-1-k)*90)});
-    setTimeout(()=>el.classList.add("cai"),reduzPA()?0:650);
+    setTimeout(()=>{el.classList.add("cai");SOM.cai()},reduzPA()?0:650);
     setTimeout(()=>{if(!w.isConnected)return;w.style.display="none";$("mbox").classList.add("pa-on");paRevelar()},reduzPA()?50:1200)},reduzPA()?0:330)}
 const paTopo=()=>PA&&document.querySelector(`#pkC .pa-c[data-k="${PA.i}"]`);
 function paRevelar(){const w=paTopo();if(!w)return;const cd=w.firstElementChild,ri=+cd.dataset.r,g=PA.got[PA.i];
   w.classList.add("topo");$("paCnt").textContent=`${PA.i+1} de ${PA.got.length}`;
   const cor=getComputedStyle(document.documentElement).getPropertyValue("--"+g.c.r).trim();
   $("paHalo").style.setProperty("--hc",cor);$("paRaio").style.setProperty("--hc",cor);
-  const vira=()=>{if(!cd.isConnected)return;cd.classList.add("up");$("paHalo").classList.toggle("on",ri>=2);$("paRaio").classList.toggle("on",ri>=3);
+  const vira=()=>{if(!cd.isConnected)return;cd.classList.add("up");SOM.vira(ri);g.isNew?SOM.nova():SOM.repetida();$("paHalo").classList.toggle("on",ri>=2);$("paRaio").classList.toggle("on",ri>=3);
     if(ri>=3)setTimeout(()=>burst(cd,cor,ri*7),380);
     const p=$("pkP");p.textContent=ri>=3?`✦ ${g.c.r.toUpperCase()}! ✦`:"";p.style.color=ri>=3?`color-mix(in srgb,${cor} 62%,var(--txt))`:"";
     $("paDica").classList.toggle("on",PA.i===0);PA.ativo=true;
     if(PA.i===PA.got.length-1)$("paPular").innerHTML="Ver<span class=\"pa-pl\"> o</span> resumo"};
-  if(ri>=3&&!reduzPA()){$("paHalo").classList.add("on");cd.classList.add("suspense");setTimeout(()=>{cd.classList.remove("suspense");vira()},560)}else setTimeout(vira,reduzPA()?0:220)}
-function paJogar(dir){const w=paTopo();if(!w||!PA.ativo)return;PA.ativo=false;const g=PA.got[PA.i];
+  if(ri>=3&&!reduzPA()){const ms=SOM.SUSP[Math.min(ri,5)];$("paHalo").classList.add("on");cd.style.setProperty("--n",Math.round(ms/160));cd.classList.add("suspense");SOM.suspense(Math.min(ri,5));setTimeout(()=>{cd.classList.remove("suspense");vira()},ms)}else setTimeout(vira,reduzPA()?0:220)}
+function paJogar(dir){const w=paTopo();if(!w||!PA.ativo)return;PA.ativo=false;const g=PA.got[PA.i];SOM.joga(dir);
   w.classList.remove("arr");w.style.transform=`translate(${dir*Math.max(innerWidth,600)*.8}px,-60px) rotate(${dir*28}deg)`;w.classList.add("sai");
   $("paHalo").classList.remove("on");$("paRaio").classList.remove("on");$("pkP").textContent="";$("paDica").classList.remove("on");
-  const m=$("paVit").children[PA.i];if(m){m.style.setProperty("--rc",`var(--${g.c.r})`);m.textContent=g.c.e||"";setTimeout(()=>m.classList.add("ok"),200)}
+  const m=$("paVit").children[PA.i];if(m){m.style.setProperty("--rc",`var(--${g.c.r})`);m.textContent=g.c.e||"";const k=PA.i;setTimeout(()=>{m.classList.add("ok");SOM.vitrine(k)},200)}
   PA.i++;setTimeout(()=>{w.remove();if(PA&&PA.i<PA.got.length)paRevelar();else paFim()},reduzPA()?0:320)}
 function paFim(){const s=$("pkS");if(!s||s.style.visibility==="visible")return;PA.ativo=false;
   $("mbox").classList.remove("pa-on");$("mbox").classList.add("pa-acabou");s.style.visibility="visible";
-  const p=settlePack();burst($("pkS").querySelector("h3"),"#ffd23f",26);$("pkB").focus({preventScroll:true});
+  const p=settlePack();SOM.resumo(PA.completa);burst($("pkS").querySelector("h3"),"#ffd23f",26);$("pkB").focus({preventScroll:true});
   Promise.resolve(p).then(()=>{const bb=$("pkB");if(bb&&invCount()&&!$("pkN"))bb.insertAdjacentHTML("afterend",`<button class="mclose alt" id="pkN" onclick="closeModal();packFab()">Abrir o próximo (${invCount()})</button>`)})}
 // pula a pilha: tudo vai para a vitrine e aparece o resumo
-function revealAll(){if(!PA)return;const w=$("pkW");if(w&&w.style.display!=="none"){w.style.display="none";$("pkC").style.display="block"}
+function revealAll(){if(!PA)return;SOM.pular();const w=$("pkW");if(w&&w.style.display!=="none"){w.style.display="none";$("pkC").style.display="block"}
   [...document.querySelectorAll("#pkC .pa-c")].forEach(x=>x.remove());PA.got.forEach((g,k)=>{const m=$("paVit").children[k];if(m){m.style.setProperty("--rc",`var(--${g.c.r})`);m.textContent=g.c.e||"";m.classList.add("ok")}});PA.i=PA.got.length;paFim()}
 // arrastar com mouse ou dedo; um toque sem arrastar também passa para a próxima
 (()=>{let x0=null,y0=0,w=null;
   document.addEventListener("pointerdown",e=>{const t=paTopo();if(!PA||!PA.ativo||!t||!t.contains(e.target))return;w=t;x0=e.clientX;y0=e.clientY;w.classList.add("arr");try{w.setPointerCapture(e.pointerId)}catch(_){}});
   document.addEventListener("pointermove",e=>{if(x0==null)return;const dx=e.clientX-x0,dy=e.clientY-y0;w.style.transform=`translate(${dx}px,${dy*.4}px) rotate(${dx/14}deg)`});
-  const solta=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(e.type==="pointercancel"){w.classList.remove("arr");w.style.transform="";return}if(Math.abs(dx)>90)paJogar(Math.sign(dx));else if(Math.abs(dx)<6&&e.type==="pointerup")paJogar(1);else{w.classList.remove("arr");w.style.transform=""}};
+  const solta=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(e.type==="pointercancel"){w.classList.remove("arr");w.style.transform="";return}if(Math.abs(dx)>90)paJogar(Math.sign(dx));else if(Math.abs(dx)<6&&e.type==="pointerup")paJogar(1);else{w.classList.remove("arr");w.style.transform="";SOM.volta()}};
   document.addEventListener("pointerup",solta);document.addEventListener("pointercancel",solta)})();
 
 async function openShop(){
@@ -723,6 +729,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231n"></script>
+<script src="/nav.js?v=20261231r"></script>
 </body>
 </html>
