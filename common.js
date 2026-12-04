@@ -224,6 +224,7 @@ async function atualizarCarteira(){
   const antes=ECO.pronto&&ECO.patente?ECO.patente.id:null;
   const c=await Api.carteira();
   ECO=Object.assign(ECO,c,{pronto:true});
+  if(typeof sumirJujubaSePega==="function")sumirJujubaSePega();
   if(antes&&ECO.patente&&ECO.patente.id!==antes)showRankToast(ECO.patente);
   return ECO;
 }
@@ -1010,26 +1011,35 @@ const JUJUBA_LUGARES={
   album:[[".side .tot","right","top"],[".side .wallet","right","top"]]
 };
 function paginaDaJujuba(){const p=location.pathname;return /album\.html/.test(p)?"album":/memepedia\.html/.test(p)?"memepedia":/linha-do-tempo\.html/.test(p)?"linha":"index"}
-function jujubaDeHoje(){const d=nsToday();let h=7;for(const c of d)h=(h*131+c.charCodeAt(0))>>>0;
+// o "dia" da jujuba é o mesmo do servidor (fuso de São Paulo): troca à meia-noite de Brasília, não à do UTC
+function diaJujuba(){try{return new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}catch(e){return nsToday()}}
+const jujubaJaPega=()=>NS.jujuba===diaJujuba()||(ECO.pronto&&ECO.jujuba_hoje===true);
+// a carteira diz se a jujuba de hoje já foi achada nesta conta (em qualquer aparelho): some e não volta
+function sumirJujubaSePega(){if(!jujubaJaPega())return;if(NS.jujuba!==diaJujuba()){NS.jujuba=diaJujuba();nsSave()}document.querySelectorAll(".jjb:not(.pego)").forEach(b=>b.remove())}
+function jujubaDeHoje(){const d=diaJujuba();let h=7;for(const c of d)h=(h*131+c.charCodeAt(0))>>>0;
   const pags=Object.keys(JUJUBA_LUGARES),pg=pags[h%pags.length],L=JUJUBA_LUGARES[pg];
   const h2=Math.imul(h^(h>>>13),2654435761)>>>0,x=L[h2%L.length];
   return{pagina:pg,lugar:x[0],canto:[x[1],x[2]],todos:L.map(y=>y[0])}}
 // "+15 XP" que sobe de onde a jujuba estava
 function xpFlutuante(el,n){const r=el.getBoundingClientRect(),f=document.createElement("div");f.className="xpfl";f.setAttribute("aria-hidden","true");f.textContent=`+${fmt(n)} XP`;
   f.style.left=(r.left+r.width/2)+"px";f.style.top=(r.top)+"px";document.body.appendChild(f);setTimeout(()=>f.remove(),1700)}
-function esconderJujuba(){
-  if(document.querySelector(".jjb")||NS.jujuba===nsToday())return;
+function esconderJujuba(tentativa=0){
+  if(jujubaJaPega()){sumirJujubaSePega();return}
+  if(document.querySelector(".jjb"))return;
+  // com conta: espera a carteira dizer se a jujuba já foi achada (até ~5 s) para não piscar e sumir
+  if(!ECO.pronto&&!ECO.convidado&&!ECO.indisponivel&&tentativa<16){setTimeout(()=>esconderJujuba(tentativa+1),300);return}
   const j=jujubaDeHoje();if(j.pagina!==paginaDaJujuba())return;
   const el=document.querySelector(j.lugar)||j.todos.map(q=>document.querySelector(q)).find(Boolean)||document.getElementById("nsft");if(!el)return;
   if(getComputedStyle(el).position==="static")el.style.position="relative";
   const b=document.createElement("button");b.className="jjb";b.type="button";b.title="?";b.setAttribute("aria-label","Uma jujuba?");b.innerHTML=JUJUBA_SVG;
   b.style[j.canto[0]]="8px";b.style[j.canto[1]]="6px";
-  b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(b.classList.contains("pego"))return;NS.jujuba=nsToday();NS.jujubas=(NS.jujubas||0)+1;nsSave();
+  b.onclick=async ev=>{ev.preventDefault();ev.stopPropagation();if(b.classList.contains("pego"))return;NS.jujuba=diaJujuba();NS.jujubas=(NS.jujubas||0)+1;nsSave();
     b.classList.add("pego");setTimeout(()=>b.remove(),700);
     const achou=NS.jujubas===1?"🍬 Você achou a jujuba escondida!":`🍬 Jujuba nº ${NS.jujubas} encontrada!`;
     // XP: só com conta (o servidor dá uma vez por dia e diz quanto)
     if(!(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario)){toast(`${achou} Entre na sua conta para ganhar XP com ela.`,4600);return}
     try{const r=await Api.jujuba({silencioso:true});
+      ECO.jujuba_hoje=true;
       if(r&&r.xp_ganho>0){
         if(r.carteira&&Number.isFinite(r.carteira.xp)){ECO.xp=r.carteira.xp;if(Number.isFinite(r.carteira.moedas))ECO.moedas=r.carteira.moedas;renderWallet()}
         xpFlutuante(b,r.xp_ganho);
