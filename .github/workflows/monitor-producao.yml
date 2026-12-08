@@ -34,7 +34,7 @@ jobs:
           tenta() {
             nome="$1"; url="$2"; padrao="$3"
             for i in 1 2 3; do
-              corpo="$(curl -fsS -m 15 -A 'naosalvo-monitor/1' "$url" 2>/dev/null)" && echo "$corpo" | grep -q -E "$padrao" && { echo "ok  $nome"; return 0; }
+              corpo="$(curl -fsS -m 15 -A 'naosalvo-monitor/1' "$url" 2>/dev/null)" && grep -q -E "$padrao" <<<"$corpo" && { echo "ok  $nome"; return 0; }
               sleep 10
             done
             echo "FALHOU $nome ($url)"; falhas="$falhas- $nome: $url"$'\n'
@@ -57,7 +57,7 @@ jobs:
           FALHAS: ${{ steps.checar.outputs.falhas }}
         shell: bash
         run: |
-          gh label create "$ROTULO" --color B60205 --description "Produção fora do ar (monitor automático)" 2>/dev/null || true
+          gh label create "$ROTULO" --repo "$GITHUB_REPOSITORY" --force --color B60205 --description "Produção fora do ar (monitor automático)"
           aberta="$(gh issue list --repo "$GITHUB_REPOSITORY" --label "$ROTULO" --state open --json number --jq '.[0].number // empty')"
           corpo="O monitor não conseguiu confirmar a produção em $(date -u +%FT%TZ):"$'\n\n'"$FALHAS"$'\n'"Execução: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [ -n "$aberta" ]; then
