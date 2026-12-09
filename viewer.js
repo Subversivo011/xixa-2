@@ -61,7 +61,8 @@ function sndClick(){if(!SND.on)return;const c=actx();if(!c)return;hiss(c,c.curre
 
 // ---- configuração de cada época ----
 function vEra(y){y=parseInt(y)||2020;return y<=2004?0:y<=2007?1:y<=2009?2:y<=2012?3:y<=2016?4:5}
-function pEra(y){y=parseInt(y)||2020;return y<=2006?"fotolog":y<=2011?"orkut":y<=2014?"tumblr":y<=2015?"ig15":"ig"}
+// página da foto: a rede de fotos de cada época (Fotolog, Flogão, Orkut, Flickr, We Heart It, Tumblr, Instagram, Pinterest)
+function pEra(y){y=parseInt(y)||2020;return y<=2004?"fotolog":y<=2006?"flogao":y<=2008?"orkut":y<=2010?"flickr":y<=2012?"weheartit":y<=2014?"tumblr":y<=2015?"ig15":y<=2018||y>=2021?"ig":"pinterest"}
 const discada=y=>(parseInt(y)||2020)<=2006, lanhouse=y=>{y=parseInt(y)||0;return y>=2004&&y<=2009};
 const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Fernandinha acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
 
@@ -204,6 +205,31 @@ function photoPage(m,rel){
   if(k==="tumblr")return`<div class="pg tumblr"><header><b class="tl">t</b><div class="sr"><input placeholder="Pesquisar no Tumblr"></div>${x}</header>
     <div class="tw"><main><div class="tpost"><img class="tav" src="${AV}" alt=""><div class="tc"><div class="tth"><b>naosalvo</b><span>Seguindo</span></div>${img}<div class="tcap"><b>${T}</b><p>${descTxt(m)}</p><small>#meme #${m.y} #brasil #naosalvo</small></div>
       <div class="tf"><span data-notes></span><div class="ti"><i>${icon("share","in")}</i><i>${icon("comment","in")}</i><i>${icon("reblog","in")}</i><div data-like-photo></div></div></div><div class="cmt" data-cmts></div></div></div>${btns(m.y)}</main></div></div>`;
+  const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
+  const nv=Math.max(12,Math.round((m.saves||100)*4.2));
+  if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>ão</span></b><span class="fgu">flogao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
+    <div class="fgw"><main><div class="fgd">${dNum(m.date)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
+      <div class="fgr"><h4>recados</h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
+      <aside><img src="${AV}" alt=""><b>naosalvo</b><small>Brasil · online agora</small><h5>flogs favoritos</h5><div class="fgg">${RL(6,"fgi")}</div></aside></div></div>`;
+  if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><i></i><i></i>flickr</b><nav><a>Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
+    <div class="fks">${img}</div>
+    <div class="fkw"><main><div class="fka"><img src="${AV}" alt=""><div><b>${T}</b><small>por <u>${CANAL}</u></small></div></div><p>${descTxt(m)}</p>
+      <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m.date)}</span></div>
+      <div class="fkt"><h4>Tags</h4><span>meme</span><span>${m.y}</span><span>brasil</span><span>${escapeHtml((m.c||"humor").toLowerCase())}</span></div>
+      <div class="fkc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
+      <aside><h5>Mais fotos de ${CANAL}</h5><div class="fkg">${RL(9,"fki")}</div></aside></div></div>`;
+  if(k==="weheartit")return`<div class="pg weheartit"><header><b class="whl">we <i>${icon("heart","in")}</i> it</b><div class="sr"><input placeholder="Buscar imagens"></div><nav><a>Início</a><a>Coleções</a></nav>${x}</header>
+    <div class="whw"><main><div class="whc">${img}<div class="whb"><div data-like-photo></div><span>${icon("share","in")}</span></div></div>
+      <div class="whx"><div class="wha"><img src="${AV}" alt=""><div><b>naosalvo</b><small>postou em ${dNum(m.date)}</small></div></div><h2>${T}</h2><p>${descTxt(m)}</p>
+      <div class="wht"><span>#meme</span><span>#brasil</span><span>#${m.y}</span><span>#lol</span></div>
+      <div class="whm"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></main>
+      <aside><h5>Mais imagens como esta</h5><div class="whg">${RL(8,"whi")}</div></aside></div></div>`;
+  if(k==="pinterest")return`<div class="pg pinterest"><header><b class="pnl"><i>${icon("bookmark","in")}</i></b><nav><a class="on">Início</a><a>Explorar</a></nav><div class="sr"><input placeholder="Pesquisar"></div>${x}</header>
+    <div class="pnw"><article><div class="pni">${img}</div><div class="pnx"><div class="pnt"><span>${icon("share","in")}</span><span>${icon("more","in")}</span><b class="pns">Salvar</b></div>
+      <h2>${T}</h2><p>${descTxt(m)}</p><div class="pna"><img src="${AV}" alt=""><div><b>${CANAL}</b><small>${fmt(nv)} seguidores</small></div><span class="pnf">Seguir</span></div>
+      <div class="pnr"><div data-like-photo></div><span>Salvo na pasta <b>Memes BR ${m.y}</b></span></div>
+      <div class="pnc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></article>
+      <h5>Mais ideias para você</h5><div class="png">${RL(10,"pnm")}</div></div></div>`;
   const old=k==="ig15";
   return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">${old?"Instagram":"Instagram"}</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}${icon("user","in")}${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
@@ -212,11 +238,18 @@ function photoPage(m,rel){
 }
 
 
+// texto do botão de curtir de cada rede de fotos (Instagram e Tumblr: só o coração)
+function fotoCurtir(k,on,n){const t={fotolog:[on?"Flog favoritado":"Favoritar este flog",` (${fmt(n)})`],flogao:[on?"Favoritado":"Favoritar este flogão",` (${fmt(n)})`],orkut:[on?"Você curtiu":"Curtir",` · ${fmt(n)}`],
+  flickr:[on?"Nos seus favoritos":"Favoritar",` · ${fmt(n)}`],weheartit:[on?"Você curtiu":"Curtir",` · ${fmt(n)}`],pinterest:[on?"Você reagiu":"Reagir",` · ${fmt(n)}`]}[k];return t?`<span>${t[0]}${t[1]}</span>`:""}
 // ---- comentários da comunidade nas fotos ----
 const CMT_TXT={
   fotolog:{ph:"Assine o livro de visitas…",bt:"assinar",vazio:"Ninguém assinou ainda. Seja o primeiro!",li:c=>`<b>${escapeHtml(c.autor)}</b> disse: ${escapeHtml(c.texto)} <small>${cmtData(c.em,"fotolog")}</small>`},
   orkut:{ph:"escreva um comentário…",bt:"postar comentário",vazio:"nenhum comentário ainda",li:c=>`<b>${escapeHtml(c.autor)}:</b> ${escapeHtml(c.texto)} <small>${cmtData(c.em,"orkut")}</small>`},
   tumblr:{ph:"Responder…",bt:"Responder",vazio:"Nenhuma resposta ainda.",li:c=>`<b>${escapeHtml(c.autor)}</b> ${escapeHtml(c.texto)}`},
+  flogao:{ph:"Deixe seu recado…",bt:"enviar recado",vazio:"Nenhum recado ainda. Seja o primeiro!",li:c=>`<b>${escapeHtml(c.autor)}:</b> ${escapeHtml(c.texto)} <small>${cmtData(c.em,"fotolog")}</small>`},
+  flickr:{ph:"Adicione um comentário",bt:"Comentar",vazio:"Ninguém comentou ainda.",li:c=>`<b>${escapeHtml(c.autor)}</b> ${escapeHtml(c.texto)} <small>${cmtData(c.em,"fotolog")}</small>`},
+  weheartit:{ph:"Escreva algo bonito…",bt:"Enviar",vazio:"Nenhum comentário ainda.",li:c=>`<b>${escapeHtml(c.autor)}</b> ${escapeHtml(c.texto)}`},
+  pinterest:{ph:"Adicionar um comentário",bt:"Publicar",vazio:"Nenhum comentário ainda. Comece a conversa!",li:c=>`<b>${escapeHtml(c.autor)}</b> ${escapeHtml(c.texto)}`},
   ig:{ph:"Adicione um comentário…",bt:"Publicar",vazio:"",li:c=>`<b>${escapeHtml(c.autor)}</b> ${escapeHtml(c.texto)}`}
 };
 function cmtData(em,k){if(!em)return"";const d=new Date(em);if(isNaN(d))return"";return k==="orkut"?`(${d.toLocaleDateString("pt-BR")} ${d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})})`:d.toLocaleDateString("pt-BR")}
@@ -230,7 +263,7 @@ function initComments(el,m){
     const me=meuApelido();
     box.innerHTML=`<div class="cl">${list.length?list.map(c=>`<div class="ci">${T.li(c)}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
       <form class="cf" autocomplete="off"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true">
-       ${k==="fotolog"||k==="orkut"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
+       ${k==="fotolog"||k==="orkut"||k==="flogao"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
        <button type="submit">${T.bt}</button></form>
       <div class="cn">${me?`comentando como <b>${escapeHtml(me)}</b>`:`<a data-act="login">entre na sua conta</a> para comentar`}</div>`;
     const f=box.querySelector(".cf");
@@ -413,7 +446,7 @@ function openViewer(m,opt={}){
   // notas e visualizações
   const e=isPhoto?null:vEra(m.y);let tot=localTotals(m.id);
   let paint=()=>{const mine=myVote(m.id);
-    if(isPhoto){const n=tot.up;el.querySelectorAll("[data-like-photo]").forEach(b=>b.innerHTML=`<button class="plk ${mine.v===1?"on":""}" data-like="1">${icon("heart")}${pEra(m.y)==="fotolog"?`<span>${mine.v===1?"Flog favoritado":"Favoritar este flog"} (${fmt(n)})</span>`:pEra(m.y)==="orkut"?`<span>${mine.v===1?"Você curtiu":"Curtir"} · ${fmt(n)}</span>`:""}</button>`);
+    if(isPhoto){const n=tot.up;el.querySelectorAll("[data-like-photo]").forEach(b=>b.innerHTML=`<button class="plk ${mine.v===1?"on":""}" data-like="1">${icon("heart")}${fotoCurtir(pEra(m.y),mine.v===1,n)}</button>`);
       const l=el.querySelector("[data-likes]");if(l)l.textContent=`${fmt(n)} curtida${n===1?"":"s"}`;const no=el.querySelector("[data-notes]");if(no)no.textContent=`${fmt(n)} nota${n===1?"":"s"}`;return}
     const rt=el.querySelector("[data-rt]");if(rt)rt.innerHTML=m.vert?`<button class="tkl ${mine.v===1?"on":""}" data-like="1">${icon("heart")}<small>${short(tot.up)}</small></button>`:ratingHTML(e,tot,mine)};
   if(m.cuidado){el.classList.add("vw-cdo");const p0=paint;paint=()=>{p0();travarCuidado(el)};const xb=el.querySelector(".xrt>b");if(xb)xb.textContent="Avaliação e compartilhamento desativados neste meme (selo de cuidado)."}
