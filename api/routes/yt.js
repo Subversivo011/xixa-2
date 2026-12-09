@@ -73,7 +73,30 @@ async function infoPeloOembed(ids) {
       } catch { /* sem rede ou vídeo fora do ar: fica sem */ }
     }));
   }
+  // sem chave, a foto do canal vem da própria página pública do canal (a imagem de compartilhamento, og:image)
+  const urls = [...new Set(Object.values(out).map((x) => x.canal_url).filter(Boolean))];
+  for (let i = 0; i < urls.length; i += 4) {
+    await Promise.all(urls.slice(i, i + 4).map(async (u) => {
+      const foto = await fotoDoCanal(u);
+      if (foto) for (const x of Object.values(out)) if (x.canal_url === u) x.foto = foto;
+    }));
+  }
   return out;
+}
+const fotoCache = new Map(); // canal_url -> { ate, foto }
+async function fotoDoCanal(u) {
+  const c = fotoCache.get(u); if (c && c.ate > Date.now()) return c.foto;
+  let foto = null;
+  try {
+    const r = await comTempo(buscaYt(u, { headers: { 'Accept-Language': 'pt-BR' } }), 4000);
+    if (r.ok) {
+      const html = (await r.text()).slice(0, 600000);
+      const m = /<meta\s+property="og:image"\s+content="([^"]+)"/i.exec(html) || /<link\s+rel="image_src"\s+href="([^"]+)"/i.exec(html);
+      foto = m ? urlFoto(m[1].replace(/&amp;/g, '&').replace(/=s\d+(-[^&?]*)?$/, '=s88-c-k-c0x00ffffff-no-rj')) : null;
+    }
+  } catch { /* sem rede: fica sem foto */ }
+  fotoCache.set(u, { ate: Date.now() + (foto ? 24 : 1) * 3600 * 1000, foto });
+  return foto;
 }
 export async function infoYt(ytKey, ids) {
   const agora = Date.now(), out = {};
@@ -86,4 +109,4 @@ export async function infoYt(ytKey, ids) {
   for (const i of ids) { const c = infoCache.get(i); if (c && c.data) out[i] = c.data; }
   return out;
 }
-export const limparCacheYt = () => infoCache.clear();
+export const limparCacheYt = () => { infoCache.clear(); fotoCache.clear(); };

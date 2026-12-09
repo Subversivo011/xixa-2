@@ -12,7 +12,7 @@ export const MAX_TEXTO_RECADO = 300;
 export async function acharPorApelido(db, apelido) {
   if (typeof apelido !== 'string' || !APELIDO_URL.test(apelido)) throw new ErroNegocio(404, 'perfil não encontrado');
   const { rows } = await db.query(
-    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas
+    `SELECT u.id, u.apelido, u.avatar_gato, u.perfil_layout, u.carta_favorita, u.criado_em, u.banido, u.removida_em, u.mostrar_trocas, u.papel
        FROM usuarios u
       WHERE lower(u.apelido) = lower($1) LIMIT 1`, [apelido]);
   const u = rows[0];
@@ -49,7 +49,9 @@ export async function perfilPublico(pool, apelido, visitante) {
     perfil: {
       apelido: u.apelido, avatar_gato: u.avatar_gato || {},
       layout: u.perfil_layout || 'orkut', membro_desde: u.criado_em,
-      eh_meu, mostrar_trocas: mostrar
+      eh_meu, mostrar_trocas: mostrar,
+      // selo da equipe no perfil (admin ou moderador), como no ranking
+      papel: u.papel === 'admin' || u.papel === 'moderador' ? u.papel : null
     },
     trocas: { mostrar, para_trocar },
     patente: atual && { id: atual.id, nome: atual.nome, cor: atual.cor },

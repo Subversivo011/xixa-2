@@ -333,6 +333,8 @@ function memeDoServidor(m,s){
   const arq=typeof s.video_arquivo==="string"&&/^https:\/\/video\.twimg\.com\//.test(s.video_arquivo)?s.video_arquivo:"",
     capa=typeof s.video_capa==="string"&&/^https:\/\/pbs\.twimg\.com\//.test(s.video_capa)?s.video_capa:"";
   if(!yt&&arq&&m.rede&&m.rede.tipo==="x"){m.mp4={src:arq,capa,larg:+s.video_largura||0,alt:+s.video_altura||0};if(!m.img&&capa)m.img=capa}else delete m.mp4;
+  // TikTok, Instagram e X sem capa guardada: a capa vem da própria rede, pela API (as capas delas vencem em poucos dias)
+  if(!m.img&&m.rede&&!yt)m.img="/api/capa?u="+encodeURIComponent(m.rede.url);
   if(m.views==null)m.views=0;if(m.saves==null)m.saves=0;
   if(!yt||m.fb)delete m.vert;marcarVertical(m);
 }
@@ -440,6 +442,7 @@ function openViewer(m,opt={}){
     const hooks={};
     if(discada(m.y))hooks.beforeStart=()=>dialUp(el);
     hooks.onPlay=()=>{if(!VW||VW.toasted)return;VW.toasted=1;if(typeof registrarEvento==="function")registrarEvento(m.id,"clique");VW.toastT=setTimeout(()=>{if(VW&&VW.m===m&&typeof alertaDaEpoca==="function")alertaDaEpoca(el,m,false)},4000)};
+    if(opt.onEnd)hooks.onEnd=()=>opt.onEnd(m);
     VW.player=initPlayer(el.querySelector(".vp"),m,rel,id=>opt.onPick&&opt.onPick(id),hooks);
     if(lanhouse(m.y)){const b=document.createElement("div");b.className="lan";let s=29*60+59;b.innerHTML=`<b>LAN HOUSE</b><span>Máquina 07</span><span class="lt"></span><small>R$ 1,50/hora</small>`;el.querySelector(".vw-win").appendChild(b);el.querySelector(".vw-win").classList.add("tem-lan");const lt=b.querySelector(".lt");
       const tick=()=>{lt.textContent="Tempo restante "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");if(s>0)s--};tick();VW.clock=setInterval(tick,1000)}

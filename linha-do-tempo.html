@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231r"></script>
+<script src="cliente-economia.js?v=20261231s"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Linha do tempo · NÃO SALVO</title>
 <meta name="description" content="A linha do tempo completa da internet brasileira: escolha um ano e veja tudo o que estava bombando, em ordem cronológica, no visual da internet daquela época.">
@@ -23,9 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
-<link rel="stylesheet" href="viewer.css?v=20261231r">
-<link rel="stylesheet" href="linha-imersiva.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231s">
+<link rel="stylesheet" href="viewer.css?v=20261231s">
+<link rel="stylesheet" href="linha-imersiva.css?v=20261231s">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== estrutura (identidade do site) ===== */
@@ -143,16 +143,16 @@ body.ep-xp .lt-top small{color:#fff}
 .th-95{background:#008080;color:#000;font-family:"Times New Roman",Times,serif;--lt-bg:#c0c0c0}
 .th-95 .lt-hero{background:#c0c0c0;margin:14px;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:inset -1px -1px #808080,inset 1px 1px #dfdfdf;padding-top:46px}
 .th-95 .lt-hero:before{content:"Minha Home Page - Netscape Navigator";position:absolute;left:3px;right:3px;top:3px;height:20px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 12px "MS Sans Serif",Tahoma,sans-serif;text-align:left;padding:3px 8px}
-.th-95 .lt-big{font-family:"Comic Sans MS","Comic Sans",cursive;color:#ff00ff;text-shadow:3px 3px 0 #ffff00,6px 6px 0 #00ffff}
+.th-95 .lt-big{font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;color:#ff00ff;text-shadow:3px 3px 0 #ffff00,6px 6px 0 #00ffff}
 .th-95 .lt-era{color:#000080;font-family:"MS Sans Serif",Tahoma,sans-serif}
-.th-95 .lt-lema{font-family:"Comic Sans MS",cursive;color:#000080}
+.th-95 .lt-lema{font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;color:#000080}
 .th-95 .nav{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;color:#000}
 .th-95 .lt-deco{background:#000;color:#0f0;font-family:"Courier New",monospace;border-radius:0}
 .th-95 .lt-tick{background:#000080;color:#ffff00;font-family:"Courier New",monospace;font-weight:bold}
 .th-95 .lt-chips button{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;color:#000;font-family:"MS Sans Serif",Tahoma,sans-serif}
 .th-95 .lt-chips button.on{border-color:#404040 #fff #fff #404040;background:#a0a0a0}
 .th-95 .lt-list:before{background:repeating-linear-gradient(#ffff00 0 8px,#000 8px 16px)}
-.th-95 .lt-mes{color:#ffff00;font-family:"Comic Sans MS",cursive;text-shadow:2px 2px #000}
+.th-95 .lt-mes{color:#ffff00;font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;text-shadow:2px 2px #000}
 .th-95 .lt-it{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0}
 .th-95 .lt-th{border-radius:0;border:2px inset #808080}
 .th-95 .lt-it h3{font-family:"Times New Roman",serif;color:#0000ee;text-decoration:underline}
@@ -534,12 +534,12 @@ body.ep-xp .lt-top small{color:#fff}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
-<script src="common.js?v=20261231r"></script>
+<script src="common.js?v=20261231s"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231r"></script>
-<script src="viewer.js?v=20261231r"></script>
+<script src="player.js?v=20261231s"></script>
+<script src="viewer.js?v=20261231s"></script>
 <script src="alertas.js?v=20261125b"></script>
-<script src="linha-imersiva.js?v=20261231r"></script>
+<script src="linha-imersiva.js?v=20261231s"></script>
 <script>
 renderHeader("tl",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -674,7 +674,14 @@ function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;ANO_PEDIDO=nu
   // devolve o foco ao botão equivalente (a régua e o palco foram refeitos)
   const alvo=typeof foco==="function"?foco():veioDaRegua?($("yrs").querySelector(".ry.on")):null;if(alvo)alvo.focus({preventScroll:true})}
 function ver(id){const m=ALL.find(x=>x.id===id);if(!m)return;const rel=ALL.filter(x=>x.id!==id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
-  openViewer(m,{related:rel,onPick:ver,onYear:y=>ir(yKey(y))})}
+  openViewer(m,{related:rel,onPick:ver,onYear:y=>ir(yKey(y)),onEnd:kwaiFim})}
+// 2021 com a imersão ligada (Kwai): assistiu até o fim = +5 moedas na conta, uma vez por vídeo (o servidor confere)
+async function kwaiFim(m){
+  if(+m.y!==2021||!document.querySelector(".lt-stage.ii-on")||typeof Api==="undefined"||!Api.kwai)return;
+  if(!(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario)){toast("Entre na sua conta para ganhar moedas no Kwai.",3600);return}
+  try{const r=await Api.kwai(m.id,{silencioso:true});
+    if(r&&r.moedas_ganhas>0){if(r.carteira){ECO.moedas=r.carteira.moedas;ECO.xp=r.carteira.xp;renderWallet()}toast(`🪙 +${r.moedas_ganhas} moedas por assistir até o fim!`,3600);onEconomiaPronta()}
+    else toast("As moedas deste vídeo você já ganhou. Assista outro do ano!",3400)}catch(e){}}
 $("yl").onclick=()=>{const i=KEYS.indexOf(ST.ano);if(KEYS[i-1])ir(KEYS[i-1],()=>$("yl").disabled?$("yr"):$("yl"))};$("yr").onclick=()=>{const i=KEYS.indexOf(ST.ano);if(KEYS[i+1])ir(KEYS[i+1],()=>$("yr").disabled?$("yl"):$("yr"))};
 addEventListener("keydown",e=>{if(document.querySelector(".vw"))return;const i=KEYS.indexOf(ST.ano);if(e.key==="ArrowRight"&&KEYS[i+1])ir(KEYS[i+1]);if(e.key==="ArrowLeft"&&KEYS[i-1])ir(KEYS[i-1])});
 addEventListener("hashchange",()=>{let h=decodeURIComponent(location.hash.slice(1));h=ANO_LEGADO[h]||h;const k=temAno(h)?h:/^\d{4}$/.test(h)?yKey(h):null;if(k&&k!==ST.ano)ir(k)});

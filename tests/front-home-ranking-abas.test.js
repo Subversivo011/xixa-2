@@ -134,14 +134,19 @@ test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Rankin
   assert.strictEqual(rk.length, 5);
   assert.match(rk[0].t, /^1tia_neide/); assert.ok(rk.every((x) => x.h >= 44 && /^perfil\.html\?u=/.test(x.href)));
   assert.match(await page.textContent("#rkHome .rkh-eu"), /Você está em #7 com 3\.000 XP\. Faltam 2\.001 XP para o top 5\./);
+  // aba Figurinhas: o ranking do álbum (nome "Figurinhas", não "Cartas")
+  assert.deepStrictEqual(await page.$$eval("#rkHome .rkh-tabs button", (l) => l.map((b) => b.textContent)), ["XP", "Figurinhas"]);
+  await page.click("#rkHome .rkh-tabs button:nth-child(2)");
+  await page.waitForFunction(() => document.querySelector("#rkHome .rkh-tabs button.on")?.textContent === "Figurinhas" && !document.querySelector("#rkHome .rkh-st[role=status]"));
+  assert.ok(await page.evaluate(() => RKH.m === "cartas"));
   await ctx.close();
 });
 
 test("calendário do 'Do acervo' mostra o ano inteiro, sem apóstrofo", opts, async () => {
   const { ctx, page } = await abrir({ vp: { width: 1280, height: 900 } });
   await page.evaluate(() => { HJ.livre = true; HJ.L = ALL.filter((a) => a.y).slice(0, 2); HJ.i = 0; pintarHoje(); });
-  const cal = await page.$eval("#today .cal", (c) => c.textContent);
+  const cal = await page.$eval("#today .folha", (c) => c.textContent);
   assert.doesNotMatch(cal, /[’']/);
-  assert.match(cal, /^ano\d{4}$/i);
+  assert.match(cal, /^Do acervo\d{4}/i);
   await ctx.close();
 });

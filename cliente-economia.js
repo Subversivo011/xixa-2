@@ -86,6 +86,7 @@
     album: function (o) { return pedir('GET', '/api/album', undefined, o); },
     visita: function (o) { return pedir('POST', '/api/visita', {}, o); },
     jujuba: function (o) { return pedir('POST', '/api/jujuba', {}, o); },
+    kwai: function (memeId, o) { return pedir('POST', '/api/kwai', { meme_id: memeId }, o); },
     tipos: function (o) { return pedir('GET', '/api/pacotes/tipos', undefined, o); },
     comprar: function (p, o) { return pedir('POST', '/api/pacotes/comprar', p, o); },
     abrir: function (p, o) { return pedir('POST', '/api/pacotes/abrir', p, o); },

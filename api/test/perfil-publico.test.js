@@ -194,3 +194,12 @@ test('vitrine de trocas: só repetidas trocáveis (excedente sem reserva, sem ra
   // novos visuais da linha do tempo
   for (const lay of ['batepapo', 'winamp', 'kazaa', 'youtube']) assert.equal((await PATCH('/api/eu', { perfil_layout: lay }, a.u)).status, 200, lay);
 });
+
+test('perfil público mostra o selo da equipe: admin ou moderador (usuário comum, nenhum)', { skip }, async () => {
+  const a = await novo();
+  assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, null);
+  await q("UPDATE usuarios SET papel = 'admin' WHERE id = $1", [a.id]);
+  assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, 'admin');
+  await q("UPDATE usuarios SET papel = 'moderador' WHERE id = $1", [a.id]);
+  assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, 'moderador');
+});

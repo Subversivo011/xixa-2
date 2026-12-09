@@ -10,6 +10,7 @@ import feedback from './routes/feedback.js';
 import comentarios from './routes/comentarios.js';
 import links from './routes/links.js';
 import yt from './routes/yt.js';
+import capa from './routes/capa.js';
 import admin from './routes/admin.js';
 import adminUsuarios from './routes/admin-usuarios.js';
 import adminAcervo from './routes/admin-acervo.js';
@@ -34,6 +35,6 @@ import videosBloqueados from './routes/videos-bloqueados.js';
 export function criarApp({ pool, adminToken = '', chaveHmac = '', ytKey = '', autenticar = null, auth = {} } = {}) {
   const cfgAuth = { discord: null, fetch: globalThis.fetch, cookieSecure: true, origemSite: '', ...auth };
   const router = criarRouter({ pool, adminToken, autenticar, extras: { ytKey, auth: cfgAuth, chaveHmac: chaveHmac || adminToken } });
-  for (const modulo of [saude, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, mcp]) modulo(router);
+  for (const modulo of [saude, videosBloqueados, acervo, contribuidores, votos, feedback, comentarios, links, yt, capa, authRotas, conta, economia, trocas, sobedesce, analytics, memepedia, adminMemepedia, perfis, og, admin, adminUsuarios, adminAcervo, envios, arteCarta, adminMcp, adminUploads, mcp]) modulo(router);
   return { router, server: http.createServer((req, res) => router.tratar(req, res)) };
 }

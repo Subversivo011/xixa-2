@@ -184,7 +184,7 @@
   // moedas: as da conta de quem está vendo (convidado não tem)
   LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;
     return`<div class="ii-kwt" aria-hidden="true"><span>Seguindo</span><b>Descobrir</b><span>Perto</span>${eco?`<span class="ii-coin">${icon("coin")}${fmt(eco.moedas)} moeda${eco.moedas===1?"":"s"}</span>`:""}</div>`};
-  LTI.item.kwai=(m,j,c)=>curto("kwai",m,j,c,"+10 moedas por assistir");
+  LTI.item.kwai=(m,j,c)=>curto("kwai",m,j,c,"+5 moedas por assistir");
   LTI.topo.tt=()=>`<div class="ii-ttt" aria-hidden="true"><span>Seguindo</span><b>Para você</b></div>`;
   LTI.item.tt=(m,j,c)=>curto("tt",m,j,c,um(C.tt,m,j));
 
