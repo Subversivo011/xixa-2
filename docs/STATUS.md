@@ -1,49 +1,49 @@
 # Status do projeto
 
-Atualizado em 02/12/2026. Resumo do que está no ar, do que está em revisão e do que falta. O detalhe de cada fase
-continua em [`PLANO-IMPLEMENTACAO.md`](PLANO-IMPLEMENTACAO.md); as pendências abertas ficam na issue #181.
+Atualizado em 09/12/2026. Resumo do que está no ar, do que está em revisão e do que falta. O detalhe de cada fase
+continua em [`PLANO-IMPLEMENTACAO.md`](PLANO-IMPLEMENTACAO.md); o do painel em [`PLANO-ADMIN.md`](PLANO-ADMIN.md); as
+pendências abertas ficam na issue #181.
 
 ## No ar (`main`)
 
-| Entrega | PR / issue | Observação |
-|---|---|---|
-| Economia de trocas de figurinhas | #159, #169 | Troca 1 por 1, só repetidas, mesma raridade. Razão idempotente, limites diários, mural e proposta direta. `POST /api/album/reciclar` responde 410 |
-| Foto do Discord removida do perfil | #172 | Migração 039. `usar_foto` é legado: aceito e ignorado |
-| `/contribuir/` removido; dashboard no `/seppzone` | #172, #170 | Redirect do `/contribuir/`; lacunas do painel em `admin-lacunas.md` |
-| Raios da home em SVG animado | #173 | Sem pixelização, `prefers-reduced-motion` respeitado |
-| Desempenho da home | #177, #178 | ETag/304 e `s-maxage` em `/api/memes` e `/api/links/aprovados`; busca do acervo em paralelo. Falta criar as regras no Cloudflare (`cloudflare-desempenho.md`) |
-| "Hoje na história" por dia exato | #179 | Slides que passam sozinhos, bolinhas, dia do relógio da pessoa |
-| Selo de cuidado no painel | #180 | Migração 041; tema e porquê no cadastro do meme, API pública, seed e MCP |
+`main` em #230. Sem PR aberto. Deploy no vp3 por Actions + Portainer (a cada 30 min); **o #230 ainda não foi promovido** e
+traz as migrações 048 e 049.
 
-## Em revisão (pilha empilhada, base `dev`)
+| Entrega | PR |
+|---|---|
+| Troca de figurinhas (backend, front, vitrine e ofertas no perfil) | #159, #169, #171, #199, #202 |
+| Foto do Discord removida; `/contribuir/` removido; dashboard no `/seppzone` | #170, #172 |
+| Raios da home em SVG; desempenho da home (ETag/304, cache de borda) | #173, #177, #178 |
+| "Hoje na história" por dia exato, com folhinha e botão Meme aleatório | #179, #207, #209 |
+| Selo de cuidado no painel (migração 041) | #180 |
+| Pilha do Subversivo011: ala LGBTQIAPN+, busca com sugestões, Imersivo, formato Vídeos/Imagens, minuto do YouTube, álbum paginado | #183–#192, #204 |
+| Vídeo do X só mp4, Reels/TikTok recortados, sino de alertas, cabeçalho de 2009/2010 | #195–#198, #200 |
+| Envio completo, ano na frente, ajustes do imersivo | #201, #205, #206, #208, #210 |
+| Novo pacote de figurinhas (abertura em pilha), sons de pacote, jujuba, 404 | #211, #212, #214, #221, #222 |
+| Admin mais leve: analytics e índices do log (migração 047) | #213 |
+| Monitor de produção sem falso alarme | #223, #224 |
+| Pilha #225–#229: correções (selo de admin, Kwai +5 moedas, ranking de figurinhas, 404 por década), envio por imagem/link (048), Memepédia por década e ano, trocas em lote e banca de pacotes, redes novas na linha do tempo | #230 (migrações renumeradas 048 e 049) |
 
-Os PRs #183 a #191 do Subversivo011 são **empilhados**: cada um contém os anteriores. Ordem de merge: 183, 184, 186,
-187, 188, 189, 190, 191. Resumo das revisões:
+Migrações em uso: até a **049**; a próxima livre é a 050.
 
-| PR | O que traz | Ressalvas (resolvidas no PR de correções ou abertas) |
-|---|---|---|
-| #183 | Ala LGBTQIAPN+ (modo temático) | Teste fora do CI; `ALA_FORA` por URL com `.html`; filtro só onde `viewer.js` carrega |
-| #184 | Busca com sugestões | ArrowUp e debounce (corrigidos); pessoas por palavra geram falso positivo; `imersiva` ligada por padrão e `/api/ranking?limite=100` na home pesam contra o #177 |
-| #185 | Proposta de temas (só docs) | IA segurada; ver decisões abaixo |
-| #186 | Botão Imersivo por época | Só CSS; depende da imersiva ligada por padrão |
-| #187 | Avatar da busca sem iniciais | Só estético |
-| #188 | Vídeos/Imagens viram filtro de formato; "Fotos" vira "Imagens" (migração 042) | Alias "Fotos" na API/MCP (corrigido); formato por `tipo`, não por categoria |
-| #189 | Minuto do link do YouTube (migração 043) | Overflow na migração (corrigido); `/api/links/aprovados` mistura string e objeto; admin não vê o minuto |
-| #190 | Miniatura alinhada no topo do card | Padding zerado nos cards |
-| #191 | Paginação do álbum numa linha | Perdeu o salto de bloco; `addEventListener` no `MediaQueryList` (corrigido) |
+## Painel admin (`/seppzone/`)
 
-PR de correções: `fix/pos-revisao-pilha` (em cima do #191). Migrações em uso: até a **043**; a próxima livre é a 044.
+| Área | Estado |
+|---|---|
+| Papéis, log de auditoria, usuários e banimento | pronto |
+| Acervo: memes, mídias (S3/WebP), cartas, eras, categorias, selo de cuidado | pronto |
+| Moderação por consenso, voto cego, remoções (72 h), artes de cartas | pronto |
+| Memepédia (editor, filtros, histórico) | pronto |
+| Comunidade e Contribuidores (ex-`/dashboard`), CSV | pronto |
+| Visão geral e navegação do site (analytics anônimo), lista de vídeos que não tocam | pronto |
+| MCP: 16 ferramentas, chaves por escopo, `llms.txt` | em produção; falta o teste com cliente MCP real |
+| `ADMIN_TOKEN` | **ainda ativo** nas 3 stacks; falta criar o secret `naosalvo_hmac_key` e tirar o token |
+| Regras de XP/moedas editáveis na tela e `/api/admin/resumo` | falta (regras já vivem em `regras_economia`) |
+| Lacunas (`admin-lacunas.md`) | paginação no servidor, restaurar memes removidos, exclusão em lote, CSV do log |
+| Bucket S3 | listagem anônima pública (restringir a `GetObject` em `midias/*`); imagens órfãs sem limpeza |
 
-## Pilha #195–#198 (integrada em um PR)
-
-| PR | O que é | Observação |
-|---|---|---|
-| #195 | Vídeo do X toca só o mp4; Reels/TikTok recortados (migração 044) | Lê o endpoint público de incorporação do X; falhou, volta ao embed. `VIDEO_X=0` desliga a busca. Risco de termos do X aceito pelo dono |
-| #196 | Cabeçalho de 2009/2010 no molde dos outros anos | |
-| #197 | Chave "Imersivo" na linha do tempo completa | Ligado por padrão, **menos** com economia de dados, rede 2g/3g ou movimento reduzido (`imersivaPadrao()` em `common.js`). A escolha explícita sempre vale |
-| #198 | Sino do player do YouTube vira o botão de alertas | |
-
-Pendente do #197: carregar `linha-imersiva.js`/`.css` (~69 KB, ~15 KB comprimido) só quando o imersivo estiver ligado.
+Integrações: Discord (login), S3/MinIO (`s3.fishlab.com.br`), YouTube (`YT_API_KEY` **sem secret** na stack: visualizações
+reais e a verificação de vídeos bloqueados rodam em modo reduzido), MCP, Cloudflare (regras de cache por criar).
 
 ## Decisões
 
@@ -55,8 +55,10 @@ Pendente do #197: carregar `linha-imersiva.js`/`.css` (~69 KB, ~15 KB comprimido
 ## Pendências
 
 - Issue #181: simulação de moeda, backfill de `comentarios.usuario_id`, barra de teto diário, teste ponta a ponta das trocas, LGPD de `trocas`, regras do Cloudflare, limpeza de branch.
-- **Testes de front não rodam no CI** (Playwright). O CI verde cobre sintaxe, imagens, `?v=`, testes da API (os que precisam de banco são pulados sem `TEST_DB_NAME`) e migrações do zero. Rodar a bateria completa localmente antes de promover para a `main`.
-- Deploy: a API e as migrações sobem antes do front (fundos-bandeira do gatinho e rename "Fotos" → "Imagens").
+- **Testes de front não rodam no CI** (Playwright). O CI verde cobre sintaxe, imagens, `?v=`, testes da API (os que precisam de banco são pulados sem `TEST_DB_NAME`) e migrações do zero. Rodar a bateria completa antes de promover. O #230 passou só nesses checks.
+- Operação: proteção do `main` (a API responde "não protegido"), cópia do backup fora do servidor e backup do S3, cache e SSL no Cloudflare, antiabuso, rotação de segredos, `YT_API_KEY` como secret.
+- Produto: jujuba na economia, conferência em 360 px (linha do tempo, viewer, álbum), rótulo de 5 px cortado em 2 vídeos da era Tumblr, carregar `linha-imersiva.js`/`.css` (~69 KB) só com o imersivo ligado, revisão jurídica das páginas legais.
+- Deploy: a API e as migrações sobem antes do front. Nunca editar migração já aplicada.
 
 ## Como rodar os testes localmente
 
