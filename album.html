@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231w"></script>
-<script src="cliente-economia.js?v=20261231w"></script>
+<script src="gate.js?v=20261231x"></script>
+<script src="cliente-economia.js?v=20261231x"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231w">
-<link rel="stylesheet" href="viewer.css?v=20261231w">
+<link rel="stylesheet" href="theme.css?v=20261231x">
+<link rel="stylesheet" href="viewer.css?v=20261231x">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -163,8 +163,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231w">
-<link rel="stylesheet" href="trocas.css?v=20261231w">
+<link rel="stylesheet" href="album.css?v=20261231x">
+<link rel="stylesheet" href="trocas.css?v=20261231x">
 </head>
 <body>
 
@@ -216,13 +216,13 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231w"></script>
-<script src="data.js?v=20261231w"></script>
-<script src="player.js?v=20261231w"></script>
-<script src="viewer.js?v=20261231w"></script>
-<script src="alertas.js?v=20261231w"></script>
-<script src="trocas.js?v=20261231w"></script>
-<script src="sons-pacote.js?v=20261231w"></script>
+<script src="common.js?v=20261231x"></script>
+<script src="data.js?v=20261231x"></script>
+<script src="player.js?v=20261231x"></script>
+<script src="viewer.js?v=20261231x"></script>
+<script src="alertas.js?v=20261231x"></script>
+<script src="trocas.js?v=20261231x"></script>
+<script src="sons-pacote.js?v=20261231x"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -273,12 +273,12 @@ async function carregarHojeTr(){
 
 function cardHTML(c,opt={}){
   const has=owned(c)>0||opt.force,col=COLLECTIONS[c.ci],rc=`var(--${c.r})`;
-  if(!has)return `<button class="card lock ${opt.sel?'sel':''}" onclick="pick('${c.id}')"><div class="top"><span>${c.num}</span><em style="color:var(--faint)">${c.r}</em></div><div class="art"><b>${+c.num}</b></div><div class="nm">???</div><div class="ft">${col.n.toUpperCase()}</div></button>`;
+  if(!has)return `<button class="card lock ${opt.sel?'sel':''}" onclick="pick('${c.id}')"><div class="top"><span>${c.num}</span><em style="color:var(--faint)">${c.r}</em></div><div class="art"><b>${+c.num}</b></div><div class="nm">???</div><div class="ft"><span class="ft-col">${escapeHtml(col.n)}</span></div></button>`;
   return `<button class="card ${FOIL.has(c.r)?'foil':''} ${c.r} ${opt.sel?'sel':''}" style="--rc:${rc}" onclick="pick('${c.id}')">
    <div class="top"><span>${c.num}</span><em>${c.r}</em></div>
    ${favId()===c.id?'<span class="star">⭐</span>':''}${owned(c)>1&&!opt.force?`<span class="cp">x${owned(c)}</span>`:''}${c.y?`<span class="yr">${c.y}</span>`:""}
    <div class="art" style="background:linear-gradient(150deg,${col.bg[0]},${col.bg[1]})">${cardArt(c)?`<img src="${cardArt(c)}" alt="" loading="lazy" decoding="async" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()">`:""}<span class="emo"${cardArt(c)?" hidden":""}>${c.e}</span></div>
-   <div class="nm">${escapeHtml(c.name)}</div><div class="ft">${col.n.toUpperCase()}</div></button>`;
+   <div class="nm">${escapeHtml(c.name)}</div><div class="ft"><span class="ft-col">${escapeHtml(col.n)}</span></div></button>`;
 }
 function renderCols(){
   $("cols").innerHTML=COLLECTIONS.map((c,k)=>{
@@ -467,7 +467,7 @@ function renderDet(){
   const daCol=CARDS.filter(x=>x.ci===c.ci),tenho=daCol.filter(x=>owned(x)>0).length,pc=Math.round(tenho/daCol.length*100);
   // identidade da coleção: faixa com ícone e progresso + palco na cor da coleção atrás da carta
   const faixa=`<div class="det-col" style="--cc:${col.c}"><span class="ic" aria-hidden="true">${icon(COL_IC[col.id]||"album")}</span><span class="tx"><b>${escapeHtml(col.n)}</b><small>${tenho} de ${daCol.length} na coleção${COLOK[col.id]?" · completa":""}</small></span><span class="pc" aria-hidden="true"><i style="width:${pc}%"></i></span></div>`;
-  const palco=`<div class="det-palco${has?"":" vazio"}" style="--cc:${col.c};--b0:${col.bg[0]};--b1:${col.bg[1]};--rc:var(--${c.r})"><div class="h"><b>Nº ${c.num}</b><span class="chipR" style="--rc:var(--${c.r})">⬢ ${c.r}</span></div>${cardHTML(c,{})}</div>`;
+  const palco=`<div class="det-palco t-${col.id}${has?"":" vazio"}" style="--cc:${col.c};--b0:${col.bg[0]};--b1:${col.bg[1]};--rc:var(--${c.r})"><div class="h"><b>Nº ${c.num}</b><span class="chipR" style="--rc:var(--${c.r})">⬢ ${c.r}</span></div>${cardHTML(c,{})}</div>`;
   const kv=`<div class="det-kv"><div style="--rc:var(--${c.r})"><small>Raridade</small><b class="r">${c.r}</b></div>${chance==null?"":`<div><small>Chance por carta</small><b>${chance<.1?chance.toFixed(3):chance.toFixed(2)}%</b></div>`}<div><small>${has?"Suas cópias":"Você tem"}</small><b>${has?owned(c):"nenhuma"}</b></div></div>`;
   if(!has){$("det").innerHTML=`${faixa}${palco}<h2>???</h2><p>Você ainda não tem esta carta. Abra pacotes para descobrir quem é.</p>${kv}`;return}
   const n=owned(c);
@@ -739,6 +739,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231w"></script>
+<script src="/nav.js?v=20261231x"></script>
 </body>
 </html>
