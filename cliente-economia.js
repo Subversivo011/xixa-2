@@ -105,6 +105,8 @@
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)
     enviar: function (p, o) { return pedir('POST', '/api/envios', p, o); },
+    enviarImagem: function (blob, o) { return pedir('POST', '/api/envios/imagem', blob, o); },
+    enviarImagemLink: function (url, o) { return pedir('POST', '/api/envios/imagem-link', { url: url }, o); },
     meusVotos: function (ids, o) { return pedir('GET', '/api/votos/meus?ids=' + encodeURIComponent((ids || []).join(',')), undefined, o); },
     // perfil público e recados (perfil.html)
     perfilDe: function (apelido, o) { return pedir('GET', '/api/perfil/' + encodeURIComponent(apelido), undefined, o); },
