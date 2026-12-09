@@ -90,7 +90,8 @@ async function fotoDoCanal(u) {
   try {
     const r = await comTempo(buscaYt(u, { headers: { 'Accept-Language': 'pt-BR' } }), 4000);
     if (r.ok) {
-      const html = (await r.text()).slice(0, 600000);
+      // a página do canal tem mais de 1 MB e o og:image fica lá pelo byte 900 mil: lê até 3 MB (antes cortava em 600 mil e nunca achava)
+      const html = (await r.text()).slice(0, 3000000);
       const m = /<meta\s+property="og:image"\s+content="([^"]+)"/i.exec(html) || /<link\s+rel="image_src"\s+href="([^"]+)"/i.exec(html);
       foto = m ? urlFoto(m[1].replace(/&amp;/g, '&').replace(/=s\d+(-[^&?]*)?$/, '=s88-c-k-c0x00ffffff-no-rj')) : null;
     }
