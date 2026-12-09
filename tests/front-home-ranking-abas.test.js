@@ -131,11 +131,14 @@ test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Rankin
   assert.deepStrictEqual(ordem, ["sobedesce", "ultimos", "ranking"]);
   await page.waitForSelector("#rkHome .rkh-i");
   const rk = await page.$$eval("#rkHome .rkh-i", (l) => l.map((a) => ({ t: a.textContent.replace(/\s+/g, ""), h: a.getBoundingClientRect().height, href: a.getAttribute("href") })));
-  assert.strictEqual(rk.length, 6, "no PC, 6 nomes + a frase de quem entrou preenchem o bloco (sem branco embaixo)");
+  assert.strictEqual(rk.length, 5, "top 5; o cartão da sua posição preenche o resto do bloco");
   const alt = await page.$$eval(".pulse > .panel", (l) => l.map((p) => { const r = p.getBoundingClientRect(), c = p.lastElementChild.getBoundingClientRect(); return Math.round(r.bottom - c.bottom); }));
   assert.ok(alt[2] <= 60, "ranking sem espaço em branco embaixo: " + alt[2]);
   assert.match(rk[0].t, /^1tia_neide/); assert.ok(rk.every((x) => x.h >= 44 && /^perfil\.html\?u=/.test(x.href)));
-  assert.match(await page.textContent("#rkHome .rkh-eu"), /Você está em #7 com 3\.000 XP\. Faltam 2\.001 XP para o top 5\./);
+  const eu = await page.$eval("#rkHome .rkh-eu", (e) => ({ t: e.textContent.replace(/\s+/g, " "), av: !!e.querySelector(".rkh-me-av svg") || /^\w$/.test(e.querySelector(".rkh-me-av").textContent.trim()), bar: !!e.querySelector(".rkh-bar i") }));
+  assert.match(eu.t, /Você está em 7º · 3\.000 XP/);
+  assert.match(eu.t, /Faltam 1\.001 XP para passar @lu, o 6º/);
+  assert.ok(eu.av && eu.bar, "avatar (gato ou inicial) e barra de progresso");
   // aba Figurinhas: o ranking do álbum (nome "Figurinhas", não "Cartas")
   assert.deepStrictEqual(await page.$$eval("#rkHome .rkh-tabs button", (l) => l.map((b) => b.textContent)), ["XP", "Figurinhas"]);
   await page.click("#rkHome .rkh-tabs button:nth-child(2)");
