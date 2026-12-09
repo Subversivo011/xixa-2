@@ -278,9 +278,15 @@ test("animações do pacote e do NOVA! são desligadas com prefers-reduced-motio
   await page.waitForFunction(() => invCount() === 1);
   await abrirPacoteERasgar(page);
   // botão de som: liga/desliga e guarda a escolha
-  assert.strictEqual(await page.textContent("#paSom"), "🔊");
+  // ícone desenhado (svg), não emoji
+  const somEst = () => page.evaluate(() => { const b = document.getElementById("paSom"); return [b.getAttribute("aria-pressed"), !!b.querySelector("svg"), b.textContent.trim(), b.innerHTML]; });
+  const s1 = await somEst();
+  assert.deepStrictEqual(s1.slice(0, 3), ["true", true, ""]);
   await page.click("#paSom");
-  assert.deepStrictEqual(await page.evaluate(() => [document.getElementById("paSom").textContent, localStorage.getItem("ns_som"), SOM.ligado()]), ["🔇", "0", false]);
+  const s2 = await somEst();
+  assert.deepStrictEqual(s2.slice(0, 3), ["false", true, ""]);
+  assert.notStrictEqual(s2[3], s1[3], "o ícone troca entre som ligado e mudo");
+  assert.deepStrictEqual(await page.evaluate(() => [localStorage.getItem("ns_som"), SOM.ligado()]), ["0", false]);
   await page.click("#paSom");
   assert.strictEqual(await page.evaluate(() => localStorage.getItem("ns_som")), "1");
   const m = await page.evaluate(() => ({ est: getComputedStyle(document.querySelector(".pk-est")).animationName, nova: getComputedStyle(document.querySelector(".pa-nova")).transitionDuration }));

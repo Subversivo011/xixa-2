@@ -242,11 +242,13 @@
   LTI.item.mysp=(m,j,c)=>{const H=c.H;return art("mysp",m,`<div class="ii-msbh" aria-hidden="true">Blog de Não Salvo · ${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
     <div class="ii-msc" aria-hidden="true"><b>Comentários de amigos (${num(m,2,60)})</b>${pega(C.mysp,m,j,2).map(([q,t])=>`<div class="ii-msci"><i></i><p><b>${q}</b>${emoTxt(t,H)}</p></div>`).join("")}</div>`)};
 
+  // seguidores do blog: fotos de gatos de verdade (domínio público / CC0, créditos em gatos/creditos.json), umas normais e outras engraçadas
+  const GATOS_SEG=["rajado","voando","azul","nao-curti","poltrona","aspirador","desconfiado","bocejo","laranja","notebook","grito","de-boa"];
   // ===== 2010: blogs (o modelo clássico de blog, com marcadores e arquivo) =====
   LTI.topo.blog=()=>`<div class="ii-bgn" aria-hidden="true"><span class="ii-bgb">${icon("edit")}</span><span class="ii-in">Pesquisar blog</span><span>Próximo blog »</span><span class="ii-r">Criar um blog · Entrar</span></div>
     <div class="ii-bgt" aria-hidden="true"><b>Não Salvo</b><span>memes, vídeos e afins · atualizado quase todo dia</span></div>`;
   LTI.lado.blog=c=>{const H=c.H,g={};c.L.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const k=d&&!isNaN(d)?["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][d.getMonth()]:"sem data";(g[k]=g[k]||[]).push(m)});
-    return`<div class="ii-bgs"><div aria-hidden="true"><b>Seguidores (${c.todos.length*23+112})</b><div class="ii-bgsg">${"<i></i>".repeat(12)}</div></div>
+    return`<div class="ii-bgs"><div aria-hidden="true"><b>Seguidores (${c.todos.length*23+112})</b><div class="ii-bgsg">${GATOS_SEG.map(g=>`<i style="background-image:url('/gatos/${g}.webp')"></i>`).join("")}</div></div>
       <div><b aria-hidden="true">Arquivo do blog</b><p aria-hidden="true">▼ ${H.esc(c.lab)} (${c.L.length})</p>${Object.entries(g).map(([k,its])=>`<p class="ii-bgm" aria-hidden="true">► ${H.esc(k)} (${its.length})</p>${its.slice(0,4).map(m=>`<button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button>`).join("")}`).join("")}</div>
       <div aria-hidden="true"><b>Quem sou eu</b><p>Não Salvo · guardando a internet brasileira antes que ela suma.</p></div></div>`};
   LTI.item.blog=(m,j,c)=>{const H=c.H,n=num(m,1,40);return art("blog",m,`<div class="ii-bgd" aria-hidden="true">${H.esc(diaSem(m))}${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
@@ -254,7 +256,7 @@
     ${j%3===0?`<div class="ii-bgc" aria-hidden="true">${pega(C.blog,m,j,2).map(([q,t])=>`<p><b>${q}</b> disse… ${H.esc(t)}</p>`).join("")}</div>`:""}`)};
 
   // ===== 2011: Tumblr (painel com reblog, notas e tags) =====
-  LTI.topo.tumb=()=>`<div class="ii-tbc" aria-hidden="true"><i class="ii-av"></i><div>${[["Texto","#fff"],["Foto","#f5574d"],["Citação","#f9a32a"],["Link","#56bc8a"],["Chat","#529ecc"],["Áudio","#a77dc2"],["Vídeo","#748089"]].map(([t,cor])=>`<span><i style="background:${cor}"></i>${t}</span>`).join("")}</div></div>`;
+  // (os tipos de post coloridos do painel viraram os filtros do ano: ver .th-tumb .lt-chips no CSS)
   LTI.lado.tumb=c=>{const H=c.H,m=c.L[0];return`<div class="ii-tbr"><b aria-hidden="true">Radar</b>${m?`<button class="ii-tbri" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`:""}<b aria-hidden="true">Blogs recomendados</b><div aria-hidden="true">${["memesbr","gifsdobrasil","internetnostalgia","reblogsdaquarta"].map(n=>`<p><i></i>${n}<span>Seguir</span></p>`).join("")}</div></div>`};
   LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=(m.saves||100)*7+num(m,10,900);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>naosalvo</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
     <div class="ii-tbx"><h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-tbt" aria-hidden="true">${pega(C.tumb,m,j,4).map(t=>`#${H.esc(t)}`).join(" ")}</div></div>

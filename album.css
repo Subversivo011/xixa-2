@@ -588,3 +588,4 @@ body.mesa-on{overflow:hidden}
 .det-palco.t-grupinhos .card .ft-col{text-shadow:1px 1px 0 #b9e27a}
 .det-palco.t-comunidades .card .ft-col,.det-palco.t-plataformas .card .ft-col{padding:2px 8px;border-radius:4px}
 @media(max-width:720px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
+.pa-som{display:grid;place-items:center;color:var(--brand-text);cursor:pointer}.pa-som .ico{width:20px;height:20px}.pa-som[aria-pressed="false"]{color:var(--mut)}
