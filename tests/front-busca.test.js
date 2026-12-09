@@ -121,7 +121,9 @@ test("anos 2010 da linha do tempo: sem a barra de busca falsa", opts, async () =
   await page.evaluate(() => irDecada("2010"));
   const r = await page.evaluate(() => ({ dec: document.getElementById("tl").dataset.dec, after: getComputedStyle(document.getElementById("tl"), "::after").content, bg: getComputedStyle(document.getElementById("tl"), "::before").backgroundImage }));
   assert.strictEqual(r.dec, "2010");
-  assert.ok(r.after === "none" || r.after === "normal", r.after);
+  // o ::after agora só desenha os ícones da barra do Facebook (SVG), nunca uma caixa de busca com texto
+  assert.ok(r.after === "none" || r.after === "normal" || /^url\("data:image\/svg\+xml/.test(r.after), r.after);
+  assert.doesNotMatch(r.after, /busca|pesquis/i);
   assert.strictEqual(r.bg, "none", "sem o retângulo branco da busca");
   await ctx.close();
 });

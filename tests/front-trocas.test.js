@@ -88,7 +88,7 @@ function criarApi(over = {}) {
         const ap = decodeURIComponent(p.split("/").pop()), col = COL[0];
         return json(route, 200, {
           perfil: { apelido: ap, layout: "orkut", eh_meu: ap === "teste", membro_desde: "2026-01-01T00:00:00Z", avatar_gato: null }, patente: PAT, proxima_patente: null, xp: 200,
-          album: { tenho: 1, total: 109, colecoes_completas: 0, colecoes: [], cartas: st.cartasDela || [{ id: RAROS[1].id, colecao_id: RAROS[1].id.split("-")[0], numero: 1, nome: RAROS[1].nome, emoji: "⭐", raridade: "Raro" }] }, carta_favorita: null, publicacoes: [],
+          album: { tenho: 1, total: 109, colecoes_completas: 0, colecoes: [], cartas: st.cartasDela || [{ id: RAROS[1].id, colecao_id: RAROS[1].id.split("-")[0], numero: 1, nome: RAROS[1].nome, emoji: "⭐", raridade: "Raro" }] }, carta_favorita: null, publicacoes: [], trocas: { mostrar: false, para_trocar: [], ofertas: st.ofertasDela || [] },
           album_dela: 1
         });
       }
@@ -171,33 +171,45 @@ test("trocas: recusar tem desfazer por 5 s e só envia depois", opts, async () =
   await ctx.close();
 });
 
-test("trocas: criar oferta em 3 passos publica no mural e abre a aba Minhas", opts, async () => {
-  const { ctx, page, api, erros } = await abrir("/trocas.html");
+test("trocas: montar trocas com várias repetidas publica tudo e abre a aba Minhas", opts, async () => {
+  const { ctx, page, api, erros } = await abrir("/trocas.html", { qtd: { [RAROS[0].id]: 3, [RAROS[3].id]: 2 } });
   await page.waitForSelector(".of");
   await page.click("#btCriar");
-  await page.click(`input[name=dar][value="${RAROS[0].id}"]`, { force: true });
-  await page.click("#trOk");
-  await page.click(`input[name=quero][value="${RAROS[1].id}"]`, { force: true });
-  assert.strictEqual(await page.$$eval("input[name=quero]", (l) => l.length), RAROS.length - 1, "só cartas Raras que faltam");
-  await page.click("#trOk");
-  assert.match(await page.$eval(".tr-resumo", (e) => e.textContent), /reservada por 48 h/);
-  await page.click("#trOk");
+  await page.waitForSelector("#tab-montar[aria-selected=true]");
+  assert.match(await page.$eval("#painel", (e) => e.textContent), /A mesa está vazia/);
+  await page.click(`input[data-dar="${RAROS[0].id}"]`, { force: true });
+  await page.click(`input[data-dar="${RAROS[3].id}"]`, { force: true });
+  assert.strictEqual(await page.$$eval(".mt-lin", (l) => l.length), 2);
+  assert.ok(await page.$eval("#mtPub", (b) => b.disabled), "sem escolher o que quer, não publica");
+  const ops = await page.$$eval(`#mq-${RAROS[0].id} option[value]:not([value=""])`, (l) => l.map((o) => o.value));
+  assert.strictEqual(ops.length, RAROS.length - 2, "só Raras que faltam");
+  await page.selectOption(`#mq-${RAROS[0].id}`, RAROS[1].id);
+  assert.match(await page.$eval(`[data-lin="${RAROS[0].id}"]`, (e) => e.textContent), /ana_flogueira já oferece/);
+  assert.ok(await page.$eval(`#mq-${RAROS[3].id} option[value="${RAROS[1].id}"]`, (o) => o.disabled), "não pede a mesma carta duas vezes");
+  await page.click("[data-auto]");
+  assert.match(await page.$eval("#mtPub", (b) => b.textContent), /Publicar 2 ofertas/);
+  await page.click("#mtPub");
   await page.waitForFunction(() => document.getElementById("tab-minhas").getAttribute("aria-selected") === "true");
-  assert.deepStrictEqual(api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[0].id, carta_pedida: RAROS[1].id, destinatario: null });
+  assert.strictEqual(api.n("POST /api/trocas"), 2);
+  assert.strictEqual(api.st.minhas.length, 2);
   await page.waitForSelector("[data-cancelar]");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
 
-test("trocas: ?dar= abre a criação já no passo 2; limite de ofertas explica o motivo", opts, async () => {
+test("trocas: ?dar= já põe a carta na mesa; limite de ofertas explica o motivo", opts, async () => {
   const a = await abrir(`/trocas.html?dar=${RAROS[0].id}`);
-  await a.page.waitForSelector(".tr-dlg input[name=quero]");
-  assert.match(await a.page.$eval(".tr-dlg", (e) => e.textContent), /Dando/);
+  await a.page.waitForSelector(`.mt-lin[data-lin="${RAROS[0].id}"]`);
+  assert.ok(await a.page.$eval(`input[data-dar="${RAROS[0].id}"]`, (e) => e.checked));
+  await a.page.selectOption(`#mq-${RAROS[0].id}`, RAROS[2].id);
+  await a.page.click("#mtPub");
+  await a.page.waitForFunction(() => document.getElementById("tab-minhas").getAttribute("aria-selected") === "true");
+  assert.deepStrictEqual(a.api.st.bodies["POST /api/trocas"], { carta_oferecida: RAROS[0].id, carta_pedida: RAROS[2].id, destinatario: null });
   await a.ctx.close();
   const b = await abrir("/trocas.html", { limites: { ativa: true, trocas: { feitas_hoje: 0, max_por_dia: 3 }, ofertas_abertas: { usadas: 5, max: 5 }, conta_apta: { apta: true, motivos: [] }, moedas_hoje: { total: 0 }, sequencia: { dias: 0, proximo_bonus: { em_dias: 7, moedas: 15 } } } });
   await b.page.waitForSelector(".of");
   await b.page.click("#btCriar");
-  assert.match(await b.page.$eval(".tr-dlg", (e) => e.textContent), /5 ofertas abertas/);
+  assert.match(await b.page.$eval("#painel", (e) => e.textContent), /5 ofertas abertas/);
   await b.ctx.close();
 });
 
@@ -250,4 +262,21 @@ test("perfil: sem o que trocar avisa; no próprio perfil vira Suas trocas", opts
   await c.page.waitForSelector(".pf-tools a[href='trocas.html']");
   assert.strictEqual(await c.page.$("#btTroca"), null);
   await c.ctx.close();
+});
+
+test("perfil: ofertas da pessoa no mural aparecem mesmo sem vitrine e dá pra aceitar dali", opts, async () => {
+  const exp = new Date(Date.now() + 20 * 36e5).toISOString();
+  const { ctx, page, api, erros } = await abrir("/perfil.html?u=ana_flogueira", { ofertasDela: [
+    { id: 11, status: "aberta", proponente: "ana_flogueira", oferecida: carta(RAROS[1]), pedida: carta(RAROS[0]), expira_em: exp, pode_aceitar: true, bloqueio: null },
+    { id: 13, status: "aberta", proponente: "ana_flogueira", oferecida: carta(RAROS[2]), pedida: carta(RAROS[4]), expira_em: exp, pode_aceitar: false, bloqueio: { codigo: "sem_a_carta", erro: "x" } }] });
+  await page.waitForSelector(".vit-of");
+  assert.strictEqual(await page.$$eval(".vit-of", (l) => l.length), 2);
+  assert.match(await page.$eval("#pf-vit", (e) => e.textContent), /No mural agora \(2\)/);
+  assert.match(await page.$$eval(".vit-of", (l) => l[1].textContent), /Você não tem essa carta/);
+  await page.click('[data-aceitarof="11"]');
+  await page.click(".tr-dlg #trOk");
+  await page.waitForFunction(() => !document.querySelector(".tr-dlg[open]"));
+  assert.strictEqual(api.n("POST /api/trocas/11/aceitar"), 1);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
 });

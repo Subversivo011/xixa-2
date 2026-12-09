@@ -195,6 +195,21 @@ test('vitrine de trocas: só repetidas trocáveis (excedente sem reserva, sem ra
   for (const lay of ['batepapo', 'winamp', 'kazaa', 'youtube']) assert.equal((await PATCH('/api/eu', { perfil_layout: lay }, a.u)).status, 200, lay);
 });
 
+test('perfil público mostra as ofertas abertas da pessoa no mural, com o que quem visita pode aceitar', { skip }, async () => {
+  const a = await novo(), b = await novo();
+  const cs = await q(`SELECT id FROM cartas WHERE raridade = 'Raro' ORDER BY colecao_id, numero LIMIT 3`);
+  await q('INSERT INTO inventario_cartas (usuario_id, carta_id, quantidade) VALUES ($1,$2,3)', [a.id, cs[0].id]);
+  await q(`INSERT INTO trocas (proponente_id, carta_oferecida, carta_pedida, expira_em) VALUES ($1,$2,$3, now() + interval '1 day')`, [a.id, cs[0].id, cs[1].id]);
+  await q(`INSERT INTO trocas (proponente_id, carta_oferecida, carta_pedida, expira_em) VALUES ($1,$2,$3, now() - interval '1 hour')`, [a.id, cs[0].id, cs[2].id]);
+  await q(`INSERT INTO trocas (proponente_id, destinatario_id, carta_oferecida, carta_pedida, expira_em) VALUES ($1,$4,$2,$3, now() + interval '1 day')`, [a.id, cs[0].id, cs[2].id, b.id]);
+  let p = (await GET('/api/perfil/' + a.u, b.u)).json;
+  assert.equal(p.trocas.mostrar, false, 'a vitrine de repetidas continua desligada');
+  assert.deepEqual(p.trocas.ofertas.map((o) => [o.oferecida.id, o.pedida.id]), [[cs[0].id, cs[1].id]], 'só a oferta aberta do mural');
+  assert.equal(p.trocas.ofertas[0].pode_aceitar, false, 'b não tem a carta pedida');
+  p = (await GET('/api/perfil/' + a.u, a.u)).json;
+  assert.equal(p.trocas.ofertas.length, 1); assert.equal(p.trocas.ofertas[0].minha, true); assert.equal(p.trocas.ofertas[0].pode_aceitar, undefined, 'dono não aceita a própria');
+});
+
 test('perfil público mostra o selo da equipe: admin ou moderador (usuário comum, nenhum)', { skip }, async () => {
   const a = await novo();
   assert.equal((await GET('/api/perfil/' + a.u)).json.perfil.papel, null);

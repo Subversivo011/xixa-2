@@ -1,7 +1,7 @@
 // Perfil público (o que um visitante vê) e recados deixados no perfil.
 // Tudo é montado no servidor: patente pelo razão de XP, álbum pelo inventário, carta favorita só se a pessoa ainda a tiver.
 import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
-import { TROCA_PADRAO } from '../economia/trocas.js';
+import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
@@ -37,6 +37,8 @@ export async function perfilPublico(pool, apelido, visitante) {
   // vitrine de trocas: o dono sempre vê (para saber o que vai aparecer); visitante só se a pessoa escolheu mostrar
   const mostrar = !!u.mostrar_trocas;
   const para_trocar = mostrar || eh_meu ? await paraTrocar(pool, u.id) : [];
+  // ofertas abertas no mural: já são públicas no mural, então aparecem no perfil sempre (a vitrine de repetidas segue a escolha)
+  const ofertas = await ofertasNoMural(pool, u.id, visitante).catch(() => []);
   const porCol = {};
   for (const c of cartas) (porCol[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -53,7 +55,7 @@ export async function perfilPublico(pool, apelido, visitante) {
       // selo da equipe no perfil (admin ou moderador), como no ranking
       papel: u.papel === 'admin' || u.papel === 'moderador' ? u.papel : null
     },
-    trocas: { mostrar, para_trocar },
+    trocas: { mostrar, para_trocar, ofertas },
     patente: atual && { id: atual.id, nome: atual.nome, cor: atual.cor },
     proxima_patente: proxima && { nome: proxima.nome, faltam: proxima.xp_minimo - xp },
     xp,
