@@ -33,6 +33,9 @@ Continuação da Fase 3 de `PLANO-IMPLEMENTACAO.md`. Começa pelo backend; o fro
 
 Pendências do admin: aposentar `/dashboard` e o token fixo; `/api/admin/resumo` e regras de XP editáveis (fatia 6); visitantes únicos de 7 e 30 dias são únicos por dia somados (limite do analytics sem dado pessoal).
 
+## Estado em 09/12/2026
+Fatias 1 a 5 prontas; a 6 segue **parcial**. Feito desde 25/11: `/dashboard` aposentado (Comunidade e Contribuidores no `/seppzone/`, #170 e #172), selo de cuidado no cadastro do meme (#180), lista de vídeos que não tocam (#175), painel com vertical e várias categorias (#166), analytics mais leve e índices do log (#213), formato Vídeos/Imagens como filtro (#188), cartas com imagem e moderação de artes. **Falta:** tirar o `ADMIN_TOKEN` das stacks (`deploy/vp3/stack.yml`, `docker-stack.yml`, `docker-stack.dev.yml`; criar antes o secret `naosalvo_hmac_key`, passo a passo abaixo), `/api/admin/resumo` e regras de XP editáveis na tela, e as lacunas de `admin-lacunas.md` (paginação no servidor, restaurar memes removidos, exclusão em lote, CSV do log).
+
 ## Fatia 1 (histórico)
 
 Arquivos: `api/migrations/017_papeis.sql`, `api/lib/papel.js`, `api/lib/router.js`, `api/routes/auth.js`, `api/test/papel.test.js`.
