@@ -39,7 +39,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" };
 const RANK = [
   { posicao: 1, apelido: "ModeradoraMaria", avatar_gato: GATO, avatar_url: null, valor: 900, patente: "Banda larga", moderador: true },
-  { posicao: 2, apelido: "ChefeAdmin", avatar_gato: GATO, avatar_url: null, valor: 800, patente: "Banda larga", moderador: false },
+  { posicao: 2, apelido: "ChefeAdmin", avatar_gato: GATO, avatar_url: null, valor: 800, patente: "Banda larga", moderador: false, admin: true },
   { posicao: 3, apelido: "Zeca", avatar_gato: GATO, avatar_url: null, valor: 700, patente: "Banda larga", moderador: false }
 ];
 
@@ -51,7 +51,10 @@ async function abrir(pagina, { papel = "usuario", envio = [201, { ok: true }], r
   const json = (route, status, corpo) => route.fulfill({ status, contentType: "application/json", body: JSON.stringify(corpo) });
   await ctx.route("**/api/**", async (route) => {
     const req = route.request(), p = new URL(req.url()).pathname, m = req.method();
-    log.push({ m, p, corpo: req.postData() ? JSON.parse(req.postData()) : null, csrf: req.headers()["x-csrf"] || null });
+    let corpo = null; try { corpo = req.postData() ? JSON.parse(req.postData()) : null; } catch { corpo = { binario: req.headers()["content-type"] }; }
+    log.push({ m, p, corpo, csrf: req.headers()["x-csrf"] || null });
+    if (p === "/api/envios/imagem" && m === "POST") return json(route, 201, { ok: true, caminho: "midias/envio-0123456789ab.webp", largura: 300, altura: 200, bytes: 999, bytes_original: 2000 });
+    if (p === "/api/envios/imagem-link" && m === "POST") return corpo && /^https:\/\/fora/.test(corpo.url) ? json(route, 201, { ok: true, caminho: "midias/envio-ba9876543210.webp", largura: 100, altura: 80 }) : json(route, 422, { erro: "esse endereço não é aceito" });
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana", avatar_gato: GATO, avatar_url: null, usar_foto: false, cadastro_completo: true }, patente: PAT, proxima_patente: null, papel, moedas: 10, xp: 200, csrf: "tok" });
     if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, moedas: 10, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 0 } });
     if (p === "/api/album") return json(route, 200, { colecoes: [], total: 0, tenho: 0, colecoes_completas: 0 });
@@ -88,23 +91,25 @@ test("menu da conta: 'Área adm' só para admin, apontando para /seppzone/", opt
   }
 });
 
-test("ranking: insígnia 'Moderador' só em quem é moderador (não em admin nem em usuário)", opts, async () => {
+test("ranking: insígnia 'Moderador' só em quem é moderador e 'Admin' só em admin (usuário comum sem nenhuma)", opts, async () => {
   const { ctx, page, erros } = await abrir("/index.html");
   await page.evaluate(() => openRank());
   await page.waitForSelector(".rkx");
-  const linhas = await page.$$eval(".rkx", (n) => n.map((x) => ({ nome: x.querySelector(".n").textContent.trim(), mb: !!x.querySelector(".mb"), txt: (x.querySelector(".mb") || {}).textContent || "" })));
-  assert.deepStrictEqual(linhas.map((l) => [l.nome, l.mb]), [["ModeradoraMaria", true], ["ChefeAdmin", false], ["Zeca", false]]);
+  const linhas = await page.$$eval(".rkx", (n) => n.map((x) => ({ nome: x.querySelector(".n").textContent.trim(), mb: !!x.querySelector(".mb:not(.adm)"), adm: !!x.querySelector(".mb.adm"), txt: (x.querySelector(".mb") || {}).textContent || "" })));
+  assert.deepStrictEqual(linhas.map((l) => [l.nome, l.mb, l.adm]), [["ModeradoraMaria", true, false], ["ChefeAdmin", false, true], ["Zeca", false, false]]);
   assert.match(linhas[0].txt, /Moderador/);
   // legível: >= 12px e contraste >= 4,5:1 nos dois temas
   for (const tema of ["light", "dark"]) {
     await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
-    const r = await page.$eval(".rkx .mb", (e) => {
+    for (const sel of [".rkx .mb:not(.adm)", ".rkx .mb.adm"]) {
+    const r = await page.$eval(sel, (e) => {
       const cs = getComputedStyle(e), p = (s) => { const v = /rgba?\(([^)]+)\)/.exec(s)[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return { r: v[0], g: v[1], b: v[2] }; };
       const L = (c) => { const f = (x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
       const a = L(p(cs.color)), b = L(p(cs.backgroundColor));
       return { px: parseFloat(cs.fontSize), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
     });
-    assert.ok(r.px >= 12, "fonte " + r.px); assert.ok(r.ratio >= 4.5, `${tema}: contraste ${r.ratio.toFixed(2)}`);
+    assert.ok(r.px >= 12, "fonte " + r.px); assert.ok(r.ratio >= 4.5, `${tema} ${sel}: contraste ${r.ratio.toFixed(2)}`);
+    }
   }
   assert.deepStrictEqual(erros, []);
   await ctx.close();
@@ -263,6 +268,36 @@ test("envio de meme completo: rede reconhecida, minuto do link, data presa ao an
   const req = log.filter((l) => l.m === "POST" && l.p === "/api/envios").at(-1);
   assert.deepStrictEqual(req.corpo, { url: "https://www.youtube.com/watch?v=abcdefghijk&t=2m5s", titulo: "Um Meme Completo", ano: 2016, categorias: ["Música", "TV"],
     data: "2016-02-29", inicio: "2:05", vertical: false, cuidado_tipo: "machismo" });
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("envio por imagem: escolhe Imagem, envia o arquivo (convertido no navegador) ou o link, e manda tipo imagem com a fonte", opts, async () => {
+  const { ctx, page, log, erros } = await abrir("/index.html");
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  assert.strictEqual(await page.isVisible("#envV"), true); assert.strictEqual(await page.isVisible("#envI"), false);
+  await page.click(".env-tp:nth-child(2)");
+  assert.strictEqual(await page.isVisible("#envV"), false); assert.strictEqual(await page.isVisible("#envI"), true);
+  // arquivo: um PNG pequeno vira WebP no navegador e sobe para /api/envios/imagem
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await page.setInputFiles("#sIf", { name: "foto.png", mimeType: "image/png", buffer: png });
+  await page.waitForFunction(() => /pronta/.test(document.getElementById("sIfe").textContent));
+  const up = log.find((l) => l.p === "/api/envios/imagem");
+  assert.ok(up && /^image\/(webp|jpeg)$/.test(up.corpo.binario), JSON.stringify(up));
+  assert.strictEqual(up.csrf, "tok");
+  // link que o servidor recusa: o erro aparece no campo; link bom troca a imagem
+  await page.fill("#sIl", "https://dentro/x.png"); await page.click("#sIlb");
+  await page.waitForFunction(() => /não é aceito/.test(document.getElementById("sIfe").textContent));
+  await page.fill("#sIl", "https://fora.teste/x.png"); await page.click("#sIlb");
+  await page.waitForFunction(() => /pronta/.test(document.getElementById("sIfe").textContent));
+  await page.fill("#sN", "Meme de Imagem"); await page.selectOption("#sY", "2009");
+  await page.fill("#sCp", "Fulano"); await page.fill("#sCu", "https://fonte.teste/post");
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  const req = log.find((l) => l.m === "POST" && l.p === "/api/envios");
+  assert.deepStrictEqual(req.corpo, { titulo: "Meme de Imagem", ano: 2009, tipo: "imagem", imagem: "midias/envio-ba9876543210.webp", imagem_largura: 100, imagem_altura: 80,
+    origem_url: "https://fora.teste/x.png", credito_por: "Fulano", credito_url: "https://fonte.teste/post" });
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

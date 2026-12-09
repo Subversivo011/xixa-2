@@ -108,7 +108,7 @@ for (const pg of ["/index.html", "/album.html"]) {
     await page.evaluate(() => openRank());
     await page.waitForSelector(".rkx");
     if (pg === "/album.html") { // o álbum abre na aba Cartas (colecionadores)
-      assert.match(await page.textContent(".rkx"), /Colecionador.*42 cartas/);
+      assert.match(await page.textContent(".rkx"), /Colecionador.*42 figurinhas/);
       await page.click('[data-rk="xp"]');
       await page.waitForFunction(() => document.querySelectorAll(".rkx").length === 3);
     }

@@ -303,6 +303,24 @@ export async function jujuba(pool, usuario, { agora = new Date() } = {}) {
   });
 }
 
+/** Linha do tempo completa, 2021 (Kwai): assistir um vídeo do ano até o fim dá 5 moedas, uma vez por vídeo. */
+export const MOEDAS_KWAI = 5;
+export async function kwaiAssistiu(pool, usuario, { meme_id } = {}) {
+  const id = String(meme_id || '').slice(0, 200);
+  if (!id) throw new ErroNegocio(400, 'meme_id obrigatório');
+  return transacao(pool, async (cli) => {
+    await travarUsuario(cli, usuario.id);
+    const { rows: [m] } = await cli.query("SELECT ano FROM memes WHERE id = $1 AND status IS DISTINCT FROM 'removido'", [id]);
+    if (!m) throw new ErroNegocio(404, 'meme não encontrado');
+    if (Number(m.ano) !== 2021) throw new ErroNegocio(400, 'só os vídeos de 2021 (Kwai) dão moedas');
+    const razao = criarRazao(cli, usuario.id);
+    const { rows: [ja] } = await cli.query("SELECT 1 FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'kwai' AND ref = $2", [usuario.id, id]);
+    if (!ja) await razao.moedas(MOEDAS_KWAI, 'kwai', id);
+    const saldo = await razao.aplicar();
+    return { nova: razao.soma.moedas > 0, moedas_ganhas: razao.soma.moedas, carteira: saldo };
+  });
+}
+
 export async function comprarPacote(pool, usuario, { tipo, colecao_id = null }) {
   return transacao(pool, async (cli) => {
     const u = await travarUsuario(cli, usuario.id);
@@ -394,14 +412,14 @@ export async function ranking(pool, { metrica = 'xp', limite = 50 } = {}) {
       `SELECT u.id, u.apelido, u.avatar_gato, count(*)::int AS valor, u.xp, u.papel, ${PATENTE_FIXA_SQL}
          FROM inventario_cartas i JOIN usuarios u ON u.id = i.usuario_id
         WHERE i.quantidade > 0 AND NOT u.banido AND u.removida_em IS NULL GROUP BY u.id ORDER BY valor DESC, u.xp DESC, u.id LIMIT $1`, [lim]);
-    return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: r.valor, patente: comPatenteFixa(pats, Number(r.xp), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
+    return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: r.valor, patente: comPatenteFixa(pats, Number(r.xp), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador', admin: r.papel === 'admin' }));
   }
   // xp: soma do razão (eventos reais), não o cache
   const { rows } = await pool.query(
     `SELECT u.id, u.apelido, u.avatar_gato, sum(e.valor)::bigint AS valor, u.papel, ${PATENTE_FIXA_SQL}
        FROM eventos_xp e JOIN usuarios u ON u.id = e.usuario_id
       WHERE NOT u.banido AND u.removida_em IS NULL GROUP BY u.id HAVING sum(e.valor) > 0 ORDER BY valor DESC, u.id LIMIT $1`, [lim]);
-  return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: Number(r.valor), patente: comPatenteFixa(pats, Number(r.valor), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador' }));
+  return rows.map((r, i) => ({ posicao: i + 1, apelido: r.apelido, avatar_gato: r.avatar_gato, valor: Number(r.valor), patente: comPatenteFixa(pats, Number(r.valor), r.patente_fixa).atual?.nome, moderador: r.papel === 'moderador', admin: r.papel === 'admin' }));
 }
 
 export { RARIDADES, indisponivel, criarRazao, carregarRegras, travarUsuario };

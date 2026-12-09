@@ -23,8 +23,13 @@
     icq:[],
     ork:[["Carol","vc já viu esse? to rindo até agora kkkkkk"],["Dudu","manda pra todo mundo da comunidade kkkk"],["~Ju~","aiii q mto bom, add nos favoritos"],["Rafa","passando pra deixar um scrap, olha isso!!!"],["Tati","jah viu {t}? kkkkkk"],["Léo","isso aqui é muito bom kkkkk"]],
     flog:[["~*mAh*~","aiii q liindu, passa no meu flog!! bjuss"],["dudu_skt","kkkkkkk melhor coisa, add nos favoritos"],["ka_emo","1º a comentar!!! visita o meu tb"],["Jéh","morri kkkkk passa lá no meu"],["gabi_xD","flog lindo, add!! bjoks"]],
-    msn:["olha isso KKKKKKKKKK","vc tem q ver isso","manda pra galera do colégio","to chorando de rir","jah viu???"],
-    msnEu:["ahuahuahuahuahua","KKKKKKKKKK mto bom","nossa que isso kkkk","vou mandar pro meu primo","to passando mal kkkk"],
+    msn:["olha isso KKKKKKKKKK :D","vc tem q ver isso :O","manda pra galera do colégio ;)","to chorando de rir :D","jah viu??? (H)"],
+    msnEu:["ahuahuahuahuahua :D","KKKKKKKKKK mto bom (L)","nossa que isso kkkk :O","vou mandar pro meu primo :P","to passando mal kkkk :D"],
+    flogao:[["~*Lari*~","q fofooo, passa no meu flogão tb"],["Vini_sk8","show d+, add aki nos favoritos"],["Bah_xD","1º!!! bjooks"],["Duda","kkkkkk mto bom"],["Mih","ontem fiquei sem recado, hj consegui!"],["Teteh","flog lindo, volta sempre"]],
+    mysp:[["Dani","valeu pelo add!!! :D"],["Bruno","seu perfil tá mto massa (H)"],["Ka","comenta no meu q eu comento no seu ;)"],["Rê","amei a música do perfil (L)"],["Gui","kkkkkk morri com esse :P"],["Jessy","me coloca no seu top 8 :("]],
+    blog:[["Anônimo","Muito bom! Achei seu blog pelo Google."],["Marcelo","Postei no meu blog também, com link pra cá."],["Carla","Primeira vez aqui, já virei seguidora!"],["Anônimo","Melhor blog de humor da internet kkkk"],["Thiago","Posta mais vezes, por favor!"]],
+    tumb:["memes","brasil","lol","humor","reblog se você lembra","internet brasileira","não salvo","vídeos"],
+    pin:["Memes BR","Reações","Pra mandar no grupo","Humor","Clássicos da internet","Figurinhas"],
     msnNick:["BLOG NOVO","to off","só alegria","vem pro msn","fds chegando"],
     fb:[["Ana Clara","kkkkkkkkk"],["Pedro Henrique","marquei vc aqui embaixo"],["Juliana Souza","não aguento kkkk"],["Lucas Oliveira","compartilhei"],["Fernanda Lima","eu vi ao vivo isso!"],["Rafael Costa","clássico"]],
     fbAt:["curtiu","comentou em","compartilhou"],
@@ -46,6 +51,28 @@
   const canal=m=>m.yt&&YT[m.yt]&&YT[m.yt].canal||null;
   const hora=(m,j)=>`${String(8+(hs(m.id)+j)%15).padStart(2,"0")}:${String((hs(m.id)>>>3)%60).padStart(2,"0")}`;
 
+
+  // emoticons do MSN: desenhos nossos (carinhas redondas), no lugar dos códigos :) :D ;) :P (H) :O :( (L)
+  const ROSTO='<circle cx="10" cy="10" r="8.6" fill="#ffd23a" stroke="#b97a00" stroke-width="1.2"/>';
+  const OLHOS='<ellipse cx="7.2" cy="8" rx="1.1" ry="1.5" fill="#3a2400"/><ellipse cx="12.8" cy="8" rx="1.1" ry="1.5" fill="#3a2400"/>';
+  const EMO={
+    ":)":ROSTO+OLHOS+'<path d="M6.2 11.6q3.8 3.6 7.6 0" fill="none" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/>',
+    ":D":ROSTO+'<path d="M5.8 8.4q1.4-2 2.8 0M11.4 8.4q1.4-2 2.8 0" fill="none" stroke="#3a2400" stroke-width="1.3" stroke-linecap="round"/><path d="M5.4 10.8h9.2q-.6 5-4.6 5t-4.6-5z" fill="#7a2400"/><path d="M6.4 11.2h7.2l-.4 1.3H6.8z" fill="#fff"/>',
+    ";)":ROSTO+'<ellipse cx="7.2" cy="8" rx="1.1" ry="1.5" fill="#3a2400"/><path d="M11.4 8.3h3" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/><path d="M6.4 11.8q3.6 3 7.2-.4" fill="none" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/>',
+    ":P":ROSTO+OLHOS+'<path d="M6.4 12h7.2" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/><path d="M8.6 12h3.4v1.8a1.7 1.7 0 0 1-3.4 0z" fill="#ff5f87" stroke="#b8325a" stroke-width=".8"/>',
+    "(H)":ROSTO+'<path d="M3.6 7h12.8v1.2l-1 .2-.6 2.2q-.4 1.2-1.8 1.2h-1q-1.4 0-1.8-1.6L9.8 9h.4l-.4 1.2Q9.4 11.8 8 11.8H7q-1.4 0-1.8-1.2l-.6-2.2-1-.2z" fill="#1a1a2e"/><path d="M7 13.6q3 1.8 6-.2" fill="none" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/>',
+    ":O":ROSTO+OLHOS+'<ellipse cx="10" cy="13.2" rx="2" ry="2.4" fill="#7a2400"/>',
+    ":(":ROSTO+OLHOS+'<path d="M6.6 14.4q3.4-3 6.8 0" fill="none" stroke="#3a2400" stroke-width="1.4" stroke-linecap="round"/>',
+    "(L)":'<path d="M10 17.4 3.2 10.6a4 4 0 0 1 5.7-5.7L10 6l1.1-1.1a4 4 0 0 1 5.7 5.7z" fill="#e8344e" stroke="#9e1830" stroke-width="1.1"/><path d="M5.6 8.2a2 2 0 0 1 2-2" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.1" stroke-linecap="round"/>'
+  };
+  const emo=k=>`<svg class="ii-emo" viewBox="0 0 20 20" width="19" height="19" aria-hidden="true">${EMO[k]}</svg>`;
+  const emoTxt=(t,H)=>H.esc(t).replace(/:\)|:D|;\)|:P|\(H\)|:O|:\(|\(L\)/g,k=>emo(k));
+  const fotoDe=m=>m.img||(m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:"");
+  const SEMANA=["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
+  const diaSem=m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;return d&&!isNaN(d)&&d.getDate()!==1?SEMANA[d.getDay()]+", ":""}; // dia 1 = só o mês conhecido
+  // Snapchat: o que você já abriu fica "visto" (neste navegador), como no app
+  const SNAP_K="ns_snap_vistos";
+  const snapVistos=()=>{try{const v=JSON.parse(localStorage.getItem(SNAP_K)||"[]");return new Set(Array.isArray(v)?v:[])}catch(e){return new Set()}};
   // lista de contatos (ICQ e MSN): os memes do ano são os contatos, e abrem o meme
   const contatos=(c,cls,tit)=>{const H=c.H,g={};c.L.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const k=d&&!isNaN(d)?["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][d.getMonth()]:String(m.y);(g[k]=g[k]||[]).push(m)});
     return`<div class="ii-ct ${cls}"><div class="ii-ctt" aria-hidden="true">${tit}</div>${Object.entries(g).map(([k,its])=>`<div class="ii-ctg">${H.esc(k)} (${its.length})</div>${its.map(m=>`<button class="ii-cti" data-ver="${H.esc(m.id)}"><i class="ii-st" aria-hidden="true"></i>${H.esc(m.t)}</button>`).join("")}`).join("")}<div class="ii-ctg ii-off" aria-hidden="true">Offline (12)</div></div>`};
@@ -59,12 +86,18 @@
 
   const LTI={
     // anos que só existem no imersivo (desligado, continuam como estão)
-    anos:{"2018":"yt","2019":"tw19","2020":"live","2023":"thr"},
-    rodape:{yt:m=>`${m.views||1000} visualizações`,tw19:()=>"",live:()=>"",thr:()=>""},
+    anos:{"2004":"flog","2005":"flogao","2008":"mysp","2010":"blog","2011":"tumb","2018":"yt","2019":"pin","2020":"live","2023":"thr"},
+    rodape:{yt:m=>`${m.views||1000} visualizações`,tw19:()=>"",live:()=>"",thr:()=>"",flogao:()=>"",mysp:()=>"",blog:()=>"",tumb:()=>"",pin:()=>""},
     esq:{ork:1},
     topo:{},lado:{},fim:{},item:{},apos:{},
     // cabeçalho do ano com o assunto da rede do layout (o texto padrão do ano pode falar de outra rede)
-    cab:{yt:{lema:"A era dos youtubers",txt:"Vlog, react e desafio de canal: \u201cdeixa o like e ativa o sininho\u201d virou bordão e qualquer vídeo caseiro podia virar meme."}},
+    cab:{flog:{lema:"Uma foto por dia",txt:"No Fotolog cada um postava uma foto por dia e torcia para o livro de visitas encher antes de lotar."},
+      flogao:{lema:"O fotolog brasileiro",txt:"No Flogão dava para postar mais fotos, contar as visitas do dia e disputar quem assinava primeiro o flog dos amigos."},
+      mysp:{lema:"Top 8 e música no perfil",txt:"No MySpace o perfil tinha fundo personalizado, música tocando sozinha e a eterna treta de quem entrava no seu Top 8."},
+      blog:{lema:"Todo mundo tinha um blog",txt:"Blogs de humor juntavam os memes da semana em posts com marcadores e comentários de anônimos. E ainda teve vuvuzela e Galvão."},
+      tumb:{lema:"Reblogar é viver",txt:"No Tumblr as imagens com frase e os GIFs rodavam de reblog em reblog, com hashtags enormes e milhares de notas."},
+      pin:{lema:"Salvar na pasta",txt:"No Pinterest os memes viravam pins em pastas como reações e memes BR, prontos para mandar no grupo."},
+      yt:{lema:"A era dos youtubers",txt:"Vlog, react e desafio de canal: \u201cdeixa o like e ativa o sininho\u201d virou bordão e qualquer vídeo caseiro podia virar meme."}},
     precisaYt:{icq:1,wamp:1,ork:1},
     // canal e duração dos vídeos do ano: um pedido por ano (até 50 vídeos), redesenha quando chega
     carregarYt(L,pronto){const ids=[...new Set(L.map(m=>m.yt).filter(y=>y&&!(y in YT)))].slice(0,50);if(!ids.length||typeof apiGet!=="function")return;
@@ -120,15 +153,15 @@
   // ===== 2007 e 2008: MSN =====
   LTI.lado.msn=c=>contatos(c,"ii-msnct",`<i class="ii-boneco"></i>Contatos`);
   LTI.item.msn=(m,j,c)=>{const H=c.H,atn=j%4===0;return art("msn",m,`<div class="ii-tb" aria-hidden="true"><i class="ii-boneco"></i><div><b>~*~ NãoSalvo ~*~ •°o.O ${um(C.msnNick,m,j)} O.o°•</b><span>${H.icon("music")}Ouvindo: ${H.esc(m.t)}</span></div></div>
-    <div class="ii-cp">${atn?`<div class="ii-atn" aria-hidden="true">NãoSalvo enviou-lhe um pedido de atenção!</div>`:""}<div class="ii-diz" aria-hidden="true"><b>~*~ NãoSalvo ~*~</b> diz:</div><p class="ii-fala" aria-hidden="true">${H.esc(um(C.msn,m,j))}</p><h3 class="ii-fala">${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
-     <div class="ii-diz" aria-hidden="true"><b>você</b> diz:</div><p class="ii-fala ii-eu" aria-hidden="true">${H.esc(um(C.msnEu,m,j+1))}</p></div><div class="ii-dig" aria-hidden="true">NãoSalvo está digitando uma mensagem…</div>`,atn?" ii-atnw":"")};
+    <div class="ii-cp">${atn?`<div class="ii-atn" aria-hidden="true">NãoSalvo enviou-lhe um pedido de atenção!</div>`:""}<div class="ii-diz" aria-hidden="true"><b>~*~ NãoSalvo ~*~</b> diz:</div><p class="ii-fala" aria-hidden="true">${emoTxt(um(C.msn,m,j),H)}</p><h3 class="ii-fala">${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
+     <div class="ii-diz" aria-hidden="true"><b>você</b> diz:</div><p class="ii-fala ii-eu" aria-hidden="true">${emoTxt(um(C.msnEu,m,j+1),H)}</p></div><div class="ii-dig" aria-hidden="true">NãoSalvo está digitando uma mensagem…</div>`,atn?" ii-atnw":"")};
 
   // ===== 2009 e 2010: Twitter do passarinho (os itens já são tweets; ganha a caixa "O que você está fazendo?") =====
   LTI.topo.tw=()=>`<div class="ii-twq" aria-hidden="true"><b>O que você está fazendo?</b><span class="ii-in"></span><div><span class="ii-cnt">140</span><span class="ii-bt">atualizar</span></div></div>`;
 
   // ===== 2011 e 2012: Facebook =====
   LTI.lado.fb=c=>{const H=c.H,L=mesmos(c,6);return`<div class="ii-tk"><b aria-hidden="true">Atividade</b>${L.map((m,i)=>`<p><span aria-hidden="true">${H.esc(C.fb[i%C.fb.length][0])} ${C.fbAt[i%3]} </span><button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button></p>`).join("")}</div><div class="ii-chat" aria-hidden="true">Bate-papo (12)</div>`};
-  LTI.item.fb=(m,j,c)=>{const H=c.H,lk=m.saves||100,cut=c.k==="2011";return art("fb",m,`<div class="ii-who"><i class="ii-av" aria-hidden="true"></i><div><b aria-hidden="true">Não Salvo</b><span aria-hidden="true"> compartilhou ${vid(m)?"um vídeo":"uma foto"}.</span><br><span class="ii-mut">${H.esc(H.data(m))}</span></div></div>
+  LTI.item.fb=(m,j,c)=>{const H=c.H,lk=m.saves||100,cut=c.k==="2012";return art("fb",m,`<div class="ii-who"><i class="ii-av" aria-hidden="true"></i><div><b aria-hidden="true">Não Salvo</b><span aria-hidden="true"> compartilhou ${vid(m)?"um vídeo":"uma foto"}.</span><br><span class="ii-mut">${H.esc(H.data(m))}</span></div></div>
     <h3>${ab(m,H)}</h3>${ds(m,H)}${H.th(m)}<div class="ii-ac" aria-hidden="true">${cut?"Cutucar":"Curtir"} · Comentar · Compartilhar</div>
     <div class="ii-cur" aria-hidden="true">${H.icon("thumbUp")}Você e outras ${H.fmt(lk)} pessoas curtiram isso.</div>${cms("fb",m,j,2,H)}<div class="ii-esc" aria-hidden="true"><span>Escreva um comentário…</span></div>`)};
   LTI.apos.fb=()=>"";
@@ -148,7 +181,12 @@
 
   // ===== 2016: Snapchat =====
   LTI.topo.snap=()=>`<div class="ii-snh" aria-hidden="true"><b>Bate-papo</b><span>Toque para ver · os snaps somem depois de vistos</span></div>`;
-  LTI.item.snap=(m,j,c)=>{const H=c.H,visto=j%3===2;return art("snap",m,`<i class="ii-sq${vid(m)?"":" foto"}${visto?" visto":""}" aria-hidden="true"></i><div class="ii-sn"><h3>${ab(m,H)}</h3><span class="ii-mut" aria-hidden="true">${visto?"Visto · some em 24h":`Toque para ver · há ${num(m,1,59)} min`}</span></div>${H.th(m)}`,visto?" visto":"")};
+  LTI.item.snap=(m,j,c)=>{const H=c.H,visto=snapVistos().has(m.id);return art("snap",m,`<i class="ii-sq${vid(m)?"":" foto"}${visto?" visto":""}" aria-hidden="true"></i><div class="ii-sn"><h3>${ab(m,H)}</h3><span class="ii-mut" aria-hidden="true">${snapTxt(m,visto)}</span></div>${H.th(m)}`,visto?" visto":"")};
+  const snapTxt=(m,visto)=>visto?`Visto · ${vid(m)?"vídeo":"foto"} aberto`:`Toque para ver · ${vid(m)?"vídeo":"foto"} novo`;
+  // abriu o meme no ano do Snapchat: marca como visto e troca o quadradinho na hora
+  LTI.snapVer=(id,raiz)=>{const v=snapVistos();if(!v.has(id)){v.add(id);try{localStorage.setItem(SNAP_K,JSON.stringify([...v].slice(-300)))}catch(e){}}
+    const b=raiz&&[...raiz.querySelectorAll(".ii-snap .lt-ab")].find(x=>x.dataset.id===id),a=b&&b.closest(".ii-snap");if(!a)return;
+    a.classList.add("visto");const q=a.querySelector(".ii-sq");q&&q.classList.add("visto");const t=a.querySelector(".ii-sn .ii-mut");if(t)t.textContent=snapTxt({tipo:q&&q.classList.contains("foto")?"foto":""},true)};
 
   // ===== 2017: Instagram =====
   LTI.topo.ig=c=>{const H=c.H;return`<div class="ii-sts">${mesmos(c,12).map(m=>`<button class="ii-st" data-ver="${H.esc(m.id)}" title="${H.esc(m.t)}"><i style="background-image:url('${H.esc(m.img||(m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:""))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div>`};
@@ -184,9 +222,50 @@
   // moedas: as da conta de quem está vendo (convidado não tem)
   LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;
     return`<div class="ii-kwt" aria-hidden="true"><span>Seguindo</span><b>Descobrir</b><span>Perto</span>${eco?`<span class="ii-coin">${icon("coin")}${fmt(eco.moedas)} moeda${eco.moedas===1?"":"s"}</span>`:""}</div>`};
-  LTI.item.kwai=(m,j,c)=>curto("kwai",m,j,c,"+10 moedas por assistir");
+  LTI.item.kwai=(m,j,c)=>curto("kwai",m,j,c,"+5 moedas por assistir");
   LTI.topo.tt=()=>`<div class="ii-ttt" aria-hidden="true"><span>Seguindo</span><b>Para você</b></div>`;
   LTI.item.tt=(m,j,c)=>curto("tt",m,j,c,um(C.tt,m,j));
+
+
+  // ===== 2005: Flogão (o fotolog brasileiro) =====
+  LTI.topo.flogao=c=>`<div class="ii-fgh" aria-hidden="true"><b class="ii-fgl">flog<span>ão</span></b><span class="ii-fgu">flogao.com.br/naosalvo</span><span class="ii-fgp">PLUS</span></div>
+    <div class="ii-fgi" aria-hidden="true"><i class="ii-av"></i><div><b>naosalvo</b><span>Brasil · ${c.todos.length} fotos em ${c.H.esc(c.lab)} · online agora</span></div><span class="ii-bt">+ favoritos</span></div>`;
+  LTI.item.flogao=(m,j,c)=>{const H=c.H;return art("flogao",m,`<div class="ii-fgd" aria-hidden="true">${H.esc(H.data(m))} · ${hora(m,j)}</div>${H.th(m)}<h3>${ab(m,H)}</h3>${ds(m,H)}
+    <div class="ii-fgv" aria-hidden="true"><span>${num(m,20,400)} visitas hoje</span><span>${num(m,3,40)} recados</span></div>
+    <div class="ii-gb" aria-hidden="true">${pega(C.flogao,m,j,2).map(([q,t])=>`<p><b>${q}:</b> ${H.esc(t)}</p>`).join("")}${j%4===3?`<div class="ii-cheio">Livro de recados lotado por hoje · com o PLUS são 50 recados por dia</div>`:""}</div>`)};
+
+  // ===== 2008: MySpace (perfil personalizado, música e Top 8) =====
+  LTI.topo.mysp=c=>{const H=c.H,m=c.L[0];return`<div class="ii-msh" aria-hidden="true"><b class="ii-msl">my<span>space</span></b><span class="ii-in">Pesquisar pessoas</span><span class="ii-msn2">Início · Navegar · Música · Blog · Convidar</span></div>
+    <div class="ii-msp" aria-hidden="true"><i class="ii-av"></i><div class="ii-msq"><b>Não Salvo</b><span>"memes desde sempre"</span><span>Masculino · Brasil</span><span class="ii-on">${H.icon("user")}Online agora!</span></div>
+     <div class="ii-msm"><small>Música do perfil</small><b>${m?H.esc(m.t):"Não Salvo"}</b><div class="ii-msb"><i class="pl"></i><span><i></i></span><small>0:12</small></div></div></div>`};
+  LTI.lado.mysp=c=>{const H=c.H;return`<div class="ii-mt8"><b aria-hidden="true">Top 8 de Não Salvo</b><div>${mesmos(c,8).map(m=>`<button class="ii-mt8i" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`).join("")}</div></div>`};
+  LTI.item.mysp=(m,j,c)=>{const H=c.H;return art("mysp",m,`<div class="ii-msbh" aria-hidden="true">Blog de Não Salvo · ${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
+    <div class="ii-msc" aria-hidden="true"><b>Comentários de amigos (${num(m,2,60)})</b>${pega(C.mysp,m,j,2).map(([q,t])=>`<div class="ii-msci"><i></i><p><b>${q}</b>${emoTxt(t,H)}</p></div>`).join("")}</div>`)};
+
+  // ===== 2010: blogs (o modelo clássico de blog, com marcadores e arquivo) =====
+  LTI.topo.blog=()=>`<div class="ii-bgn" aria-hidden="true"><span class="ii-bgb">${icon("edit")}</span><span class="ii-in">Pesquisar blog</span><span>Próximo blog »</span><span class="ii-r">Criar um blog · Entrar</span></div>
+    <div class="ii-bgt" aria-hidden="true"><b>Não Salvo</b><span>memes, vídeos e afins · atualizado quase todo dia</span></div>`;
+  LTI.lado.blog=c=>{const H=c.H,g={};c.L.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const k=d&&!isNaN(d)?["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"][d.getMonth()]:"sem data";(g[k]=g[k]||[]).push(m)});
+    return`<div class="ii-bgs"><div aria-hidden="true"><b>Seguidores (${c.todos.length*23+112})</b><div class="ii-bgsg">${"<i></i>".repeat(12)}</div></div>
+      <div><b aria-hidden="true">Arquivo do blog</b><p aria-hidden="true">▼ ${H.esc(c.lab)} (${c.L.length})</p>${Object.entries(g).map(([k,its])=>`<p class="ii-bgm" aria-hidden="true">► ${H.esc(k)} (${its.length})</p>${its.slice(0,4).map(m=>`<button class="ii-lk" data-ver="${H.esc(m.id)}">${H.esc(m.t)}</button>`).join("")}`).join("")}</div>
+      <div aria-hidden="true"><b>Quem sou eu</b><p>Não Salvo · guardando a internet brasileira antes que ela suma.</p></div></div>`};
+  LTI.item.blog=(m,j,c)=>{const H=c.H,n=num(m,1,40);return art("blog",m,`<div class="ii-bgd" aria-hidden="true">${H.esc(diaSem(m))}${H.esc(H.data(m))}</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}
+    <div class="ii-bgf" aria-hidden="true">Postado por Não Salvo às ${hora(m,j)} · <u>${n} comentários</u> · Marcadores: <u>${H.esc((m.c||"memes").toLowerCase())}</u></div>
+    ${j%3===0?`<div class="ii-bgc" aria-hidden="true">${pega(C.blog,m,j,2).map(([q,t])=>`<p><b>${q}</b> disse… ${H.esc(t)}</p>`).join("")}</div>`:""}`)};
+
+  // ===== 2011: Tumblr (painel com reblog, notas e tags) =====
+  LTI.topo.tumb=()=>`<div class="ii-tbc" aria-hidden="true"><i class="ii-av"></i><div>${[["Texto","#fff"],["Foto","#f5574d"],["Citação","#f9a32a"],["Link","#56bc8a"],["Chat","#529ecc"],["Áudio","#a77dc2"],["Vídeo","#748089"]].map(([t,cor])=>`<span><i style="background:${cor}"></i>${t}</span>`).join("")}</div></div>`;
+  LTI.lado.tumb=c=>{const H=c.H,m=c.L[0];return`<div class="ii-tbr"><b aria-hidden="true">Radar</b>${m?`<button class="ii-tbri" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`:""}<b aria-hidden="true">Blogs recomendados</b><div aria-hidden="true">${["memesbr","gifsdobrasil","internetnostalgia","reblogsdaquarta"].map(n=>`<p><i></i>${n}<span>Seguir</span></p>`).join("")}</div></div>`};
+  LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=(m.saves||100)*7+num(m,10,900);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>naosalvo</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
+    <div class="ii-tbx"><h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-tbt" aria-hidden="true">${pega(C.tumb,m,j,4).map(t=>`#${H.esc(t)}`).join(" ")}</div></div>
+    <div class="ii-tbf" aria-hidden="true"><span>${H.fmt(nt)} notas</span><span>${H.icon("share")}${H.icon("comment")}${H.icon("reblog")}${H.icon("heart")}</span></div></div>`)};
+
+  // ===== 2019: Pinterest (pins em colunas, botão Salvar) =====
+  const PROP=["3/4","1/1","4/5","2/3","16/10"];
+  LTI.topo.pin=c=>`<div class="ii-pnh" aria-hidden="true"><span class="ii-pnb">Início</span><span>Explorar</span><span class="ii-in">${c.H.icon("search")}Pesquisar memes ${c.H.esc(c.lab)}</span></div>
+    <div class="ii-pnch" aria-hidden="true">${["memes brasileiros","reação","humor","pra mandar no grupo","clássicos"].map((t,i)=>`<span${i?"":' class="on"'}>${t}</span>`).join("")}</div>`;
+  LTI.item.pin=(m,j,c)=>{const H=c.H;return art("pin",m,`<div class="ii-pnc" style="--ar:${PROP[hs(m.id)%PROP.length]}">${H.th(m)}<span class="ii-pns" aria-hidden="true">Salvar</span><span class="ii-pnp" aria-hidden="true">${H.esc(um(C.pin,m,j))}</span></div>
+    <h3>${ab(m,H)}</h3><div class="ii-pnu" aria-hidden="true"><i class="ii-av"></i><span>Não Salvo</span><small>${H.short(m.saves||100)} salvos</small></div>`)};
 
   window.LTI=LTI;
 })();

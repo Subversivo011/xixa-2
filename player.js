@@ -110,7 +110,7 @@ function initPlayer(root,m,related,onPick,hooks){
   muted=vol===0;
   const draw=()=>{const p=dur?t/dur*100:0;prog.style.width=p+"%";knob.style.left=p+"%";time.textContent=mmss(t)+" / "+(dur?mmss(dur):"--:--")};
   const setPlaying=v=>{playing=v;scr.classList.toggle("playing",v);const k=v?"pause":(scr.classList.contains("ended")?"replay":"play");pp.innerHTML=VPI[k];pp.setAttribute("aria-label",v?"Pausar":k==="replay"?"Assistir de novo":"Assistir")};
-  function endScreen(){setPlaying(false);scr.classList.add("ended");pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
+  function endScreen(){setPlaying(false);scr.classList.add("ended");if(hooks.onEnd&&!scr.classList.contains("ytfail"))try{hooks.onEnd()}catch(e){}pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
     const rel=(related||[]).slice(0,4);
     $q(".vp-end").innerHTML=(rel.length&&e.id>=2?`<div class="vp-rel-t">${e.id>=5?"A seguir":"Vídeos relacionados"}</div><div class="vp-rel">${rel.map(r=>{const th=r.img?escapeHtml(r.img):r.yt?`https://i.ytimg.com/vi/${r.yt}/mqdefault.jpg`:"";return`<button data-id="${r.id}"><span style="background:${vpGrad(r.t)}">${th?`<img src="${th}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${String(r.e||"").replace(/[\\'"<>&]/g,"")}'))">`:r.e}</span>${escapeHtml(r.t)}</button>`}).join("")}</div>`:"")+`<button class="vp-again" data-a="play">${VPI.replay}Assistir novamente</button>`;
     $q(".vp-end").querySelectorAll("[data-id]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();onPick&&onPick(b.dataset.id)});
@@ -194,6 +194,7 @@ function initPlayer(root,m,related,onPick,hooks){
       $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
     const start=()=>{started=true;const src=redeEmbed(m.rede);if(!src)return fail("Não deu para abrir este vídeo aqui.");
       scr.classList.add("buffering","yt","rdv","rd-"+m.rede.tipo);
+      root.classList.add("vp-semtempo"); // o tempo e a barra são do player da rede (não dá para ler daqui): some a barra parada da época
       ifr=document.createElement("iframe");ifr.src=src;ifr.className="vp-yt vp-rede";ifr.title=m.t;
       ifr.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";ifr.setAttribute("allowfullscreen","");ifr.referrerPolicy="strict-origin-when-cross-origin";
       ifr.addEventListener("load",()=>{clearTimeout(timer);scr.classList.remove("buffering");setPlaying(true);hooks.onPlay&&hooks.onPlay()});
@@ -310,6 +311,7 @@ const PLAYER_CSS=`
 .vp-screen.buffering .vp-buf{display:flex}
 .vp-end{position:absolute;inset:0;background:#000d;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px}
 .vp-screen.ended .vp-end{display:flex}
+.vp-semtempo .vp-time,.vp-semtempo .vp-prog,.vp-semtempo .vp-knob,.vp-semtempo .vp-load{visibility:hidden}
 .vp-screen.rdv .vp-rede{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:3;pointer-events:auto}
 .vp-screen.rdv .vp-rcorte{position:absolute;inset:0;overflow:hidden;background:#000;z-index:3;pointer-events:auto}
 .vp-rcorte .vp-rede{inset:auto;left:0;top:0;transform-origin:0 0;max-width:none}

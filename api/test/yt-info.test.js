@@ -3,15 +3,15 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { infoYt, usarBuscaYt, limparCacheYt } from '../routes/yt.js';
 
-const resp = (corpo, ok = true) => ({ ok, json: async () => corpo });
+const resp = (corpo, ok = true) => ({ ok, json: async () => corpo, text: async () => (typeof corpo === 'string' ? corpo : JSON.stringify(corpo)) });
 beforeEach(() => limparCacheYt());
 
 test('sem chave: nome e link do canal pelo oEmbed; foto e duração ficam vazias; vídeo fora do ar não entra', async () => {
   const pedidos = [];
-  usarBuscaYt(async (u) => { pedidos.push(u); if (/AAAAAAAAAAA/.test(decodeURIComponent(u))) return resp({ author_name: 'Vítico', author_url: 'https://www.youtube.com/@vitico' }); return resp({}, false); });
+  usarBuscaYt(async (u) => { pedidos.push(u); if (u === 'https://www.youtube.com/@vitico') return resp('', false); if (/AAAAAAAAAAA/.test(decodeURIComponent(u))) return resp({ author_name: 'Vítico', author_url: 'https://www.youtube.com/@vitico' }); return resp({}, false); });
   const r = await infoYt('', ['AAAAAAAAAAA', 'BBBBBBBBBBB']);
   assert.deepEqual(r, { AAAAAAAAAAA: { canal: 'Vítico', canal_url: 'https://www.youtube.com/@vitico', foto: null, duracao: null } });
-  assert.ok(pedidos.every((u) => u.startsWith('https://www.youtube.com/oembed?')));
+  assert.ok(pedidos.every((u) => u.startsWith('https://www.youtube.com/oembed?') || u === 'https://www.youtube.com/@vitico'));
   // cache: não pede de novo
   const n = pedidos.length; await infoYt('', ['AAAAAAAAAAA', 'BBBBBBBBBBB']); assert.equal(pedidos.length, n);
 });
@@ -30,4 +30,15 @@ test('com chave: duração, canal e foto pela API do YouTube (foto só de domín
 test('rede caída não quebra: devolve vazio', async () => {
   usarBuscaYt(async () => { throw new Error('sem rede'); });
   assert.deepEqual(await infoYt('', ['EEEEEEEEEEE']), {});
+});
+
+test('sem chave: a foto do canal vem da página pública do canal (og:image), só de domínio do YouTube', async () => {
+  usarBuscaYt(async (u) => {
+    if (u.startsWith('https://www.youtube.com/oembed?')) return resp({ author_name: decodeURIComponent(u).includes('FFFFFFFFFFF') ? 'Canal F' : 'Canal G', author_url: decodeURIComponent(u).includes('FFFFFFFFFFF') ? 'https://www.youtube.com/@f' : 'https://www.youtube.com/@g' });
+    if (u === 'https://www.youtube.com/@f') return resp('<html><meta property="og:image" content="https://yt3.googleusercontent.com/abc=s900-c-k-c0x00ffffff-no-rj"></html>');
+    return resp('<meta property="og:image" content="https://malicioso.com/x.png">');
+  });
+  const r = await infoYt('', ['FFFFFFFFFFF', 'GGGGGGGGGGG']);
+  assert.equal(r.FFFFFFFFFFF.foto, 'https://yt3.googleusercontent.com/abc=s88-c-k-c0x00ffffff-no-rj');
+  assert.equal(r.GGGGGGGGGGG.foto, null);
 });

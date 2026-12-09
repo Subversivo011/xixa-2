@@ -157,7 +157,8 @@ test("grade de memes: a miniatura começa no topo de todo card, mesmo ao lado de
 test("linha do tempo 2009/2010 (Twitter antigo): cabeçalho no mesmo molde dos outros anos (centrado, filtros embaixo), sem perder o visual do passarinho", opts, async () => {
   for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
     const ctx = await browser.newContext({ viewport: vp });
-    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+    // com a imersão ligada 2010 vira blog e 2011 vira Tumblr: aqui vale o visual calmo (imersão desligada)
+    await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_imersiva", "0"); } catch (e) { /* */ } });
     await ctx.route((u) => u.hostname !== "127.0.0.1" || u.pathname.startsWith("/api/"), (r) => r.fulfill({ status: 404, body: "" }));
     const page = await ctx.newPage();
     const medir = async (ano) => {
