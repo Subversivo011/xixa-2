@@ -570,7 +570,7 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 .ii-bgs{display:grid;gap:16px;padding-top:16px;font:13px Arial,sans-serif;color:#444}
 .ii-bgs b{display:block;font:bold 12px Arial,sans-serif;text-transform:uppercase;letter-spacing:1px;color:#777;border-bottom:1px dotted #bbb;padding-bottom:4px;margin-bottom:6px}
 .ii-bgs p{margin:3px 0}.ii-bgm{color:#555}
-.ii-bgsg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.ii-bgsg i{aspect-ratio:1;background:linear-gradient(135deg,#ddd,#bbb)}
+.ii-bgsg{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}.ii-bgsg i{aspect-ratio:1;background:#ddd center/cover no-repeat;border:1px solid #d3cbbb}
 .ii-bgs .ii-lk{display:block;padding:2px 0 2px 14px;background:none;border:0;color:#a34800;font:13px Arial,sans-serif;text-align:left;cursor:pointer}
 
 /* ---------- 2011: Tumblr ---------- */
