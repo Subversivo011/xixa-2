@@ -254,7 +254,7 @@
     ${j%3===0?`<div class="ii-bgc" aria-hidden="true">${pega(C.blog,m,j,2).map(([q,t])=>`<p><b>${q}</b> disse… ${H.esc(t)}</p>`).join("")}</div>`:""}`)};
 
   // ===== 2011: Tumblr (painel com reblog, notas e tags) =====
-  LTI.topo.tumb=()=>`<div class="ii-tbc" aria-hidden="true"><i class="ii-av"></i><div>${[["Texto","#fff"],["Foto","#f5574d"],["Citação","#f9a32a"],["Link","#56bc8a"],["Chat","#529ecc"],["Áudio","#a77dc2"],["Vídeo","#748089"]].map(([t,cor])=>`<span><i style="background:${cor}"></i>${t}</span>`).join("")}</div></div>`;
+  // (os tipos de post coloridos do painel viraram os filtros do ano: ver .th-tumb .lt-chips no CSS)
   LTI.lado.tumb=c=>{const H=c.H,m=c.L[0];return`<div class="ii-tbr"><b aria-hidden="true">Radar</b>${m?`<button class="ii-tbri" data-ver="${H.esc(m.id)}"><i style="background-image:url('${H.esc(fotoDe(m))}')"></i><span>${H.esc(m.t)}</span></button>`:""}<b aria-hidden="true">Blogs recomendados</b><div aria-hidden="true">${["memesbr","gifsdobrasil","internetnostalgia","reblogsdaquarta"].map(n=>`<p><i></i>${n}<span>Seguir</span></p>`).join("")}</div></div>`};
   LTI.item.tumb=(m,j,c)=>{const H=c.H,nt=(m.saves||100)*7+num(m,10,900);return art("tumb",m,`<i class="ii-tba" aria-hidden="true"></i><div class="ii-tbp"><div class="ii-tbn" aria-hidden="true"><b>naosalvo</b>${j%3===1?`<span>${H.icon("reblog")} reblogou de memesbr</span>`:""}</div>${H.th(m)}
     <div class="ii-tbx"><h3>${ab(m,H)}</h3>${ds(m,H)}<div class="ii-tbt" aria-hidden="true">${pega(C.tumb,m,j,4).map(t=>`#${H.esc(t)}`).join(" ")}</div></div>
