@@ -420,3 +420,17 @@ test("celular em pé: a página vira como papel mole (tiras pela lombada), nos d
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("detalhe da carta: o nome da coleção no rodapé usa a letra e a cor da coleção (como o título da página)", opts, async () => {
+  const { ctx, page } = await abrirPagina("/album.html");
+  await page.waitForFunction(() => typeof pick === "function" && typeof CARDS !== "undefined");
+  const r = await page.evaluate(() => { const c = CARDS.find((x) => x.ci === 0); QTD[c.id] = 1; pick(c.id);
+    const ft = document.querySelector("#det .det-palco .card .ft-col"), tt = document.createElement("h3"); tt.className = "tt";
+    const pg = document.createElement("div"); pg.className = "pg t-" + COLLECTIONS[0].id; pg.append(tt); document.body.append(pg);
+    const a = getComputedStyle(ft), b = getComputedStyle(tt), out = { txt: ft.textContent, f1: a.fontFamily, f2: b.fontFamily, c1: a.color, c2: b.color, palco: ft.closest(".det-palco").className }; pg.remove(); return out; });
+  assert.strictEqual(r.txt, "Lendas do Orkut");
+  assert.match(r.palco, /\bt-orkut\b/);
+  assert.strictEqual(r.f1, r.f2, "mesma fonte do título da coleção");
+  assert.strictEqual(r.c1, r.c2, "mesma cor do título da coleção");
+  await ctx.close();
+});

@@ -587,7 +587,15 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .rkh-nm{min-width:0}.rkh-nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rkh-nm small{display:inline-block;margin-top:2px;font:700 11px Inter,sans-serif;padding:2px 8px;border-radius:99px}
 .rkh-xp{text-align:right;font:800 15px Rajdhani,Inter,sans-serif;color:var(--txt)}.rkh-xp small{display:block;font:600 11px Inter,sans-serif;color:var(--mut-strong)}
-.rkh-eu{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px;line-height:1.4;color:var(--txt)}
+.rkh-eu{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:5px 12px;align-items:center;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--brand-soft);font-size:13px;line-height:1.35;color:var(--txt)}
+.rkh-eu>b{font:800 14.5px/1.2 Inter,sans-serif;grid-column:2/-1}
+.rkh-eu>small{grid-column:2/-1;color:var(--mut-strong);font-size:12.5px;font-weight:600}
+.rkh-me-av{grid-row:span 3;width:44px;height:44px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--brand-fill);color:var(--on-brand);font:800 18px Inter,sans-serif;box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--brand)}
+.rkh-me-av svg{display:block;width:100%;height:100%}.rkh-me-av .ico{width:22px;height:22px}
+.rkh-bar{grid-column:2/-1;display:block;height:7px;border-radius:99px;background:color-mix(in srgb,var(--brand) 16%,transparent);overflow:hidden}
+.rkh-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--brand),#2fbf5b)}
+.rkh-fora>b,.rkh-fora>small{grid-column:2/3}
+.rkh-fora .rkh-me-av{grid-row:span 2}.rkh-ent{grid-column:3;grid-row:1/span 2;min-height:40px;padding:0 16px;border-radius:10px;background:var(--brand-fill);color:var(--on-brand);font:700 13px Inter,sans-serif;cursor:pointer}
 .rkh-st{font-size:13px;color:var(--mut-strong)}
 /* busca com sugestões (busca.js): abre embaixo do campo, a página não rola enquanto digita */
 .bz{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;max-height:min(70vh,560px);overflow:auto;overscroll-behavior:contain;padding:6px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 18px 50px #0003,0 2px 6px #0002;text-align:left}
@@ -689,7 +697,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 @media(prefers-reduced-motion:reduce){.dado-btn,.dado-btn .dado{transition:none}.dado-btn:hover{transform:none}}
 
 /* Últimos adicionados: 7 no PC (preenche a altura da coluna), 5 no celular */
-@media(max-width:860px){#latest .row.lt:nth-child(n+6){display:none}}
+@media(max-width:860px){#latest .row.lt:nth-child(n+6),.rkh .rkh-i:nth-child(n+6){display:none}}
 /* ranking da home: abas XP e Figurinhas */
 .rkh-tabs{display:flex;gap:6px;margin:2px 0 8px}
 .rkh-tabs button{min-height:32px;padding:4px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 12.5px Inter,sans-serif;cursor:pointer}
