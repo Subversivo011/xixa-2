@@ -102,6 +102,50 @@ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julh
 const dataEnvio = (d) => { const [a, m, di] = String(d).split("-").map(Number); return di === 1 ? MESES[m - 1] + " de " + a : di + " de " + MESES[m - 1] + " de " + a; };
 const tempoEnvio = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
 
+// duração em tempo (3:17 ou 1:02:03) <-> segundos; vazio = null; inválido = NaN (o servidor recusa com a mensagem do campo)
+const tempoTexto = (n) => { if (!Number.isFinite(n) || n < 0) return ""; const hh = Math.floor(n / 3600), mm = Math.floor((n % 3600) / 60), ss = n % 60;
+  return (hh ? hh + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0"); };
+function lerTempo(t, nulo) { t = String(t || "").trim(); if (!t) return nulo ? null : undefined;
+  let m = /^(\d{1,2}):(\d{1,2}):(\d{2})$/.exec(t); if (m) return +m[1] * 3600 + +m[2] * 60 + +m[3];
+  m = /^(\d{1,4}):(\d{2})$/.exec(t); if (m) return +m[1] * 60 + +m[2];
+  return /^\d{1,6}$/.test(t) ? +t : NaN; }
+
+/** Imagem do meme (tipo foto): envia do computador (qualquer formato: o navegador converte) ou baixa de um link, com a fonte. ler() = mídia ou null. */
+function campoImagemMeme(v0, id, desc) {
+  let atual = v0 && v0.caminho ? { ...v0 } : null;
+  const prev = h("div", { class: "img-meme-prev" });
+  const k = uid("im"), estado = h("p", { class: "mini", role: "status" });
+  const link = h("input", { id: k + "l", type: "url", inputmode: "url", maxLength: 1000, placeholder: "https://…/imagem.jpg" });
+  const por = h("input", { id: k + "p", type: "text", maxLength: 120, value: norm(atual && atual.credito_por) });
+  const curl = h("input", { id: k + "u", type: "url", maxLength: 500, value: norm(atual && atual.credito_url) });
+  const pinta = () => trocar(prev, atual ? h("img", { src: "/" + atual.caminho, alt: "Imagem do meme", loading: "lazy" }) : h("span", { class: "mini" }, "Nenhuma imagem ainda."));
+  const pronto = (d, origem) => { atual = { tipo: "imagem", caminho: d.caminho, largura: d.largura, altura: d.altura, origem_url: origem || (atual && atual.origem_url) || null }; pinta(); estado.textContent = "Imagem pronta: " + kb(d.bytes || 0) + "."; };
+  const envio = botaoEnviarImagem({ perfil: "meme", rotulo: "Enviar do computador", aoEnviar: (d) => pronto(d, null) });
+  const usar = h("button", { class: "b peq", type: "button", on: { click: async () => {
+    const u = link.value.trim(); if (!/^https?:\/\/\S+$/i.test(u)) { estado.textContent = "Cole o link completo da imagem (começa com http)."; return; }
+    usar.disabled = true; estado.textContent = "Baixando e otimizando…";
+    const r = await api("POST", "/api/admin/uploads/imagem-link?perfil=meme", { url: u }); usar.disabled = false;
+    if (!r.ok) { estado.textContent = msgErro(r); return; } pronto(r.data, u); } } }, "Usar este link");
+  pinta();
+  const el = h("div", { class: "campo img-meme", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, prev,
+    h("div", { class: "img-meme-acoes" }, envio.el), h("div", { class: "campo" }, h("label", { for: k + "l" }, "Ou o link da imagem"), h("div", { class: "linha-link" }, link, usar)), estado,
+    h("div", { class: "duas" }, h("div", { class: "campo" }, h("label", { for: k + "p" }, "Fonte: quem (opcional)"), por), h("div", { class: "campo" }, h("label", { for: k + "u" }, "Fonte: link (opcional)"), curl)));
+  return { el, ler: () => (atual ? { ...atual, tipo: "imagem", credito_por: por.value.trim() || null, credito_url: curl.value.trim() || null, origem_url: atual.origem_url || null, largura: atual.largura ?? null, altura: atual.altura ?? null } : null) };
+}
+
+/** Escolha do tipo do meme novo: vídeo ou imagem (cada um mostra só os campos dele). Resolve "video", "foto" ou null. */
+function escolherTipoMeme() {
+  return new Promise((resolve) => {
+    let feito = false; const idT = uid("dt");
+    const opc = (v, t, d) => h("button", { class: "tipo-op", type: "button", on: { click: () => { feito = true; resolve(v); dlg.close(); } } }, h("b", null, t), h("small", null, d));
+    const dlg = h("dialog", { "aria-labelledby": idT }, h("div", { class: "dlg" }, h("header", null, h("h2", { id: idT }, "Novo meme: é vídeo ou imagem?")),
+      h("div", { class: "corpo tipo-esc" }, opc("video", "🎬 Vídeo", "YouTube, TikTok, X ou Instagram"), opc("foto", "🖼️ Imagem", "Foto, print ou montagem (arquivo ou link)")),
+      h("footer", null, h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"))));
+    dlg.addEventListener("close", () => { if (!feito) resolve(null); });
+    abrirDialogo(dlg); $(".tipo-op", dlg).focus();
+  });
+}
+
 /** Data presa ao campo Ano do mesmo formulário: o ano vem de lá sozinho; dia e mês são opcionais (sem dia = só o mês, como no acervo). */
 function campoDiaMes(v0, id, desc, anoRef) {
   const [, , m0, d0] = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v0 || "") || [];
@@ -130,6 +174,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
     const corpo = h("div", { class: "corpo" }, intro ? h("p", { class: "mini" }, intro) : null);
     let linhaDupla = null;
     for (const c of campos) {
+      if (c.t === "secao") { linhaDupla = null; corpo.append(h("h3", { class: "secao" }, c.r)); if (c.dica) corpo.append(h("p", { class: "mini secao-d" }, c.dica)); continue; }
       const id = uid("f-" + c.n + "-");
       const erro = h("p", { class: "erro", id: id + "-e" });
       const dicaEl = c.dica ? h("p", { class: "dica", id: id + "-d" }, c.dica) : null;
@@ -145,11 +190,13 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
       else if (c.t === "meme") { const ed = campoMeme(v0, valores.meme_titulo, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "imagemCarta") { const ed = campoImagem(v0, "carta", id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "midias") { const ed = editorMidias(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "tempo") { entrada = h("input", { id, type: "text", inputmode: "numeric", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
+      else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
-      if (c.req && !["midias", "meme", "imagemCarta", "multi"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
-      const bloco = h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
+      const bloco = h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -160,7 +207,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar }) {
         e.preventDefault();
         for (const r of Object.values(refs)) { r.erro.textContent = ""; r.entrada.removeAttribute("aria-invalid"); }
         geral.textContent = "";
-        const v = {}; for (const c of campos) v[c.n] = refs[c.n].ler();
+        const v = {}; for (const c of campos) if (refs[c.n]) v[c.n] = refs[c.n].ler();
         salvarBtn.disabled = true;
         const r = await salvar(v);
         salvarBtn.disabled = false;
@@ -252,9 +299,18 @@ const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp"];
 const MAX_UPLOAD_MB = 10;
 const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
 
+async function paraWebpAdm(f) {
+  const bmp = await createImageBitmap(f), k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k)); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const b = await new Promise((ok) => c.toBlob(ok, "image/webp", 0.9)); if (!b) throw new Error("sem blob"); return b;
+}
 /** Valida no navegador e envia o arquivo; resolve { ok, data } como api(). Vídeo, GIF e SVG nunca saem do navegador. */
 async function enviarImagem(arquivo, perfil) {
   if (!arquivo) return { ok: false, status: 0, data: { erro: "Escolha um arquivo." } };
+  if (!TIPOS_IMAGEM.includes(arquivo.type) && /^image\//.test(arquivo.type) && !/svg/.test(arquivo.type)) {
+    // outros formatos de imagem (gif, heic, avif, bmp…): o navegador converte para WebP antes de enviar
+    try { arquivo = await paraWebpAdm(arquivo); } catch (e) { return { ok: false, status: 415, data: { erro: "Não consegui abrir essa imagem. Tente salvar como JPG ou PNG." } }; }
+  }
   if (!TIPOS_IMAGEM.includes(arquivo.type)) {
     const video = /^video\//.test(arquivo.type);
     return { ok: false, status: 415, data: { erro: video ? "Vídeo não pode ser enviado: use o link do YouTube no campo do vídeo." : "Só imagens jpeg, png ou webp (GIF e SVG não são aceitos)." } };
@@ -272,7 +328,7 @@ async function enviarImagem(arquivo, perfil) {
 /** Botão + seletor de arquivo. aoEnviar(dados) recebe a resposta do servidor. Devolve { el, botao }. */
 function botaoEnviarImagem({ perfil, rotulo, aoEnviar, classe }) {
   const id = uid("up");
-  const entrada = h("input", { id, type: "file", accept: TIPOS_IMAGEM.join(","), class: "so-leitor", tabindex: "-1", "aria-hidden": "true" });
+  const entrada = h("input", { id, type: "file", accept: "image/*", class: "so-leitor", tabindex: "-1", "aria-hidden": "true" });
   const estado = h("span", { class: "mini", role: "status" });
   const botao = h("button", { class: classe || "b peq", type: "button", on: { click: () => entrada.click() } }, rotulo || "Enviar imagem");
   entrada.addEventListener("change", async () => {
@@ -711,11 +767,13 @@ function cartaoEnvio(i, box) {
     carregarFila(box);
   }
   return h("li", { class: "item mod-item" },
-    h("div", { class: "item-h" }, h("h3", null, i.titulo), i.ano ? chip(i.ano) : null, i.categoria ? chip(i.categoria) : null,
+    i.tipo === "imagem" && i.imagem ? h("a", { class: "mod-img", href: "/" + i.imagem, target: "_blank", rel: "noopener" }, h("img", { src: "/" + i.imagem, alt: "Imagem enviada: " + i.titulo, loading: "lazy" })) : null,
+    h("div", { class: "item-h" }, h("h3", null, i.titulo), chip(i.tipo === "imagem" ? "Imagem" : "Vídeo", "info"), i.ano ? chip(i.ano) : null, i.categoria ? chip(i.categoria) : null,
       ...(i.categorias || []).map((c) => chip(c)), i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
       i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null),
     h("div", { class: "meta" }, h("span", null, "Enviado por " + (i.autor || "—") + " · " + quando(i.criado_em)), h("span", null, (i.votos || 0) + (i.votos === 1 ? " voto" : " votos"))),
-    url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, url)) : (i.url ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
+    url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.tipo === "imagem" ? "Origem: " + url : url)) : (i.url && i.tipo !== "imagem" ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
+    i.credito_por || i.credito_url ? h("p", { class: "mini" }, "Fonte: ", i.credito_por || "", i.credito_url && seguro(i.credito_url) ? [" · ", h("a", { href: seguro(i.credito_url), target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
     (i.data || i.inicio || i.vertical != null) ? h("p", { class: "mini" }, [i.data ? "Data: " + dataEnvio(i.data) : null, i.inicio ? "Começa em " + tempoEnvio(i.inicio) : null,
       i.vertical == null ? null : i.vertical ? "Vídeo vertical" : "Vídeo deitado"].filter(Boolean).join(" · ")) : null,
     i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
@@ -1018,29 +1076,40 @@ async function carregaCategorias() {
 }
 const dia = (d) => (d ? String(d).slice(0, 10) : "");
 
-function camposMeme(criando) {
+function camposMeme(criando, tipo) {
+  const video = tipo !== "foto";
   return (cats) => [
-    ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). Não dá para mudar depois." }] : []),
+    { n: "_s1", t: "secao", r: "1. O meme" },
     { n: "titulo", r: "Título", t: "texto", req: true, max: 200 },
-    { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", meia: true, dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
-    { n: "categoria", r: "Categoria", t: "sel", req: true, ops: cats, meia: true }, { n: "raridade", r: "Raridade", t: "sel", req: true, ops: RARIDADES_MEME, meia: true },
-    { n: "tipo", r: "Tipo", t: "sel", ops: [["video", "Vídeo"], ["foto", "Foto"]], meia: true }, { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
-    { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true }, { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80, meia: true },
+    { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", req: true, ops: cats, meia: true },
+    { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",
       dica: "O meme aparece também nestas categorias, além da principal." },
-    { n: "duracao", r: "Duração (segundos)", t: "num", nulo: true, meia: true },
-    { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]],
-      dica: "Sim: abre no visual de TikTok, Shorts, Reels ou Kwai da época. Não: no player do YouTube da época. Automático: o site descobre." },
-    { n: "youtube_id", r: "Vídeo: link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali.", meia: true },
-    { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, dica: "Ex.: 1:30 ou 90 (segundos). Só para YouTube.", meia: true },
-    { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
-      dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
-    { n: "descricao", r: "Descrição", t: "area", nulo: true, max: 2000 },
-    { n: "cuidado_tipo", r: "Selo de cuidado (conteúdo preconceituoso)", t: "sel", ops: TEMAS_CUIDADO,
-      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia ou etarismo. No site ele fica borrado até a pessoa escolher ver, sem nota, curtida, comentário nem compartilhamento, e aparecem sozinhos o texto, a lei e os links de ONGs e de denúncia do tema." },
+    ...(video ? [
+      { n: "_s2", t: "secao", r: "2. O vídeo" },
+      { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali.", meia: true },
+      { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, dica: "Ex.: 1:30. Só para YouTube.", meia: true },
+      { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
+        dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
+      { n: "duracao", r: "Duração do vídeo", t: "tempo", nulo: true, meia: true, dica: "Em tempo: 3:17 ou 1:02:03." },
+      { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]],
+        dica: "Sim: abre no visual de TikTok, Shorts, Reels ou Kwai da época. Automático: o site descobre." }
+    ] : [
+      { n: "_s2", t: "secao", r: "2. A imagem" },
+      { n: "imagem", r: "Imagem do meme", t: "imagemMeme", dica: "Qualquer formato de imagem: o painel converte e o servidor otimiza (WebP)." }
+    ]),
+    { n: "_s3", t: "secao", r: "3. Contexto" },
+    { n: "descricao", r: "Conta pra quem não viveu (descrição)", t: "area", nulo: true, max: 2000 },
+    { n: "_s4", t: "secao", r: "4. Selo de cuidado" },
+    { n: "cuidado_tipo", r: "Conteúdo preconceituoso?", t: "sel", ops: TEMAS_CUIDADO,
+      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia ou etarismo. No site ele fica borrado até a pessoa escolher ver." },
     { n: "cuidado_nota", r: "Por que este meme tem o selo (opcional)", t: "area", nulo: true, max: 600,
       dica: "Uma ou duas frases sobre este meme. Ex.: \"A piada do vídeo é sobre a cor da pele de uma pessoa negra.\"" },
-    { n: "midias", r: "Mídias (substituem a lista inteira ao salvar)", t: "midias" }
+    { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },
+    ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). Não dá para mudar depois." }] : []),
+    { n: "raridade", r: "Raridade", t: "sel", req: true, ops: RARIDADES_MEME, meia: true }, { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
+    { n: "emoji", r: "Emoji", t: "texto", nulo: true, max: 16, meia: true }, { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80, meia: true },
+    ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }
 const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
@@ -1071,11 +1140,21 @@ async function abrirMeme(m, aoSalvar) {
     orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "" };
   }
   const lista = (v) => { const s = [...cats]; if (v && !s.includes(v)) s.unshift(v); return s; };
-  const campos = camposMeme(criando)(lista(orig && orig.categoria));
+  const tipo = criando ? await escolherTipoMeme() : orig.tipo === "foto" ? "foto" : "video";
+  if (!tipo) return;
+  if (!criando && tipo === "foto") { const im = orig.midias.find((x) => x.tipo === "imagem"); orig.imagem = im ? { ...im } : null; }
+  const campos = camposMeme(criando, tipo)(lista(orig && orig.categoria));
   const r = await formulario({
     titulo: criando ? "Novo meme" : "Editar meme: " + orig.titulo, campos, ok: criando ? "Criar meme" : "Salvar meme",
-    valores: criando ? { tipo: "video", status: "publicado", categoria: cats[0] || "", raridade: "Comum", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
+    valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", raridade: "Comum", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
+      v.tipo = tipo;
+      if (tipo === "foto") {
+        if (!v.imagem) return { ok: false, status: 422, data: { erro: "Escolha a imagem do meme (arquivo ou link).", campos: { imagem: "obrigatória" } } };
+        const { id: _i, ...img } = v.imagem; v.midias = [img, ...(orig ? orig.midias.filter((x) => x.tipo !== "imagem").map(({ id, ...x }) => x) : [])];
+        for (const k of ["youtube_id", "inicio", "video_url", "duracao"]) v[k] = criando ? undefined : orig && orig[k] != null ? null : undefined;
+      }
+      if (Number.isNaN(v.duracao)) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { duracao: "use o tempo, como 3:17 ou 1:02:03" } } };
       // sem selo, mas com palavras que costumam vir em meme preconceituoso: pergunta antes de salvar
       const pistas = !v.cuidado_tipo && (criando || orig.cuidado_tipo == null) && !(orig && orig._semSelo) ? pistasCuidado(v) : [];
       if (pistas.length) {
@@ -1090,7 +1169,7 @@ async function abrirMeme(m, aoSalvar) {
       const corpo = {}; for (const k of CAMPOS_SIMPLES) if (norm(v[k]) !== norm(orig[k])) corpo[k] = v[k] === undefined ? null : v[k];
       if (v.vertical !== orig.vertical) corpo.vertical = simNao(v.vertical);
       if ([...extras].sort().join("|") !== [...orig.categorias].sort().join("|")) corpo.categorias = extras;
-      if (JSON.stringify(v.midias) !== JSON.stringify(orig.midias.map(({ id, ...x }) => x))) corpo.midias = v.midias;
+      if (v.midias && JSON.stringify(v.midias) !== JSON.stringify(orig.midias.map(({ id, ...x }) => x))) corpo.midias = v.midias;
       if (!Object.keys(corpo).length) return { ok: true, data: { semMudanca: true } };
       return api("PATCH", "/api/admin/memes/" + encodeURIComponent(m.id), corpo);
     }

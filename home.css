@@ -237,6 +237,9 @@ button:hover>.thumb>.play,button:hover>.ct>.play,.tthumb:hover>.play,.card:hover
   .timeline .years{gap:0;padding:14px 16px 6px;align-items:flex-end;justify-content:flex-start}
   /* década com um ano só (ex.: anos 90): a bolinha fica no meio, e não grudada à esquerda */
   .timeline .years:has(>.y:only-child){justify-content:center}
+  /* e, como no PC, a linha vai de ponta a ponta e o nome da década aparece em cima da bolinha */
+  .timeline .years:has(>.y:only-child) .y{flex:1 1 auto}
+  .timeline .years:has(>.y:only-child) .y.on{font-size:24px;line-height:1.2;color:var(--txt)}
   .timeline .y{flex:0 0 auto;min-width:60px;min-height:48px;padding:0 6px 22px;border-radius:0;background:none;box-shadow:none;font-size:14px;color:var(--mut)}
   .timeline .y::after{display:block}
   /* o ano ativo já aparece centralizado logo abaixo: some só o número, a bolinha e a área de toque ficam */
@@ -360,15 +363,15 @@ body:has(main .facts) .nsft2{margin-top:22px}
 
 /* ---------- ANOS 90: página pessoal (GeoCities) + Windows 95 ---------- */
 #tl[data-dec="90"]{background-color:#000080;background-image:radial-gradient(circle at 20% 30%,#fff 1px,transparent 1.6px),radial-gradient(circle at 70% 80%,#ffff66 1px,transparent 1.6px),radial-gradient(circle at 45% 55%,#9cf 1px,transparent 1.6px);background-size:90px 90px,130px 130px,60px 60px;border:4px ridge #c0c0c0;border-radius:0;padding-top:52px;padding-bottom:44px}
-#tl[data-dec="90"]::before{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3.2 10v5M12.8 10v5%22 stroke=%22%239a9a9a%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M1.6 15h3.2M11.2 15h3.2%22 stroke=%22%239a9a9a%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%228%22 cy=%222.4%22 r=%221.6%22 fill=%22%23ff8a00%22/%3E%3Crect x=%221%22 y=%224.5%22 width=%2214%22 height=%225.5%22 rx=%22.8%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M1 8.3L4.8 4.5h2.4L2.6 10H1zM6.2 10l5.5-5.5h2.4L8.6 10zM12.9 10L15 7.9V10z%22 fill=%22%23111%22/%3E%3C/svg%3E") "  PÁGINA EM CONSTRUÇÃO  " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3.2 10v5M12.8 10v5%22 stroke=%22%239a9a9a%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M1.6 15h3.2M11.2 15h3.2%22 stroke=%22%239a9a9a%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%228%22 cy=%222.4%22 r=%221.6%22 fill=%22%23ff8a00%22/%3E%3Crect x=%221%22 y=%224.5%22 width=%2214%22 height=%225.5%22 rx=%22.8%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M1 8.3L4.8 4.5h2.4L2.6 10H1zM6.2 10l5.5-5.5h2.4L8.6 10zM12.9 10L15 7.9V10z%22 fill=%22%23111%22/%3E%3C/svg%3E") "     Você é o visitante nº 000.031.415   ★   Assine meu livro de visitas!" / "";display:flex;align-items:center;white-space:pre;position:absolute;left:0;right:0;top:0;height:30px;line-height:30px;padding-left:14px;background:#000;color:#ffff00;font:bold 13px "Comic Sans MS","Comic Sans",cursive;overflow:hidden;border-bottom:3px solid;border-image:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta) 1}
+#tl[data-dec="90"]::before{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3.2 10v5M12.8 10v5%22 stroke=%22%239a9a9a%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M1.6 15h3.2M11.2 15h3.2%22 stroke=%22%239a9a9a%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%228%22 cy=%222.4%22 r=%221.6%22 fill=%22%23ff8a00%22/%3E%3Crect x=%221%22 y=%224.5%22 width=%2214%22 height=%225.5%22 rx=%22.8%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M1 8.3L4.8 4.5h2.4L2.6 10H1zM6.2 10l5.5-5.5h2.4L8.6 10zM12.9 10L15 7.9V10z%22 fill=%22%23111%22/%3E%3C/svg%3E") "  PÁGINA EM CONSTRUÇÃO  " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2218%22 height=%2218%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3.2 10v5M12.8 10v5%22 stroke=%22%239a9a9a%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M1.6 15h3.2M11.2 15h3.2%22 stroke=%22%239a9a9a%22 stroke-width=%221.2%22/%3E%3Ccircle cx=%228%22 cy=%222.4%22 r=%221.6%22 fill=%22%23ff8a00%22/%3E%3Crect x=%221%22 y=%224.5%22 width=%2214%22 height=%225.5%22 rx=%22.8%22 fill=%22%23ffd400%22/%3E%3Cpath d=%22M1 8.3L4.8 4.5h2.4L2.6 10H1zM6.2 10l5.5-5.5h2.4L8.6 10zM12.9 10L15 7.9V10z%22 fill=%22%23111%22/%3E%3C/svg%3E") "     Você é o visitante nº 000.031.415   ★   Assine meu livro de visitas!" / "";display:flex;align-items:center;white-space:pre;position:absolute;left:0;right:0;top:0;height:30px;line-height:30px;padding-left:14px;background:#000;color:#ffff00;font:bold 13px "Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;overflow:hidden;border-bottom:3px solid;border-image:linear-gradient(90deg,red,orange,yellow,lime,cyan,blue,magenta) 1}
 #tl[data-dec="90"]::after{content:"Melhor visualizado em 800x600 com Netscape Navigator 3.0   ·   Última atualização: 14/03/1998" / "";position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;color:#c0c0c0;font:12px "Times New Roman",serif;background:#00005a}
-#tl[data-dec="90"] .sec-title span{color:#ffff00;font-family:"Comic Sans MS",cursive;text-shadow:2px 2px #000}
+#tl[data-dec="90"] .sec-title span{color:#ffff00;font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;text-shadow:2px 2px #000}
 #tl[data-dec="90"] .sec-title .ico{color:#0ff}
 #tl[data-dec="90"] .sec-title a{color:#0ff;text-decoration:underline}
 #tl[data-dec="90"] .decs{background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding:3px}
 #tl[data-dec="90"] .decs button{border-radius:0;color:#000;font-family:"MS Sans Serif",Tahoma,sans-serif;border:2px solid;border-color:#fff #404040 #404040 #fff;background:#c0c0c0}
 #tl[data-dec="90"] .decs button.on{border-color:#404040 #fff #fff #404040;background:#a8a8a8;box-shadow:none;color:#000}
-#tl[data-dec="90"] .y{color:#ffff00;font-family:"Comic Sans MS",cursive}
+#tl[data-dec="90"] .y{color:#ffff00;font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif}
 #tl[data-dec="90"] .y::before{background:repeating-linear-gradient(90deg,red 0 10px,orange 10px 20px,yellow 20px 30px,lime 30px 40px,cyan 40px 50px,magenta 50px 60px)!important;opacity:.8}
 #tl[data-dec="90"] .y.on{color:#fff;text-shadow:2px 2px #f0f}
 #tl[data-dec="90"] .side,#tl[data-dec="90"] .side b{color:#ffff00}
@@ -376,7 +379,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 #tl[data-dec="90"] .cur{position:relative;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;border-radius:0;padding-top:42px;box-shadow:3px 3px 0 #000}
 #tl[data-dec="90"] .cur::before{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2216%22 viewBox=%220 0 16 16%22%3E%3Cpath d=%22M3 .8h7l3.2 3.2v11.2H3z%22 fill=%22%23fff%22 stroke=%22%23c8d2de%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M10 .8V4h3.2%22 fill=%22%23dfe6ee%22 stroke=%22%23c8d2de%22 stroke-width=%22.8%22/%3E%3Ccircle cx=%228%22 cy=%2210%22 r=%223.7%22 fill=%22%232f86de%22/%3E%3Cpath d=%22M5.4 8.3c.9-.6 1.7.1 2.1.7s-.2 1.4.6 2.1c.5.4.3 1.3-.3 1.7M9.6 7.2c.3.7 1.1.7 1.6 1.2%22 stroke=%22%237ad35b%22 stroke-width=%221.2%22 fill=%22none%22 stroke-linecap=%22round%22/%3E%3Ccircle cx=%228%22 cy=%2210%22 r=%223.7%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%22.5%22/%3E%3C/svg%3E") "  C:\\Meus Documentos\\minha_pagina\\anos90.htm" / "";display:flex;align-items:center;white-space:pre;position:absolute;left:3px;right:3px;top:3px;height:24px;line-height:24px;padding-left:6px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font:bold 12px Tahoma,sans-serif}
 #tl[data-dec="90"] .cur::after{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2214%22 viewBox=%220 0 16 14%22%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M.5 13.5V.5h15' stroke='%23fff' fill='none'/%3E%3Cpath d='M.5 13.5h15V.5' stroke='%23404040' fill='none'/%3E%3Crect x=%224%22 y=%229%22 width=%226%22 height=%222%22 fill=%22%23000%22/%3E%3C/svg%3E") url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2214%22 viewBox=%220 0 16 14%22%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M.5 13.5V.5h15' stroke='%23fff' fill='none'/%3E%3Cpath d='M.5 13.5h15V.5' stroke='%23404040' fill='none'/%3E%3Crect x=%223.5%22 y=%222.5%22 width=%229%22 height=%228%22 fill=%22none%22 stroke=%22%23000%22/%3E%3Crect x=%223.5%22 y=%222.5%22 width=%229%22 height=%222%22 fill=%22%23000%22/%3E%3C/svg%3E") " " url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%2214%22 viewBox=%220 0 16 14%22%3E%3Crect width='16' height='14' fill='%23c0c0c0'/%3E%3Cpath d='M.5 13.5V.5h15' stroke='%23fff' fill='none'/%3E%3Cpath d='M.5 13.5h15V.5' stroke='%23404040' fill='none'/%3E%3Cpath d=%22M4.5 3.5l7 7M11.5 3.5l-7 7%22 stroke=%22%23000%22 stroke-width=%221.7%22/%3E%3C/svg%3E") / "";display:flex;align-items:center;white-space:pre;position:absolute;right:7px;top:8px;font:2px/1 sans-serif}
-#tl[data-dec="90"] .cur h2{color:#80007a;font-family:"Comic Sans MS",cursive;text-shadow:3px 3px 0 #ffff00}
+#tl[data-dec="90"] .cur h2{color:#80007a;font-family:"Comic Sans MS","Comic Sans","Chalkboard SE","Comic Neue",sans-serif;text-shadow:3px 3px 0 #ffff00}
 #tl[data-dec="90"] .cur .lema{color:#000080;font-family:"Times New Roman",serif;text-decoration:underline}
 #tl[data-dec="90"] .cur p{color:#000;font-family:"Times New Roman",serif;font-size:15px}
 #tl[data-dec="90"] .cur .btn{border-radius:0;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;box-shadow:none;font-family:Tahoma,sans-serif}
@@ -413,7 +416,10 @@ body:has(main .facts) .nsft2{margin-top:22px}
 
 /* ---------- ANOS 2010: feed de rede social (Facebook) ---------- */
 #tl[data-dec="2010"]{background:#e9ebee;border:0;border-radius:4px;padding-top:62px}
-#tl[data-dec="2010"]::before{content:"naosalvo" / "";position:absolute;left:0;right:0;top:0;height:44px;line-height:44px;padding-left:22px;background:#3b5998;color:#fff;font:bold 24px "Helvetica Neue",Arial,sans-serif;letter-spacing:-1px;border-bottom:1px solid #29487d}
+#tl[data-dec="2010"]::before{content:"naosalvo" / "";position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;padding:0 0 3px 22px;box-sizing:border-box;line-height:1;background:#3b5998;color:#fff;font:bold 24px "Helvetica Neue",Arial,sans-serif;letter-spacing:-1px;border-bottom:1px solid #29487d}
+/* ícones da barra do Facebook de 2012 (pedidos de amizade, mensagens e notificações), no fim da faixa azul */
+#tl[data-dec="2010"]::after{content:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22112%22 height=%2222%22 viewBox=%220 0 112 22%22%3E%3Cg fill=%22%231d3263%22%3E%3Ccircle cx=%228%22 cy=%227%22 r=%223.4%22/%3E%3Cpath d=%22M1.5 19c0-4 3-6.4 6.5-6.4S14.5 15 14.5 19z%22/%3E%3Ccircle cx=%2215.5%22 cy=%228%22 r=%222.8%22 opacity=%22.85%22/%3E%3Cpath d=%22M12.5 13.4c.9-.6 2-.9 3-.9 3 0 5.3 2.1 5.3 5.5h-4.6c0-1.9-1.4-3.6-3.7-4.6z%22 opacity=%22.85%22/%3E%3Cpath d=%22M45 4h11.5c1.4 0 2.5 1.1 2.5 2.5v6c0 1.4-1.1 2.5-2.5 2.5H50l-3.6 3v-3H45c-1.4 0-2.5-1.1-2.5-2.5v-6C42.5 5.1 43.6 4 45 4z%22/%3E%3Cpath d=%22M40 8.3v5.2c0 2 1.6 3.6 3.6 3.6h.4v2.4l2.7-2.4h.6%22 fill=%22none%22 stroke=%22%231d3263%22 stroke-width=%221.6%22/%3E%3Ccircle cx=%2296%22 cy=%2211%22 r=%228.2%22/%3E%3Cpath d=%22M88.5 9.5c2.5.4 3.8-1 3.4-3 1.6-.8 3.5-.3 4.4 1.3-.7 1.5.4 2.6 2 2.6 1-.9 2.3-.6 3.5.5M92 18c-.3-2 .9-3.2 2.8-3.2 1.1-.1 1.6-1.4 1.1-2.4M100.5 16c.1-1.3 1.1-2.1 2.6-2%22 fill=%22none%22 stroke=%22%233b5998%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/%3E%3C/g%3E%3C/svg%3E") / "";position:absolute;right:18px;top:11px;width:112px;height:22px;pointer-events:none}
+:root[data-theme="dark"] #tl[data-dec="2010"]::after{opacity:.75;filter:invert(1) hue-rotate(180deg) brightness(1.4)}
 #tl[data-dec="2010"] .sec-title span{color:#4b4f56;font-family:Arial,sans-serif}
 #tl[data-dec="2010"] .sec-title .ico{color:#4267b2}
 #tl[data-dec="2010"] .sec-title a{color:#365899}
@@ -681,3 +687,37 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .dado-btn:active .dado{transform:rotate(348deg) scale(.9)}
 .dado-tx{min-width:0}.dado-tx b{display:block;font:800 15px/1.2 Inter,sans-serif}.dado-tx small{display:block;font-size:12.5px;color:var(--mut)}
 @media(prefers-reduced-motion:reduce){.dado-btn,.dado-btn .dado{transition:none}.dado-btn:hover{transform:none}}
+
+/* Últimos adicionados: 7 no PC (preenche a altura da coluna), 5 no celular */
+@media(max-width:860px){#latest .row.lt:nth-child(n+6){display:none}}
+/* ranking da home: abas XP e Figurinhas */
+.rkh-tabs{display:flex;gap:6px;margin:2px 0 8px}
+.rkh-tabs button{min-height:32px;padding:4px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 12.5px Inter,sans-serif;cursor:pointer}
+.rkh-tabs button.on{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand)}
+.rkh-tabs button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+/* selo da equipe no ranking da home (admin ou moderador) */
+.rkh-eq{display:inline-block;margin:2px 4px 0 0;padding:1px 6px;border-radius:5px;font:800 10.5px/1.5 Inter,sans-serif;font-style:normal;letter-spacing:.5px;text-transform:uppercase;color:#5b1d8c;background:#f1e4fb;border:1px solid #c9a3ec;vertical-align:middle}
+.rkh-eq.adm{color:#7a2e00;background:#ffe9c7;border-color:#f0b35a}
+:root[data-theme="dark"] .rkh-eq{color:#ecd9fb;background:#3a1b57;border-color:#6d3f95}:root[data-theme="dark"] .rkh-eq.adm{color:#ffd9a8;background:#4a2400;border-color:#a8641c}
+/* ===== Enviar meme: vídeo ou imagem primeiro; imagem por arquivo (qualquer formato) ou link ===== */
+.env-tipo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.env .env-tp{position:relative;display:block;margin:0;text-transform:none;letter-spacing:0;font-weight:400;cursor:pointer}
+.env .env-tp *,.env .env-dropin *{text-transform:none;letter-spacing:0}
+.env-tp input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.env-tp span{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;min-height:64px;padding:12px 14px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line2);transition:box-shadow .15s,background .15s}
+.env-tp .ico{grid-row:1/3;width:28px;height:28px;color:var(--brand-text)}
+.env-tp b{font:800 15px Inter,sans-serif;color:var(--txt)}.env-tp small{font:500 12.5px/1.3 Inter,sans-serif;color:var(--mut)}
+.env-tp input:checked+span{background:color-mix(in srgb,var(--brand-fill) 12%,var(--panel));box-shadow:inset 0 0 0 2.5px var(--brand-fill)}
+.env-tp input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:2px}
+.env-drop{position:relative;margin-top:10px;border-radius:14px;border:2px dashed var(--line2);background:var(--panel);transition:border-color .15s,background .15s}
+.env-drop.on{border-color:var(--brand-fill);background:color-mix(in srgb,var(--brand-fill) 8%,var(--panel))}
+.env-drop.tem{border-style:solid}
+.env-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.env label.env-dropin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;padding:16px;margin:0;text-align:center;text-transform:none;letter-spacing:0;cursor:pointer;color:var(--txt)}
+.env-dropin .ico{width:40px;height:40px;color:var(--brand-text)}
+.env-dropin b{display:block;font:800 15px Inter,sans-serif}.env-dropin small{display:block;font:500 12.5px/1.35 Inter,sans-serif;color:var(--mut)}
+.env-dropin img{max-width:100%;max-height:260px;border-radius:10px;object-fit:contain;box-shadow:0 6px 18px #0002}
+.env-file:focus-visible+.env-dropin{outline:3px solid #ffbf00;outline-offset:2px;border-radius:12px}
+.env-lnk{display:flex;gap:8px}.env-lnk input{flex:1;min-width:0}.env-lnk .btn{flex:none;min-height:44px}
+#sIfe.ok{color:#15803d}:root[data-theme="dark"] #sIfe.ok{color:#7dffb0}
+@media(max-width:600px){.env-tipo{gap:8px}.env-tp span{padding:10px}.env-tp small{display:none}}

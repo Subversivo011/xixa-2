@@ -198,6 +198,32 @@ export async function listarTrocas(pool, usuario, { vista = 'minhas' } = {}) {
   return { vista, itens };
 }
 
+// ---- ofertas de uma pessoa no mural (perfil público) ----
+// O mural já é público para quem está logado; aqui só se filtra pelo dono do perfil. Quem visita logado recebe
+// pode_aceitar/bloqueio como no mural; sem visitante, só a lista.
+export const LIMITE_OFERTAS_PERFIL = 12;
+export async function ofertasNoMural(pool, donoId, visitante = null) {
+  const { moedas, troca } = await regrasDaTroca(pool);
+  const { rows } = await pool.query(
+    `${SQL_TROCA} WHERE t.status = 'aberta' AND t.destinatario_id IS NULL AND t.proponente_id = $1 AND t.expira_em > now()
+      ORDER BY t.criado_em DESC, t.id DESC LIMIT ${LIMITE_OFERTAS_PERFIL}`, [donoId]);
+  const vid = visitante ? Number(visitante.id) : 0;
+  const itens = rows.map((r) => formatar(r, vid, moedas));
+  if (vid && vid !== Number(donoId) && itens.length) {
+    const ids = [...new Set(itens.flatMap((i) => [i.oferecida.id, i.pedida.id]))];
+    const meu = await inventarioDe(pool, vid, ids);
+    const inapta = await motivosInaptidao(pool, vid, troca.conta_min_dias);
+    for (const i of itens) {
+      const e = inapta.length ? erro(403, 'conta_inapta', 'sua conta ainda não pode trocar: ' + inapta.join('; '))
+        : motivoSemRepetida(meu(i.pedida.id), 'voce')
+        || (meu(i.oferecida.id).quantidade > 0 ? erro(409, 'ja_tem_a_carta', 'você já tem a carta que receberia') : null);
+      i.pode_aceitar = !e;
+      i.bloqueio = e ? { codigo: e.codigo, erro: e.message } : null;
+    }
+  }
+  return itens;
+}
+
 // ---- limites do dia (contador das telas) ----
 export async function limitesDoDia(pool, usuario, { agora = new Date() } = {}) {
   await expirarVencidas(pool);

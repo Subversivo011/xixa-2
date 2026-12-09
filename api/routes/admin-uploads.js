@@ -7,11 +7,52 @@ import { send, limited, readBodyBuffer } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { otimizarImagem, ErroImagem, PERFIS } from '../lib/imagens.js';
 import { configDoAmbiente, criarS3 } from '../mcp/s3.js';
+import { baixarImagem } from '../lib/baixar-imagem.js';
 
 export const MAX_UPLOAD = 10 * 1024 * 1024; // entrada; depois de otimizada costuma ficar abaixo de 500 KB
 const TIPOS = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+/** Otimiza e grava no armazenamento. Devolve a resposta pronta ({status, corpo}). Usado pelo painel e pelo envio de meme por imagem. */
+export async function guardarImagem(buf, { perfil = 'meme', prefixo = perfil, s3 = null } = {}) {
+  const cliente = s3 || (() => { const cfg = configDoAmbiente(); return cfg ? criarS3(cfg) : null; })();
+  if (!cliente) return { status: 503, corpo: { erro: 'o armazenamento de imagens não está configurado neste servidor' } };
+  if (!buf || !buf.length) return { status: 400, corpo: { erro: 'arquivo vazio' } };
+  let img;
+  try { img = await otimizarImagem(buf, perfil); } catch (e) {
+    if (e instanceof ErroImagem) return { status: 422, corpo: { erro: e.message } };
+    throw e;
+  }
+  const caminho = `midias/${prefixo}-${randomBytes(6).toString('hex')}.${img.ext}`;
+  try { await cliente.put(caminho, img.buffer, img.tipo); } catch {
+    return { status: 502, corpo: { erro: 'não consegui gravar a imagem no armazenamento; tente de novo' } };
+  }
+  return { status: 201, corpo: { ok: true, caminho, url_publica: '/' + caminho, largura: img.largura, altura: img.altura, bytes: img.bytes, bytes_original: img.original.bytes } };
+}
+/** Baixa a imagem do link e grava (mesma resposta de guardarImagem). */
+export async function guardarImagemDoLink(link, opcoes) {
+  let buf;
+  try { buf = await baixarImagem(link); } catch (e) {
+    if (e instanceof ErroImagem) return { status: 422, corpo: { erro: e.message } };
+    throw e;
+  }
+  return guardarImagem(buf, opcoes);
+}
+
 export default function registrar(r, { s3 = null } = {}) {
+  // o painel também aceita colar o link de uma imagem: o servidor baixa (com proteção contra endereços internos) e otimiza
+  r.post('/api/admin/uploads/imagem-link', async (ctx) => {
+    const { req, res, url } = ctx;
+    const perfil = url.searchParams.get('perfil') || 'meme';
+    if (!PERFIS[perfil]) return send(res, 400, { erro: 'perfil inválido (meme ou carta)' });
+    const quem = ctx.adminPorSessao ? 'u' + ctx.adminPorSessao.id : 'token';
+    if (limited('upimg:' + quem, 60)) return send(res, 429, { erro: 'Muitos envios de imagem seguidos. Aguarde um pouco.' });
+    let b = null; try { b = JSON.parse((await readBodyBuffer(req, 4096)).toString('utf8')); } catch { /* corpo inválido */ }
+    if (!b || typeof b.url !== 'string' || b.url.length > 1000) return send(res, 400, { erro: 'envie { "url": "link da imagem" }' });
+    const out = await guardarImagemDoLink(b.url, { perfil, s3 });
+    if (out.status === 201) await auditar(ctx, 'midia.upload', out.corpo.caminho, { perfil, link: b.url.slice(0, 300), bytes: out.corpo.bytes });
+    return send(res, out.status, out.corpo);
+  });
+
   r.post('/api/admin/uploads/imagem', async (ctx) => {
     const { req, res, url } = ctx;
     const perfil = url.searchParams.get('perfil') || 'meme';

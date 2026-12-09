@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231r"></script>
-<script src="cliente-economia.js?v=20261231r"></script>
+<script src="gate.js?v=20261231v"></script>
+<script src="cliente-economia.js?v=20261231v"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,11 +24,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231r">
-<link rel="stylesheet" href="viewer.css?v=20261231r">
-<link rel="stylesheet" href="perfil.css?v=20261231r">
-<link rel="stylesheet" href="trocas.css?v=20261231r">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231r">
+<link rel="stylesheet" href="theme.css?v=20261231v">
+<link rel="stylesheet" href="viewer.css?v=20261231v">
+<link rel="stylesheet" href="perfil.css?v=20261231v">
+<link rel="stylesheet" href="trocas.css?v=20261231v">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231v">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -56,12 +56,12 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231r"></script>
-<script src="data.js?v=20261231r"></script>
-<script src="player.js?v=20261231r"></script>
-<script src="viewer.js?v=20261231r"></script>
-<script src="alertas.js?v=20261231r"></script>
-<script src="trocas.js?v=20261231r"></script>
+<script src="common.js?v=20261231v"></script>
+<script src="data.js?v=20261231v"></script>
+<script src="player.js?v=20261231v"></script>
+<script src="viewer.js?v=20261231v"></script>
+<script src="alertas.js?v=20261231v"></script>
+<script src="trocas.js?v=20261231v"></script>
 <script>
 renderHeader("perfil",{sub:[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
@@ -139,7 +139,8 @@ function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<s
 function patHTML(){
   const p=P.patente,cor=p&&/^#[0-9a-f]{3,8}$/i.test(p.cor||"")?p.cor:"#0a6a9a",prox=P.proxima_patente;
   const pct=prox?Math.max(4,Math.min(100,Math.round(P.xp/(P.xp+prox.faltam)*100))):100;
-  return `<div style="--pc:${cor}">${p?`<span class="pf-pat">⬢ ${esc(p.nome)}</span>`:""}<div class="pf-xp" role="progressbar" aria-label="Patente" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  const pp=P.perfil&&P.perfil.papel,selo=pp?`<span class="pf-papel ${pp==="admin"?"adm":"mod"}" title="${pp==="admin"?"Admin do Não Salvo":"Moderador da comunidade"}">${icon("moderation")}${pp==="admin"?"Admin":"Moderador"}</span>`:"";
+  return `<div style="--pc:${cor}">${p?`<span class="pf-pat">⬢ ${esc(p.nome)}</span>`:""}${selo}<div class="pf-xp" role="progressbar" aria-label="Patente" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
    <div class="pf-cap">${fmt(P.xp)} XP${prox?` · faltam ${fmt(prox.faltam)} para ${esc(prox.nome)}`:" · patente máxima"}</div></div>`;
 }
 function colsHTML(){return `<div class="pf-cols">${P.album.colecoes.map(k=>{const c=colecao(k.id),pct=k.total?Math.round(k.tenho/k.total*100):0;
@@ -214,7 +215,9 @@ const VIT={homepage:"Troco figurinhas!!!",icq:"Arquivos para troca",orkut:"Comun
 const vitL=()=>(P&&P.trocas&&Array.isArray(P.trocas.para_trocar)?P.trocas.para_trocar:[]);
 function vitrineHTML(){
   const p=P.perfil,eu=p.eh_meu,mostrar=!!(P.trocas&&P.trocas.mostrar),l=vitL(),tit=VIT[p.layout]||VIT.orkut,ap=esc(p.apelido);
-  if(!P.trocas||(!mostrar&&(!eu||!l.length)))return ""; // dono sem repetida e sem vitrine ligada: nada a mostrar (a chave fica no "Trocar visual")
+  const ofs=Array.isArray(P.trocas&&P.trocas.ofertas)?P.trocas.ofertas:[],soMural=!mostrar&&!eu;
+  if(!P.trocas||(!mostrar&&(!eu||!l.length)&&!ofs.length))return ""; // sem vitrine e sem oferta no mural: nada a mostrar (a chave fica no "Trocar visual")
+  if(soMural)return `<div class="pf-box pf-vit" id="pf-vit"><h2 class="pf-h">${esc(tit)}</h2>${ofertasHTML(ofs,eu,ap)}</div>`;
   const falta=id=>MEU_ALBUM?!(MEU_ALBUM[id]&&MEU_ALBUM[id].n>0):null; // null = ainda não sei (álbum de quem visita não carregou)
   const cards=l.map(c=>{const f=eu?null:falta(c.id);
     return `<div class="vit-it${f===false?" tem":""}">${carta(c)}<span class="vit-n" title="${c.sobra} repetida${c.sobra===1?"":"s"} para troca">×${c.sobra}</span>
@@ -223,9 +226,38 @@ function vitrineHTML(){
     return `<p class="vit-res">${n?`Você tem <b>${n}</b> repetida${n===1?"":"s"} que falta${n===1?"":"m"} pra ${ap}.`:`Você ainda não tem repetida que falte pra ${ap}.`}</p>`})():"";
   const dono=eu?`<div class="vit-dono"><p>${mostrar?"Quem visita o seu perfil vê estas repetidas e pode propor a troca.":"Só você vê esta prévia. Quem visita não vê nada até você mostrar."}</p>
      <span class="vit-acts"><button type="button" class="pf-bt" data-vit="${mostrar?"off":"on"}">${mostrar?"Esconder do perfil":"Mostrar no perfil"}</button><a class="pf-bt" href="trocas.html">Suas trocas</a></span></div>`:"";
-  return `<div class="pf-box pf-vit" id="pf-vit"><h2 class="pf-h">${esc(tit)} (${l.length})</h2>
+  return `<div class="pf-box pf-vit" id="pf-vit"><h2 class="pf-h">${esc(tit)}${ofs.length?"":` (${l.length})`}</h2>
     <p class="vit-sub">Troca 1 por 1, da mesma raridade. A proposta vale por 48 h${eu?"":` e ${ap} decide se aceita`}.</p>${resumo}
+    ${ofertasHTML(ofs,eu,ap)}${ofs.length&&(l.length||eu)?`<h3 class="vit-h3">Repetidas para troca (${l.length})</h3>`:""}
     ${l.length?`<div class="vit-grade">${cards}</div>`:`<p class="pf-vazio">${eu?"Você não tem repetida livre agora. Quando tiver, ela aparece aqui.":`${ap} não tem repetida livre agora.`}</p>`}${dono}</div>`;
+}
+// ofertas abertas da pessoa no mural: dá X, quer Y. Quem visita aceita dali mesmo (o servidor confere de novo)
+const tempoOf=d=>{const ms=new Date(d)-Date.now();if(!(ms>0))return"";const h=Math.floor(ms/36e5);return h>=1?`expira em ${h} h`:`expira em ${Math.max(1,Math.round(ms/6e4))} min`};
+function ofertasHTML(ofs,eu,ap){
+  if(!ofs.length)return "";
+  const it=o=>{const d=Trocas.info(o.oferecida),q=Trocas.info(o.pedida);
+    let ac;
+    if(eu)ac=`<span class="vit-ofs-st">${esc(tempoOf(o.expira_em))}</span>`;
+    else if(!nsLogado())ac=`<button type="button" class="vit-q" data-aceitarof="${esc(o.id)}">Entre para trocar</button>`;
+    else if(o.pode_aceitar===false)ac=`<span class="vit-ofs-why">${esc(Trocas.textoMotivo({erro:o.bloqueio&&o.bloqueio.erro},o.bloqueio&&o.bloqueio.codigo))}</span>`;
+    else ac=`<button type="button" class="vit-q" data-aceitarof="${esc(o.id)}">Aceitar troca</button>`;
+    return `<li class="vit-of${o.pode_aceitar===true?" pode":""}"><div class="vit-of-par">${Trocas.mini(d)}<span class="seta" aria-hidden="true">⇄</span>${Trocas.mini(q)}</div>
+      <p><span>${eu?"Você dá":`${ap} dá`} <b>${esc(d.name)}</b></span><span>${eu?"e quer":"em troca de"} <b>${esc(q.name)}</b></span><small>${esc(d.r)}${eu?"":` · ${esc(tempoOf(o.expira_em))}`}</small></p>${ac}</li>`};
+  return `<h3 class="vit-h3">No mural agora (${ofs.length})</h3><p class="vit-sub">${eu?"As suas ofertas abertas aparecem aqui para quem visita.":`Ofertas que ${ap} deixou no mural. Quem aceitar primeiro leva.`}${eu?` <a href="trocas.html#minhas">Gerenciar</a>`:""}</p>
+    <ul class="vit-ofs">${ofs.map(it).join("")}</ul>`;
+}
+function aceitarOferta(id){
+  if(!nsLogado())return avisoLogin("trocar figurinhas");
+  const o=((P.trocas&&P.trocas.ofertas)||[]).find(x=>String(x.id)===String(id));if(!o)return;
+  const d=Trocas.info(o.oferecida),q=Trocas.info(o.pedida);
+  const dlg=Trocas.dialogo(`<form method="dialog" class="tr-f"><h2 id="trDlgT">Aceitar a troca?</h2>
+    <div class="tr-conf"><div><span class="rot">Você dá</span>${Trocas.mini(q)}</div><span class="seta" aria-hidden="true">→</span><div><span class="rot">Você recebe</span>${Trocas.mini(d)}</div></div>
+    <p class="tr-sub">Você entrega 1 <b>${esc(q.name)}</b> repetida e recebe <b>${esc(d.name)}</b> de ${esc(P.perfil.apelido)}.</p><p class="tr-erro" role="alert" id="trErro"></p>
+    <div class="tr-rod"><button type="button" class="tr-bt" id="trVolta">Voltar</button><button type="submit" class="tr-bt pri" id="trOk" autofocus>Confirmar troca</button></div></form>`);
+  dlg.querySelector("#trVolta").onclick=Trocas.fechar;
+  dlg.querySelector("form").onsubmit=async ev=>{ev.preventDefault();const bt=dlg.querySelector("#trOk");bt.disabled=true;
+    try{await Api.trocaAceitar(o.id,{silencioso:true});Trocas.fechar();toast(`Troca feita! ${d.name} já está no seu álbum.`,4200);try{await atualizarCarteira();renderWallet()}catch(e){}carregar(P.perfil.apelido)}
+    catch(e){if(e&&e.status===401)return;bt.disabled=false;dlg.querySelector("#trErro").textContent=Trocas.textoMotivo(e)}};
 }
 async function mostrarTrocas(on){
   try{await Api.perfil({mostrar_trocas:on});P.perfil.mostrar_trocas=on;P.trocas=Object.assign({},P.trocas,{mostrar:on});montar();
@@ -354,6 +386,7 @@ function ligar(L){
   el.querySelectorAll("[data-apagar]").forEach(x=>x.onclick=()=>apagar(x.dataset.apagar));
   el.querySelectorAll("[data-apub]").forEach(x=>x.onclick=()=>apagarPub(x.dataset.apub));
   el.querySelectorAll("[data-quero]").forEach(x=>x.onclick=()=>proporTroca(x.dataset.quero));
+  el.querySelectorAll("[data-aceitarof]").forEach(x=>x.onclick=()=>aceitarOferta(x.dataset.aceitarof));
   el.querySelectorAll("[data-vit]").forEach(x=>x.onclick=()=>mostrarTrocas(x.dataset.vit==="on"));
   const f=$("rcF");if(!f)return;
   const t=$("rcT"),n=$("rcN");
@@ -412,7 +445,7 @@ async function proporTroca(pedir){
   finally{if(bt&&bt.isConnected)bt.disabled=false}
 }
 // a sessão pode chegar depois do perfil: redesenha só a barra para o botão certo (Propor troca / Entre para propor)
-function onEconomiaPronta(){if(P){barra();if(P.trocas&&P.trocas.mostrar&&!P.perfil.eh_meu)montar()}}
+function onEconomiaPronta(){if(P){barra();if(P.trocas&&(P.trocas.mostrar||(P.trocas.ofertas||[]).length)&&!P.perfil.eh_meu)montar()}}
 // ---- botões em cima do perfil: copiar link (todos) e trocar visual (dono), no estilo da rede escolhida ----
 function barra(){
   const b=$("barra");if(!P){b.innerHTML="";return}
@@ -553,6 +586,6 @@ async function carregar(ap){
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231r"></script>
+<script src="/nav.js?v=20261231v"></script>
 </body>
 </html>

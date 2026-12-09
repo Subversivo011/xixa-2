@@ -267,6 +267,7 @@ test("memes: meme com HTML no título é texto; criar com slug inválido mostra 
   await page.waitForSelector("#p-memes .item");
   assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
   await page.click('#p-memes button:has-text("Novo meme")');
+  await page.click('dialog .tipo-op:has-text("Vídeo")');
   await page.fill('dialog input[id^="f-id-"]', "Slug Ruim");
   await page.fill('dialog input[id^="f-titulo-"]', "Teste");
   await page.fill('dialog input[id^="f-ano-"]', "2020");
@@ -361,12 +362,13 @@ test("carta: busca de meme por título com teclado, ligar/desligar, enviar image
   await page.click('dialog button:has-text("Desligar do meme")');
   assert.match(await page.textContent("dialog .pick-atual"), /Sem meme ligado/);
   await busca.fill("ny"); await page.waitForSelector('dialog [role="option"]'); await page.click('dialog [role="option"]');
-  // vídeo e GIF nunca saem do navegador
+  // vídeo nunca sai do navegador
   await page.setInputFiles('dialog input[type="file"]', { name: "v.mp4", mimeType: "video/mp4", buffer: Buffer.from("xxxx") });
   await page.waitForSelector("#av-erro .aviso");
   assert.match(await page.textContent("#av-erro"), /Vídeo não pode ser enviado/);
   await page.setInputFiles('dialog input[type="file"]', { name: "a.gif", mimeType: "image/gif", buffer: Buffer.from("GIF89a") });
-  await page.waitForFunction(() => /GIF e SVG/.test(document.getElementById("av-erro").textContent));
+  // GIF (e outros formatos) o painel converte no navegador; um arquivo que não abre como imagem avisa e não sobe
+  await page.waitForFunction(() => /Não consegui abrir essa imagem/.test(document.getElementById("av-erro").textContent));
   assert.strictEqual(api.st.uploads, undefined, "nada foi enviado ao servidor");
   // imagem válida
   await page.setInputFiles('dialog input[type="file"]', { name: "c.png", mimeType: "image/png", buffer: PNG1 });
@@ -401,7 +403,8 @@ test("meme: o editor de mídias não oferece vídeo-arquivo novo, o botão envia
   await irPara(page, "Memes");
   await page.waitForSelector("#p-memes .item");
   await page.click('#p-memes button:has-text("Novo meme")');
-  assert.match(await page.textContent('dialog label[for^="f-youtube_id-"]'), /link ou ID do YouTube/);
+  await page.click('dialog .tipo-op:has-text("Vídeo")');
+  assert.match(await page.textContent('dialog label[for^="f-youtube_id-"]'), /link ou ID do YouTube/i);
   await page.click('dialog button:has-text("Adicionar mídia")');
   assert.strictEqual(await page.$('dialog .midia select option[value="video_arquivo"]'), null, "sem vídeo-arquivo");
   await page.setInputFiles('dialog .midia input[type="file"]', { name: "m.png", mimeType: "image/png", buffer: PNG1 });
@@ -743,6 +746,7 @@ test("memes: selo de cuidado no cadastro (tema + porquê), pergunta quando o tex
   await irPara(page, "Memes");
   await page.waitForSelector("#p-memes .item");
   await page.click('#p-memes button:has-text("Novo meme")');
+  await page.click('dialog .tipo-op:has-text("Vídeo")');
   const temas = await page.$$eval('dialog select[id^="f-cuidado_tipo-"] option', (l) => l.map((o) => o.value));
   assert.deepStrictEqual(temas, ["", "racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo"]);
   await page.fill('dialog input[id^="f-id-"]', "piada-de-baiano");
@@ -784,6 +788,7 @@ test("memes: data que viralizou presa ao Ano (dia e mês opcionais; sem dia vale
   assert.deepStrictEqual(api.st.log.filter((l) => l.m === "PATCH").pop().corpo, { ano: 2012, data: "2012-04-02" });
   // novo meme: só o mês
   await page.click('#p-memes button:has-text("Novo meme")');
+  await page.click('dialog .tipo-op:has-text("Vídeo")');
   await page.fill('dialog input[id^="f-id-"]', "meme-com-mes");
   await page.fill('dialog input[id^="f-titulo-"]', "Meme com mês");
   assert.ok(await page.$eval("dialog .diames select:first-child", (s) => s.disabled), "sem mês, dia desligado");
@@ -793,6 +798,42 @@ test("memes: data que viralizou presa ao Ano (dia e mês opcionais; sem dia vale
   await page.waitForSelector("#av-ok .aviso");
   const post = api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").pop();
   assert.strictEqual(post.corpo.data, "2020-03-01");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("novo meme por IMAGEM: escolhe Imagem, só aparecem os campos de imagem; envia do computador ou por link, com a fonte; duração em tempo no vídeo", opts, async () => {
+  const { ctx, page, api, erros } = await abrir();
+  await irPara(page, "Memes");
+  await page.waitForSelector("#p-memes .item");
+  await page.click('#p-memes button:has-text("Novo meme")');
+  await page.click('dialog .tipo-op:has-text("Imagem")');
+  assert.strictEqual(await page.$('dialog input[id^="f-youtube_id-"]'), null, "sem campos de vídeo");
+  assert.strictEqual(await page.$('dialog input[id^="f-duracao-"]'), null);
+  await page.fill('dialog input[id^="f-id-"]', "meme-de-imagem");
+  await page.fill('dialog input[id^="f-titulo-"]', "Meme de imagem");
+  await page.fill('dialog input[id^="f-ano-"]', "2011");
+  await page.click('dialog button:has-text("Criar meme")');
+  await page.waitForFunction(() => /imagem/i.test(document.querySelector("dialog .erro-geral")?.textContent || "") || /obrigat/.test([...document.querySelectorAll("dialog .erro")].map((e) => e.textContent).join(" ")));
+  await page.setInputFiles('dialog .img-meme input[type="file"]', { name: "m.png", mimeType: "image/png", buffer: PNG1 });
+  await page.waitForSelector("dialog .img-meme-prev img");
+  await page.fill('dialog .img-meme input[id$="p"]', "Fulano");
+  await page.click('dialog button:has-text("Criar meme")');
+  await page.waitForSelector("#av-ok .aviso");
+  const post = api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").pop();
+  assert.strictEqual(post.corpo.tipo, "foto");
+  assert.strictEqual(post.corpo.midias[0].caminho, "midias/meme-aabbccddeeff.webp");
+  assert.strictEqual(post.corpo.midias[0].credito_por, "Fulano");
+  // vídeo: duração em tempo vira segundos
+  await page.click('#p-memes button:has-text("Novo meme")');
+  await page.click('dialog .tipo-op:has-text("Vídeo")');
+  await page.fill('dialog input[id^="f-id-"]', "meme-com-tempo");
+  await page.fill('dialog input[id^="f-titulo-"]', "Meme com tempo");
+  await page.fill('dialog input[id^="f-ano-"]', "2015");
+  await page.fill('dialog input[id^="f-duracao-"]', "3:17");
+  await page.click('dialog button:has-text("Criar meme")');
+  await page.waitForSelector("#av-ok .aviso");
+  assert.strictEqual(api.st.log.filter((l) => l.m === "POST" && l.p === "/api/admin/memes").pop().corpo.duracao, 197);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

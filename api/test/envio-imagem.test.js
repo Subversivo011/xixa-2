@@ -1,0 +1,87 @@
+// Envio de meme por IMAGEM: arquivo (convertido pelo navegador) ou link (baixado pelo servidor, sem endereços internos),
+// otimizado e guardado no S3 (servidor HTTP falso); aprovado vira meme do tipo foto com a mídia e a fonte.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import sharp from 'sharp';
+import { servidor, bancoDeTeste, semBanco } from './helpers.js';
+import { criarAutenticadorStub } from '../auth-stub.js';
+import { usarRedeImagem, baixarImagem } from '../lib/baixar-imagem.js';
+
+const skip = semBanco();
+let db, s, falso;
+const q = async (sql, v = []) => (await db.pool.query(sql, v)).rows;
+const como = (u) => ({ headers: { 'X-Test-User': u } });
+const POST = (c, corpo, u) => s.post(c, corpo, como(u));
+const png = (w = 300, h = 200) => sharp({ create: { width: w, height: h, channels: 3, background: '#3366cc' } }).png().toBuffer();
+
+before(async () => {
+  if (skip) return;
+  falso = http.createServer((req, res) => { req.resume(); req.on('end', () => { res.writeHead(200); res.end(); }); });
+  await new Promise((ok) => falso.listen(0, '127.0.0.1', ok));
+  Object.assign(process.env, { S3_ENDPOINT: `http://127.0.0.1:${falso.address().port}`, S3_BUCKET: 'naosalvo', S3_REGION: 'eu-south', S3_ACCESS_KEY: 'A', S3_SECRET_KEY: 'B' });
+  db = await bancoDeTeste({ seed: true });
+  s = await servidor(db.pool, { autenticar: criarAutenticadorStub({ AUTH_STUB: '1', DB_NAME: 'naosalvo_test' }) });
+});
+after(async () => {
+  if (skip) return;
+  for (const k of ['S3_ENDPOINT', 'S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY', 'S3_SECRET_KEY']) delete process.env[k];
+  await s.fechar(); await db.fechar(); await new Promise((ok) => { falso.closeAllConnections?.(); falso.close(ok); });
+});
+async function pessoa(apelido, { xp = 0, papel = 'usuario' } = {}) {
+  await s.get('/api/eu', como(apelido));
+  const id = Number((await q('SELECT id FROM usuarios WHERE apelido = $1', [apelido]))[0].id);
+  if (xp) { await q("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1,$2,'teste',$3)", [id, xp, 'seed:' + apelido]); await q('UPDATE usuarios SET xp = xp + $2 WHERE id = $1', [id, xp]); }
+  if (papel !== 'usuario') await q('UPDATE usuarios SET papel = $2 WHERE id = $1', [id, papel]);
+  return id;
+}
+const subir = async (buf, u, tipo = 'image/png') => {
+  const r = await fetch(`${s.base}/api/envios/imagem`, { method: 'POST', headers: { ...como(u).headers, 'Content-Type': tipo }, body: buf });
+  return { status: r.status, json: await r.json().catch(() => ({})) };
+};
+
+test('imagem do envio: precisa de Banda larga; arquivo vira midias/envio-*.webp; tipo errado 415', { skip }, async () => {
+  await pessoa('img_novato'); await pessoa('img_autor', { xp: 200 });
+  assert.equal((await subir(await png(), 'img_novato')).status, 403);
+  const r = await subir(await png(), 'img_autor');
+  assert.equal(r.status, 201); assert.match(r.json.caminho, /^midias\/envio-[a-f0-9]{12}\.webp$/);
+  assert.equal((await subir(Buffer.from('oi'), 'img_autor', 'text/plain')).status, 415);
+});
+
+test('envio por imagem: valida, entra na fila com a fonte e, aprovado, vira foto com a mídia e o crédito', { skip }, async () => {
+  await pessoa('img_autor2', { xp: 200 }); await pessoa('img_mod1', { papel: 'moderador' }); await pessoa('img_mod2', { papel: 'moderador' });
+  const up = await subir(await png(), 'img_autor2');
+  const ruim = await POST('/api/envios', { tipo: 'imagem', titulo: 'Sem imagem', ano: 2010 }, 'img_autor2');
+  assert.equal(ruim.status, 422); assert.ok(ruim.json.campos.imagem);
+  const e = await POST('/api/envios', { tipo: 'imagem', imagem: up.json.caminho, titulo: 'Meme de imagem', ano: 2010, data: '2010-05-04', categorias: ['Zoeira'],
+    descricao: 'contexto', credito_por: 'Fulano', credito_url: 'https://exemplo.com/fonte', cuidado_tipo: '' }, 'img_autor2');
+  assert.equal(e.status, 201); assert.equal(e.json.envio.tipo, 'imagem'); assert.equal(e.json.envio.credito_por, 'Fulano');
+  const fila = (await s.get('/api/mod/fila', como('img_mod1'))).json.itens.find((x) => x.id === e.json.envio.id);
+  assert.equal(fila.tipo, 'imagem'); assert.equal(fila.imagem, up.json.caminho);
+  await POST(`/api/mod/fila/${e.json.envio.id}/voto`, { voto: 'aprovado' }, 'img_mod1');
+  const fim = await POST(`/api/mod/fila/${e.json.envio.id}/voto`, { voto: 'aprovado' }, 'img_mod2');
+  assert.equal(fim.json.decidido, 'aprovado');
+  const [m] = await q('SELECT tipo, categoria, youtube_id, video_url FROM memes WHERE id = $1', [fim.json.meme_id]);
+  assert.deepEqual(m, { tipo: 'foto', categoria: 'Zoeira', youtube_id: null, video_url: null });
+  const [md] = await q('SELECT tipo, caminho, credito_por, credito_url FROM midias WHERE meme_id = $1', [fim.json.meme_id]);
+  assert.deepEqual(md, { tipo: 'imagem', caminho: up.json.caminho, credito_por: 'Fulano', credito_url: 'https://exemplo.com/fonte' });
+});
+
+test('baixar imagem por link: bloqueia endereço interno e redirecionamento para dentro; converte GIF em imagem estática', async () => {
+  const gif = await sharp({ create: { width: 40, height: 30, channels: 3, background: '#ff0000' } }).gif().toBuffer();
+  usarRedeImagem({
+    dns: async (h) => (h === 'interno.teste' ? [{ address: '10.0.0.5' }] : [{ address: '93.184.216.34' }]),
+    fetch: async (u) => {
+      if (u.includes('/redir')) return new Response(null, { status: 302, headers: { location: 'http://interno.teste/x.png' } });
+      if (u.includes('/texto')) return new Response('oi', { headers: { 'content-type': 'text/html' } });
+      return new Response(gif, { headers: { 'content-type': 'image/gif' } });
+    }
+  });
+  await assert.rejects(baixarImagem('http://127.0.0.1/a.png'), /não é aceito/);
+  await assert.rejects(baixarImagem('http://interno.teste/a.png'), /não é aceito/);
+  await assert.rejects(baixarImagem('https://fora.teste/redir'), /não é aceito/);
+  await assert.rejects(baixarImagem('https://fora.teste/texto'), /não é de uma imagem/);
+  await assert.rejects(baixarImagem('file:///etc/passwd'), /http/);
+  const buf = await baixarImagem('https://fora.teste/a.gif');
+  assert.equal((await sharp(buf).metadata()).format, 'png');
+});

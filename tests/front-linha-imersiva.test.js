@@ -138,7 +138,7 @@ test("imersivo: clicar no item, no contato do ICQ ou no ticker do Facebook abre 
   await page.click(".ii-cti");
   await page.waitForSelector(".vw");
   await page.evaluate(() => closeViewer());
-  await page.evaluate(() => ir("2011"));
+  await page.evaluate(() => ir("2012"));
   await page.click(".ii-tk .ii-lk");
   await page.waitForSelector(".vw");
   await page.evaluate(() => closeViewer());
@@ -194,11 +194,11 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   const n = await page.$$eval(".ii-wamp", (l) => l.length);
   const tot = await page.$eval(".ii-pf .ii-tot", (e) => e.textContent);
   const s = n * 100; assert.strictEqual(tot, `tempo total: ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`, "soma dos vídeos do ano");
-  await page.evaluate(() => ir("2004"));
+  await page.evaluate(() => ir("2006"));
   await page.waitForFunction(() => /Canal /.test(document.querySelector(".ii-ork .ii-de").textContent));
   await page.evaluate(() => ir("2007"));
   assert.match(await page.textContent(".lt-deco"), /Cid acabou de entrar/);
-  await page.evaluate(() => ir("2011"));
+  await page.evaluate(() => ir("2012"));
   assert.match(await page.textContent(".ii-tk"), /^Atividade/);
   assert.ok(await page.$(".lt-deco svg.poke"), "cutucar com o ícone desenhado");
   assert.doesNotMatch(await page.textContent(".lt-deco"), /👉/);
@@ -210,6 +210,73 @@ test("imersivo, ajustes: bate-papo com falas variadas, tempo do vídeo e canal r
   await page.evaluate(() => ir("2021"));
   await page.waitForFunction(() => /37 moedas/.test(document.querySelector(".ii-kwt").textContent));
   assert.ok(pedidosYt <= 3, "um pedido por ano: " + pedidosYt);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("imersão: 2004 Fotolog, 2005 Flogão, 2008 MySpace, 2010 blog, 2011 Tumblr e 2019 Pinterest; desligada, os anos voltam ao visual calmo", opts, async () => {
+  const { ctx, page, erros } = await abrir({ ano: "2004" });
+  const esperado = { "2004": "flog", "2005": "flogao", "2008": "mysp", "2010": "blog", "2011": "tumb", "2019": "pin" };
+  for (const [k, e] of Object.entries(esperado)) {
+    await page.evaluate((k) => ir(k), k);
+    const r = await page.evaluate(() => ({ cls: document.getElementById("stage").className, n: document.querySelectorAll(".lt-stage.ii-on .lt-it.ii").length, era: document.querySelector(".lt-era").textContent }));
+    assert.match(r.cls, new RegExp(`th-${e}\\b`), k);
+    assert.ok(r.n > 0, k + ": itens no formato da rede");
+  }
+  await page.evaluate(() => ir("2008"));
+  assert.ok(await page.$(".ii-mysp .ii-msc .ii-emo"), "comentários do MySpace com emoticons desenhados");
+  assert.ok((await page.$$(".ii-mt8i")).length > 0, "Top 8");
+  await page.evaluate(() => ir("2007"));
+  assert.ok(await page.$(".ii-msn .ii-fala .ii-emo"), "MSN com emoticons desenhados");
+  assert.doesNotMatch(await page.textContent(".ii-msn .ii-fala"), /:\)|:D|\(H\)/, "o código vira desenho");
+  await page.evaluate(() => ir("2012"));
+  assert.match(await page.textContent(".lt-lema"), /fim do mundo/i);
+  assert.ok(await page.$(".lt-deco svg.poke"), "Cutucar foi para 2012");
+  assert.match(await page.textContent(".ii-fb .ii-ac"), /Cutucar/);
+  await page.evaluate(() => ir("2011"));
+  assert.strictEqual(await page.$(".lt-deco svg.poke"), null);
+  // desligada: cada ano com o visual de antes
+  await page.click("#imvBtn");
+  for (const [k, e] of Object.entries({ "2004": "ork", "2005": "flog", "2008": "msn", "2010": "tw", "2011": "fb", "2019": "ig" })) {
+    await page.evaluate((k) => ir(k), k);
+    assert.match(await page.evaluate(() => document.getElementById("stage").className), new RegExp(`th-${e}\\b(?!.*ii-on)`), k + " desligado");
+  }
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("imersão 2016 (Snapchat): abrir o meme marca como visto de verdade e continua visto ao voltar", opts, async () => {
+  const { ctx, page } = await abrir({ ano: "2016" });
+  await page.evaluate(() => localStorage.removeItem("ns_snap_vistos"));
+  await page.evaluate(() => ir("2016"));
+  assert.strictEqual(await page.$$eval(".ii-snap.visto", (l) => l.length), 0, "nada visto no começo");
+  const id = await page.$eval(".ii-snap .lt-ab", (b) => b.dataset.id);
+  await page.click(".ii-snap .lt-ab");
+  await page.waitForSelector(".vw");
+  await page.keyboard.press("Escape");
+  const a = await page.evaluate((id) => { const b = [...document.querySelectorAll(".ii-snap .lt-ab")].find((x) => x.dataset.id === id).closest(".ii-snap"); return { visto: a2(b), txt: b.querySelector(".ii-sn .ii-mut").textContent }; function a2(b) { return b.classList.contains("visto") && b.querySelector(".ii-sq").classList.contains("visto"); } }, id);
+  assert.ok(a.visto); assert.match(a.txt, /^Visto/);
+  await page.evaluate(() => { ir("2015"); ir("2016"); });
+  assert.strictEqual(await page.$$eval(".ii-snap.visto", (l) => l.length), 1, "continua visto (só o que foi aberto)");
+  assert.match(await page.$$eval(".ii-snap:not(.visto) .ii-sn .ii-mut", (l) => l[0].textContent), /^Toque para ver/);
+  await ctx.close();
+});
+
+test("foto: cada época abre na rede de fotos da vez (Fotolog, Flogão, Orkut, Flickr, We Heart It, Tumblr, Instagram, Pinterest)", opts, async () => {
+  const { ctx, page, erros } = await abrir({ ano: "2012" });
+  const r = await page.evaluate(() => [2004, 2005, 2007, 2009, 2011, 2013, 2015, 2017, 2019, 2021].map((y) => pEra(y)));
+  assert.deepStrictEqual(r, ["fotolog", "flogao", "orkut", "flickr", "weheartit", "tumblr", "ig15", "ig", "pinterest", "ig"]);
+  for (const [y, cls] of [[2005, "flogao"], [2009, "flickr"], [2011, "weheartit"], [2019, "pinterest"]]) {
+    await page.evaluate((y) => openViewer({ id: "foto-" + y, t: "Foto de teste", y, tipo: "foto", img: "/avatar-ns.png", d: "descrição", c: "Imagens" }, { related: MEMES.slice(0, 6) }), y);
+    await page.waitForSelector(`.vw .pg.${cls}`);
+    const x = await page.evaluate(() => { const w = document.querySelector(".vw-win"); return { sw: w.scrollWidth, cw: w.clientWidth, curtir: !!document.querySelector(".vw [data-like-photo] .plk"), cmt: !!document.querySelector(".vw .cmt .cf") }; });
+    assert.ok(x.sw <= x.cw + 1, `${cls}: sem estouro ${x.sw} > ${x.cw}`);
+    assert.ok(x.curtir && x.cmt, cls + ": curtir e comentar");
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.querySelector(".vw"));
+  }
+  const fonte = await page.evaluate(() => { const e = document.createElement("div"); e.className = "ig"; e.innerHTML = '<b class="igl">x</b>'; document.body.append(e); const f = getComputedStyle(e.firstChild); const r = [f.fontStyle, f.fontFamily]; e.remove(); return r; });
+  assert.strictEqual(fonte[0], "normal", "logo sem cursiva torta");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

@@ -310,3 +310,20 @@ test('todo saldo e XP do banco batem com o razão (varredura geral)', { skip }, 
          OR u.moedas <> COALESCE((SELECT sum(valor) FROM movimentos_moeda WHERE usuario_id = u.id),0)`);
   assert.deepEqual(ruins, []);
 });
+
+test('Kwai (2021): assistir até o fim dá 5 moedas, uma vez por vídeo; outro ano não dá; ranking marca admin', { skip }, async () => {
+  await q("INSERT INTO memes (id, titulo, ano, categoria, raridade) VALUES ('kwai-1','K1',2021,'Vídeos','Comum'),('kwai-2','K2',2019,'Vídeos','Comum') ON CONFLICT DO NOTHING");
+  const antes = (await GET('/api/carteira', 'kwaiano')).json.moedas;
+  const r1 = await POST('/api/kwai', { meme_id: 'kwai-1' }, 'kwaiano');
+  assert.equal(r1.status, 200); assert.equal(r1.json.moedas_ganhas, 5); assert.equal(r1.json.carteira.moedas, antes + 5);
+  const r2 = await POST('/api/kwai', { meme_id: 'kwai-1' }, 'kwaiano');
+  assert.equal(r2.json.moedas_ganhas, 0); assert.equal(r2.json.nova, false);
+  assert.equal((await POST('/api/kwai', { meme_id: 'kwai-2' }, 'kwaiano')).status, 400);
+  assert.equal((await POST('/api/kwai', { meme_id: 'nao-existe' }, 'kwaiano')).status, 404);
+  await conferirRazao('kwaiano');
+  // selo de admin no ranking
+  await q("UPDATE usuarios SET papel = 'admin' WHERE apelido = 'kwaiano'");
+  await POST('/api/jujuba', {}, 'kwaiano');
+  const rk = (await s.get('/api/ranking?metrica=xp')).json.itens.find((i) => i.apelido === 'kwaiano');
+  assert.equal(rk.admin, true); assert.equal(rk.moderador, false);
+});
