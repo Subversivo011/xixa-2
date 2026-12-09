@@ -131,7 +131,9 @@ test("página inicial: sem Clássicos; Hoje na história ao lado do logo; Rankin
   assert.deepStrictEqual(ordem, ["sobedesce", "ultimos", "ranking"]);
   await page.waitForSelector("#rkHome .rkh-i");
   const rk = await page.$$eval("#rkHome .rkh-i", (l) => l.map((a) => ({ t: a.textContent.replace(/\s+/g, ""), h: a.getBoundingClientRect().height, href: a.getAttribute("href") })));
-  assert.strictEqual(rk.length, 5);
+  assert.strictEqual(rk.length, 6, "no PC, 6 nomes + a frase de quem entrou preenchem o bloco (sem branco embaixo)");
+  const alt = await page.$$eval(".pulse > .panel", (l) => l.map((p) => { const r = p.getBoundingClientRect(), c = p.lastElementChild.getBoundingClientRect(); return Math.round(r.bottom - c.bottom); }));
+  assert.ok(alt[2] <= 60, "ranking sem espaço em branco embaixo: " + alt[2]);
   assert.match(rk[0].t, /^1tia_neide/); assert.ok(rk.every((x) => x.h >= 44 && /^perfil\.html\?u=/.test(x.href)));
   assert.match(await page.textContent("#rkHome .rkh-eu"), /Você está em #7 com 3\.000 XP\. Faltam 2\.001 XP para o top 5\./);
   // aba Figurinhas: o ranking do álbum (nome "Figurinhas", não "Cartas")

@@ -687,7 +687,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 @media(prefers-reduced-motion:reduce){.dado-btn,.dado-btn .dado{transition:none}.dado-btn:hover{transform:none}}
 
 /* Últimos adicionados: 7 no PC (preenche a altura da coluna), 5 no celular */
-@media(max-width:860px){#latest .row.lt:nth-child(n+6){display:none}}
+@media(max-width:860px){#latest .row.lt:nth-child(n+6),.rkh .rkh-i:nth-child(n+6){display:none}}
 /* ranking da home: abas XP e Figurinhas */
 .rkh-tabs{display:flex;gap:6px;margin:2px 0 8px}
 .rkh-tabs button{min-height:32px;padding:4px 14px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 12.5px Inter,sans-serif;cursor:pointer}
@@ -719,3 +719,4 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .env-lnk{display:flex;gap:8px}.env-lnk input{flex:1;min-width:0}.env-lnk .btn{flex:none;min-height:44px}
 #sIfe.ok{color:#15803d}:root[data-theme="dark"] #sIfe.ok{color:#7dffb0}
 @media(max-width:600px){.env-tipo{gap:8px}.env-tp span{padding:10px}.env-tp small{display:none}}
+@media(min-width:861px){.rkh .rkh-i{min-height:44px;padding:3px 6px}}
