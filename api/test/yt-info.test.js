@@ -42,3 +42,13 @@ test('sem chave: a foto do canal vem da página pública do canal (og:image), s�
   assert.equal(r.FFFFFFFFFFF.foto, 'https://yt3.googleusercontent.com/abc=s88-c-k-c0x00ffffff-no-rj');
   assert.equal(r.GGGGGGGGGGG.foto, null);
 });
+
+test('sem chave: acha a foto do canal mesmo com o og:image depois de 900 mil caracteres (a página real do canal tem mais de 1 MB)', async () => {
+  usarBuscaYt(async (u) => {
+    if (u.startsWith('https://www.youtube.com/oembed?')) return resp({ author_name: 'Demétrio Souza', author_url: 'https://www.youtube.com/@Dem%C3%A9trioSouza' });
+    if (u === 'https://www.youtube.com/@Dem%C3%A9trioSouza') return resp('<html><head>' + 'x'.repeat(920000) + '<meta property="og:image" content="https://yt3.googleusercontent.com/A8z=s900-c-k-c0x00ffffff-no-rj"></head></html>');
+    return resp('', false);
+  });
+  const r = await infoYt('', ['uKQ1yORqZe4']);
+  assert.equal(r.uKQ1yORqZe4.foto, 'https://yt3.googleusercontent.com/A8z=s88-c-k-c0x00ffffff-no-rj');
+});
