@@ -138,6 +138,8 @@ test('abrir: sorteio gravado e reproduzível, cartas + XP no razão, repetidas c
   assert.equal(r.json.carteira.xp, 10 + r.json.xp_ganho); // 10 da visita
   assert.equal(r.json.novas, new Set(r.json.cartas.map((c) => c.id)).size);
 
+  // a carteira conta os pacotes já abertos (o bolinho de pacotes rasgados do álbum expandido)
+  assert.equal((await GET('/api/carteira', u)).json.pacotes_abertos, 1);
   // o mesmo pacote não abre duas vezes; estoque vazio = 404
   assert.equal((await POST('/api/pacotes/abrir', { tipo: 'boas' }, u)).status, 404);
   const est = await q("SELECT usado_em, aberto_id FROM pacotes_estoque WHERE usuario_id = $1 AND tipo = 'boas'", [await uid(u)]);

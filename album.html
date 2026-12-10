@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zc"></script>
-<script src="cliente-economia.js?v=20261231zc"></script>
+<script src="gate.js?v=20261231zd"></script>
+<script src="cliente-economia.js?v=20261231zd"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zc">
-<link rel="stylesheet" href="viewer.css?v=20261231zc">
+<link rel="stylesheet" href="theme.css?v=20261231zd">
+<link rel="stylesheet" href="viewer.css?v=20261231zd">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -163,8 +163,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231zc">
-<link rel="stylesheet" href="trocas.css?v=20261231zc">
+<link rel="stylesheet" href="album.css?v=20261231zd">
+<link rel="stylesheet" href="trocas.css?v=20261231zd">
 </head>
 <body>
 
@@ -197,7 +197,13 @@
     <div class="marca" id="marca" aria-hidden="true"></div>
     <div class="ahead">
       <div><h1 id="ct"></h1><div class="pr"><span id="cp"></span><div class="bar"><i id="cb"></i></div><span id="cpp"></span></div></div>
-      <div class="a-bts"><button class="about" onclick="about()"><i data-ic="alert"></i>Sobre a coleção</button><button class="about exp" id="btExp" type="button" onclick="abrirMesa()"><i data-ic="expand"></i>Expandir álbum</button></div>
+      <div class="a-bts"><button class="about" onclick="about()"><i data-ic="alert"></i>Sobre a coleção</button><span class="exp-g"><button class="about exp" id="btExp" type="button" onclick="abrirMesa()"><i data-ic="expand"></i>Expandir álbum</button><button class="exp-i" id="btExpI" type="button" aria-label="O que é o álbum expandido?" aria-expanded="false" aria-controls="expInfo" onclick="expInfo()">i</button>
+        <span class="exp-tip" id="expInfo" role="tooltip"><b>Álbum expandido</b>
+          <span>O álbum abre em cima da mesa (ou do chão), com as páginas virando de verdade: setas, deslizar o dedo ou ← →.</span>
+          <span><b>Fundo:</b> mesa de madeira, fórmica da escola, vermelhão da vó, caquinho, taco, granilite, grama ou carpete.</span>
+          <span><b>Pacotes rasgados:</b> cada pacote que você abre fica num bolinho no canto. Arraste para fora da tela para limpar.</span>
+          <span><b>Abrir e colar:</b> com pacote para abrir, abra ali mesmo. As figurinhas novas vão para a bandeja: toque numa e depois na vaga dela para colar, com som e brilho (quanto mais rara, mais brilha).</span>
+          <span><b>Repetidas:</b> vão para o bolinho de trocas.</span></span></span></div>
     </div>
     <div class="cards grade" id="cards"></div>
     <div class="premio" id="premio"></div>
@@ -218,13 +224,13 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231zc"></script>
-<script src="data.js?v=20261231zc"></script>
-<script src="player.js?v=20261231zc"></script>
-<script src="viewer.js?v=20261231zc"></script>
-<script src="alertas.js?v=20261231zc"></script>
-<script src="trocas.js?v=20261231zc"></script>
-<script src="sons-pacote.js?v=20261231zc"></script>
+<script src="common.js?v=20261231zd"></script>
+<script src="data.js?v=20261231zd"></script>
+<script src="player.js?v=20261231zd"></script>
+<script src="viewer.js?v=20261231zd"></script>
+<script src="alertas.js?v=20261231zd"></script>
+<script src="trocas.js?v=20261231zd"></script>
+<script src="sons-pacote.js?v=20261231zd"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -319,11 +325,12 @@ function renderTopo(){
 function lugarFab(){const f=$("pfab"),d=$("dcol");if(!f||!d)return;if(DESK.matches){if(f.parentNode!==d)d.appendChild(f)}else if(f.parentNode!==document.body)document.body.insertBefore(f,$("modal"))}
 DESK.addEventListener("change",()=>{lugarFab();const c=byId[sel];if(c&&c.ci===ci)page=Math.floor(c.i/perV());renderAll()});
 // ---- página do álbum (visual de álbum de banca dos anos 90/2000): vagas numeradas e figurinhas de borda amarela ----
-function slotHTML(c,sel){
-  const has=owned(c)>0,col=COLLECTIONS[c.ci],yt=cardArt(c),n=owned(c);
+// vazia: no álbum expandido, a figurinha que acabou de sair do pacote fica com a vaga vazia até ser colada
+function slotHTML(c,sel,vazia){
+  const has=owned(c)>0&&!vazia,ri=RARITIES.indexOf(c.r),col=COLLECTIONS[c.ci],yt=cardArt(c),n=owned(c);
   const rot=((c.i*37+c.ci*11)%5-2)*.6;
-  return `<div class="slot"><button type="button" class="vaga${sel?" sel":""}" onclick="pick('${c.id}')" aria-label="${has?`${escapeHtml(c.name)}, ${c.r}, número ${c.num}${n>1?`, ${n} cópias`:""}`:`Carta ${c.num}: você ainda não tem`}">
-   <b class="nv">${c.num}</b>${has?`<span class="fig${FOIL.has(c.r)?" foil":""}" style="--bg:linear-gradient(150deg,${col.bg[0]},${col.bg[1]});--rc:var(--${c.r});--rot:${rot}deg"><span class="art">${yt?`<img src="${yt}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()">`:""}<span class="emo"${yt?" hidden":""}>${c.e}</span></span><span class="tag">${+c.num}</span><span class="rar">${c.r}</span>${n>1?`<span class="cp">x${n}</span>`:""}${reservada(c)>0?`<span class="oferta" title="${reservada(c)} em oferta">em oferta</span>`:""}${favId()===c.id?'<span class="star" aria-hidden="true">⭐</span>':""}</span>`:""}
+  return `<div class="slot"><button type="button" class="vaga${sel?" sel":""}" data-id="${c.id}" onclick="pick('${c.id}')" aria-label="${has?`${escapeHtml(c.name)}, ${c.r}, número ${c.num}${n>1?`, ${n} cópias`:""}`:`Carta ${c.num}: você ainda não tem`}">
+   <b class="nv">${c.num}</b>${has?`<span class="fig${FOIL.has(c.r)?" foil":""} r${ri}" style="--bg:linear-gradient(150deg,${col.bg[0]},${col.bg[1]});--rc:var(--${c.r});--rot:${rot}deg"><span class="art">${yt?`<img src="${yt}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="var e=this.nextElementSibling;if(e)e.hidden=false;this.remove()">`:""}<span class="emo"${yt?" hidden":""}>${c.e}</span></span>${ri>=4?'<i class="brl b1" aria-hidden="true"></i><i class="brl b2" aria-hidden="true"></i>'+(ri>=5?'<i class="brl b3" aria-hidden="true"></i>':""):""}<span class="tag">${+c.num}</span><span class="rar">${c.r}</span>${n>1?`<span class="cp">x${n}</span>`:""}${reservada(c)>0?`<span class="oferta" title="${reservada(c)} em oferta">em oferta</span>`:""}${favId()===c.id?'<span class="star" aria-hidden="true">⭐</span>':""}</span>`:""}
   </button><div class="nm">${has?escapeHtml(c.name):"???"}</div></div>`;
 }
 const premioHTML=(col,list)=>`Complete do nº ${list[0].num} ao nº ${list[list.length-1].num} e ganhe um <b>bônus de moedas e XP!</b>`;
@@ -352,9 +359,9 @@ function montarPags(){PAGS.length=0;COLLECTIONS.forEach((c,k)=>{const l=CARDS.fi
 montarPags();
 function paginaHTML(gi,lado){
   const P=PAGS[gi];if(!P)return `<div class="pg fim"><p>Fim do álbum.<br>Continua no próximo pacote 😉</p><span class="num-pg ${lado}">${gi+1}</span></div>`;
-  const c=COLLECTIONS[P.ci],n=P.todos.filter(x=>owned(x)>0).length;
+  const c=COLLECTIONS[P.ci],n=P.todos.filter(x=>owned(x)>0&&!(typeof mesaPendente==="function"&&mesaPendente(x.id))).length;
   return `<div class="pg t-${c.id}"><div class="marca" aria-hidden="true">${c.ic||""}</div><div class="ahead"><div><h3 class="tt"><span>${escapeHtml(c.n)}</span></h3><div class="pr"><span>${n} / ${P.todos.length} cartas</span></div></div></div>
-   <div class="grade">${P.l.map(x=>slotHTML(x,false).replace(`onclick="pick('${x.id}')"`,`onclick="pickMesa('${x.id}')"`)).join("")}</div>
+   <div class="grade">${P.l.map(x=>slotHTML(x,false,typeof mesaPendente==="function"&&mesaPendente(x.id)).replace(`onclick="pick('${x.id}')"`,`onclick="pickMesa('${x.id}')"`)).join("")}</div>
    <div class="premio">${premioHTML(c,P.todos)}</div><span class="num-pg ${lado}">${gi+1}</span></div>`;
 }
 let esq=0,virando=false,focoAntes=null,viradaAtual=null;
@@ -424,14 +431,14 @@ function virarUma(dir){
 function abrirMesa(){
   terminaVirada();
   const gi=Math.max(0,PAGS.findIndex(P=>P.ci===ci&&P.pg===page));esq=uma()?gi:gi-gi%2;abertura();
-  focoAntes=document.activeElement;$("mesa").hidden=false;document.body.classList.add("mesa-on");($("btProx").disabled?$("btFechar"):$("btProx")).focus();
+  focoAntes=document.activeElement;$("mesa").hidden=false;document.body.classList.add("mesa-on");if(typeof mesaAbriu==="function")mesaAbriu();($("btProx").disabled?$("btFechar"):$("btProx")).focus();
 }
 function fecharMesa(){
-  if($("mesa").hidden)return;terminaVirada();$("mesa").hidden=true;document.body.classList.remove("mesa-on");
+  if($("mesa").hidden)return;terminaVirada();if(typeof mesaFechou==="function")mesaFechou();$("mesa").hidden=true;document.body.classList.remove("mesa-on");
   const P=PAGS[esq];if(P&&!PAGS.some(x=>x.ci===ci&&x.pg===page&&(PAGS.indexOf(x)===esq||PAGS.indexOf(x)===esq+1))){ci=P.ci;page=P.pg;renderAll()}
   (focoAntes&&focoAntes.isConnected?focoAntes:$("btExp")).focus();
 }
-function pickMesa(id){terminaVirada();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");ci=c.ci;page=Math.floor(c.i/perV());sel=id;renderAll();$("det").scrollIntoView({block:"nearest",behavior:reduzMov()?"auto":"smooth"});const b=document.querySelector("#cards .vaga.sel");b&&b.focus({preventScroll:true})}
+function pickMesa(id){if(typeof mesaTocouVaga==="function"&&mesaTocouVaga(id))return;terminaVirada();if(typeof mesaFechou==="function")mesaFechou();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");ci=c.ci;page=Math.floor(c.i/perV());sel=id;renderAll();$("det").scrollIntoView({block:"nearest",behavior:reduzMov()?"auto":"smooth"});const b=document.querySelector("#cards .vaga.sel");b&&b.focus({preventScroll:true})}
 // folha molinha: N tiras encadeadas; a tira k (contando da lombada) tem ângulo θk(p) e a ponta da folha vai na frente,
 // então a página curva como papel fino. Cada tira mostra a sua fatia da página da frente e, no verso, a da próxima.
 // Papel fino: mais tiras, atraso grande entre lombada e ponta, curvatura que cresce no meio da virada e, quando a folha
@@ -720,7 +727,7 @@ function openRank(){
 }
 document.addEventListener("keydown",e=>{
   if(!$("mesa").hidden){ // álbum expandido: setas viram, Esc fecha, Tab fica dentro da mesa
-    if(e.key==="Escape"){e.preventDefault();fecharMesa()}else if(e.key==="ArrowRight"){e.preventDefault();virar(1)}else if(e.key==="ArrowLeft"){e.preventDefault();virar(-1)}
+    if(e.key==="Escape"){e.preventDefault();if(typeof mesaSoltar==="function"&&mesaSoltar())return;fecharMesa()}else if(e.key==="ArrowRight"){e.preventDefault();virar(1)}else if(e.key==="ArrowLeft"){e.preventDefault();virar(-1)}
     else if(e.key==="Tab"){const f=[...$("mesa").querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}}
     return}
   if(PA&&PA.ativo&&$("mbox").classList.contains("pa-on")&&["ArrowRight","ArrowLeft","Enter"," "].includes(e.key)){e.preventDefault();paJogar(e.key==="ArrowLeft"?-1:1);return}
@@ -766,6 +773,7 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231zc"></script>
+<script src="album-mesa.js?v=20261231zd"></script>
+<script src="/nav.js?v=20261231zd"></script>
 </body>
 </html>
