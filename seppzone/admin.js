@@ -1101,8 +1101,8 @@ function camposMeme(criando, tipo) {
     { n: "_s3", t: "secao", r: "3. Contexto" },
     { n: "descricao", r: "Conta pra quem não viveu (descrição)", t: "area", nulo: true, max: 2000 },
     { n: "_s4", t: "secao", r: "4. Selo de cuidado" },
-    { n: "cuidado_tipo", r: "Conteúdo preconceituoso?", t: "sel", ops: TEMAS_CUIDADO,
-      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia ou etarismo. No site ele fica borrado até a pessoa escolher ver." },
+    { n: "cuidado_tipo", r: "Conteúdo preconceituoso ou sensível?", t: "sel", ops: TEMAS_CUIDADO,
+      dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia, etarismo ou se fala de suicídio. No site ele fica borrado até a pessoa escolher ver." },
     { n: "cuidado_nota", r: "Por que este meme tem o selo (opcional)", t: "area", nulo: true, max: 600,
       dica: "Uma ou duas frases sobre este meme. Ex.: \"A piada do vídeo é sobre a cor da pele de uma pessoa negra.\"" },
     { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },
@@ -1115,7 +1115,7 @@ function camposMeme(criando, tipo) {
 const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "raridade", "tipo", "status", "emoji", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
 const TEMAS_CUIDADO = [["", "Não tem"], ["racismo", "Racismo"], ["lgbtfobia", "LGBTQIAPN+fobia"], ["machismo", "Machismo"], ["capacitismo", "Capacitismo"],
-  ["xenofobia", "Xenofobia (inclusive contra nordestinos e nortistas)"], ["intolerancia_religiosa", "Intolerância religiosa"], ["gordofobia", "Gordofobia"], ["etarismo", "Etarismo"]];
+  ["xenofobia", "Xenofobia (inclusive contra nordestinos e nortistas)"], ["intolerancia_religiosa", "Intolerância religiosa"], ["gordofobia", "Gordofobia"], ["etarismo", "Etarismo"], ["suicidio", "Suicídio (piada ou menção)"]];
 const NOME_CUIDADO = Object.fromEntries(TEMAS_CUIDADO.filter(([v]) => v).map(([v, r]) => [v, r.split(" (")[0]]));
 // palavras que costumam aparecer em meme preconceituoso: ao salvar SEM selo, o painel pergunta (não marca nada sozinho)
 const PISTAS_CUIDADO = [
@@ -1126,7 +1126,8 @@ const PISTAS_CUIDADO = [
   ["xenofobia", /\bbaian[oa]s?\b|\bpara[ií]ba\b|nordestin|\bnortist|\bbolivian|haitian|venezuelan/i],
   ["intolerancia_religiosa", /macumb|chuta que [eé]|\bdemoni|\bpai de santo|m[aã]e de santo/i],
   ["gordofobia", /\bbaleia|rolha de po[cç]o|\bgord[ao]s?\b|\bobes/i],
-  ["etarismo", /\bvelh(o|a|ote)s?\b|\bv[eé]i[oa]\b|\bcaqu[eé]tic/i]];
+  ["etarismo", /\bvelh(o|a|ote)s?\b|\bv[eé]i[oa]\b|\bcaqu[eé]tic/i],
+  ["suicidio", /\bsuic[ií]d|pr[oó]pria vida|\bme matar\b|\bvou me matar|\bse enforc|\bpular da ponte/i]];
 const pistasCuidado = (v) => { const txt = [v.titulo, v.descricao].filter(Boolean).join(" "); return PISTAS_CUIDADO.filter(([, re]) => re.test(txt)).map(([t]) => NOME_CUIDADO[t]); };
 const simNao = (v) => (v === "true" ? true : v === "false" ? false : null);
 

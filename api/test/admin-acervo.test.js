@@ -174,6 +174,9 @@ test('selo de cuidado: tema e nota pelo painel, aparece no site, filtro do paine
   assert.ok(f.includes('com-selo')); assert.ok(f.includes('veja-os-cabelos-dela'), 'selo do data.js veio para o banco');
   assert.ok(!f.includes('havaianas-de-pau'));
   for (const t of ['nazismo', 'RACISMO', 1]) assert.equal((await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: t }, T)).status, 422, String(t));
+  // tema de suicídio (piada ou menção): o banco aceita (migração 050)
+  const su = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: 'suicidio' }, T);
+  assert.equal(su.status, 200, JSON.stringify(su.json)); assert.equal(su.json.meme.cuidado_tipo, 'suicidio');
   assert.equal((await s.patch('/api/admin/memes/com-selo', { cuidado_nota: 'x'.repeat(601) }, T)).status, 422);
   const p = await s.patch('/api/admin/memes/com-selo', { cuidado_tipo: null, cuidado_nota: null }, T);
   assert.equal(p.status, 200); assert.equal(p.json.meme.cuidado_tipo, null);

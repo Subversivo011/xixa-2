@@ -517,7 +517,7 @@ function encaixarJanela(el){
   }
 }
 
-// ---- selo de cuidado: memes com preconceito ficam borrados até a pessoa escolher ver ----
+// ---- selo de cuidado: memes com preconceito (ou que falam de suicídio) ficam borrados até a pessoa escolher ver ----
 const CUIDADO={
   racismo:{nome:"racismo",lei:"Racismo é crime inafiançável e imprescritível (Constituição, art. 5º, XLII). Lei 7.716/1989, art. 20: praticar, induzir ou incitar discriminação de raça ou cor dá reclusão de 1 a 3 anos e multa, e de 2 a 5 anos se for pela internet ou por meios de comunicação. Injúria racial (art. 2º-A): reclusão de 2 a 5 anos e multa. Quando é “piada”, a pena aumenta de 1/3 até a metade (art. 20-A, Lei 14.532/2023).",
     orgs:[["Geledés – Instituto da Mulher Negra","https://www.geledes.org.br"],["Educafro","https://www.educafro.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
@@ -534,13 +534,21 @@ const CUIDADO={
   gordofobia:{nome:"gordofobia",lei:"Ainda não há um crime específico (o PL 1.786/2022, que inclui a gordofobia na Lei do Racismo, está na Câmara), mas ofender alguém pelo corpo pode ser injúria (Código Penal, art. 140) e dá indenização por dano moral.",
     orgs:[["Gorda na Lei","https://www.instagram.com/gordanalei"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
   etarismo:{nome:"etarismo",lei:"Desdenhar, humilhar, menosprezar ou discriminar pessoa idosa é crime (Estatuto da Pessoa Idosa, Lei 10.741/2003, art. 96): reclusão de 6 meses a 1 ano e multa.",
-    orgs:[["SBGG – Sociedade Brasileira de Geriatria e Gerontologia","https://sbgg.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]}
+    orgs:[["SBGG – Sociedade Brasileira de Geriatria e Gerontologia","https://sbgg.org.br"],["Denuncie: Disque 100 (Direitos Humanos)","https://www.gov.br/mdh/pt-br/ondh"]]},
+  // suicídio não é preconceito: o texto do museu, a lei e os links mudam (o foco é acolher e indicar onde pedir ajuda)
+  suicidio:{nome:"menção a suicídio",
+    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente fazia piada com suicídio sem pensar em quem estava passando por isso. Hoje sabemos que não é brincadeira.",
+    apoio:"Se você está passando por um momento difícil, você não está sozinho: converse com o CVV pelo telefone 188 (ligação gratuita, 24 horas) ou pelo chat no site deles.",
+    lei:"Induzir, instigar ou ajudar alguém a se suicidar ou a se automutilar é crime (Código Penal, art. 122, Lei 13.968/2019): reclusão de 6 meses a 2 anos, e a pena pode dobrar se for pela internet, por rede social ou em transmissão ao vivo.",
+    rotOrgs:"Onde buscar ajuda:",
+    orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]}
 };
 function cuidadoHTML(m,curto){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo;
   return`<div class="cdo-selo">${icon("care","in")}<b>Selo de cuidado</b><span>contém ${c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
-   <p>O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente achava esse tipo de piada “normal”. Hoje sabemos que não é. Isso não é humor, é preconceito.</p>
+   <p>${c.museu||"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente achava esse tipo de piada “normal”. Hoje sabemos que não é. Isso não é humor, é preconceito."}</p>
+   ${c.apoio?`<p class="cdo-apoio"><b>Precisa conversar?</b> ${c.apoio}</p>`:""}
    <p class="cdo-lei"><b>É crime.</b> ${c.lei}</p>
-   <div class="cdo-orgs"><small>Quem luta contra isso:</small>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink","in")}${n}</a>`).join("")}</div>`}`}
+   <div class="cdo-orgs"><small>${c.rotOrgs||"Quem luta contra isso:"}</small>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink","in")}${n}</a>`).join("")}</div>`}`}
 // memes com selo de cuidado: sem nota, sem curtida, sem comentário e sem compartilhar
 const CDO_OFF="Desativado: meme com selo de cuidado";
 function avisoCuidadoOff(){toast("Neste meme não dá para avaliar, curtir, comentar nem compartilhar (selo de cuidado).",3200)}
