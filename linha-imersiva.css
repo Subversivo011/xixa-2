@@ -625,7 +625,9 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 .ii-pnh .ii-in{flex:1;display:flex;align-items:center;gap:6px;background:#efefef;color:#5f5f5f;font-weight:500}
 .ii-pnch{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.ii-pnch span{padding:8px 14px;border-radius:99px;background:#efefef;font:600 13px Inter,sans-serif}.ii-pnch span.on{background:#111;color:#fff}
 .th-pin.ii-on .lt-list{columns:4 210px;column-gap:16px}
-.th-pin.ii-on .lt-mes{column-span:all;font:700 15px Inter,sans-serif;color:#111;text-transform:none;margin:6px 0 10px}
+/* o mês NÃO atravessa as colunas: com column-span cada mês virava um bloco próprio e um mês com 2 pins deixava
+   as outras colunas em branco. Aqui o mês é uma etiqueta no fluxo dos pins, como as pastas do Pinterest */
+.th-pin.ii-on .lt-mes{column-span:none;display:inline-block;width:100%;break-inside:avoid;break-after:avoid;font:700 15px Inter,sans-serif;color:#111;text-transform:none;margin:2px 0 10px;padding:8px 14px;border-radius:16px;background:#efefef;box-sizing:border-box}
 .lt-stage.ii-on .ii-pin{display:inline-block;width:100%;break-inside:avoid;margin:0 0 18px;font:13px Inter,sans-serif;color:#111}
 .ii-pnc{position:relative;border-radius:16px;overflow:hidden}
 .lt-stage.ii-on .ii-pin .lt-th{aspect-ratio:var(--ar,3/4);border-radius:16px;margin:0}

@@ -280,3 +280,23 @@ test("foto: cada época abre na rede de fotos da vez (Fotolog, Flogão, Orkut, F
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("2019 Pinterest: os pins enchem todas as colunas (o mês é etiqueta no fluxo, não corta as colunas e deixa buraco)", opts, async () => {
+  const { ctx, page, erros } = await abrir({ ano: "2019" });
+  await page.evaluate(() => ir("2019"));
+  const r = await page.evaluate(async () => {
+    const l = document.querySelector(".th-pin.ii-on .lt-list");
+    for (let y = 0; y < document.body.scrollHeight; y += 400) { scrollTo(0, y); await new Promise((ok) => setTimeout(ok, 30)); }
+    const mes = document.querySelector(".th-pin.ii-on .lt-mes"), lr = l.getBoundingClientRect();
+    const pins = [...l.querySelectorAll(".ii-pin")].map((e) => e.getBoundingClientRect());
+    const cols = [...new Set(pins.map((p) => Math.round(p.left)))].sort((a, b) => a - b);
+    const fundo = cols.map((x) => Math.max(...pins.filter((p) => Math.round(p.left) === x).map((p) => p.bottom)) - lr.top);
+    return { span: mes ? getComputedStyle(mes).columnSpan : "sem mês", cols: cols.length, fundo, altura: lr.height, colunasCss: getComputedStyle(l).columnCount };
+  });
+  assert.notStrictEqual(r.span, "all", "o mês não atravessa as colunas");
+  assert.ok(r.cols >= 3, "pins em várias colunas: " + r.cols);
+  // nenhuma coluna termina muito antes das outras (antes, um mês com 2 pins deixava as outras colunas vazias)
+  for (const f of r.fundo) assert.ok(r.altura - f < r.altura * 0.25, `coluna termina cedo: ${Math.round(f)} de ${Math.round(r.altura)}`);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
