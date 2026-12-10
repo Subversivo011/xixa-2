@@ -563,8 +563,13 @@ body.mesa-on{overflow:hidden}
 .det-kv>div{padding:7px 9px;border-radius:12px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);min-width:0}
 .det-kv small{display:block;font-size:11.5px;color:var(--mut);line-height:1.2}
 .det-kv b{font:700 18px/1.1 Rajdhani,sans-serif;color:var(--txt)}
-.det-kv b.r{color:var(--txt);display:flex;align-items:center;gap:5px}
-.det-kv b.r::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--rc);flex:none}
+/* raridade escrita na cor dela (sem a bolinha, que empurrava a palavra para fora do quadro); tons escolhidos
+   para ler bem no fundo do quadro: >= 4,5:1 no claro e no escuro */
+.det-kv b.r{display:block;color:var(--txt);overflow-wrap:break-word}
+.det-kv b.r[data-r="Comum"]{color:#565f6d}.det-kv b.r[data-r="Relevante"]{color:#137a3a}.det-kv b.r[data-r="Raro"]{color:#1a56c4}
+.det-kv b.r[data-r="Relíquia"]{color:#6d28d9}.det-kv b.r[data-r="Lendário"]{color:#8a5a00}.det-kv b.r[data-r="Mítico"]{color:#c01818}
+:root[data-theme="dark"] .det-kv b.r[data-r="Comum"]{color:#c3cad4}:root[data-theme="dark"] .det-kv b.r[data-r="Relevante"]{color:#5fe08d}:root[data-theme="dark"] .det-kv b.r[data-r="Raro"]{color:#93bdff}
+:root[data-theme="dark"] .det-kv b.r[data-r="Relíquia"]{color:#cfaaff}:root[data-theme="dark"] .det-kv b.r[data-r="Lendário"]{color:#ffcf57}:root[data-theme="dark"] .det-kv b.r[data-r="Mítico"]{color:#ff9090}
 @media(max-width:720px){
   .det>.det-palco{grid-column:1;grid-row:2/span 3;padding:6px;border-radius:14px;align-self:start}
   .det>.det-palco .h{display:none}

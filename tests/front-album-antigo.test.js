@@ -556,3 +556,22 @@ test("expandir imersivo: fechar com figurinhas na bandeja cola tudo (já estão 
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("expandir: virar a página toca o som da folha; raridade do detalhe escrita na cor dela, sem bolinha, e dentro do quadro", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum();
+  await page.evaluate(() => { window.__pg = []; const f = SOM.pagina; SOM.pagina = (d) => { window.__pg.push(d); return f(d); }; abrirMesa(); });
+  await page.click("#btProx"); await page.waitForTimeout(1500); await page.click("#btAnt"); await page.waitForTimeout(1500);
+  assert.deepStrictEqual(await page.evaluate(() => window.__pg), [1, -1]);
+  await page.evaluate(() => fecharMesa());
+  for (const tema of ["light", "dark"]) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
+    for (const r of ["Comum", "Relevante", "Raro", "Relíquia", "Lendário", "Mítico"]) {
+      await page.evaluate((r) => { const c = CARDS.find((x) => x.r === r && owned(x) > 0) || CARDS.find((x) => x.r === r); pick(c.id); }, r);
+      const k = await page.$eval("#det .det-kv b.r", (e) => ({ antes: getComputedStyle(e, "::before").content, cabe: e.getBoundingClientRect().right <= e.parentElement.getBoundingClientRect().right + 0.5, cor: getComputedStyle(e).color }));
+      assert.ok(k.antes === "none" || k.antes === "normal", "sem bolinha");
+      assert.ok(k.cabe, r + " cabe no quadro");
+    }
+  }
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});

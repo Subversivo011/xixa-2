@@ -63,6 +63,8 @@
       if(r>=3)for(let i=0;i<(r===5?18:r===4?10:5);i++)tom({f:2400+Math.random()*3200,t:.2+i*.035,d:.18,v:.035,pan:Math.random()*1.4-.7});
       if(r===5){acorde([48,55,60,64],.05,1.4,"sawtooth",.025);sopro({t:.05,d:1.1,v:.12,tipo:"highpass",f:3000,f2:9000,q:.5})}}),
     erro:seguro(()=>{tom({f:nota(55),d:.12,tipo:"triangle",v:.22});tom({f:nota(51),t:.13,d:.2,tipo:"triangle",v:.22})}),
+    // álbum expandido: a folha virando (papel passando e assentando do outro lado)
+    pagina:seguro(dir=>{const p=dir<0?-.6:.6;sopro({d:.38,v:.2,f:500,f2:2600,q:.7,pan:p,pan2:-p});sopro({t:.05,d:.22,v:.09,tipo:"highpass",f:3500,q:.5});sopro({t:.34,d:.08,v:.16,tipo:"lowpass",f:900,f2:300,q:.6});tom({f:110,f2:70,t:.35,d:.09,v:.12})}),
     elastico:seguro(()=>{sopro({d:.05,v:.4,tipo:"highpass",f:2500});tom({f:330,f2:160,d:.09,tipo:"square",v:.06})}),
     vitrine:seguro(i=>{tom({f:nota(79+[0,2,4,7,9][i%5]),d:.1,tipo:"triangle",v:.1});sopro({d:.03,v:.06,tipo:"highpass",f:4000})}),
     pular:seguro(()=>{for(let i=0;i<14;i++)sopro({t:i*.035,d:.05,v:.12,f:2500+Math.random()*1500,q:2})}),
