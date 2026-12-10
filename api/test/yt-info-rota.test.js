@@ -17,7 +17,11 @@ test('yt-info: ids fora do acervo não chegam ao YouTube', { skip }, async () =>
   const r = await s.get('/api/yt-info?ids=AAAAAAAAAAA,ZZZZZZZZZZZ');
   assert.equal(r.status, 200);
   assert.deepEqual(Object.keys(r.json), ['AAAAAAAAAAA']);
-  assert.ok(pedidos.length === 1 && pedidos[0].includes('AAAAAAAAAAA') && !pedidos.some((u) => u.includes('ZZZZZZZZZZZ')));
+  // sem chave são 2 pedidos para o id do acervo (oEmbed e a página do canal, para a foto) e nenhum para o de fora
+  assert.deepEqual(pedidos, [
+    'https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v=AAAAAAAAAAA',
+    'https://www.youtube.com/@c',
+  ]);
   const vazio = await s.get('/api/yt-info?ids=YYYYYYYYYYY');
   assert.deepEqual(vazio.json, {});
 });
