@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231ze"></script>
+<script src="cliente-economia.js?v=20261231zf"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memepédia · NÃO SALVO</title>
 <meta name="description" content="Memepédia: a enciclopédia dos memes brasileiros, escrita pela comunidade do Não Salvo. De onde vieram, por que viralizaram, como são usados e onde estão hoje.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231ze">
-<link rel="stylesheet" href="viewer.css?v=20261231ze">
+<link rel="stylesheet" href="theme.css?v=20261231zf">
+<link rel="stylesheet" href="viewer.css?v=20261231zf">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -107,11 +107,24 @@
 .wk-list a.wk-todos{color:var(--brand-text);font-size:12px;font-weight:600}
 .wk-dec>summary:focus-visible,.wk-ano>summary:focus-visible{outline:3px solid #ffbf00;outline-offset:-2px}
 /* home: décadas em cartões com os anos */
-.wk-decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
-.wk-dc{border-radius:14px;padding:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px #0000000d}
-.wk-dct{display:flex;align-items:baseline;gap:8px;margin-bottom:10px}.wk-dct b{font:800 20px "Baloo 2",Inter,sans-serif}.wk-dct small{color:var(--mut);font-size:12.5px}
-.wk-dc.d90 .wk-dct b{color:#7a1fa2}.wk-dc.d2000 .wk-dct b{color:#1f6fc4}.wk-dc.d2010 .wk-dct b{color:#3b5998}.wk-dc.d2020 .wk-dct b{color:#c2185b}
-:root[data-theme="dark"] .wk-dc.d90 .wk-dct b{color:#d69cf2}:root[data-theme="dark"] .wk-dc.d2000 .wk-dct b{color:#7fc2ff}:root[data-theme="dark"] .wk-dc.d2010 .wk-dct b{color:#9db6ec}:root[data-theme="dark"] .wk-dc.d2020 .wk-dct b{color:#ff8ab8}
+/* home: as décadas em 4 cartões iguais, lado a lado; o cartão inteiro leva para a página da década */
+.wk-decs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.wk-dc{--dc:#1f6fc4;display:flex;flex-direction:column;gap:2px;min-height:118px;border-radius:16px;padding:16px 16px 14px;color:var(--txt);text-decoration:none;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--dc) 13%,var(--panel)),var(--panel) 75%);border:1px solid var(--line);box-shadow:0 6px 18px #0000000d;transition:transform .15s,box-shadow .15s,border-color .15s}
+.wk-dc b{font:800 22px/1.1 "Baloo 2",Inter,sans-serif;color:var(--dc)}
+.wk-dc small{color:var(--mut);font:600 12.5px Inter,sans-serif}
+.wk-dc span{margin-top:8px;font:500 13px/1.35 Inter,sans-serif;color:var(--txt);opacity:.85}
+.wk-dc:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--dc) 45%,var(--line));box-shadow:0 12px 26px color-mix(in srgb,var(--dc) 18%,transparent)}
+.wk-dc:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+.d90{--dc:#7a1fa2}.d2000{--dc:#1f6fc4}.d2010{--dc:#3b5998}.d2020{--dc:#c2185b}
+:root[data-theme="dark"] .d90{--dc:#d69cf2}:root[data-theme="dark"] .d2000{--dc:#7fc2ff}:root[data-theme="dark"] .d2010{--dc:#9db6ec}:root[data-theme="dark"] .d2020{--dc:#ff8ab8}
+@media(max-width:900px){.wk-decs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.wk-decs{gap:10px}.wk-dc{padding:12px 12px 11px;min-height:0}.wk-dc b{font-size:19px}.wk-dc span{font-size:12.5px;margin-top:6px}}
+@media(max-width:340px){.wk-decs{grid-template-columns:1fr}}
+/* página da década */
+.wk-dch h1{color:var(--dc)}
+.wk-dch+.wk-dca{margin-top:14px}
+.wk-dsec h2{display:flex;align-items:baseline;gap:10px}.wk-dsec h2 a{color:inherit;text-decoration:none}.wk-dsec h2 a:hover{text-decoration:underline}.wk-dsec h2 small{font:600 12.5px Inter,sans-serif;color:var(--mut)}
 .wk-dca{display:flex;flex-wrap:wrap;gap:6px}
 .wk-dca a{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border-radius:99px;background:var(--sunk);border:1px solid var(--line);color:var(--txt);text-decoration:none;font:700 13px Inter,sans-serif}
 .wk-dca a small{font-weight:600;color:var(--mut);font-size:12px}.wk-dca a:hover{border-color:var(--brand-fill)}
@@ -139,10 +152,10 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231ze"></script>
+<script src="common.js?v=20261231zf"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231ze"></script>
-<script src="viewer.js?v=20261231ze"></script>
+<script src="player.js?v=20261231zf"></script>
+<script src="viewer.js?v=20261231zf"></script>
 <script src="alertas.js?v=20261125b"></script>
 <script>
 renderHeader("memepedia",{sub:[
@@ -168,7 +181,7 @@ const yKey=y=>{y=parseInt(y)||2020;return y<2000?"1995–1999":y>=2026?"2026":St
 const ANO_LEGADO={"2000–2003":"2000","2000-2003":"2000"};
 const yLab=k=>(YEAR_INFO[k]&&YEAR_INFO[k].rot)||k;
 let L=[];const ordenar=()=>{L=[...MEMES].sort((a,b)=>String(a.t).localeCompare(String(b.t),"pt-BR"))};ordenar();
-const WK={srv:{},ano:"",q:""};
+const WK={srv:{},ano:"",dec:"",q:""};
 const fotoDe=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 function texto(m,c){
   const s=(WK.srv[m.id]||{})[c];if(s)return{t:s.texto,by:s.autor,fonte:s.fonte};
@@ -178,6 +191,7 @@ function texto(m,c){
 
 // verbetes em árvore: década › ano › memes. Busca abre tudo o que achou; sem busca, abre a década/ano do verbete aberto.
 const DECADAS=[["90","Anos 90"],["2000","Anos 2000"],["2010","Anos 2010"],["2020","Anos 2020"]];
+const ERA_DEC={"90":"Discada, GeoCities e o começo de tudo","2000":"Orkut, MSN, Fotolog e YouTube","2010":"Facebook, Twitter, Vine e o Zap","2020":"TikTok, Kwai e os memes de hoje"};
 const decDe=y=>{y=+y||2020;return y<2000?"90":y<2010?"2000":y<2020?"2010":"2020"};
 const decDaChave=k=>decDe(parseInt(k));
 const fold=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -187,7 +201,7 @@ function lista(){
   const q=fold(WK.q),cur=decodeURIComponent(location.hash.slice(1)),mc=L.find(m=>m.id===cur);
   const R=L.filter(m=>!q||fold(m.t+" "+m.d+" "+m.y).includes(q));
   const abreAno=k=>!!q||WK.abertos.has("a"+k)||WK.ano===k||(mc&&yKey(mc.y)===k);
-  const abreDec=d=>!!q||WK.abertos.has("d"+d)||(WK.ano&&decDaChave(WK.ano)===d)||(mc&&decDe(mc.y)===d);
+  const abreDec=d=>!!q||WK.abertos.has("d"+d)||(WK.ano&&decDaChave(WK.ano)===d)||WK.dec===d||(mc&&decDe(mc.y)===d);
   const html=DECADAS.map(([d,rot])=>{const md=R.filter(m=>decDe(m.y)===d);if(!md.length)return"";
     const anos=[...new Set(md.map(m=>yKey(m.y)))].sort((a,b)=>parseInt(a)-parseInt(b));
     return`<details class="wk-dec" data-k="d${d}"${abreDec(d)?" open":""}><summary><span>${rot}</span><small>${md.length}</small></summary>${anos.map(k=>{const ma=md.filter(m=>yKey(m.y)===k);
@@ -203,10 +217,21 @@ function home(){
   $("wm").innerHTML=`<div class="wk-home"><div class="wk-bc">Não Salvo › Memepédia</div><h1>Memepédia</h1>
     <div class="wk-sub">A enciclopédia dos memes brasileiros, escrita pela comunidade · ${MEMES.length} verbetes</div>
     <p class="lead">Cada meme do acervo tem um verbete: de onde surgiu, por que viralizou, onde as pessoas estão hoje e curiosidades. Qualquer pessoa com conta pode escrever ou corrigir uma seção. Tudo passa pela moderação antes de aparecer.</p>
-    <div class="wk-sec" style="margin-top:22px"><h2>Navegue por década</h2><div class="wk-decs">${DECADAS.map(([d,rot])=>{const anos=anosDaDecada(d);if(!anos.length)return"";const n=L.filter(m=>decDe(m.y)===d).length;
-      return`<div class="wk-dc d${d}"><div class="wk-dct"><b>${rot}</b><small>${n} verbete${n===1?"":"s"}</small></div><div class="wk-dca">${anos.map(k=>`<a href="#ano/${encodeURIComponent(k)}">${escapeHtml(yLab(k))}<small>${L.filter(m=>yKey(m.y)===k).length}</small></a>`).join("")}</div></div>`}).join("")}</div></div>
+    <div class="wk-sec" style="margin-top:22px"><h2>Navegue por década</h2><div class="wk-decs">${DECADAS.map(([d,rot])=>{if(!anosDaDecada(d).length)return"";const n=L.filter(m=>decDe(m.y)===d).length;
+      return`<a class="wk-dc d${d}" href="#decada/${d}"><b>${rot}</b><small>${n} verbete${n===1?"":"s"}</small><span>${ERA_DEC[d]}</span></a>`}).join("")}</div></div>
     <div class="wk-sec" style="margin-top:22px"><h2>Mais acessados</h2><div class="wk-rel">${dest.map(rel).join("")}</div></div>
     <p class="wk-hint">Dica: escreva com suas palavras e coloque a fonte (link de notícia, vídeo original, perfil). Informação sem fonte pode ser recusada.</p></div>`;
+}
+// página da década (#decada/2000): os anos dela, cada um com os verbetes em grade
+function paginaDecada(d){
+  const i=DECADAS.findIndex(x=>x[0]===d),anos=i<0?[]:anosDaDecada(d);if(!anos.length)return home();
+  const rot=DECADAS[i][1],n=L.filter(m=>decDe(m.y)===d).length,ant=DECADAS.slice(0,i).reverse().find(x=>anosDaDecada(x[0]).length),prox=DECADAS.slice(i+1).find(x=>anosDaDecada(x[0]).length);
+  document.title=rot+" · Memepédia";WK.ano="";WK.dec=d;
+  $("wm").innerHTML=`<div class="wk-bc"><a href="memepedia.html">Memepédia</a> › ${rot}</div>
+    <div class="wk-anoh wk-dch d${d}"><div><h1>${rot}</h1><div class="wk-sub">${ERA_DEC[d]} · ${n} verbete${n===1?"":"s"}</div></div>
+      <div class="wk-anon">${ant?`<a class="wk-btn gh" href="#decada/${ant[0]}">← ${ant[1]}</a>`:""}${prox?`<a class="wk-btn gh" href="#decada/${prox[0]}">${prox[1]} →</a>`:""}</div></div>
+    ${anos.length>1?`<nav class="wk-dca" aria-label="Anos de ${rot}">${anos.map(k=>`<a href="#ano/${encodeURIComponent(k)}">${escapeHtml(yLab(k))}<small>${L.filter(m=>yKey(m.y)===k).length}</small></a>`).join("")}</nav>`:""}
+    ${anos.map(k=>{const ms=L.filter(m=>yKey(m.y)===k);return`<div class="wk-sec wk-dsec" style="margin-top:20px"><h2><a href="#ano/${encodeURIComponent(k)}">${escapeHtml(yLab(k))}</a><small>${ms.length} verbete${ms.length===1?"":"s"}</small></h2><div class="wk-rel">${ms.map(rel).join("")}</div></div>`}).join("")}`;
 }
 function paginaAno(k){
   const ms=L.filter(m=>yKey(m.y)===k);if(!ms.length)return home();
@@ -291,7 +316,9 @@ async function enviar(ev,c){ev.preventDefault();const f=ev.target,m=MEMES.find(x
 }
 function ver(id){const m=MEMES.find(x=>x.id===id);if(!m)return;const relL=MEMES.filter(x=>x.id!==id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
   openViewer(m,{related:relL,onPick:ver,onYear:y=>{location.href="linha-do-tempo.html#"+y}})}
-function rota(){const id=decodeURIComponent(location.hash.slice(1));const an=/^ano\/(.+)$/.exec(id);if(an){lista();paginaAno(an[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
+function rota(){const id=decodeURIComponent(location.hash.slice(1));WK.dec="";
+  const dc=/^decada\/(.+)$/.exec(id);if(dc){WK.ano="";paginaDecada(dc[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
+  const an=/^ano\/(.+)$/.exec(id);if(an){lista();paginaAno(an[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
   if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);WK.ano="";lista();if(m)verbete(m);else home();
   $("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"})}
 addEventListener("hashchange",rota);
