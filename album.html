@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231za"></script>
-<script src="cliente-economia.js?v=20261231za"></script>
+<script src="gate.js?v=20261231zb"></script>
+<script src="cliente-economia.js?v=20261231zb"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231za">
-<link rel="stylesheet" href="viewer.css?v=20261231za">
+<link rel="stylesheet" href="theme.css?v=20261231zb">
+<link rel="stylesheet" href="viewer.css?v=20261231zb">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -163,13 +163,15 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231za">
-<link rel="stylesheet" href="trocas.css?v=20261231za">
+<link rel="stylesheet" href="album.css?v=20261231zb">
+<link rel="stylesheet" href="trocas.css?v=20261231zb">
 </head>
 <body>
 
 
 <div class="layout">
+  <!-- PC: barra com os números da conta, loja e trocas (no celular esses números ficam na lateral) -->
+  <section class="topo" id="topo" aria-label="Seu álbum em números"></section>
   <aside class="side">
     <h6>Minhas coleções</h6>
     <div id="cols"></div>
@@ -202,7 +204,7 @@
     <div class="pager" id="pager"></div>
   </div></main>
 
-  <aside class="det" id="det"></aside>
+  <div class="dcol" id="dcol"><aside class="det" id="det"></aside></div>
 </div>
 
 <!-- álbum expandido: as duas páginas abertas em cima da mesa, com a folha fininha virando -->
@@ -216,13 +218,13 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231za"></script>
-<script src="data.js?v=20261231za"></script>
-<script src="player.js?v=20261231za"></script>
-<script src="viewer.js?v=20261231za"></script>
-<script src="alertas.js?v=20261231za"></script>
-<script src="trocas.js?v=20261231za"></script>
-<script src="sons-pacote.js?v=20261231za"></script>
+<script src="common.js?v=20261231zb"></script>
+<script src="data.js?v=20261231zb"></script>
+<script src="player.js?v=20261231zb"></script>
+<script src="viewer.js?v=20261231zb"></script>
+<script src="alertas.js?v=20261231zb"></script>
+<script src="trocas.js?v=20261231zb"></script>
+<script src="sons-pacote.js?v=20261231zb"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -252,6 +254,8 @@ const cardYt=c=>{const m=c.meme&&MEMES.find(x=>x.id===c.meme);return m&&m.yt};
 const cardArt=c=>{if(c.img)return "/"+String(c.img).replace(/^\/+/,"");const y=cardYt(c);return y?`https://i.ytimg.com/vi/${y}/mqdefault.jpg`:""};
 const $=id=>document.getElementById(id);
 const PER=6;
+// PC: a página do álbum mostra 18 vagas (6 x 3); celular e tablet seguem com 6. O álbum expandido continua com 6 por página.
+const DESK=matchMedia("(min-width:1101px)"),perV=()=>DESK.matches?18:PER;
 let ci=0,page=0,sel=CARDS[0].id,packOpen=false;
 // quantidade por carta e coleções completas: vêm de GET /api/album (nada é guardado no navegador)
 let QTD={},COLOK={};
@@ -262,9 +266,10 @@ const reservada=c=>RES[c.id]||0;
 const disponivel=c=>Math.max(0,owned(c)-1-reservada(c));
 async function carregarAlbum(){const a=await Api.album();QTD={};COLOK={};RES={};(a.colecoes||[]).forEach(k=>{COLOK[k.id]=!!k.completa;(k.cartas||[]).forEach(c=>{QTD[c.id]=c.quantidade;RES[c.id]=Number(c.reservada)||0})})}
 // contador do dia na carteira (silencioso: se a API de trocas não responder, a carteira só não mostra a linha)
+let LIM=null;
 async function carregarHojeTr(){
   const el=$("hojeTr");if(!el)return;
-  try{const l=Trocas.normLimites(await Api.trocasLimites({silencioso:true}));
+  try{const l=Trocas.normLimites(await Api.trocasLimites({silencioso:true}));LIM=l;renderTopo();
     const t=typeof l.trocas_hoje==="number"&&typeof l.trocas_max==="number"?`Trocas hoje: <b>${l.trocas_hoje} de ${l.trocas_max}</b>`:"";
     const m=typeof l.moedas_hoje==="number"?`Moedas hoje: <b>${fmt(l.moedas_hoje)}</b>`:"";
     const s=typeof l.sequencia_dias==="number"&&l.sequencia_dias>0?`Sequência de login: <b>${l.sequencia_dias} dia${l.sequencia_dias>1?"s":""}</b>`:"";
@@ -283,14 +288,36 @@ function cardHTML(c,opt={}){
 function renderCols(){
   $("cols").innerHTML=COLLECTIONS.map((c,k)=>{
     const tot=c.cards.length,n=CARDS.filter(x=>x.ci===k&&owned(x)>0).length,p=Math.round(n/tot*100);
-    return `<button class="col ${k===ci?'on':''}" onclick="setCol(${k})"><div class="ic" style="--cc:${c.c}">${icon(COL_IC[c.id]||"album")}</div>
+    return `<button class="col ${k===ci?'on':''}" style="--cc:${c.c}" onclick="setCol(${k})"><div class="ic" style="--cc:${c.c}">${icon(COL_IC[c.id]||"album")}</div><span class="pc" aria-hidden="true">${p}%</span>
     <div><b>${c.n}${COLOK[c.id]?" "+icon("check","in"):""}</b><small>${n} / ${tot} cartas</small><div class="prow"><div class="bar"><i style="width:${p}%;background:${c.c}"></i></div><span>${p}%</span></div></div></button>`}).join("");
   const tot=CARDS.filter(c=>owned(c)>0);
   $("tn").textContent=tot.length;$("tt").textContent=CARDS.length;
   $("rar").innerHTML=RARITIES.map(r=>`<span title="${r}"><i style="background:var(--${r})"></i>${tot.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</span>`).join("");
   renderFab();
   $("coins").textContent=fmt(ECO.moedas);
+  renderTopo();
 }
+// barra de cima do PC: figurinhas + raridades, coleções completas, moedas, sequência, loja e trocas
+function renderTopo(){
+  const el=$("topo");if(!el)return;
+  const tem=CARDS.filter(c=>owned(c)>0),pc=CARDS.length?Math.max(tem.length?2:0,Math.round(tem.length/CARDS.length*100)):0;
+  const comp=COLLECTIONS.filter(c=>COLOK[c.id]).length;
+  const precos=TIPOS.filter(t=>t.comprar!==false&&Number(t.preco)>0).map(t=>Number(t.preco)),min=precos.length?Math.min(...precos):0;
+  const tiras=(n,on,cls)=>`<span class="tp-tiras ${cls||""}" aria-hidden="true">${Array.from({length:n},(_,k)=>`<i${k<on?' class="on"':""}></i>`).join("")}</span>`;
+  const seq=LIM&&typeof LIM.sequencia_dias==="number"&&LIM.sequencia_dias>0?LIM.sequencia_dias:0;
+  const tr=LIM&&typeof LIM.trocas_hoje==="number"&&typeof LIM.trocas_max==="number"?LIM:null;
+  const card=(cls,ic,rot,val,extra,tt)=>`<div class="tp-st ${cls}"${tt?` title="${tt}"`:""}><span class="tp-ic" aria-hidden="true">${icon(ic)}</span><span class="tp-tx"><small>${rot}</small><b>${val}</b>${extra||""}</span></div>`;
+  el.innerHTML=`<div class="tp-fig"><div class="tp-n"><small>Figurinhas</small><div><b>${tem.length}</b><span>/ ${CARDS.length}</span></div><span class="tp-bar"><i style="width:${pc}%"></i></span></div>
+   <div class="tp-rar">${RARITIES.map(r=>`<span><i style="background:var(--${r})"></i>${r}<b>${tem.filter(c=>c.r===r).length}/${CARDS.filter(c=>c.r===r).length}</b></span>`).join("")}</div></div>
+   <div class="tp-sts">${card("comp","check","Completas",`${comp} <span>/ ${COLLECTIONS.length}</span>`,`<span class="tp-bar"><i style="width:${Math.max(comp?4:2,Math.round(comp/COLLECTIONS.length*100))}%"></i></span>`,"Coleções completas")}
+   ${card("moe","coin","Moedas",fmt(ECO.moedas),min?`<span class="tp-bar"><i style="width:${Math.min(100,Math.round((ECO.moedas||0)/min*100))}%"></i></span>`:"",min?(ECO.moedas>=min?"Dá para comprar um pacote":`Faltam ${fmt(min-(ECO.moedas||0))} para um pacote`):"")}
+   ${seq?card("seq","flame","Sequência",`${seq} <span>dia${seq>1?"s":""}</span>`,tiras(7,Math.min(seq,7)),"Dias seguidos entrando no site"):""}</div>
+   <button class="tp-bt loja" type="button" onclick="openShop()"><span class="tp-ic" aria-hidden="true">${icon("shop")}</span><span><b>Loja de pacotes</b>${min?`<small>A partir de ${icon("coin")} ${fmt(min)}</small>`:"<small>Pacotes e coleções</small>"}</span></button>
+   <a class="tp-bt troc" href="trocas.html"><span class="tp-ic" aria-hidden="true">${icon("convert")}</span><span><b>Trocas</b>${tr?`<small>${tr.trocas_hoje}/${tr.trocas_max} hoje ${tiras(tr.trocas_max,tr.trocas_hoje,"cl")}</small>`:"<small>Troque as repetidas</small>"}</span></a>`;
+}
+// PC: o botão de pacotes sai do canto e fica em pé embaixo da carta selecionada
+function lugarFab(){const f=$("pfab"),d=$("dcol");if(!f||!d)return;if(DESK.matches){if(f.parentNode!==d)d.appendChild(f)}else if(f.parentNode!==document.body)document.body.insertBefore(f,$("modal"))}
+DESK.addEventListener("change",()=>{lugarFab();const c=byId[sel];if(c&&c.ci===ci)page=Math.floor(c.i/perV());renderAll()});
 // ---- página do álbum (visual de álbum de banca dos anos 90/2000): vagas numeradas e figurinhas de borda amarela ----
 function slotHTML(c,sel){
   const has=owned(c)>0,col=COLLECTIONS[c.ci],yt=cardArt(c),n=owned(c);
@@ -307,10 +334,10 @@ function paginasVisiveis(p,n,v){const S=2*v+5;if(n<=S)return[...Array(n).keys()]
   return[0,-1,...Array.from({length:2*v+1},(_,k)=>p-v+k),-1,n-1]}
 const PAG_CEL=matchMedia("(max-width:600px)");{const _rp=()=>{if(typeof renderAlbum==="function")renderAlbum()};PAG_CEL.addEventListener?PAG_CEL.addEventListener("change",_rp):PAG_CEL.addListener(_rp)}
 function renderAlbum(){
-  const c=COLLECTIONS[ci],list=CARDS.filter(x=>x.ci===ci),tot=list.length,n=list.filter(x=>owned(x)>0).length,p=Math.round(n/tot*100),pages=Math.ceil(tot/PER);
+  const c=COLLECTIONS[ci],list=CARDS.filter(x=>x.ci===ci),tot=list.length,n=list.filter(x=>owned(x)>0).length,p=Math.round(n/tot*100),pages=Math.ceil(tot/perV());
   $("pagina").className="page pg t-"+c.id;$("marca").textContent=c.ic||"";
   $("ct").innerHTML=`<span>${escapeHtml(c.n)}</span>`;$("cp").textContent=`${n} / ${tot} cartas`;$("cb").style.cssText=`width:${p}%;background:${c.c}`;$("cpp").textContent=p+"%";
-  $("cards").innerHTML=list.slice(page*PER,page*PER+PER).map(x=>slotHTML(x,x.id===sel)).join("");
+  $("cards").innerHTML=list.slice(page*perV(),page*perV()+perV()).map(x=>slotHTML(x,x.id===sel)).join("");
   $("premio").innerHTML=premioHTML(c,list);
   // paginação em UMA linha: primeira, vizinhas da atual, última e "…" no meio (1 … 9 10 11 … 13).
   // No celular cabe menos: 1 … 10 … 13. Sempre o mesmo número de itens, então a linha não pula de tamanho.
@@ -404,7 +431,7 @@ function fecharMesa(){
   const P=PAGS[esq];if(P&&!PAGS.some(x=>x.ci===ci&&x.pg===page&&(PAGS.indexOf(x)===esq||PAGS.indexOf(x)===esq+1))){ci=P.ci;page=P.pg;renderAll()}
   (focoAntes&&focoAntes.isConnected?focoAntes:$("btExp")).focus();
 }
-function pickMesa(id){terminaVirada();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");ci=c.ci;page=Math.floor(c.i/PER);sel=id;renderAll();$("det").scrollIntoView({block:"nearest",behavior:reduzMov()?"auto":"smooth"});const b=document.querySelector("#cards .vaga.sel");b&&b.focus({preventScroll:true})}
+function pickMesa(id){terminaVirada();const c=byId[id];$("mesa").hidden=true;document.body.classList.remove("mesa-on");ci=c.ci;page=Math.floor(c.i/perV());sel=id;renderAll();$("det").scrollIntoView({block:"nearest",behavior:reduzMov()?"auto":"smooth"});const b=document.querySelector("#cards .vaga.sel");b&&b.focus({preventScroll:true})}
 // folha molinha: N tiras encadeadas; a tira k (contando da lombada) tem ângulo θk(p) e a ponta da folha vai na frente,
 // então a página curva como papel fino. Cada tira mostra a sua fatia da página da frente e, no verso, a da próxima.
 // Papel fino: mais tiras, atraso grande entre lombada e ponta, curvatura que cresce no meio da virada e, quando a folha
@@ -493,7 +520,7 @@ function irTrocar(id){if(ECO.convidado)return avisoLogin("trocar figurinhas");lo
 const renderAll=()=>{renderCols();renderAlbum();renderDet()};
 function pick(id){sel=id;renderAlbum();renderDet()}
 function setCol(k){ci=k;page=0;sel=CARDS.find(c=>c.ci===k).id;renderAll()}
-function pg(p){const pages=Math.ceil(CARDS.filter(x=>x.ci===ci).length/PER);if(p<0||p>=pages)return;page=p;renderAlbum()}
+function pg(p){const pages=Math.ceil(CARDS.filter(x=>x.ci===ci).length/perV());if(p<0||p>=pages)return;page=p;renderAlbum()}
 // favorita oficial = a do servidor (perfil); NS.fav só como reserva enquanto a sessão carrega
 function favId(){return (typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&"carta_favorita" in SESSAO.usuario)?SESSAO.usuario.carta_favorita:NS.fav}
 // carta favorita: vai para o perfil público (servidor). Só dá para escolher uma carta que você tem.
@@ -714,7 +741,7 @@ async function onEconomiaPronta(){
   if(invCount())setTimeout(()=>{bumpFab();const t=$("toast");if(!albumOk||(t&&t.style.display==="block"))return;toast(ECO.pacotes.some(p=>p.tipo==="boas")?"Seu pacote de boas-vindas está esperando!":`Você tem ${invCount()} pacote${invCount()>1?"s":""} para abrir`,3200)},600);
 }
 const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
-renderWallet();renderAll();
+renderWallet();renderAll();lugarFab();
 // cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova do painel entra no fim da coleção. Falhou: fica o data.js.
 async function sincronizarCartas(){
   let d;try{const r=await fetch("/api/cartas",{credentials:"same-origin"});if(!r.ok)return false;d=await r.json()}catch(e){return false}
@@ -739,6 +766,6 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="/nav.js?v=20261231za"></script>
+<script src="/nav.js?v=20261231zb"></script>
 </body>
 </html>

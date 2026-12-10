@@ -139,7 +139,7 @@ const medirPapel = (raiz) => {
 };
 
 for (const tema of ["light", "dark"]) for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
-  test(`álbum antigo ${vp.width}px (${tema}): 8 coleções com tema próprio, 3 vagas por linha, alvos 44px, fonte >= 12px, contraste e sem overflow`, opts, async () => {
+  test(`álbum antigo ${vp.width}px (${tema}): 8 coleções com tema próprio, 3 vagas por linha (6 no PC), alvos 44px, fonte >= 12px, contraste e sem overflow`, opts, async () => {
     const { ctx, page, erros } = await abrirAlbum({ vp, tema });
     const temas = new Set();
     for (let k = 0; k < COLECOES.length; k++) {
@@ -148,7 +148,9 @@ for (const tema of ["light", "dark"]) for (const vp of [{ width: 1280, height: 9
       assert.ok(c.cls.includes("t-" + COLECOES[k].id), c.cls); assert.strictEqual(c.t, COLECOES[k].n);
       temas.add(await page.$eval("#ct", (h) => getComputedStyle(h).fontFamily + "|" + getComputedStyle(h).color));
       const cols = await page.$$eval("#cards .slot", (l) => new Set(l.map((x) => Math.round(x.getBoundingClientRect().left))).size);
-      assert.strictEqual(cols, Math.min(3, Math.min(6, COLECOES[k].cards.length)), "3 vagas por linha");
+      // PC (>= 1101px) mostra 6 vagas por linha (18 por página); tablet e celular, 3
+      const porLinha = vp.width >= 1101 ? 6 : 3;
+      assert.strictEqual(cols, Math.min(porLinha, COLECOES[k].cards.length), porLinha + " vagas por linha");
       const alvos = await page.$$eval("#cards .vaga, #pagina .about, #pagina .pager button", (l) => l.map((e) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height, e.getAttribute("aria-label") || e.textContent.trim()]));
       for (const [w, h, n] of alvos) { assert.ok(w >= 44 && h >= 44, `alvo pequeno ${w}x${h} ${n}`); assert.ok(n, "sem nome acessível"); }
       const m = await page.evaluate(medirPapel, "#pagina");
@@ -352,7 +354,8 @@ test("celular: coleções vêm antes do álbum (faixa que rola de lado), depois 
 });
 
 test("paginação em uma linha só: primeira, vizinhas, última e … (no celular, 1 … atual … última)", opts, async () => {
-  for (const [vp, viz] of [[{ width: 1280, height: 900 }, 1], [{ width: 390, height: 844 }, 0]]) {
+  // tablet (6 vagas por página, como no celular): as coleções grandes passam de 9 páginas e aparecem os "…"
+  for (const [vp, viz] of [[{ width: 1000, height: 900 }, 1], [{ width: 390, height: 844 }, 0]]) {
     const { ctx, page, erros } = await abrirAlbum({ vp });
     const itens = () => page.$$eval("#pager .nums > *", (l) => l.map((b) => b.textContent.trim()));
     const k = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) > 9), tot = Math.ceil(COLECOES[k].cards.length / 6);

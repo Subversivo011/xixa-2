@@ -476,7 +476,7 @@ body.mesa-on{overflow:hidden}
   #cols .col small{font-size:12px}
   #cols .col .prow{gap:6px}
   .layout>.album{order:-4;padding:0}
-  .layout>.det{order:-3}
+  .layout .det{order:-3}
   .side>.ib{order:-1;margin:0!important}
   .side>.tot,.side>.wallet{order:-2;margin:0}
   .note{order:1}
@@ -588,3 +588,79 @@ body.mesa-on{overflow:hidden}
 .det-palco.t-comunidades .card .ft-col,.det-palco.t-plataformas .card .ft-col{padding:2px 8px;border-radius:4px}
 @media(max-width:720px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
 .pa-som{display:grid;place-items:center;color:var(--brand-text);cursor:pointer}.pa-som .ico{width:20px;height:20px}.pa-som[aria-pressed="false"]{color:var(--mut)}
+
+/* ===== PC (a partir de 1101px): barra de números em cima, coleções em cartões de 2 colunas, página com 18 vagas
+   e o pacote em pé embaixo da carta selecionada. Celular e tablet continuam com o layout de antes. ===== */
+.topo{display:none}
+.col .pc{display:none}
+.dcol{display:contents}
+@media(min-width:1101px){
+  .layout{grid-template-columns:292px minmax(0,1fr) 300px;max-width:1640px;align-items:stretch}
+  .topo{grid-column:1/-1;display:flex;align-items:stretch;gap:10px;padding:10px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 10px 30px #0a2a4a12}
+  .topo small{display:block;font:700 10px Inter,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+  .tp-bar{display:block;width:100%;max-width:96px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--mut) 18%,transparent);overflow:hidden}
+  .tp-bar i{display:block;height:100%;border-radius:inherit;background:var(--tc,#1b7fb8)}
+  .tp-fig{--tc:#1b7fb8;flex:none;display:flex;align-items:center;gap:16px;padding:10px 16px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 14%,var(--panel)),var(--panel) 85%);box-shadow:inset 0 0 0 1px var(--line)}
+  .tp-n>div{display:flex;align-items:baseline;gap:5px;margin:2px 0 6px}
+  .tp-n b{font:700 34px/1 Rajdhani,sans-serif;color:var(--tc)}.tp-n span:not(.tp-bar){font:700 16px Rajdhani,sans-serif;color:var(--mut)}
+  .tp-rar{display:grid;grid-template-columns:repeat(2,auto);gap:4px 18px;padding-left:16px;border-left:1px solid var(--line)}
+  .tp-rar span{display:flex;align-items:center;gap:6px;font:600 11.5px Inter,sans-serif;color:var(--mut);white-space:nowrap}
+  .tp-rar i{width:8px;height:8px;border-radius:3px;flex:none}
+  .tp-rar b{margin-left:auto;padding-left:10px;font:700 13px Rajdhani,sans-serif;color:var(--txt)}
+  .tp-sts{flex:1;min-width:0;display:flex;gap:10px}
+  .tp-st{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 13%,var(--panel)),var(--panel) 85%);box-shadow:inset 0 0 0 1px var(--line)}
+  .tp-st.comp{--tc:#a35cff}.tp-st.moe{--tc:#e0a800}.tp-st.seq{--tc:#ff6a2a}
+  .tp-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--panel);color:var(--tc);box-shadow:0 3px 8px color-mix(in srgb,var(--tc) 25%,transparent),inset 0 0 0 1.5px color-mix(in srgb,var(--tc) 35%,transparent)}
+  .tp-ic .ico{width:21px;height:21px}
+  .tp-tx{min-width:0;flex:1;display:grid;gap:3px;white-space:nowrap}
+  .tp-tx b{font:700 22px/1 Rajdhani,sans-serif;color:var(--txt)}.tp-tx b span{font-size:15px;color:var(--mut)}
+  .tp-tiras{display:flex;gap:3px}.tp-tiras i{width:9px;height:5px;border-radius:9px;background:color-mix(in srgb,var(--mut) 22%,transparent)}.tp-tiras i.on{background:var(--tc)}
+  .tp-bt{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px 10px 12px;border:0;border-radius:16px;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .tp-bt:hover{transform:translateY(-2px)}
+  .tp-bt:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+  .tp-bt .tp-ic{width:44px;height:44px;background:#fff;box-shadow:none}
+  .tp-bt b{display:block;font:800 16px Inter,sans-serif}
+  .tp-bt small{display:flex;align-items:center;gap:5px;margin-top:3px;font:700 12px Inter,sans-serif;letter-spacing:0;text-transform:none}
+  .tp-bt small .ico{width:14px;height:14px}
+  .tp-bt.loja{--tc:#b07a00;background:linear-gradient(135deg,#fff3c4,#ffd23f);color:#3a2600;box-shadow:0 6px 16px #e8a31740}
+  .tp-bt.loja small{color:#6b4a00}
+  .tp-bt.troc{--tc:#0d6aa3;background:linear-gradient(135deg,#dff1fc,#b9e0f7);color:#0b3f63;box-shadow:0 6px 16px #1b8fd030}
+  .tp-bt.troc small{color:#0d5f8f}
+  .tp-bt .tp-tiras.cl i{width:12px;background:#ffffffb0}.tp-bt .tp-tiras.cl i.on{background:#0d6aa3}
+  /* lateral: coleções em cartões de 2 colunas e o ranking como botão no fim (os números foram para a barra de cima) */
+  .side{display:flex;flex-direction:column;padding:14px;border-radius:20px;background:var(--panel);box-shadow:0 0 0 1px var(--line),0 10px 30px #0a2a4a12}
+  .side>h6{display:none}
+  .side .tot,.side .wallet{display:none}
+  #cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+  .col{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"ic pc" "tx tx";gap:6px 4px;margin:0;padding:10px;border-radius:14px;border:0;background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 14%,var(--panel)),var(--panel));box-shadow:inset 0 0 0 1px var(--line)}
+  .col:hover{transform:translateY(-2px);background:linear-gradient(160deg,color-mix(in srgb,var(--cc) 20%,var(--panel)),var(--panel))}
+  .col.on,:root[data-theme="dark"] .col.on{box-shadow:0 0 0 2px var(--cc),0 8px 20px color-mix(in srgb,var(--cc) 25%,transparent)}
+  .col .ic{grid-area:ic;width:32px;height:32px;border-radius:10px}
+  .col .ic .ico{width:18px;height:18px}
+  .col .pc{grid-area:pc;display:block;justify-self:end;align-self:start;font:800 12px Inter,sans-serif;color:color-mix(in srgb,var(--cc) 75%,var(--txt))}
+  .col>div:last-child{grid-area:tx;min-width:0}
+  .col b{font-size:13px;line-height:1.2;min-height:2.4em;align-items:flex-start}
+  .col small{display:none}
+  .col .prow span{display:none}
+  .col .prow .bar{height:6px}
+  .side>.ghost.ib{margin-top:auto!important;justify-content:flex-start;gap:12px;padding:12px 14px;border-radius:16px;font-weight:800;background:linear-gradient(135deg,var(--panel),color-mix(in srgb,#1b8fd0 10%,var(--panel)));box-shadow:inset 0 0 0 1px var(--line)}
+  .side>.ghost.ib .ico{width:36px;height:36px;padding:8px;border-radius:11px;background:linear-gradient(145deg,#ffe27a,#e0a800);color:#5a3a00}
+  /* página: 6 vagas por linha; a página ocupa a altura toda da linha (os três blocos terminam no mesmo "chão") */
+  .album{display:flex;flex-direction:column}
+  .album .page.pg{flex:1;display:flex;flex-direction:column}
+  .album .page.pg .premio{margin-top:18px}
+  .album .pg .grade{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 2.2%;padding:4px 0}
+  .album .vaga .nv{font-size:clamp(20px,1.9vw,30px)}
+  .album .slot .nm{margin-top:4px}
+  /* direita: carta selecionada e, embaixo, o pacote em pé */
+  .dcol{display:flex;flex-direction:column;gap:16px;align-self:start;position:sticky;top:calc(var(--hdh,64px) + 12px)}
+  .dcol .det{position:static}
+  .dcol .pfab{position:relative;right:auto;bottom:auto;flex-direction:column;text-align:center;align-items:center;gap:10px;padding:18px 16px 16px;border-radius:24px;box-shadow:0 12px 30px #0a6a9a55}
+  .dcol .pfab .pf-arte{width:112px;height:118px}.dcol .pfab .pf-arte:has(.pf-tras){width:136px}
+  .dcol .pfab .pf-arte .pk.mini{transform:scale(.46) rotate(-6deg);bottom:-4px}
+  .dcol .pfab .pf-tras .pk.mini{transform:translateX(28px) scale(.43) rotate(10deg)}
+  .dcol .pfab.empty .pf-arte .pk.mini{transform:scale(.4) rotate(-6deg)}
+  .dcol .pfab .pf-t b{font-size:20px}.dcol .pfab .pf-t small{font-size:13px}
+  .dcol .pfab .pf-n{top:10px;right:10px;min-width:32px;height:32px;font-size:15px}
+}
+@media(min-width:1101px) and (max-width:1360px){.tp-rar{display:none}.tp-fig{padding:10px 14px}.layout{grid-template-columns:262px minmax(0,1fr) 270px}.side{padding:10px}#cols{gap:8px}.col{padding:9px}.col b{font-size:12px}}
