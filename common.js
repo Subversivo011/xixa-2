@@ -599,7 +599,7 @@ function openTestPanel(){
   const p=ECO.patente||{nome:"…",cor:"#9aa3b2"};
   m.innerHTML=`<div class="tp-box"><button class="sg-x" onclick="document.getElementById('tp').classList.remove('open')">×</button>
    <h3>Seu perfil</h3>
-   <div class="tp-kv"><span>Moedas</span><b>🪙 ${fmt(ECO.moedas)}</b></div>
+   <div class="tp-kv"><span>Moedas</span><b>${icon("coin")} ${fmt(ECO.moedas)}</b></div>
    <div class="tp-kv"><span>XP</span><b>${fmt(ECO.xp)}</b></div>
    <div class="tp-kv"><span>Patente</span><b style="color:${escapeHtml(p.cor)}">${escapeHtml(p.nome)}</b></div>
    <div class="tp-kv"><span>Envios aprovados</span><b>${NS.approvedCount}</b></div>

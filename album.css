@@ -664,3 +664,6 @@ body.mesa-on{overflow:hidden}
   .dcol .pfab .pf-n{top:10px;right:10px;min-width:32px;height:32px;font-size:15px}
 }
 @media(min-width:1101px) and (max-width:1360px){.tp-rar{display:none}.tp-fig{padding:10px 14px}.layout{grid-template-columns:262px minmax(0,1fr) 270px}.side{padding:10px}#cols{gap:8px}.col{padding:9px}.col b{font-size:12px}}
+/* loja: a moeda é o mesmo ícone do resto do site (antes era o emoji 🪙, que no iPhone vira uma moeda prateada) */
+.loja-saldo b{display:inline-flex;align-items:center;gap:5px}.loja-saldo b .ico{width:20px;height:20px;color:#b07a00}
+.sp-preco small .ico{width:16px;height:16px;color:#8a5a00;display:block}
