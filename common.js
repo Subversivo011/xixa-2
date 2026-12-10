@@ -599,7 +599,7 @@ function openTestPanel(){
   const p=ECO.patente||{nome:"…",cor:"#9aa3b2"};
   m.innerHTML=`<div class="tp-box"><button class="sg-x" onclick="document.getElementById('tp').classList.remove('open')">×</button>
    <h3>Seu perfil</h3>
-   <div class="tp-kv"><span>Moedas</span><b>🪙 ${fmt(ECO.moedas)}</b></div>
+   <div class="tp-kv"><span>Moedas</span><b>${icon("coin")} ${fmt(ECO.moedas)}</b></div>
    <div class="tp-kv"><span>XP</span><b>${fmt(ECO.xp)}</b></div>
    <div class="tp-kv"><span>Patente</span><b style="color:${escapeHtml(p.cor)}">${escapeHtml(p.nome)}</b></div>
    <div class="tp-kv"><span>Envios aprovados</span><b>${NS.approvedCount}</b></div>
@@ -1010,6 +1010,8 @@ const JUJUBA_LUGARES={
   memepedia:[[".wk-logo","right","top"]],
   album:[[".side .tot","right","top"],[".side .wallet","right","top"]]
 };
+// se os esconderijos da página estiverem escondidos naquele tamanho de tela, a jujuba vai para cá (não é redesenhado)
+const JUJUBA_RESERVA={album:".album"};
 // só as 4 páginas do esconde-esconde (as outras, como termos, 404 e perfil, nunca têm jujuba)
 function paginaDaJujuba(){const p=location.pathname;return /album\.html/.test(p)?"album":/memepedia\.html/.test(p)?"memepedia":/linha-do-tempo\.html/.test(p)?"linha":/(^|\/)(index\.html)?$/.test(p)?"index":null}
 // o "dia" da jujuba é o mesmo do servidor (fuso de São Paulo): troca à meia-noite de Brasília, não à do UTC
@@ -1030,7 +1032,9 @@ function esconderJujuba(tentativa=0){
   // com conta: espera a carteira dizer se a jujuba já foi achada (até ~5 s) para não piscar e sumir
   if(!ECO.pronto&&!ECO.convidado&&!ECO.indisponivel&&tentativa<16){setTimeout(()=>esconderJujuba(tentativa+1),300);return}
   const j=jujubaDeHoje();if(j.pagina!==paginaDaJujuba())return;
-  const el=document.querySelector(j.lugar)||j.todos.map(q=>document.querySelector(q)).find(Boolean)||document.getElementById("nsft");if(!el)return;
+  // só vale esconderijo que aparece na tela (no PC do álbum, totais e moedas foram para a barra de cima e a lateral os esconde)
+  const visivel=e=>e&&e.getClientRects().length>0;
+  const el=[j.lugar,...j.todos,JUJUBA_RESERVA[j.pagina]].filter(Boolean).map(q=>document.querySelector(q)).find(visivel)||document.getElementById("nsft");if(!el)return;
   if(getComputedStyle(el).position==="static")el.style.position="relative";
   const b=document.createElement("button");b.className="jjb";b.type="button";b.title="?";b.setAttribute("aria-label","Uma jujuba?");b.innerHTML=JUJUBA_SVG;
   b.style[j.canto[0]]="14px";b.style[j.canto[1]]="6px"; // 14px: a área de toque (::after, -11px) não passa da borda

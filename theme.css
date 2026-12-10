@@ -645,3 +645,4 @@ body.ala .hero p{color:var(--mut-strong)}
 :root[data-theme="dark"] body.ala .hero p{color:var(--mut)}
 /* ícone dentro do texto (rodapés das telas de época, players antigos): acompanha a cor e o tamanho da letra */
 .ico.fi{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:.25em}
+.tp-kv b{display:inline-flex;align-items:center;gap:4px}.tp-kv b .ico{width:15px;height:15px;color:var(--gold-text,#9a6b00)}
