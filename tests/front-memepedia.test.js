@@ -63,12 +63,33 @@ test("verbetes em árvore: décadas na ordem, anos dentro, e o verbete aberto j�
 test("home por década e página do ano (#ano/2012) com os verbetes do ano em grade e navegação entre anos", opts, async () => {
   const { ctx, page, erros } = await abrir();
   assert.ok((await page.$$(".wk-dc")).length >= 3);
+  await page.click('.wk-dc[href="#decada/2010"]'); await page.waitForSelector(".wk-dch");
   await page.click('.wk-dca a[href="#ano/2012"]');
   await page.waitForSelector(".wk-anoh h1");
   assert.strictEqual(await page.textContent(".wk-anoh h1"), "2012");
   const n = await page.evaluate(() => MEMES.filter((m) => m.y === 2012).length);
   assert.strictEqual(await page.$$eval(".wk-rel a", (l) => l.length), n);
   assert.match(await page.textContent(".wk-anon"), /2011.*2013/);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("home: as 4 décadas em cartões iguais e lado a lado; clicar abre a página da década com os anos e os verbetes", opts, async () => {
+  const { ctx, page, erros } = await abrir();
+  const cs = await page.$$eval(".wk-decs .wk-dc", (l) => l.map((a) => { const r = a.getBoundingClientRect(); return { h: a.getAttribute("href"), t: a.querySelector("b").textContent, top: Math.round(r.top), w: Math.round(r.width), alt: Math.round(r.height) }; }));
+  assert.deepStrictEqual(cs.map((c) => c.h), ["#decada/90", "#decada/2000", "#decada/2010", "#decada/2020"]);
+  assert.strictEqual(new Set(cs.map((c) => c.top)).size, 1, "uma linha só");
+  assert.strictEqual(new Set(cs.map((c) => c.w)).size, 1, "mesma largura"); assert.strictEqual(new Set(cs.map((c) => c.alt)).size, 1, "mesma altura");
+  await page.click('.wk-dc[href="#decada/2000"]');
+  await page.waitForSelector(".wk-dch h1");
+  assert.strictEqual(await page.textContent(".wk-dch h1"), "Anos 2000");
+  assert.match(await page.textContent(".wk-dch .wk-sub"), /Orkut/);
+  const n = await page.evaluate(() => MEMES.filter((m) => m.y >= 2000 && m.y < 2010).length);
+  assert.strictEqual(await page.$$eval(".wk-dsec .wk-rel a", (l) => l.length), n, "todos os verbetes da década");
+  assert.ok(await page.$('.wk-dca a[href="#ano/2009"]'), "atalho para cada ano");
+  assert.match(await page.textContent(".wk-anon"), /Anos 90.*Anos 2010/);
+  assert.deepStrictEqual(await page.$$eval("#wl details[open] > summary span", (l) => l.map((e) => e.textContent)), ["Anos 2000"], "a árvore abre a década");
+  await page.click('.wk-dca a[href="#ano/2009"]'); await page.waitForFunction(() => document.querySelector(".wk-anoh h1")?.textContent === "2009");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

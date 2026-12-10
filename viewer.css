@@ -612,6 +612,8 @@ body.vw-open{overflow:hidden}
 .cdo-selo .ico.in{width:16px;height:16px;margin:0}
 .cdo-selo span{opacity:.8}
 .cdo-lei{background:#f6f7fb;border-left:3px solid #d33;padding:8px 10px;border-radius:6px;font-size:13px}
+/* selo de suicídio: o apoio (CVV 188) vem antes da lei, em verde-água acolhedor */
+.cdo-apoio{background:#e6f7f2;border-left:3px solid #13856b;color:#0b3d32;padding:8px 10px;border-radius:6px;font-size:13px}
 .cdo-orgs{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px}
 .cdo-orgs small{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#667}
 .cdo-orgs a{display:flex;align-items:center;gap:8px;color:#1a56db;text-decoration:none;font-weight:600;font-size:13px}

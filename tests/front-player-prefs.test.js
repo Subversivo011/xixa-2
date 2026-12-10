@@ -281,7 +281,7 @@ test("selo de cuidado vindo do banco: tema novo (xenofobia) com nota, lei e ONGs
   const txt = await page.textContent(".vw .cdo-in");
   assert.match(txt, /contém xenofobia/); assert.match(txt, /sotaque nordestino/); assert.match(txt, /procedência/);
   assert.ok(await page.$('.vw .cdo-in a[href="https://www.missaonspaz.org"]'));
-  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo"])
+  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo", "suicidio"])
     assert.ok(await page.evaluate((t) => !!(CUIDADO[t] && CUIDADO[t].lei && CUIDADO[t].orgs.length), t), t);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
