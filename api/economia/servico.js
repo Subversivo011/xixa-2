@@ -155,7 +155,7 @@ export async function sequenciaDeLogin(db, usuarioId, tolerancia = 1) {
 export async function carteira(pool, usuario, { agora = new Date() } = {}) {
   const regras = await carregarRegras(pool); // sem as regras a economia está indisponível (503), como nas outras operações
   const dia = diaNoFuso(agora, regras.limites.fuso);
-  const [{ rows: [u] }, { rows: [m] }, { rows: [x] }, pats, { rows: est }, { rows: inv }, eq, { rows: [jj] }] = await Promise.all([
+  const [{ rows: [u] }, { rows: [m] }, { rows: [x] }, pats, { rows: est }, { rows: inv }, eq, { rows: [jj] }, { rows: [ab] }] = await Promise.all([
     pool.query('SELECT id, apelido, xp, moedas FROM usuarios WHERE id = $1', [usuario.id]),
     pool.query('SELECT COALESCE(sum(valor),0)::bigint AS saldo FROM movimentos_moeda WHERE usuario_id = $1', [usuario.id]),
     pool.query('SELECT COALESCE(sum(valor),0)::bigint AS total FROM eventos_xp WHERE usuario_id = $1', [usuario.id]),
@@ -167,7 +167,9 @@ export async function carteira(pool, usuario, { agora = new Date() } = {}) {
       `SELECT i.quantidade, c.raridade FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id WHERE i.usuario_id = $1 AND i.quantidade > 0`, [usuario.id]),
     equipeDoUsuario(pool, usuario.id),
     // jujuba de hoje já achada (em qualquer aparelho): o site para de mostrá-la
-    pool.query("SELECT 1 AS ok FROM eventos_xp WHERE usuario_id = $1 AND motivo = 'jujuba' AND ref = $2 LIMIT 1", [usuario.id, dia])
+    pool.query("SELECT 1 AS ok FROM eventos_xp WHERE usuario_id = $1 AND motivo = 'jujuba' AND ref = $2 LIMIT 1", [usuario.id, dia]),
+    // quantos pacotes já abriu: o álbum expandido mostra um bolinho de pacotes rasgados na mesa
+    pool.query('SELECT count(*)::int AS n FROM pacotes_abertos WHERE usuario_id = $1', [usuario.id])
   ]);
   // o saldo e o XP oficiais são a soma do razão; o cache em usuarios deve bater (conferido nos testes)
   const moedas = Number(m.saldo), xp = Number(x.total);
@@ -180,6 +182,7 @@ export async function carteira(pool, usuario, { agora = new Date() } = {}) {
     proxima_patente: prox ? { ...prox, faltam: prox.xp_minimo - xp } : null,
     pacotes: est,
     jujuba_hoje: !!jj,
+    pacotes_abertos: ab ? ab.n : 0,
     cartas: {
       distintas: inv.length, total_no_album: totalAlbum,
       quantidade_total: inv.reduce((n, i) => n + i.quantidade, 0),

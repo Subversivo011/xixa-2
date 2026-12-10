@@ -55,6 +55,15 @@
     repetida:seguro(()=>{tom({f:nota(55),t:.04,d:.12,tipo:"triangle",v:.14});tom({f:nota(52),t:.12,d:.14,tipo:"triangle",v:.1})}),
     joga:seguro(dir=>sopro({d:.32,v:.22,f:700,f2:2600,q:.8,pan2:dir*.9})),
     volta:seguro(()=>{tom({f:nota(67),f2:nota(74),d:.09,v:.12});tom({f:nota(74),t:.08,d:.06,v:.06})}),
+    // álbum expandido: pegar a figurinha da bandeja, colar na vaga (acorde que cresce com a raridade), vaga errada e repetida indo pro bolinho
+    pega:seguro(()=>sopro({d:.09,v:.16,f:2200,f2:4200,q:1.2})),
+    cola:seguro(r=>{r=Math.max(0,Math.min(5,r|0));sopro({d:.06,v:.55,tipo:"lowpass",f:2000,f2:450,q:.7});tom({f:160,f2:70,d:.13,v:.45});
+      const N=[[76],[79,84],[79,84,88],[76,81,84,88],[72,79,84,88,91,96],[72,76,79,84,88,91,96,100]][r];
+      N.forEach((n,i)=>tom({f:nota(n),t:.08+i*(r>=4?.06:.08),d:r>=4?.6:.35,tipo:"triangle",v:r?.14:.08}));
+      if(r>=3)for(let i=0;i<(r===5?18:r===4?10:5);i++)tom({f:2400+Math.random()*3200,t:.2+i*.035,d:.18,v:.035,pan:Math.random()*1.4-.7});
+      if(r===5){acorde([48,55,60,64],.05,1.4,"sawtooth",.025);sopro({t:.05,d:1.1,v:.12,tipo:"highpass",f:3000,f2:9000,q:.5})}}),
+    erro:seguro(()=>{tom({f:nota(55),d:.12,tipo:"triangle",v:.22});tom({f:nota(51),t:.13,d:.2,tipo:"triangle",v:.22})}),
+    elastico:seguro(()=>{sopro({d:.05,v:.4,tipo:"highpass",f:2500});tom({f:330,f2:160,d:.09,tipo:"square",v:.06})}),
     vitrine:seguro(i=>{tom({f:nota(79+[0,2,4,7,9][i%5]),d:.1,tipo:"triangle",v:.1});sopro({d:.03,v:.06,tipo:"highpass",f:4000})}),
     pular:seguro(()=>{for(let i=0;i<14;i++)sopro({t:i*.035,d:.05,v:.12,f:2500+Math.random()*1500,q:2})}),
     resumo:seguro(c=>{[72,76,79,84].forEach((n,i)=>tom({f:nota(n),t:i*.09,d:i===3?.8:.2,tipo:"triangle",v:.14}));acorde([72,76,79],.36,1,"sine",.06);

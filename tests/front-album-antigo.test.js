@@ -56,7 +56,7 @@ function criarApi(over = {}) {
   const n = (k) => st.log.filter((x) => x === k).length;
   const carteira = () => ({
     usuario: { id: 1, apelido: "teste" }, moedas: st.moedas, xp: st.xp, patente: st.patente, proxima_patente: st.proxima,
-    pacotes: st.pacotes, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
+    pacotes: st.pacotes, pacotes_abertos: st.abertos || 0, cartas: { distintas: Object.keys(st.qtd).length, total_no_album: 109, quantidade_total: 0, repetidas: 0 }
   });
   const album = () => ({
     colecoes: COLECOES.map((c) => ({ id: c.id, nome: c.n, total: c.cards.length, tenho: 0, completa: false, cartas: c.cards.map((_, i) => ({ id: `${c.id}-${i}`, numero: i + 1, quantidade: st.qtd[`${c.id}-${i}`] || 0 })) })),
@@ -84,10 +84,10 @@ function criarApi(over = {}) {
       if (p === "/api/pacotes/abrir") {
         st.corpoAbrir = JSON.parse(req.postData() || "{}");
         const col = COLECOES[0];
-        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: true }));
+        const cartas = col.cards.slice(0, 5).map((c, i) => ({ id: `${col.id}-${i}`, nome: c.name, emoji: c.e, raridade: c.r, colecao_id: col.id, meme_id: c.meme || null, nova: !st.qtd[`${col.id}-${i}`] }));
         cartas.forEach((c) => { st.qtd[c.id] = (st.qtd[c.id] || 0) + 1; });
-        st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = [];
-        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: 5, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
+        st.moedas += 50; st.xp += 600; st.patente = PROX; st.proxima = null; st.pacotes = []; st.abertos = (st.abertos || 0) + 1;
+        return json(route, 200, { pacote_id: 1, tipo: "boas", nome: "Boas-vindas", cartas, novas: cartas.filter((c) => c.nova).length, xp_ganho: 600, moedas_ganhas: 50, colecoes_completas: [], carteira: { xp: st.xp, moedas: st.moedas } });
       }
       if (p === "/api/eventos") return json(route, 202, { ok: true });
       return json(route, 404, { erro: "não mockado" });
@@ -139,7 +139,7 @@ const medirPapel = (raiz) => {
 };
 
 for (const tema of ["light", "dark"]) for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
-  test(`álbum antigo ${vp.width}px (${tema}): 8 coleções com tema próprio, 3 vagas por linha, alvos 44px, fonte >= 12px, contraste e sem overflow`, opts, async () => {
+  test(`álbum antigo ${vp.width}px (${tema}): 8 coleções com tema próprio, 3 vagas por linha (6 no PC), alvos 44px, fonte >= 12px, contraste e sem overflow`, opts, async () => {
     const { ctx, page, erros } = await abrirAlbum({ vp, tema });
     const temas = new Set();
     for (let k = 0; k < COLECOES.length; k++) {
@@ -148,7 +148,9 @@ for (const tema of ["light", "dark"]) for (const vp of [{ width: 1280, height: 9
       assert.ok(c.cls.includes("t-" + COLECOES[k].id), c.cls); assert.strictEqual(c.t, COLECOES[k].n);
       temas.add(await page.$eval("#ct", (h) => getComputedStyle(h).fontFamily + "|" + getComputedStyle(h).color));
       const cols = await page.$$eval("#cards .slot", (l) => new Set(l.map((x) => Math.round(x.getBoundingClientRect().left))).size);
-      assert.strictEqual(cols, Math.min(3, Math.min(6, COLECOES[k].cards.length)), "3 vagas por linha");
+      // PC (>= 1101px) mostra 6 vagas por linha (18 por página); tablet e celular, 3
+      const porLinha = vp.width >= 1101 ? 6 : 3;
+      assert.strictEqual(cols, Math.min(porLinha, COLECOES[k].cards.length), porLinha + " vagas por linha");
       const alvos = await page.$$eval("#cards .vaga, #pagina .about, #pagina .pager button", (l) => l.map((e) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height, e.getAttribute("aria-label") || e.textContent.trim()]));
       for (const [w, h, n] of alvos) { assert.ok(w >= 44 && h >= 44, `alvo pequeno ${w}x${h} ${n}`); assert.ok(n, "sem nome acessível"); }
       const m = await page.evaluate(medirPapel, "#pagina");
@@ -301,7 +303,7 @@ test("álbum: carta que perde a imagem no painel volta para a miniatura do víde
   const { ctx, page } = await abrirAlbum({ cartas: lista });
   await page.waitForFunction(() => byId["orkut-0"].name === "Carta Editada");
   assert.strictEqual(await page.evaluate(() => byId["orkut-0"].img), undefined);
-  assert.strictEqual(await page.$('#cards img[src^="/midias/"]'), null);
+  assert.strictEqual(await page.$$eval('#cards img[src^="/midias/"]', (l) => l.length), 0);
   await ctx.close();
 });
 
@@ -352,7 +354,8 @@ test("celular: coleções vêm antes do álbum (faixa que rola de lado), depois 
 });
 
 test("paginação em uma linha só: primeira, vizinhas, última e … (no celular, 1 … atual … última)", opts, async () => {
-  for (const [vp, viz] of [[{ width: 1280, height: 900 }, 1], [{ width: 390, height: 844 }, 0]]) {
+  // tablet (6 vagas por página, como no celular): as coleções grandes passam de 9 páginas e aparecem os "…"
+  for (const [vp, viz] of [[{ width: 1000, height: 900 }, 1], [{ width: 390, height: 844 }, 0]]) {
     const { ctx, page, erros } = await abrirAlbum({ vp });
     const itens = () => page.$$eval("#pager .nums > *", (l) => l.map((b) => b.textContent.trim()));
     const k = COLECOES.findIndex((c) => Math.ceil(c.cards.length / 6) > 9), tot = Math.ceil(COLECOES[k].cards.length / 6);
@@ -374,7 +377,7 @@ test("paginação em uma linha só: primeira, vizinhas, última e … (no celula
     await page.evaluate((t) => pg(t - 1), tot);
     assert.strictEqual((await itens()).at(-1), String(tot)); assert.strictEqual((await itens()).length, S);
     await umaLinha();
-    assert.strictEqual(await page.$("#pager .pg-tot"), null);
+    assert.strictEqual(await page.$$eval("#pager .pg-tot", (l) => l.length), 0);
     assert.deepStrictEqual(erros, []);
     await ctx.close();
   }
@@ -432,5 +435,124 @@ test("detalhe da carta: o nome da coleção no rodapé usa a letra e a cor da co
   assert.match(r.palco, /\bt-orkut\b/);
   assert.strictEqual(r.f1, r.f2, "mesma fonte do título da coleção");
   assert.strictEqual(r.c1, r.c2, "mesma cor do título da coleção");
+  await ctx.close();
+});
+
+
+// ===== álbum expandido imersivo: explicação no "i", fundo, bolinho de pacotes, abrir na mesa e colar =====
+test("expandir: o i ao lado do botão explica o modo (passar o mouse, focar ou tocar) e o Esc fecha", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum();
+  const vis = () => page.$eval(".exp-tip", (t) => getComputedStyle(t).visibility);
+  assert.strictEqual(await vis(), "hidden");
+  await page.hover("#btExpI"); await page.waitForTimeout(250);
+  assert.strictEqual(await vis(), "visible", "passar o mouse mostra");
+  const txt = await page.textContent(".exp-tip");
+  for (const t of ["Álbum expandido", "Fundo", "Pacotes rasgados", "Abrir e colar", "Repetidas"]) assert.ok(txt.includes(t), t);
+  await page.mouse.move(5, 5); await page.click("#btExpI"); await page.waitForTimeout(250);
+  assert.strictEqual(await page.getAttribute("#btExpI", "aria-expanded"), "true"); assert.strictEqual(await vis(), "visible", "tocar mostra");
+  await page.keyboard.press("Escape"); await page.waitForTimeout(250);
+  assert.strictEqual(await page.getAttribute("#btExpI", "aria-expanded"), "false");
+  const bb = await page.$eval("#btExpI", (b) => { const r = b.getBoundingClientRect(); return [r.width, r.height]; });
+  assert.ok(bb[0] >= 24 && bb[1] >= 24, "alvo do i: " + bb);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("expandir imersivo: fundo escolhido fica salvo; bolinho com os pacotes abertos; arrastar para fora limpa", opts, async () => {
+  const { ctx, page, erros } = await abrirAlbum({ abertos: 3 });
+  await page.evaluate(() => abrirMesa());
+  assert.strictEqual(await page.$$eval("#mesaPilha .mz-jog", (l) => l.length), 3, "um pacote rasgado por pacote aberto");
+  assert.ok(await page.$eval("#mesa", (m) => m.classList.contains("f-madeira")), "começa na madeira");
+  await page.click("#btFundo"); assert.strictEqual(await page.$eval("#mesaFundos", (p) => p.hidden), false);
+  await page.click(".mf-abas button:nth-child(2)");
+  assert.strictEqual(await page.$eval("#mesaFundos", (p) => p.hidden), false, "trocar de aba não fecha o painel");
+  assert.deepStrictEqual(await page.$$eval(".mf-op", (l) => l.map((b) => b.dataset.f)), ["vermelhao", "caquinho", "taco", "granilite", "grama", "carpete"]);
+  await page.click('.mf-op[data-f="caquinho"]');
+  assert.ok(await page.$eval("#mesa", (m) => m.classList.contains("f-caquinho") && /svg/.test(m.style.background)));
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("ns_mesa")).fundo), "caquinho");
+  await page.mouse.click(5, 450); assert.strictEqual(await page.$eval("#mesaFundos", (p) => p.hidden), true, "clicar fora fecha");
+  // arrasta o de cima para fora da tela
+  // pega pela ponta que aparece (o resto pode estar por baixo do livro)
+  const b = await page.$eval("#mesaPilha .mz-jog:last-child", (j) => { const r = j.getBoundingClientRect(); for (let y = r.top + 10; y < r.bottom; y += 8) for (let x = Math.max(2, r.left + 6); x < r.right; x += 8) if (document.elementFromPoint(x, y)?.closest(".mz-jog") === j) return { x, y }; return null; });
+  assert.ok(b, "dá para pegar o pacote de cima");
+  await page.mouse.move(b.x, b.y); await page.mouse.down();
+  await page.mouse.move(b.x + 20, b.y, { steps: 3 }); await page.mouse.move(3, 3, { steps: 4 }); await page.mouse.up();
+  await page.waitForTimeout(700);
+  assert.strictEqual(await page.$$eval("#mesaPilha .mz-jog", (l) => l.length), 2, "saiu da mesa");
+  assert.strictEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("ns_mesa")).limpos[1]), 1);
+  // fechou e abriu de novo: o fundo e a limpeza continuam
+  await page.evaluate(() => { fecharMesa(); abrirMesa(); });
+  assert.ok(await page.$eval("#mesa", (m) => m.classList.contains("f-caquinho")));
+  assert.strictEqual(await page.$$eval("#mesaPilha .mz-jog", (l) => l.length), 2);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+for (const [nome, vp] of [["PC", { width: 1280, height: 900 }], ["celular", { width: 390, height: 844 }]]) {
+  test(`expandir imersivo (${nome}): abre pacote na mesa; nova fica com a vaga vazia até colar; vaga errada balança; Esc solta; repetida vai pro bolinho`, opts, async () => {
+    // orkut-1 já está no álbum: vem repetida
+    const { ctx, page, api, erros } = await abrirAlbum({ vp, reduz: true, pacotes: [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }], qtd: { "orkut-1": 1 } });
+    await page.evaluate(() => abrirMesa());
+    await page.waitForSelector("#mesaMonte:not([hidden])");
+    await page.click("#mesaMonte");
+    await page.waitForFunction(() => document.querySelectorAll("#mesaBand .mz-nova").length === 5);
+    assert.strictEqual(api.n("POST /api/pacotes/abrir"), 1);
+    assert.strictEqual(await page.$eval("#mesaMonte", (b) => b.hidden || getComputedStyle(b).display === "none"), true, "sem mais pacotes, o monte some");
+    await page.waitForFunction(() => document.querySelectorAll("#mesaPilha .mz-jog").length === 1); // o pacote rasgado cai no bolinho
+    assert.strictEqual(await page.$$eval("#mesaBand .mz-nova.rep", (l) => l.length), 1, "a 002 vem marcada como repetida");
+    // a 001 é nova: já está no álbum (servidor), mas a vaga fica vazia até colar
+    assert.ok(await page.evaluate(() => owned(byId["orkut-0"]) === 1));
+    const vaga = (id) => `#livro .lado .vaga[data-id="${id}"]`;
+    assert.strictEqual(await page.$$eval(vaga("orkut-0") + " .fig", (l) => l.length), 0, "vaga vazia antes de colar");
+    // celular: as setas continuam visíveis com a bandeja aberta
+    const sobrepoe = await page.evaluate(() => { const a = document.getElementById("btProx").getBoundingClientRect(), b = document.getElementById("mesaBand").getBoundingClientRect(); return !(a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right) || a.bottom > innerHeight || b.bottom > innerHeight; });
+    assert.strictEqual(sobrepoe, false, "setas e bandeja não se cobrem e cabem na tela");
+    const k = (id) => page.evaluate((id) => [...document.querySelectorAll("#mesaBand .mz-nova")].find((b) => b.getAttribute("aria-label").includes("nº " + byId[id].num)).dataset.k, id);
+    await page.click(`#mesaBand .mz-nova[data-k="${await k("orkut-0")}"]`);
+    assert.ok(await page.$(".mz-mao"), "figurinha na mão");
+    assert.ok(await page.$(vaga("orkut-0") + ".alvo"), "a vaga dela pisca");
+    assert.match(await page.textContent("#mesaAviso"), /Toque na vaga nº 001/);
+    // vaga errada: balança e continua na mão (e a mesa não fecha)
+    await page.click(vaga("orkut-2"));
+    assert.ok(await page.$eval(vaga("orkut-2"), (v) => v.classList.contains("erro")));
+    assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), false); assert.ok(await page.$(".mz-mao"));
+    // Esc devolve para a bandeja sem fechar a mesa
+    await page.keyboard.press("Escape");
+    assert.strictEqual(await page.$$eval(".mz-mao", (l) => l.length), 0); assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), false);
+    // pega de novo e cola
+    await page.click(`#mesaBand .mz-nova[data-k="${await k("orkut-0")}"]`); await page.click(vaga("orkut-0"));
+    await page.waitForSelector(vaga("orkut-0") + " .fig");
+    assert.ok(await page.$eval(vaga("orkut-0") + " .fig", (f) => f.classList.contains("r5")), "a Mítica brilha (r5)");
+    assert.strictEqual(await page.$$eval("#mesaBand .mz-nova", (l) => l.length), 4);
+    // repetida: toca e ela vai para o bolinho de trocas
+    await page.click(`#mesaBand .mz-nova[data-k="${await k("orkut-1")}"]`);
+    await page.waitForTimeout(100);
+    assert.strictEqual(await page.$$eval(".mz-mao:not(.voa)", (l) => l.length), 0, "repetida não fica na mão");
+    assert.strictEqual(await page.$eval("#mesaRep", (b) => b.hidden), false); assert.match(await page.textContent("#mesaRep .mz-n"), /^1$/);
+    // colar todas
+    await page.click(".mz-todas");
+    for (const id of ["orkut-2", "orkut-3", "orkut-4"]) if (await page.$(vaga(id))) assert.ok(await page.$(vaga(id) + " .fig"), id + " colada");
+    assert.strictEqual(await page.$eval("#mesaBand", (b) => b.hidden), true);
+    await page.click("#btFechar"); assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), true);
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  });
+}
+
+test("expandir imersivo: fechar com figurinhas na bandeja cola tudo (já estão no álbum) e o pacote abre uma vez só", opts, async () => {
+  const { ctx, page, api, erros } = await abrirAlbum({ reduz: true, pacotes: [{ tipo: "boas", nome: "Boas-vindas", colecao_id: null, quantidade: 1 }] });
+  await page.evaluate(() => abrirMesa());
+  await page.waitForSelector("#mesaMonte:not([hidden])");
+  await page.evaluate(() => { mesaAbrirPacote(); mesaAbrirPacote(); }); // dois toques seguidos
+  await page.waitForFunction(() => document.querySelectorAll("#mesaBand .mz-nova").length === 5);
+  assert.strictEqual(api.n("POST /api/pacotes/abrir"), 1, "dois toques seguidos abrem um pacote só");
+  await page.click(`#mesaBand .mz-nova[data-k="0"]`);
+  await page.keyboard.press("Escape"); await page.keyboard.press("Escape");
+  assert.strictEqual(await page.$eval("#mesa", (m) => m.hidden), true, "o 2º Esc fecha a mesa");
+  assert.deepStrictEqual(await page.$$eval(".mz-mao", (l) => l.map((e) => e.className)), [], "nada fica na mão");
+  await page.evaluate(() => abrirMesa());
+  assert.ok(await page.$('#livro .lado .vaga[data-id="orkut-0"] .fig'), "ao reabrir, a figurinha está colada");
+  assert.strictEqual(await page.$eval("#mesaBand", (b) => b.hidden), true);
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

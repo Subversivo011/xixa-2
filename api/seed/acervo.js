@@ -52,8 +52,8 @@ const PACOTES = [
   // id, nome, preço, chances, garantia, escopo, limite, ícone, gradiente, descrição
   ['diario', 'Pacote Diário', 0, ODDS, null, 'todas', null, 'pack', 'linear-gradient(160deg,#25aae3,#0b4f6e)', '1 grátis por dia em que você entra no site (acumula até 7).'],
   ['boas', 'Boas-vindas', 0, ODDS, 'Raro', 'todas', 1, 'cat', 'linear-gradient(160deg,#2a6bff,#0a1a50)', 'Só uma vez. Garante 1 carta Rara ou melhor.'],
-  ['classico', 'Pacote Clássico', 150, ODDS, null, 'todas', null, 'star', 'linear-gradient(160deg,#8a1d5a,#2a0618)', '5 cartas de todas as coleções, com as chances padrão.'],
-  ['colecao', 'Pacote da Coleção', 200, ODDS, null, 'colecao', null, 'collections', 'linear-gradient(160deg,#1d6e5a,#06241d)', '5 cartas só da coleção que você escolher. Bom pra fechar uma página.'],
+  ['classico', 'Pacote Clássico', 150, ODDS, null, 'todas', null, 'star', 'linear-gradient(160deg,#25aae3,#0b4f6e)', '5 cartas de todas as coleções, com as chances padrão.'],
+  ['colecao', 'Pacote da Coleção', 200, ODDS, null, 'colecao', null, 'collections', 'linear-gradient(160deg,#8a1d5a,#2a0618)', '5 cartas só da coleção que você escolher. Bom pra fechar uma página.'],
   ['ouro', 'Pacote Ouro', 450, GOLD_ODDS, 'Relíquia', 'todas', null, 'ranking', 'linear-gradient(160deg,#c98a00,#3a2600)', 'Sem Comuns. Garante 1 Relíquia ou melhor.']
 ];
 const PACK_SIZE = 5;
