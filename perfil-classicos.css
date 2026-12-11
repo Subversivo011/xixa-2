@@ -311,7 +311,7 @@
 /* =========================================================================================
    TWITTER (2009)
    ========================================================================================= */
-.pf-twitter{background:radial-gradient(ellipse 150px 46px at 12% 3%,#fff 60%,transparent 62%),radial-gradient(ellipse 190px 56px at 84% 1.5%,#fff 60%,transparent 62%),radial-gradient(ellipse 110px 34px at 56% 1%,#fffd 60%,transparent 62%),linear-gradient(#9ae4e8,#c0deed 600px) #c0deed;color:#333;font-family:"Lucida Grande",Arial,sans-serif;padding:0 18px 22px}
+.pf-twitter{background:radial-gradient(ellipse 150px 46px at 38% 2%,#fff 60%,transparent 62%),radial-gradient(ellipse 190px 56px at 84% 1.5%,#fff 60%,transparent 62%),radial-gradient(ellipse 110px 34px at 56% 1%,#fffd 60%,transparent 62%),linear-gradient(#9ae4e8,#c0deed 600px) #c0deed;color:#333;font-family:"Lucida Grande",Arial,sans-serif;padding:0 18px 22px}
 .tw-topo{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:960px;margin:0 auto;padding:18px 4px 14px}
 .tw-logo{font:bold 34px "Trebuchet MS",Arial,sans-serif;color:#fff;letter-spacing:-1px;text-shadow:0 2px 0 #3c9fb5,0 3px 6px #0003}
 .tw-topo nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px}
