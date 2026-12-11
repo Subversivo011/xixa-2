@@ -25,7 +25,7 @@ const servidor = () => new Promise((ok) => {
 const vm = require("node:vm");
 const ler = (f) => fs.readFileSync(path.join(RAIZ, f), "utf8");
 
-test("os visuais do cadastro, do perfil e da API são os mesmos 20 (sem TikTok e sem YouTube)", () => {
+test("os visuais do cadastro, do perfil e da API são os mesmos 18 (sem TikTok e sem YouTube)", () => {
   const js = ler("common.js"), i = js.indexOf("const PERFIL_VISUAIS="), f = js.indexOf("\n];", i) + 3;
   const ctx = vm.createContext({}); vm.runInContext(js.slice(i, f).replace("const PERFIL_VISUAIS", "this.V"), ctx);
   const cad = JSON.parse(JSON.stringify(ctx.V.map((v) => v[0]))).sort();
@@ -33,7 +33,7 @@ test("os visuais do cadastro, do perfil e da API são os mesmos 20 (sem TikTok e
   const p = ler("perfil.html"), a = p.indexOf("const LAYOUTS={"), b = p.indexOf("\n};", a);
   const perfil = [...p.slice(a, b).matchAll(/^  (\w+):\{nome/gm)].map((m) => m[1]).sort();
   assert.deepStrictEqual(cad, api); assert.deepStrictEqual(perfil, api);
-  assert.strictEqual(api.length, 20);
+  assert.strictEqual(api.length, 18);
   for (const fora of ["tiktok", "youtube"]) assert.ok(!api.includes(fora), fora);
   for (const nova of ["flogao", "myspace", "blog", "tumblr", "pinterest"]) assert.ok(api.includes(nova), nova);
 });
@@ -70,7 +70,7 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) fo
     await page.click("#sgGo");
     await page.waitForSelector("#sgP2 .sg-lay");
     assert.strictEqual(await page.getAttribute("#sgm", "aria-labelledby"), "sgP2H");
-    assert.strictEqual(await page.$$eval("#sgLays input", (l) => l.length), 20);
+    assert.strictEqual(await page.$$eval("#sgLays input", (l) => l.length), 18);
     // a prévia é o perfil de verdade (perfil.html em modo prévia), não um desenho
     await page.waitForSelector("#sgFr.ok");
     const fr = page.frame({ url: /perfil\.html\?u=Ana&previa=/ });

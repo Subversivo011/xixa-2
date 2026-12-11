@@ -68,7 +68,7 @@ async function abrir(layout, vp, { recados = [] } = {}) {
   return { ctx, page, st, erros };
 }
 const VPS = [{ width: 390, height: 844 }, { width: 360, height: 740 }, { width: 1280, height: 900 }];
-const VISUAIS = ["orkut", "tumblr", "whatsapp", "facebook", "instagram", "msn", "snapchat", "homepage"];
+const VISUAIS = ["orkut", "tumblr", "facebook", "instagram", "msn", "homepage"];
 
 for (const vp of VPS) {
   for (const layout of VISUAIS) {
@@ -90,7 +90,7 @@ for (const vp of VPS) {
       // visual atual: marcado, com foco e à vista dentro do corpo rolável do diálogo
       const foco = await page.evaluate(() => { const a = document.activeElement; return a && a.name === "lay" && a.checked && a.value; });
       assert.strictEqual(foco, layout, "foco inicial no visual atual");
-      assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), `Visual ${Object.keys(await page.evaluate(() => LAYOUTS)).indexOf(layout) + 1} de 20`, "contador");
+      assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), `Visual ${Object.keys(await page.evaluate(() => LAYOUTS)).indexOf(layout) + 1} de 18`, "contador");
       if (vp.width <= 520) {
         assert.strictEqual(await page.$eval("#lays", (e) => getComputedStyle(e).display), "grid", "grade");
         const lefts = await page.$$eval("#lays .pf-lay", (l) => new Set(l.map((x) => Math.round(x.getBoundingClientRect().left))).size);
@@ -137,7 +137,7 @@ test("trocar o visual na grade mobile atualiza o contador e salva o visual novo"
   await page.click("[data-ed=visual]");
   await page.locator('#lays input[value="batepapo"]').evaluate((i) => i.closest("label").scrollIntoView({ block: "center" }));
   await page.click('#lays label.l-batepapo');
-  assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), "Visual 13 de 20");
+  assert.strictEqual(await page.$eval("#laysN", (e) => e.textContent), "Visual 11 de 18");
   await page.click("#btSalvar");
   await page.waitForSelector(".pf-batepapo");
   assert.strictEqual(st.patches.at(-1).perfil_layout, "batepapo");
@@ -155,7 +155,8 @@ test("setas no radiogroup dos visuais trocam o marcado", opts, async () => {
 
 for (const vp of VPS) {
   test(`cartas do perfil: textos >= 11px (${vp.width}px)`, opts, async () => {
-    const { ctx, page, erros } = await abrir("orkut", vp);
+    // o Orkut agora mostra as figurinhas como "amigos" (fotos quadradas); o MSN mantém a grade de cartas
+    const { ctx, page, erros } = await abrir("msn", vp);
     await page.waitForSelector(".pf-carta .ft");
     const menores = await page.$$eval(".pf-carta .tp, .pf-carta .tp em, .pf-carta .nm, .pf-carta .ft", (l) => l.map((e) => parseFloat(getComputedStyle(e).fontSize)).filter((n) => n < 11));
     assert.deepStrictEqual(menores, []);
@@ -175,23 +176,6 @@ for (const vp of VPS) {
   });
 }
 
-test("WhatsApp mobile: mural vazio sem ~400px de papel de parede e identidade antes do chat", opts, async () => {
-  const { ctx, page, erros } = await abrir("whatsapp", VPS[0]);
-  await page.waitForSelector(".pf-whatsapp .chat.vazio");
-  const r = await page.evaluate(() => { const c = document.querySelector(".pf-whatsapp .chat").getBoundingClientRect(), i = document.querySelector(".pf-whatsapp .info").getBoundingClientRect(); return { ch: c.height, chTop: c.top, infoTop: i.top }; });
-  assert.ok(r.ch < 300, "chat vazio compacto: " + r.ch);
-  assert.ok(r.infoTop < r.chTop, "identidade antes do chat no mobile");
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
-});
-
-test("WhatsApp desktop com recados mantém o chat alto", opts, async () => {
-  const rec = [{ id: 1, texto: "oi", em: "2026-11-20T10:00:00Z", autor: { apelido: "Caio", avatar_gato: GATO, avatar_url: null }, pode_apagar: false }];
-  const { ctx, page } = await abrir("whatsapp", VPS[2], { recados: rec });
-  await page.waitForSelector(".pf-whatsapp .chat");
-  assert.ok(await page.$eval(".pf-whatsapp .chat", (e) => e.getBoundingClientRect().height >= 520));
-  await ctx.close();
-});
 
 for (const vp of VPS) {
   test(`Facebook ${vp.width}px: nav com links âncora (sem role=tab falso), sem campo Pesquisar, 44px`, opts, async () => {

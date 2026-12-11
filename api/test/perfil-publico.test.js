@@ -119,7 +119,7 @@ test('visuais kwai e bluesky saíram (422); a migração 018 leva quem usava par
     const r = await PATCH('/api/eu', { perfil_layout: l }, a.u);
     assert.equal(r.status, 422); assert.equal(r.json.campo, 'perfil_layout');
   }
-  for (const l of ['twitter', 'instagram', 'snapchat']) assert.equal((await PATCH('/api/eu', { perfil_layout: l }, a.u)).status, 200);
+  for (const l of ['twitter', 'instagram', 'vine']) assert.equal((await PATCH('/api/eu', { perfil_layout: l }, a.u)).status, 200);
   // o CHECK do banco também recusa
   await assert.rejects(q("UPDATE usuarios SET perfil_layout = 'kwai' WHERE id = $1", [a.id]));
 });
@@ -230,4 +230,16 @@ test('só redes antigas: tiktok e youtube saíram (422 e CHECK do banco); quem u
   const sql = readFileSync(new URL('../migrations/053_perfil_redes_antigas.sql', import.meta.url), 'utf8');
   assert.match(sql, /SET perfil_layout = 'vine' WHERE perfil_layout = 'tiktok'/);
   assert.match(sql, /SET perfil_layout = 'orkut' WHERE perfil_layout = 'youtube'/);
+});
+
+test('whatsapp e snapchat saíram (422 e CHECK do banco); quem usava foi para msn e instagram', { skip }, async () => {
+  const a = await novo();
+  for (const l of ['whatsapp', 'snapchat']) {
+    const r = await PATCH('/api/eu', { perfil_layout: l }, a.u);
+    assert.equal(r.status, 422, l); assert.equal(r.json.campo, 'perfil_layout');
+    await assert.rejects(q('UPDATE usuarios SET perfil_layout = $2 WHERE id = $1', [a.id, l]));
+  }
+  const sql = readFileSync(new URL('../migrations/054_perfil_sem_whatsapp_snapchat.sql', import.meta.url), 'utf8');
+  assert.match(sql, /SET perfil_layout = 'msn' WHERE perfil_layout = 'whatsapp'/);
+  assert.match(sql, /SET perfil_layout = 'instagram' WHERE perfil_layout = 'snapchat'/);
 });

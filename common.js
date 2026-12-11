@@ -454,9 +454,7 @@ const PERFIL_VISUAIS=[
   ["ask","Ask.fm","2011","perguntas e respostas",{bar:"linear-gradient(90deg,#1679a0,#d0353e)",bg:"#f2f2f2",box:"#fff",ink:"#1673a0",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"ask.fm",rec:"Perguntas",fig:"Figurinhas",tr:"Pergunta fixada: troca?"}],
   ["pinterest","Pinterest","2012","pins e pastas",{bar:"#fff",barInk:"#cb2027",bg:"#f2f0f0",box:"#fff",ink:"#211922",fonte:"Georgia,serif",tit:"Pinterest",rec:"Comentários",fig:"Pins",tr:"Pasta: Pra trocar"}],
   ["instagram","Instagram antigo","2012","fotos quadradas",{bar:"linear-gradient(#517fa4,#2e5e86)",bg:"#f5f5f5",box:"#fff",ink:"#2e5e86",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"Instagram",rec:"Comentários",fig:"Fotos",tr:"Destaque: troco"}],
-  ["whatsapp","WhatsApp","2013","conversa no zap",{bar:"#075e54",bg:"#ece5dd",box:"#dcf8c6",ink:"#075e54",fonte:'"Helvetica Neue",Arial,sans-serif',tit:"WhatsApp",rec:"Conversa",fig:"Mídia",tr:"Grupo: troca de figurinhas"}],
   ["vine","Vine","2013","6 segundos em loop",{bar:"#00805d",bg:"#e1f4ed",box:"#fff",ink:"#00704f",fonte:"Georgia,serif",tit:"vine",rec:"Comentários",fig:"Vines",tr:"Troco"}],
-  ["snapchat","Snapchat","2014","stories e filtros",{bar:"#fffc00",barInk:"#111",bg:"#fffc00",box:"#fff",ink:"#111",fonte:'"Trebuchet MS",sans-serif',tit:"snapchat",rec:"Chat",fig:"Memórias",tr:"Troco (somem depois)"}]
 ];
 let sgLay="orkut",sgR2=null;
 const sgVis=id=>PERFIL_VISUAIS.find(v=>v[0]===id)||PERFIL_VISUAIS[5];
