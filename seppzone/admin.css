@@ -152,7 +152,7 @@ pre.llms{white-space:pre-wrap;overflow-wrap:anywhere;max-height:440px;overflow:a
 .aviso button{min-height:32px;padding:0 8px;font-weight:700;color:var(--mut-strong)}
 
 /* diálogos */
-dialog{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:16px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:var(--shadow)}
+dialog{margin:auto;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:16px;padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:var(--shadow)}
 dialog::backdrop{background:var(--overlay)}
 .dlg{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
 .dlg>header{padding:16px 18px 8px}
