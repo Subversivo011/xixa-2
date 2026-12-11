@@ -742,3 +742,10 @@ a.pf-tb{text-decoration:none}
 .pf-papel .ico,.pf-papel svg{width:12px;height:12px;flex:none}
 .pf-papel.mod{color:#5b1d8c;background:#f1e4fb;border-color:#c9a3ec}
 .pf-papel.adm{color:#7a2e00;background:#ffe9c7;border-color:#f0b35a}
+
+/* prévia do visual no cadastro (perfil.html?previa=… dentro de um iframe): só o perfil, sem cabeçalho, rodapé, avisos nem cliques */
+html.pf-previa body>*:not(main){display:none!important}
+html.pf-previa .pf-wrap{margin:0;padding:0;max-width:none}
+html.pf-previa #barra{display:none}
+html.pf-previa #pf{pointer-events:none;border-radius:0}
+html.pf-previa body{background:#fff}

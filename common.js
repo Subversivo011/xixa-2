@@ -379,7 +379,7 @@ function openSignup(){
 }
 function closeSignup(){
   const m=document.getElementById("sgm");if(!m||!m.classList.contains("open"))return;
-  const bx=m.querySelector(".sg-box");if(bx&&bx.classList.contains("p2")){bx.classList.remove("p2");m.setAttribute("aria-labelledby","sgH");const r=sgR2;sgR2=null;m.classList.remove("open");
+  const bx=m.querySelector(".sg-box");if(bx&&bx.classList.contains("p2")){bx.classList.remove("p2");sgFr=null;if(sgRO)sgRO.disconnect();const q2=document.getElementById("sgP2");if(q2)q2.innerHTML="";m.setAttribute("aria-labelledby","sgH");const r=sgR2;sgR2=null;m.classList.remove("open");
     if(r&&r.pacote_boas_vindas){toast("Seu pacote de boas-vindas está esperando!",4200);atualizarCarteira().then(renderWallet,()=>{})}
     if(typeof onAccountChange==="function")onAccountChange();return}
   m.classList.remove("open");
@@ -460,18 +460,25 @@ const PERFIL_VISUAIS=[
 ];
 let sgLay="orkut",sgR2=null;
 const sgVis=id=>PERFIL_VISUAIS.find(v=>v[0]===id)||PERFIL_VISUAIS[5];
+// prévia real: o próprio perfil (perfil.html?previa=…) num iframe reduzido, como quem visita vai ver; trocar de rede só redesenha lá dentro
+let sgFr=null,sgFrPronto=false,sgRO=null;
 function sgPrevia(){
-  const [id,nome,ano,,c]=sgVis(sgLay),u=SESSAO&&SESSAO.usuario||{},ap=escapeHtml(u.apelido||"você"),gato=gatoValido(u.avatar_gato)?catSVG(u.avatar_gato):"";
-  const cores=["#c4006a","#2f86ff","#2fbf5b","#a35cff","#e8a317","#ff4a4a"];
-  const fig=i=>`<i class="pv-fig" style="--fc:${cores[i%6]}"><b></b><span></span></i>`;
-  return `<div class="pv-jan" style="--pbar:${c.bar};--pbarInk:${c.barInk||"#fff"};--pbg:${c.bg};--pbox:${c.box};--pink:${c.ink};--pfonte:${c.fonte}" role="img" aria-label="Prévia do seu perfil no visual ${escapeHtml(nome)}">
-    <div class="pv-nav" aria-hidden="true"><i></i><i></i><i></i><span>naosalvo · perfil de ${ap}</span></div>
-    <div class="pv-bar"><b>${escapeHtml(c.tit)}</b><small>${escapeHtml(ano)}</small></div>
-    <div class="pv-corpo"><div class="pv-eu"><span class="pv-av">${gato}</span><b class="pv-nm">${ap}</b><small>no Não Salvo</small></div>
-      <div class="pv-col"><div class="pv-box"><em>${escapeHtml(c.rec)}</em><p>“adorei seu perfil!!”</p></div>
-       <div class="pv-box"><em>${escapeHtml(c.fig)}</em><div class="pv-figs">${[0,1,2,3].map(fig).join("")}</div></div>
-       <div class="pv-box pv-tr"><em>${escapeHtml(c.tr)}</em><div class="pv-figs">${fig(4)}<span class="pv-sw">⇄</span>${fig(5)}</div></div></div></div></div>`;
+  const box=document.getElementById("sgP2Pv");if(!box)return;
+  const u=SESSAO&&SESSAO.usuario||{},ap=encodeURIComponent(u.apelido||"");
+  if(!sgFr||!sgFr.isConnected){
+    sgFrPronto=false;
+    box.innerHTML=`<div class="sg-fr" id="sgFr"><iframe title="Prévia do seu perfil" tabindex="-1" src="perfil.html?u=${ap}&previa=${encodeURIComponent(sgLay)}"></iframe><p class="sg-fr-st" role="status">Montando a prévia…</p></div><p class="sg-fr-leg" id="sgFrLeg"></p>`;
+    sgFr=box.querySelector("iframe");
+    const ajusta=()=>{const w=document.getElementById("sgFr");if(!w||!sgFr)return;const W=w.clientWidth,H=w.clientHeight,base=W<560?390:1180,k=W/base;
+      sgFr.style.width=base+"px";sgFr.style.height=Math.ceil(H/k)+"px";sgFr.style.transform=`scale(${k})`};
+    if(sgRO)sgRO.disconnect();sgRO=new ResizeObserver(ajusta);sgRO.observe(document.getElementById("sgFr"));ajusta();
+  }else if(sgFrPronto){try{sgFr.contentWindow.postMessage({tipo:"previa",layout:sgLay},location.origin)}catch(e){}}
+  else sgFr.src=`perfil.html?u=${ap}&previa=${encodeURIComponent(sgLay)}`;
+  const v=sgVis(sgLay),l=document.getElementById("sgFrLeg");if(l)l.textContent=`Assim fica o seu perfil no visual ${v[1]} (${v[2]}). As figurinhas e as trocas aparecem quando você tiver.`;
 }
+addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.tipo!=="previa-pronta"||!sgFr||e.source!==sgFr.contentWindow)return;
+  sgFrPronto=true;const w=document.getElementById("sgFr");if(w)w.classList.add("ok");
+  if(e.data.layout!==sgLay)try{sgFr.contentWindow.postMessage({tipo:"previa",layout:sgLay},location.origin)}catch(x){}});
 function sgPasso2(r){
   sgR2=r;const u=SESSAO.usuario;sgLay=PERFIL_VISUAIS.some(v=>v[0]===u.perfil_layout)?u.perfil_layout:"orkut";
   const box=document.querySelector("#sgm .sg-box");box.classList.add("p2");
@@ -481,10 +488,10 @@ function sgPasso2(r){
   p2.innerHTML=`<div class="sg-p2-tx"><div class="sg-steps"><span><b aria-hidden="true">✓</b>Seu gatinho</span><i aria-hidden="true"></i><span class="on"><b aria-hidden="true">2</b>Seu perfil</span></div>
      <h2 id="sgP2H">Escolha o visual do seu <em>perfil.</em></h2>
      <p class="s">Seu perfil fica igual a uma rede social de antigamente. Suas figurinhas e as trocas aparecem do jeito dela. Dá para mudar quando quiser.</p></div>
-    <div class="sg-p2-pv" id="sgP2Pv" aria-live="polite"></div>
+    <div class="sg-p2-pv" id="sgP2Pv"></div>
     <fieldset class="sg-p2-ops"><legend class="sr-only">Visual do perfil</legend><div class="sg-lays" id="sgLays">${PERFIL_VISUAIS.map(([id,nome,ano,dica,c])=>`<label class="sg-lay${id===sgLay?" on":""}" style="--lbar:${c.bar};--lbg:${c.bg}"><input type="radio" name="sglay" value="${id}"${id===sgLay?" checked":""}><span class="sg-lay-m" aria-hidden="true"><i></i></span><b>${escapeHtml(nome)}</b><small>${escapeHtml(ano)} · ${escapeHtml(dica)}</small></label>`).join("")}</div></fieldset>
     <div class="sg-p2-bar"><div class="sg-err" id="sgErr2" role="alert"></div><button type="button" class="sg-pular" id="sgPular">Escolher depois</button><button type="button" class="sg-go" id="sgGo2">Salvar visual →</button></div>`;
-  const pinta=()=>{document.getElementById("sgP2Pv").innerHTML=sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))};
+  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))};
   p2.querySelectorAll("input[name=sglay]").forEach(i=>i.onchange=()=>{sgLay=i.value;pinta()});
   document.getElementById("sgPular").onclick=()=>sgFim(false);
   document.getElementById("sgGo2").onclick=()=>sgFim(true);
@@ -497,6 +504,7 @@ async function sgFim(salvar){
     catch(e){b.disabled=false;if(e.status===401)return;document.getElementById("sgErr2").textContent=e.erro||"Não foi possível salvar o visual agora.";return}
     b.disabled=false}
   const box=document.querySelector("#sgm .sg-box");box.classList.remove("p2");document.getElementById("sgm").setAttribute("aria-labelledby","sgH");
+  sgFr=null;if(sgRO)sgRO.disconnect();const p2=document.getElementById("sgP2");if(p2)p2.innerHTML="";
   closeSignup();
   if(r.pacote_boas_vindas){toast(salvar?`Visual ${sgVis(sgLay)[1]} salvo! Seu pacote de boas-vindas está esperando.`:"Seu pacote de boas-vindas está esperando!",4200);try{await atualizarCarteira()}catch(e){}renderWallet()}
   else toast(salvar?`Perfil salvo com o visual ${sgVis(sgLay)[1]}!`:"Perfil salvo!");

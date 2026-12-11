@@ -52,6 +52,8 @@ async function abrir(vp, tema) {
   const json = (r, c, o) => r.fulfill({ status: c, contentType: "application/json", body: JSON.stringify(o) });
   await ctx.route("**/api/**", (r) => { const req = r.request(), p = new URL(req.url()).pathname;
     if (p === "/api/eu" && req.method() === "PATCH") { const c = JSON.parse(req.postData()); st.patches.push(c); if (c.avatar_gato) { st.gato = c.avatar_gato; st.completo = true; } if (c.perfil_layout) st.layout = c.perfil_layout; return json(r, 200, { usuario: eu(), pacote_boas_vindas: c.avatar_gato ? { tipo: "boas" } : null }); }
+    if (/^\/api\/perfil\/[^/]+\/recados$/.test(p)) return json(r, 200, { itens: [] });
+    if (/^\/api\/perfil\/[^/]+$/.test(p)) return json(r, 200, { perfil: { apelido: "Ana", avatar_gato: st.gato, layout: st.layout, membro_desde: "2026-12-11T12:00:00Z", eh_meu: true, mostrar_trocas: false }, patente: null, proxima_patente: null, xp: 0, carta_favorita: null, recados: 0, publicacoes: [], trocas: { mostrar: false, para_trocar: [], ofertas: [] }, album: { total: 603, tenho: 0, colecoes_completas: 0, colecoes: [], cartas: [] } });
     if (p === "/api/eu") return json(r, 200, { usuario: eu(), patente: null, moedas: 0, xp: 0, csrf: "t" });
     if (p === "/api/carteira") return json(r, 200, { usuario: { id: 1 }, moedas: 0, xp: 0, pacotes: [], cartas: {} });
     return json(r, 200, { itens: [] }); });
@@ -69,10 +71,16 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) fo
     await page.waitForSelector("#sgP2 .sg-lay");
     assert.strictEqual(await page.getAttribute("#sgm", "aria-labelledby"), "sgP2H");
     assert.strictEqual(await page.$$eval("#sgLays input", (l) => l.length), 20);
-    assert.match(await page.textContent("#sgP2Pv .pv-bar"), /orkut/);
+    // a prévia é o perfil de verdade (perfil.html em modo prévia), não um desenho
+    await page.waitForSelector("#sgFr.ok");
+    const fr = page.frame({ url: /perfil\.html\?u=Ana&previa=/ });
+    assert.ok(fr, "iframe do perfil");
+    assert.match(await fr.getAttribute("#pf", "class"), /pf-orkut/);
+    assert.ok(await fr.evaluate(() => document.documentElement.classList.contains("pf-previa")));
     await page.click('.sg-lay:has-text("Tumblr")');
-    assert.match(await page.textContent("#sgP2Pv .pv-bar"), /tumblr/);
-    assert.match(await page.textContent("#sgP2Pv"), /#troco #figurinhas/);
+    await fr.waitForSelector("#pf.pf-tumblr");
+    assert.match(await fr.textContent("#pf"), /Ana/);
+    assert.match(await page.textContent("#sgFrLeg"), /Tumblr/);
     // alvos de 44 px, fonte >= 12 px e sem rolagem lateral
     const m = await page.evaluate(() => ({ alt: [...document.querySelectorAll(".sg-lay,#sgGo2,#sgPular")].map((e) => e.getBoundingClientRect().height), fz: [...document.querySelectorAll("#sgP2 *")].filter((e) => e.offsetParent && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)), lateral: document.documentElement.scrollWidth > innerWidth + 1 }));
     assert.ok(m.alt.every((h) => h >= 44), "44px"); assert.ok(m.fz.every((f) => f >= 12), "fonte"); assert.strictEqual(m.lateral, false);
