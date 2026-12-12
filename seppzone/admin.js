@@ -1232,7 +1232,7 @@ function abaMemes(p) {
     h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
     h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st), h("div", { class: "campo" }, h("label", { for: idK }, "Selo de cuidado"), selo),
     h("button", { class: "b pri", type: "submit" }, "Filtrar"),
-    h("button", { class: "b", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
+    h("button", { class: "b mem-novo", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
     h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
   filtrar();
