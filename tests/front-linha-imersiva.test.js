@@ -274,7 +274,7 @@ test("foto: abre numa rede de fotos da época sorteada a cada vez (Fotolog, Flog
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.querySelector(".vw"));
   }
-  const pode = await page.evaluate(() => REDES_FOTO_DO_ANO(2013));
+  const pode = await page.evaluate(() => REDES_FOTO_DO_ANO(2013).map((r) => (r === "ig15" ? "ig" : r)));
   assert.ok(vistas.every((v) => pode.includes(v)), "só redes de 2013: " + vistas);
   assert.ok(vistas.every((v, i) => i === 0 || v !== vistas[i - 1]), "nunca a mesma duas vezes seguidas: " + vistas);
   assert.ok(new Set(vistas).size >= 3, "varia: " + vistas);
