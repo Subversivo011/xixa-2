@@ -3,6 +3,7 @@
 import { ErroNegocio, transacao, carregarRegras } from '../economia/servico.js';
 import { TROCA_PADRAO, ofertasNoMural } from '../economia/trocas.js';
 import { patenteDoUsuario } from '../lib/patente.js';
+import { listarDe as medalhasDe } from '../medalhas/servico.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
 export const LIMITE_RECADOS = 50;     // quantos recados o perfil mostra (os mais recentes)
@@ -39,6 +40,8 @@ export async function perfilPublico(pool, apelido, visitante) {
   const para_trocar = mostrar || eh_meu ? await paraTrocar(pool, u.id) : [];
   // ofertas abertas no mural: já são públicas no mural, então aparecem no perfil sempre (a vitrine de repetidas segue a escolha)
   const ofertas = await ofertasNoMural(pool, u.id, visitante).catch(() => []);
+  // medalhas: catálogo com as ganhas (secretas não ganhas ficam como "???") e a vitrine de até 3
+  const med = await medalhasDe(pool, u.id);
   const porCol = {};
   for (const c of cartas) (porCol[c.colecao_id] ||= []).push(c);
   const colecoes = cols.map((k) => {
@@ -66,7 +69,8 @@ export async function perfilPublico(pool, apelido, visitante) {
       colecoes, cartas: minhas
     },
     recados: rc.n,
-    publicacoes
+    publicacoes,
+    medalhas: { total: med.total, ganhas: med.ganhas, destaque: med.destaque, destaque_escolhido: med.destaque_escolhido, itens: med.itens }
   };
 }
 

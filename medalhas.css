@@ -1,0 +1,114 @@
+/* Medalhas: celebração de "nova medalha", vitrine no perfil e lista completa (medalhas.js). */
+
+/* ---------- celebração ---------- */
+html.md-trava{overflow:hidden}
+.md-ov{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:16px;overflow:hidden;
+  background:radial-gradient(circle at 50% 42%,rgba(34,26,70,.9),rgba(6,8,20,.96) 70%);opacity:0;transition:opacity .25s ease}
+.md-ov.on{opacity:1}.md-ov.sai{opacity:0}
+.md-cena{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;max-width:420px;width:100%;color:#fff}
+.md-raios{position:absolute;top:-60px;left:50%;width:520px;height:520px;margin-left:-260px;border-radius:50%;pointer-events:none;opacity:0;
+  background:repeating-conic-gradient(from 0deg,var(--md-l) 0 9deg,transparent 9deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 66%);mask:radial-gradient(circle,#000 18%,transparent 66%)}
+.md-halo{position:absolute;top:0;left:50%;width:260px;height:260px;margin-left:-130px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(circle,var(--md-h) 0,transparent 68%)}
+.md-n-bronze{--md-l:rgba(255,190,130,.28);--md-h:rgba(255,170,90,.55)}
+.md-n-prata{--md-l:rgba(220,235,255,.3);--md-h:rgba(210,230,255,.55)}
+.md-n-ouro{--md-l:rgba(255,215,80,.36);--md-h:rgba(255,205,40,.65)}
+.md-n-lenda{--md-l:rgba(190,140,255,.38);--md-h:rgba(170,110,255,.7)}
+.md-moeda{position:relative;width:150px;height:186px;margin-top:4px;transform-style:preserve-3d;perspective:600px}
+.md-moeda .md-svg{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55))}
+.md-tx{position:relative;margin-top:10px;opacity:0}
+.md-rot{margin:0 0 4px;font:800 13px/1.2 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ffe9a8}
+.md-nome{margin:0;font:800 clamp(26px,6vw,34px)/1.1 "Baloo 2",Inter,sans-serif;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.md-desc{margin:8px 0 0;font:500 16px/1.45 Inter,sans-serif;color:#e9ecf5}
+.md-nv{display:flex;gap:8px;justify-content:center;align-items:center;margin:12px 0 0;font:600 13px Inter,sans-serif;color:#d7dbea}
+.md-pill{padding:3px 10px;border-radius:99px;font-weight:800;color:#1b1300;background:linear-gradient(180deg,#ffe58a,#e8ab00)}
+.md-n-bronze .md-pill{background:linear-gradient(180deg,#ffd2a4,#c27a3b);color:#2a1300}
+.md-n-prata .md-pill{background:linear-gradient(180deg,#fff,#b3bfcc);color:#1a2028}
+.md-n-lenda .md-pill{background:linear-gradient(180deg,#e2ccff,#9257ff);color:#fff}
+.md-bts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px}
+.md-bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid rgba(255,255,255,.55);
+  background:rgba(255,255,255,.08);color:#fff;font:700 15px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.md-bt:hover{background:rgba(255,255,255,.18)}
+.md-bt.pri{background:#ffd23f;border-color:#ffd23f;color:#231a00}.md-bt.pri:hover{background:#ffe26e}
+.md-bt.gh{border-color:transparent;text-decoration:underline}
+.md-bt:focus-visible,.md-meme:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.md-meme{display:inline-block;margin-top:12px;font:600 14px Inter,sans-serif;color:#cfe3ff;text-underline-offset:3px}
+.md-conf{position:absolute;top:-24px;border-radius:2px;pointer-events:none;opacity:0;animation:mdCai linear forwards}
+@keyframes mdCai{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:1;transform:translate(var(--x),110vh) rotate(var(--r))}}
+
+/* animação de chegada: a medalha cai girando, bate, os raios abrem e o texto sobe */
+.md-ov.on .md-moeda{animation:mdChega .95s cubic-bezier(.2,.9,.25,1.15) both}
+.md-ov.on .md-moeda .md-svg{animation:mdBrilho 2.6s ease-in-out 1s infinite}
+.md-ov.on .md-raios{animation:mdRaioAbre .6s ease-out .45s forwards,mdGira 14s linear .45s infinite}
+.md-ov.on .md-halo{animation:mdPulso 1.8s ease-in-out .45s infinite}
+.md-ov.on .md-tx{animation:mdSobe .5s ease-out .6s forwards}
+.md-n-lenda.on .md-nome{background:linear-gradient(90deg,#fff,#d7b8ff,#fff,#ffe08a,#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mdArco 3s linear infinite}
+@keyframes mdChega{0%{transform:translateY(-70vh) rotateY(0) scale(.6);opacity:0}45%{opacity:1}70%{transform:translateY(14px) rotateY(900deg) scale(1.08)}85%{transform:translateY(-6px) rotateY(1080deg) scale(.97)}100%{transform:translateY(0) rotateY(1080deg) scale(1)}}
+@keyframes mdRaioAbre{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes mdGira{to{transform:rotate(360deg)}}
+@keyframes mdPulso{0%,100%{opacity:.75;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes mdSobe{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes mdBrilho{0%,100%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) brightness(1)}50%{filter:drop-shadow(0 10px 22px rgba(0,0,0,.55)) brightness(1.15)}}
+@keyframes mdArco{to{background-position:-300% 0}}
+@media (prefers-reduced-motion:reduce){
+  .md-ov.on .md-moeda,.md-ov.on .md-moeda .md-svg,.md-ov.on .md-halo,.md-n-lenda.on .md-nome{animation:none}
+  .md-ov.on .md-raios{animation:none;opacity:1}.md-ov.on .md-tx{animation:none;opacity:1}.md-conf{display:none}
+}
+@media (max-height:620px){.md-moeda{width:110px;height:136px}.md-moeda .md-svg{width:110px;height:136px}.md-raios{top:-90px}}
+
+/* ---------- desenho da medalha ---------- */
+.md-svg{display:block;flex:none;overflow:visible}
+.md-bloq{filter:grayscale(1) brightness(1.05);opacity:.6}
+
+/* ---------- vitrine no perfil (embaixo da patente, em todos os visuais) ---------- */
+.md-vit{margin-top:10px;font-family:Inter,sans-serif;container-type:inline-size}
+.md-vit-bt{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border-radius:12px;cursor:pointer;text-align:left;
+  border:1px solid #d7c27a;background:linear-gradient(180deg,#fffaf0,#fff1cf);color:#3a2a00;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+.md-vit-bt:hover{background:linear-gradient(180deg,#fff6df,#ffe7ad)}
+.md-vit-bt:focus-visible{outline:3px solid #1597d3;outline-offset:2px}
+.md-vit-l{display:flex;flex-direction:column;line-height:1.15;flex:none}
+.md-vit .md-vit-l b{font:800 14px Inter,sans-serif;color:#3a2a00}.md-vit .md-vit-l small{font:600 12px Inter,sans-serif;color:#6b5410;opacity:1}
+.md-vit-m{display:flex;gap:4px;align-items:flex-end;flex:1;min-width:0;flex-wrap:nowrap}
+.md-vit-i{display:inline-flex;transition:transform .15s}.md-vit-bt:hover .md-vit-i{transform:translateY(-2px) rotate(-4deg)}
+.md-vit .md-vit-v{font:500 12px Inter,sans-serif;color:#5a4710}
+.md-vit .md-vit-ver{flex:none;font:700 12px Inter,sans-serif;color:#6b5410}
+/* os visuais do perfil são redes antigas de fundo claro mesmo no tema escuro: a vitrine segue o cartão, não o tema */
+
+/* ---------- lista completa (diálogo) ---------- */
+.md-dlg{position:fixed;inset:0;margin:auto;height:fit-content;width:min(720px,calc(100vw - 20px));max-height:calc(100vh - 24px);padding:0;border:0;border-radius:18px;background:#fff;color:#1b1f2a;box-shadow:0 20px 60px rgba(0,0,0,.45);font-family:Inter,sans-serif}
+.md-dlg::backdrop{background:rgba(8,10,24,.65)}
+.md-dlg-in{display:flex;flex-direction:column;max-height:calc(100vh - 24px)}
+.md-dlg header{position:relative;padding:16px 56px 10px 18px;border-bottom:1px solid #e6e8ef}
+.md-dlg h2{margin:0;font:800 22px "Baloo 2",Inter,sans-serif}
+.md-dlg-n{margin:2px 0 0;font-size:14px;color:#4a5163}
+.md-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:10px;border:0;background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.md-x:hover{background:#eef1f7}
+.md-dica{margin:10px 18px 0;font-size:13px;color:#4a5163}
+.md-grs{overflow:auto;padding:6px 18px 16px}
+.md-gr h3{margin:14px 0 6px;font:800 15px Inter,sans-serif}.md-gr h3 small{font-weight:600;color:#5b6275}
+.md-gr ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.md-it{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid #e6e8ef;background:#fafbfd}
+.md-it.ganha{background:linear-gradient(180deg,#fffdf5,#fff6dc);border-color:#ecd690}
+.md-it-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;font-size:13px;line-height:1.35;color:#3d4456}
+.md-it-t b{font-size:14px;color:#1b1f2a}.md-it-t small{font-size:12px;color:#5b6275}
+.md-it-m{font-size:12px;font-weight:600;color:#0a6a9a}
+.md-est{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid #e0c55f;background:#fff;color:#a77d00;font-size:22px;cursor:pointer}
+.md-est[aria-pressed="true"]{background:#ffd23f;color:#3a2a00;border-color:#e8ab00}
+.md-est:focus-visible{outline:3px solid #1597d3;outline-offset:2px}
+.md-dlg footer{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e6e8ef}
+.md-dlg footer .md-bt{border:0}
+.md-msg{flex:1;font-size:13px;color:#4a5163}
+.md-dlg .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[data-theme="dark"] .md-dlg{background:#171b26;color:#eef1f8}
+[data-theme="dark"] .md-dlg header,[data-theme="dark"] .md-dlg footer{border-color:#2b3142}
+[data-theme="dark"] .md-dlg-n,[data-theme="dark"] .md-dica,[data-theme="dark"] .md-msg,[data-theme="dark"] .md-gr h3 small{color:#b8bfd2}
+[data-theme="dark"] .md-it{background:#1e2331;border-color:#2b3142}
+[data-theme="dark"] .md-it.ganha{background:linear-gradient(180deg,#2a2615,#221f12);border-color:#6d5c22}
+[data-theme="dark"] .md-it-t{color:#c9cfdf}[data-theme="dark"] .md-it-t b{color:#fff}[data-theme="dark"] .md-it-t small{color:#aab2c7}
+[data-theme="dark"] .md-it-m{color:#8fd0ff}
+[data-theme="dark"] .md-x:hover{background:#262c3b}
+[data-theme="dark"] .md-est{background:#1e2331;color:#ffd23f;border-color:#6d5c22}
+[data-theme="dark"] .md-est[aria-pressed="true"]{background:#ffd23f;color:#231a00}
+@media (max-width:560px){.md-gr ul{grid-template-columns:1fr}.md-dlg{border-radius:14px}}
+@container (max-width:330px){.md-vit-bt{flex-wrap:wrap;row-gap:6px}.md-vit-m{order:3;flex-basis:100%}.md-vit-ver{margin-left:auto}}

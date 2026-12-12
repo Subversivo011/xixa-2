@@ -128,6 +128,10 @@
     arteFila: function (status, o) { return pedir('GET', '/api/mod/arte/envios?status=' + encodeURIComponent(status || 'pendente'), undefined, o); },
     arteAprovar: function (id, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/aprovar', {}, o); },
     arteRejeitar: function (id, motivo, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/rejeitar', { motivo: motivo }, o); },
+    // medalhas: GET verifica no servidor e devolve catálogo, ganhas e as ainda não vistas; vistas marca a animação como tocada
+    medalhas: function (o) { return pedir('GET', '/api/medalhas', undefined, o); },
+    medalhasVistas: function (ids, o) { return pedir('POST', '/api/medalhas/vistas', { ids: ids }, o); },
+    medalhasDestaque: function (ids, o) { return pedir('PATCH', '/api/medalhas/destaque', { ids: ids }, o); },
     ranking: function (metrica, limite, o) {
       return pedir('GET', '/api/ranking?metrica=' + encodeURIComponent(metrica || 'xp') + '&limite=' + encodeURIComponent(limite || 50), undefined, o);
     }

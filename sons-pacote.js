@@ -55,6 +55,16 @@
     repetida:seguro(()=>{tom({f:nota(55),t:.04,d:.12,tipo:"triangle",v:.14});tom({f:nota(52),t:.12,d:.14,tipo:"triangle",v:.1})}),
     joga:seguro(dir=>sopro({d:.32,v:.22,f:700,f2:2600,q:.8,pan2:dir*.9})),
     volta:seguro(()=>{tom({f:nota(67),f2:nota(74),d:.09,v:.12});tom({f:nota(74),t:.08,d:.06,v:.06})}),
+    // medalha nova: sopro de chegada, batida, tilintar de metal e fanfarra que cresce com o nível (bronze < prata < ouro < lenda)
+    medalha:seguro(nv=>{const r=Math.max(0,["bronze","prata","ouro","lenda"].indexOf(nv));
+      sopro({d:.45,v:.16,f:400,f2:3200,q:.7});tom({f:120,f2:42,t:.42,d:.45,v:.42});sopro({t:.42,d:.28,v:.16,tipo:"lowpass",f:800});
+      [2637,3520,4186].forEach((f,i)=>tom({f,t:.45+i*.035,d:.6,v:.06,pan:i%2?.4:-.4}));
+      const F=[[67,72,76],[67,72,76,79],[72,76,79,84,88],[69,72,76,81,84,88,93]][r],t0=.62,p=r>=2?.09:.11;
+      F.forEach((n,i)=>{const fim=i===F.length-1;tom({f:nota(n),t:t0+i*p,d:fim?1.1:.16,tipo:"square",v:.055});tom({f:nota(n),t:t0+i*p,d:fim?1.1:.16,tipo:"triangle",v:.08})});
+      const tf=t0+F.length*p;acorde(r>=2?[60,64,67,72]:[60,64,67],tf,1.5,"triangle",.06);brilho(tf,6+r*4,86,.045);
+      if(r>=3){acorde([57,64,69,72],tf+.1,2.2,"sawtooth",.025);sopro({t:tf,d:1.6,v:.1,tipo:"highpass",f:3000,f2:9000,q:.5})}
+      if(r>=2&&ligado()&&navigator.vibrate)try{navigator.vibrate(r>=3?[60,40,140]:[40,30,80])}catch(e){}}),
+    medalhaPassa:seguro(()=>{sopro({d:.12,v:.14,f:1800,f2:3600,q:1});tom({f:nota(84),t:.04,d:.12,tipo:"triangle",v:.08})}),
     // álbum expandido: pegar a figurinha da bandeja, colar na vaga (acorde que cresce com a raridade), vaga errada e repetida indo pro bolinho
     pega:seguro(()=>sopro({d:.09,v:.16,f:2200,f2:4200,q:1.2})),
     cola:seguro(r=>{r=Math.max(0,Math.min(5,r|0));sopro({d:.06,v:.55,tipo:"lowpass",f:2000,f2:450,q:.7});tom({f:160,f2:70,d:.13,v:.45});
