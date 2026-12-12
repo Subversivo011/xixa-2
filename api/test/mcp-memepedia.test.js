@@ -100,6 +100,14 @@ test('moderar_memepedia: aprovar publica, recusar não, repetir não muda, escop
   assert.equal(log.detalhe.para, 'recusado');
 });
 
+test('escrever_memepedia mantém as quebras de linha (lista "- item" nas curiosidades)', { skip }, async () => {
+  const texto = '- Primeiro item da lista.\r\n- Segundo item da lista.   \n\n\n\nParágrafo\tfinal.';
+  const r = await chamar(CHAVE_PUBLICAR, 'escrever_memepedia', { id: MEME, campo: 'origem', texto, publicar: true });
+  assert.equal(r.erro, false, r.texto);
+  const site = await s.get('/api/memepedia?id=' + MEME);
+  assert.equal(site.json[MEME].origem.texto, '- Primeiro item da lista.\n- Segundo item da lista.\n\nParágrafo final.');
+});
+
 test('escrever_memepedia publicar=true: exige o escopo publicar e já sai no site, substituindo o campo', { skip }, async () => {
   const sem = await chamar(CHAVE_ESCREVER, 'escrever_memepedia', { id: MEME, campo: 'curiosidades', texto: TEXTO, publicar: true });
   assert.equal(sem.erro, true);

@@ -7,7 +7,7 @@
 //  - POST /api/mod/memepedia/edicoes/:id/decidir            { status: 'aprovado' | 'recusado' } só em edição pendente
 //  - POST /api/mod/memepedia/edicoes/:id/restaurar          nova edição aprovada com o texto de uma versão anterior (nunca apaga histórico)
 // O texto publicado de um campo é a última edição aprovada (revisado_em DESC): publicar, aprovar e restaurar só criam/atualizam linhas.
-import { send, lerJson, clean, limited } from '../lib/http.js';
+import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { VOTE_ID } from './votos.js';
 import { CAMPOS_MEMEPEDIA, decidirEdicao } from './memepedia.js';
@@ -28,7 +28,7 @@ const aInt = (v, padrao, min, max) => {
 export function lerTextoEFonte(b) {
   if (typeof b.texto !== 'string') return { erro: 'texto obrigatório' };
   if (b.texto.trim().length > TEXTO_MAX) return { erro: `o texto passa de ${TEXTO_MAX} caracteres` };
-  const texto = clean(b.texto, TEXTO_MAX);
+  const texto = cleanTexto(b.texto, TEXTO_MAX);
   if (texto.length < TEXTO_MIN) return { erro: `Escreva pelo menos ${TEXTO_MIN} caracteres.` };
   let fonte = null;
   if (b.fonte !== undefined && b.fonte !== null && b.fonte !== '') {
