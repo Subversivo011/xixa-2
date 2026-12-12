@@ -327,13 +327,13 @@ function perfilClassicos(x){
   // ---------------- FOTOLOG (2005): uma foto por dia, livro de visitas e a coluna do flog ----------------
   T.fotolog=()=>{const f=lista(12);
     return `<div class="fo2-pg"><div class="fo2-top" aria-hidden="true"><b class="fo2-logo">foto<i>log</i></b><nav><span>início</span><span>explorar</span><span>grupos</span><span>ajuda</span></nav><span class="fo2-gold">★ Gold Camera</span></div>
-     <div class="fo2-g"><main class="fo2-main"><div class="fo2-cab"><h1 class="pf-nome">${ap}</h1><span>fotolog.net/${esc(nick.toLowerCase())}</span></div>
+     <div class="fo2-g"><div class="fo2-main"><div class="fo2-cab"><h1 class="pf-nome">${ap}</h1><span>fotolog.net/${esc(nick.toLowerCase())}</span></div>
        <article class="fo2-post"><p class="fo2-data">${esc(hoje.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</p>
         <div class="fo2-foto">${fav}</div>
         <h2 class="fo2-tit">${fv?favNome:"minha figurinha favorita"}</h2><p class="fo2-txt">${fv?`a figurinha favorita de ${ap}!! ${esc(fv.raridade)} ~ comentem :D`:"escolhe uma figurinha favorita pra ser a foto do dia!"}</p>
         <div class="fo2-nav" aria-hidden="true"><span>« anterior</span><span>${a.tenho} fotos</span><span>próxima »</span></div></article>
        <section class="fo2-livro"><h2 class="pf-h">livro de visitas <span>(${nRec} de 20 assinaturas hoje)</span></h2>${rec}</section>
-       ${vit?`<section class="fo2-box">${vit}</section>`:""}${posts?`<section class="fo2-box">${posts}</section>`:""}</main>
+       ${vit?`<section class="fo2-box">${vit}</section>`:""}${posts?`<section class="fo2-box">${posts}</section>`:""}</div>
       <aside class="fo2-lado"><section class="fo2-sb fo2-eu">${fotoPerfil(p)}<p><b>${ap}</b><br>membro desde ${esc(desde)}</p>${pat}</section>
        <section class="fo2-sb">${calend("fo2-cal")}</section>
        <section class="fo2-sb"><h2 class="fo2-sh">fotos anteriores (${a.tenho})</h2>${f.length?`<div class="fo2-th">${f.map(c=>quadro(c,"q")).join("")}</div>${mais(12,"ver todas")}`:semFig("nenhuma foto ainda")}</section>
@@ -342,12 +342,12 @@ function perfilClassicos(x){
   // ---------------- FLOGÃO (2006): o fotolog brasileiro, laranja, com visitas do dia e PLUS ----------------
   T.flogao=()=>{const f=lista(12);
     return `<div class="fg2-pg"><div class="fg2-top" aria-hidden="true"><b class="fg2-logo">flog<i>ão</i></b><span class="fg2-url">flogao.com.br/${esc(nick.toLowerCase())}</span><span class="fg2-plus">PLUS</span><nav><span>Início</span><span>Meu flog</span><span>Favoritos</span><span>Sair</span></nav></div>
-     <div class="fg2-g"><main class="fg2-main"><div class="fg2-cab">${gato(p.avatar_gato,p.apelido,"pf-mini")}<div><h1 class="pf-nome">${ap}</h1><span>Brasil · ${a.tenho} fotos · online agora</span></div><span class="fg2-fav" aria-hidden="true">+ favoritos</span></div>
+     <div class="fg2-g"><div class="fg2-main"><div class="fg2-cab">${gato(p.avatar_gato,p.apelido,"pf-mini")}<div><h1 class="pf-nome">${ap}</h1><span>Brasil · ${a.tenho} fotos · online agora</span></div><span class="fg2-fav" aria-hidden="true">+ favoritos</span></div>
        <article class="fg2-post"><p class="fg2-data">${esc(hoje.toLocaleDateString("pt-BR"))} · foto do dia</p><div class="fg2-foto">${fav}</div>
         <h2 class="fg2-tit">${fv?favNome:"sem foto do dia"}</h2><p class="fg2-txt">${fv?`<b>${favNome}</b> ~ a foto do dia!!! deixem recado :D`:"escolhe uma figurinha favorita pra virar a foto do dia!"}</p>
         <p class="fg2-vis" aria-hidden="true"><span>${x.visitas} visitas hoje</span><span>${nRec} recados</span></p></article>
        <section class="fg2-livro"><h2 class="pf-h">livro de recados (${nRec})</h2>${rec}</section>
-       ${vit?`<section class="fg2-box">${vit}</section>`:""}${posts?`<section class="fg2-box">${posts}</section>`:""}</main>
+       ${vit?`<section class="fg2-box">${vit}</section>`:""}${posts?`<section class="fg2-box">${posts}</section>`:""}</div>
       <aside class="fg2-lado"><section class="fg2-sb fg2-eu">${fotoPerfil(p)}<p><b>${ap}</b> · no flogão desde ${esc(desde)}</p>${pat}</section>
        <section class="fg2-sb"><h2 class="fg2-sh">fotos antigas (${a.tenho})</h2>${f.length?`<div class="fg2-th">${f.map(c=>quadro(c,"q")).join("")}</div>${mais(12,"ver todas")}`:semFig("nenhuma foto ainda")}</section>
        <section class="fg2-sb"><h2 class="fg2-sh">flogs amigos (coleções)</h2>${cols}</section></aside></div></div>`};
@@ -358,12 +358,12 @@ function perfilClassicos(x){
     const dia=d=>esc(d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}));
     return `<div class="bg2-pg"><div class="bg2-nb" aria-hidden="true"><b>B</b><span class="bg2-in">Pesquisar blog</span><span>Sinalizar blog</span><span>Próximo blog »</span><span class="bg2-r">Criar um blog · Fazer login</span></div>
      <div class="bg2-out"><header class="bg2-cab"><h1 class="pf-nome">O blog d${/a$/i.test(p.apelido)?"a":"o"} ${ap}</h1><p>figurinhas, memes e outras coisas da internet · desde ${esc(desde)}</p></header>
-      <div class="bg2-g"><main class="bg2-main">
+      <div class="bg2-g"><div class="bg2-main">
         ${post(dia(hoje),"Minha figurinha favorita",`${fav}<p>${fv?`Essa é a <b>${favNome}</b>, da coleção ${esc(colN(fv.colecao_id))}. ${esc(fv.raridade)}!`:"Ainda não escolhi a minha favorita. Em breve!"}</p>`,`Postado por ${ap} · Marcadores: favorita, figurinhas`)}
         ${vit?post(dia(hoje),"Post fixo: troco figurinhas!",vit,`Postado por ${ap} · Marcadores: trocas`):""}
         ${posts?post(dia(hoje),"Compartilhados",posts,`Postado por ${ap}`):""}
         ${post(dia(new Date(Date.now()-864e5)),`Minha coleção (${a.tenho} figurinhas)`,f.length?`<div class="bg2-fts">${f.map(c=>`<figure>${quadro(c,"q")}<figcaption>${esc(c.nome)}</figcaption></figure>`).join("")}</div>${mais(6,"Ver todas as figurinhas")}`:semFig(),`Postado por ${ap} · ${nRec} comentário${nRec===1?"":"s"} · Marcadores: álbum, coleção`)}
-        <section class="bg2-com"><h2 class="pf-h">${nRec} comentário${nRec===1?"":"s"}:</h2>${rec}</section></main>
+        <section class="bg2-com"><h2 class="pf-h">${nRec} comentário${nRec===1?"":"s"}:</h2>${rec}</section></div>
        <aside class="bg2-lado"><section><h2 class="bg2-sh">Quem sou eu</h2><div class="bg2-eu">${fotoPerfil(p)}<p><b class="bg2-lk">${ap}</b><br>Colecionador de memes nas horas vagas.</p></div>${pat}</section>
         <section><h2 class="bg2-sh">Seguidores (${a.colecoes.length})</h2><div class="bg2-seg">${a.colecoes.map(k=>`<span style="--cc:${esc(PAL(k))}" title="${esc(k.nome)}" aria-hidden="true">${esc(colIc(k.id))}</span>`).join("")}</div></section>
         <section><h2 class="bg2-sh">Marcadores</h2><ul class="bg2-mk">${a.colecoes.map(k=>`<li><span class="bg2-lk">${esc(k.nome)}</span> (${k.tenho})</li>`).join("")}</ul></section>
@@ -373,10 +373,10 @@ function perfilClassicos(x){
   T.tumblr=()=>{const f=lista(9),av=gato(p.avatar_gato,p.apelido,"tb2-av");
     const card=(corpo,tags,notas)=>`<article class="tb2-p">${av}<div class="tb2-c"><p class="tb2-u">${ap}</p>${corpo}${tags?`<p class="tb2-tg" aria-hidden="true">${tags}</p>`:""}<div class="tb2-f" aria-hidden="true"><span>${notas}</span><span class="tb2-ic"><i class="r"></i><i class="h"></i></span></div></div></article>`;
     return `<div class="tb2-pg"><div class="tb2-top" aria-hidden="true"><b class="tb2-logo">tumblr.</b><span class="tb2-in">Pesquisar posts</span><nav><span class="on">Painel</span><span>Mensagens</span><span>Preferências</span><span>Sair</span></nav></div>
-     <div class="tb2-g"><main class="tb2-main">
+     <div class="tb2-g"><div class="tb2-main">
        ${card(f.length?`<div class="tb2-ps">${f.map(c=>quadro(c,"q")).join("")}</div>${mais(9,"Ver todas")}<p class="tb2-tx">minha coleção até agora: ${a.tenho} de ${a.total} figurinhas</p>`:semFig("photoset vazio"),"#figurinhas #naosalvo #internet brasileira",`${fmt(a.tenho*17+nRec)} notas`)}
        ${vit?card(vit,"#troco #figurinhas #repetidas","reblog se tiver repetida"):""}${posts?card(posts,"#compartilhado","notas"):""}
-       ${card(`<h2 class="pf-h">Perguntas (${nRec})</h2>${rec}`,"","respondendo tudo")}</main>
+       ${card(`<h2 class="pf-h">Perguntas (${nRec})</h2>${rec}`,"","respondendo tudo")}</div>
       <aside class="tb2-lado"><section class="tb2-blog"><div class="tb2-capa" aria-hidden="true"></div>${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1><p>reblogando a internet brasileira desde ${esc(desde)}</p>${pat}</section>
        <section class="tb2-sb"><h2 class="tb2-sh">Radar</h2>${fav}</section>
        <section class="tb2-sb"><h2 class="tb2-sh">Seguindo (coleções)</h2><ul class="tb2-seg">${a.colecoes.map(k=>`<li><span style="--cc:${esc(PAL(k))}" aria-hidden="true">${esc(colIc(k.id))}</span>${esc(k.nome)}<small>${k.tenho}/${k.total}</small></li>`).join("")}</ul></section></aside></div></div>`};
@@ -387,7 +387,7 @@ function perfilClassicos(x){
      <header class="pi2-cab">${fotoPerfil(p)}<div><h1 class="pf-nome">${ap}</h1><p class="pi2-bio">Colecionando a internet brasileira desde ${esc(desde)}.</p><p class="pi2-loc" aria-hidden="true">Brasil</p>${pat}</div></header>
      <div class="pi2-bar"><span><b>${a.colecoes.length}</b> Pastas</span><span><b>${a.tenho}</b> Pins</span><span><b>${fmt(P.xp)}</b> XP</span><span class="pi2-sep"></span><span><b>${nRec}</b> Comentários</span></div>
      <div class="pi2-pastas">${a.colecoes.map(k=>{const cs=ordem.filter(c=>c.colecao_id===k.id).slice(0,5);return `<div class="pi2-pa"><h2>${esc(k.nome)}</h2><div class="pi2-capa">${cs.length?`<div class="g">${quadro(cs[0],"q")}</div><div class="m">${cs.slice(1,5).map(c=>quadro(c,"q")).join("")}</div>`:`<div class="g vz" style="--cc:${esc(PAL(k))}" aria-hidden="true">${esc(colIc(k.id))}</div>`}</div><p>${k.tenho} pins</p></div>`}).join("")}</div>
-     <div class="pi2-g"><main><h2 class="pi2-h">Pins (${a.tenho})</h2>${f.length?`<div class="pi2-pins">${f.map((c,i)=>`<div class="pi2-pin">${quadro(c,"q h"+(i%3))}<p>${esc(c.nome)}</p><small>${esc(colN(c.colecao_id))} · ${esc(c.raridade)}</small></div>`).join("")}</div>${mais(15,"Ver todos os pins")}`:semFig("Ainda sem pins.")}${posts?`<div class="pi2-box">${posts}</div>`:""}</main>
+     <div class="pi2-g"><div class="pi2-main"><h2 class="pi2-h">Pins (${a.tenho})</h2>${f.length?`<div class="pi2-pins">${f.map((c,i)=>`<div class="pi2-pin">${quadro(c,"q h"+(i%3))}<p>${esc(c.nome)}</p><small>${esc(colN(c.colecao_id))} · ${esc(c.raridade)}</small></div>`).join("")}</div>${mais(15,"Ver todos os pins")}`:semFig("Ainda sem pins.")}${posts?`<div class="pi2-box">${posts}</div>`:""}</div>
       <aside class="pi2-lado">${vit?`<div class="pi2-box">${vit}</div>`:""}<div class="pi2-box"><h2 class="pf-h">Pin favorito</h2>${fav}</div><div class="pi2-box"><h2 class="pf-h">Comentários (${nRec})</h2>${rec}</div></aside></div></div>`};
 
   // ---------------- INSTAGRAM (2012, no iPhone): barra azul, números em caixinhas, grade 3x3 e barra de abas ----------------
@@ -408,7 +408,7 @@ function perfilClassicos(x){
       <div class="vn2-num"><span><b>${esc(short(a.tenho*1370+nRec*91))}</b>loops</span><span><b>${a.tenho}</b>figurinhas</span><span><b>${a.colecoes_completas}/${a.colecoes.length}</b>coleções</span></div></header>
      ${destaquesHTML()}
      <div class="vn2-abas" aria-hidden="true"><span class="on">Posts</span><span>Curtidas</span></div>
-     <div class="vn2-g"><main><h2 class="vn2-h">Figurinhas (${a.tenho})</h2>${f.length?`<div class="vn2-gr">${f.map(c=>`<div class="vn2-v">${quadro(c,"q")}<span class="vn2-lp" aria-hidden="true"><i></i>${esc(short(200+hs(c.id)%9000))}</span><span class="vn2-pr" aria-hidden="true"><i></i></span></div>`).join("")}</div>${mais(9,"Ver todos")}`:semFig()}${posts}${vit}</main>
+     <div class="vn2-g"><div class="vn2-main"><h2 class="vn2-h">Figurinhas (${a.tenho})</h2>${f.length?`<div class="vn2-gr">${f.map(c=>`<div class="vn2-v">${quadro(c,"q")}<span class="vn2-lp" aria-hidden="true"><i></i>${esc(short(200+hs(c.id)%9000))}</span><span class="vn2-pr" aria-hidden="true"><i></i></span></div>`).join("")}</div>${mais(9,"Ver todos")}`:semFig()}${posts}${vit}</div>
       <aside class="vn2-lado"><div class="vn2-box"><h2 class="pf-h">Carta favorita</h2>${fav}</div><div class="vn2-box"><h2 class="pf-h">${esc(L.recados)} (${nRec})</h2>${rec}</div></aside></div></div>`};
 
   // ---------------- ASK.FM (2012): fundo personalizado, caixa "pergunte-me algo" e as respostas com curtidas ----------------
@@ -418,10 +418,10 @@ function perfilClassicos(x){
      <div class="ak2-g"><aside class="ak2-lado"><section class="ak2-eu">${fotoPerfil(p)}<h1 class="pf-nome">${ap}</h1><p class="ak2-ar">@${esc(nick.toLowerCase())}</p><p class="ak2-bio">Colecionando figurinhas da internet brasileira desde ${esc(desde)}.</p>${pat}
         <div class="ak2-num"><span><b>${ordem.length+nRec}</b>Respostas</span><span><b>${fmt(a.tenho*9+nRec*3)}</b>Curtidas</span><span><b>${a.tenho}</b>Figurinhas</span></div></section>
        <section class="ak2-sb"><h2 class="pf-h">Carta favorita</h2>${fav}</section><section class="ak2-sb"><h2 class="pf-h">Interesses (coleções)</h2>${cols}</section></aside>
-      <main class="ak2-main"><section class="ak2-ask"><h2 class="ak2-h">Pergunte-me algo</h2>${recForm||`<p class="ak2-dono">Aqui quem visita deixa uma pergunta pra você.</p>`}</section>
+      <div class="ak2-main"><section class="ak2-ask"><h2 class="ak2-h">Pergunte-me algo</h2>${recForm||`<p class="ak2-dono">Aqui quem visita deixa uma pergunta pra você.</p>`}</section>
        ${recLista.includes("pf-rc")?`<section class="ak2-box"><h2 class="pf-h">Perguntas novas (${nRec})</h2>${recLista}</section>`:""}
        ${f.length?`<h2 class="ak2-h2">Respostas</h2>${f.map((c,i)=>`<article class="ak2-r"><p class="ak2-q">${esc(PERG2[(hs(p.apelido)+i)%PERG2.length])}</p><div class="ak2-a">${quadro(c,"q")}<p><b>${esc(c.nome)}</b>, da coleção ${esc(colN(c.colecao_id))}. ${esc(c.raridade)}!</p></div><p class="ak2-ft" aria-hidden="true"><span>respondida por ${ap}</span><span class="ak2-cor">♥ ${3+hs(c.id)%40}</span></p></article>`).join("")}${mais(6,"Ver mais respostas")}`:semFig("Nenhuma resposta ainda.")}
-       ${posts?`<section class="ak2-box">${posts}</section>`:""}${vit?`<section class="ak2-box">${vit}</section>`:""}</main></div></div>`};
+       ${posts?`<section class="ak2-box">${posts}</section>`:""}${vit?`<section class="ak2-box">${vit}</section>`:""}</div></div></div>`};
 
   return T;
 }
