@@ -128,6 +128,11 @@
     arteFila: function (status, o) { return pedir('GET', '/api/mod/arte/envios?status=' + encodeURIComponent(status || 'pendente'), undefined, o); },
     arteAprovar: function (id, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/aprovar', {}, o); },
     arteRejeitar: function (id, motivo, o) { return pedir('POST', '/api/mod/arte/envios/' + encodeURIComponent(id) + '/rejeitar', { motivo: motivo }, o); },
+    // conquistas: GET verifica no servidor e devolve catálogo, ganhas, progresso e não vistas; evento = marca de exploração
+    conquistas: function (o) { return pedir('GET', '/api/conquistas', undefined, o); },
+    conquistasVistas: function (ids, o) { return pedir('POST', '/api/conquistas/vistas', { ids: ids }, o); },
+    conquistasDestaque: function (ids, o) { return pedir('PATCH', '/api/conquistas/destaque', { ids: ids }, o); },
+    conquistaEvento: function (tipo, ref, o) { return pedir('POST', '/api/conquistas/evento', { tipo: tipo, ref: ref }, o); },
     ranking: function (metrica, limite, o) {
       return pedir('GET', '/api/ranking?metrica=' + encodeURIComponent(metrica || 'xp') + '&limite=' + encodeURIComponent(limite || 50), undefined, o);
     }

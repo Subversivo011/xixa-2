@@ -1,0 +1,74 @@
+// Catálogo das conquistas. Cada uma leva o nome de um meme do acervo e uma regra simples: métrica >= meta.
+// As métricas são contadas no servidor (servico.js). As de exploração (memes assistidos, verbetes lidos, anos da
+// linha do tempo, perfis visitados, página 404 e código secreto) vêm de marcas que o site manda (POST /api/conquistas/evento),
+// validadas no servidor; como não dão prêmio, não há o que ganhar trapaceando.
+//  raridade: comum < rara < épica < lendária < mítica (quanto mais rara, mais bonita e mais longa a animação)
+//  grupo: album | trocas | comunidade | exploracao | frequencia | secretas | especial
+//  meme: id do verbete da Memepédia que deu nome à conquista
+//  secreta: até ganhar, aparece como "???"
+// Nunca reaproveite um id: ele fica gravado em conquistas_usuario.
+export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria', 'mitica'];
+export const GRUPOS = ['album', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'secretas', 'especial'];
+
+const c = (id, nome, desc, emoji, raridade, grupo, meme, metrica, meta = 1, extra = {}) => ({ id, nome, desc, emoji, raridade, grupo, meme, metrica, meta, ...extra });
+const S = { secreta: true };
+
+export const CONQUISTAS = [
+  // ---- álbum ----
+  c('primeiro-pacote', 'Para a Nossa Alegria', 'Abriu o primeiro pacote de figurinhas.', '🎁', 'comum', 'album', 'para-nossa-alegria', 'pacotes', 1),
+  c('pacotes-25', 'Tá Pegando Fogo, Bicho!', 'Abriu 25 pacotes de figurinhas.', '🔥', 'rara', 'album', 'faustao-churrasqueira', 'pacotes', 25),
+  c('pacotes-100', 'Vai Ganhar. Vai Perder.', 'Abriu 100 pacotes de figurinhas.', '🎰', 'epica', 'album', 'vai-ganhar-vai-perder', 'pacotes', 100),
+  c('figurinhas-50', 'Birl!', 'Juntou 50 figurinhas diferentes.', '💪', 'comum', 'album', 'bambam-birl', 'distintas', 50),
+  c('figurinhas-150', 'Aqui Tem Coragem!', 'Juntou 150 figurinhas diferentes.', '🤠', 'rara', 'album', 'serjao-berranteiro', 'distintas', 150),
+  c('figurinhas-400', 'O Rei do Camarote', 'Juntou 400 figurinhas diferentes.', '🍾', 'epica', 'album', 'rei-do-camarote', 'distintas', 400),
+  c('favorita', 'Meu Ursinho', 'Escolheu a figurinha favorita do perfil.', '💖', 'comum', 'album', 'meu-ursinho-idolos', 'favorita', 1),
+  c('colecao-1', 'Acertou, Mizerávi!', 'Completou a primeira coleção do álbum.', '🎯', 'rara', 'album', 'acertou-mizeravi', 'colecoes', 1),
+  c('colecao-4', 'É Tetra!', 'Completou 4 coleções do álbum.', '🏆', 'epica', 'album', 'galvao-e-tetra', 'colecoes', 4),
+  c('colecoes-todas', 'A Vida Presta!', 'Completou todas as coleções do álbum.', '🌟', 'mitica', 'album', 'fernanda-torres-a-vida-presta', 'colecoes_todas', 1),
+  c('lendaria', 'Uepa!', 'Tirou a primeira figurinha Lendária.', '✨', 'rara', 'album', 'ratinho-uepa', 'lendaria', 1),
+  c('mitica', 'Olha Ela!', 'Tirou a primeira figurinha Mítica.', '🦄', 'lendaria', 'album', 'olha-ela-ana-paula', 'mitica', 1),
+  c('moedas-1000', 'Sou Rica!', 'Teve 1.000 moedas guardadas ao mesmo tempo.', '💰', 'epica', 'album', 'sou-rica-norma', 'moedas', 1000),
+  // ---- trocas ----
+  c('troca-1', 'Quer Pagar Quanto?', 'Fez a primeira troca de figurinhas.', '🤝', 'comum', 'trocas', 'casas-bahia-quer-pagar-quanto', 'trocas', 1),
+  c('trocas-10', 'Receba!', 'Fez 10 trocas de figurinhas.', '📦', 'rara', 'trocas', 'luva-de-pedreiro-receba', 'trocas', 10),
+  c('trocas-50', 'Cê É o Bichão Mesmo', 'Fez 50 trocas de figurinhas.', '😎', 'epica', 'trocas', 'ce-e-o-bichao', 'trocas', 50),
+  // ---- perfil e comunidade ----
+  c('publicou', 'Meu Nome É Júlia!', 'Fez o primeiro compartilhamento no perfil.', '📸', 'comum', 'comunidade', 'meu-nome-e-julia', 'publicacoes', 1),
+  c('visual', 'Cabeleleila Leila', 'Trocou o visual do perfil.', '💇', 'comum', 'comunidade', 'cabeleleila-leila', 'visual', 1),
+  c('perfis-10', 'Você Conhece o Mario?', 'Visitou o perfil de 10 colecionadores.', '👀', 'comum', 'comunidade', 'voce-conhece-mario', 'perfis', 10),
+  c('recados-10', 'Alô, Alô, Graças a Deus!', 'Deixou 10 recados em perfis de outras pessoas.', '📣', 'comum', 'comunidade', 'ines-brasil', 'recados', 10),
+  c('comentarios-10', 'Meça Suas Palavras, Parça!', 'Fez 10 comentários nos memes.', '💬', 'comum', 'comunidade', 'mc-brinquedo-meca-suas-palavras', 'comentarios', 10),
+  c('votos-20', 'Classificando as Divas', 'Avaliou 20 memes.', '⭐', 'comum', 'comunidade', 'ladygaga-rihanna-katyperry-madonna-beyonce', 'votos', 20),
+  c('link-aprovado', 'Sônia, Você Tá no YouTube!', 'Sugeriu um link de vídeo que foi aprovado.', '📺', 'rara', 'comunidade', 'sonia-no-youtube', 'links', 1),
+  c('memepedia-1', 'Raciocínio Racional', 'Teve o primeiro texto publicado na Memepédia.', '📖', 'rara', 'comunidade', 'raciocinio-racional', 'memepedia', 1),
+  c('envio-aprovado', 'Vocês Vão Ter Que Me Engolir', 'Teve o primeiro meme aprovado no acervo.', '📼', 'epica', 'comunidade', 'zagallo-vao-ter-que-me-engolir', 'envios', 1),
+  c('memepedia-25', 'Charles Henriquepédia', 'Teve 25 textos publicados na Memepédia.', '🎓', 'lendaria', 'comunidade', 'charles-henriquepedia', 'memepedia', 25),
+  c('envios-5', 'Me Dá Ibagens!', 'Teve 5 memes aprovados no acervo.', '👑', 'lendaria', 'comunidade', 'datena-me-da-imagens', 'envios', 5),
+  // ---- exploração ----
+  c('memes-25', 'Pipoca com Sal', 'Assistiu 25 memes diferentes.', '🍿', 'comum', 'exploracao', 'pipoca-com-sal-palhaco-cacarola', 'memes', 25),
+  c('memes-100', 'Taca-le Pau Nesse Carrinho!', 'Assistiu 100 memes diferentes.', '🛒', 'rara', 'exploracao', 'taca-le-pau-marcos', 'memes', 100),
+  c('memes-300', 'Bora Bill', 'Assistiu 300 memes diferentes.', '🏁', 'epica', 'exploracao', 'bora-bill', 'memes', 300),
+  c('verbetes-10', 'É Muito Importante Estudar!', 'Leu 10 verbetes da Memepédia.', '📚', 'comum', 'exploracao', 'anitta-importante-estudar', 'verbetes', 10),
+  c('verbetes-50', 'Filósofo Piton', 'Leu 50 verbetes da Memepédia.', '🦉', 'rara', 'exploracao', 'filosofo-piton', 'verbetes', 50),
+  c('verbetes-200', 'Cérebro Expandindo', 'Leu 200 verbetes da Memepédia.', '🧠', 'epica', 'exploracao', 'cerebro-expandindo', 'verbetes', 200),
+  c('linha-completa', 'Onde É Que Eu Tô?', 'Passou por todos os anos da linha do tempo.', '🗺️', 'epica', 'exploracao', 'aonde-e-que-eu-to-sertaozinho', 'linha', 1),
+  // ---- frequência ----
+  c('sequencia-3', 'Fala Zezé, Bom Dia!', 'Entrou no museu 3 dias seguidos.', '☕', 'comum', 'frequencia', 'fala-zeze-bom-dia', 'sequencia', 3),
+  c('sequencia-7', 'Tô Triste Não, Tô Feliz!', 'Entrou no museu 7 dias seguidos.', '📅', 'rara', 'frequencia', 'to-triste-nao-to-feliz', 'sequencia', 7),
+  c('dias-50', 'Graças a Deus Hoje É Sexta-Feira', 'Visitou o museu em 50 dias diferentes.', '☀️', 'rara', 'frequencia', 'chico-pinheiro-sexta-feira', 'dias', 50),
+  c('sequencia-30', 'Vai, Filhão!', 'Entrou no museu 30 dias seguidos.', '🏃', 'epica', 'frequencia', 'vai-filhao', 'sequencia', 30),
+  c('sequencia-100', 'Não É Feitiçaria, É Tecnologia', 'Entrou no museu 100 dias seguidos.', '🔮', 'mitica', 'frequencia', 'nao-e-feiticaria-e-tecnologia', 'sequencia', 100),
+  // ---- secretas ----
+  c('pagina-404', 'Cadê o Chinelo?', 'Achou a página que não existe (erro 404).', '🩴', 'rara', 'secretas', 'cade-o-chinelo', 'pagina404', 1, S),
+  c('madrugada', 'Que Viagem É Essa, Véi?', 'Começou o dia no museu entre meia-noite e 5 da manhã.', '🌙', 'rara', 'secretas', 'que-viagem-e-essa-vei', 'madrugada', 1, S),
+  c('jujubas-10', 'Cadê a Teté? Sumiu!', 'Achou a jujuba escondida 10 vezes.', '🍬', 'epica', 'secretas', 'sumiu-cade-cadeatete-tete', 'jujubas', 10, S),
+  c('konami', 'PlayStation!', 'Digitou o código secreto dos videogames.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
+  c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
+  // ---- o topo: todas as outras ----
+  c('platina', 'Ednaldo Pereira', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'ednaldo-pereira', 'outras', 0)
+];
+// a platina pede todas as outras
+CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.length - 1;
+
+export const POR_ID = new Map(CONQUISTAS.map((x) => [x.id, x]));
+export const cumpre = (x, m) => Number(m[x.metrica] || 0) >= x.meta;

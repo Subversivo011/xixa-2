@@ -77,11 +77,11 @@ const relList=(rel,n)=>rel.slice(0,n||8);
 const thumb=(r,c)=>(r.img||r.yt)?`<span class="${c||"th"}" style="background-image:url(${r.img||"https://i.ytimg.com/vi/"+r.yt+"/mqdefault.jpg"}),${vpGrad(r.t)}"></span>`:`<span class="${c||"th"}" style="background:${vpGrad(r.t)}">${r.art||""}</span>`;
 function relHTML(e,rel){
   const L=relList(rel,e===5?10:8);
-  if(e===1)return`<div class="rel1"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>De: <u>${canal(r)}</u></small><small>Exibições: ${fmt(r.views)}</small></span></a>`).join("")}</div>`;
-  if(e===2)return`<div class="rel2"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${fmt(r.views)} exibições</small><small>${canal(r)}</small></span></a>`).join("")}</div>`;
-  if(e===3)return`<div class="rel3"><h5>Vídeos sugeridos</h5>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>de ${canal(r)}</small><small>${fmt(r.views)} exibições</small></span></a>`).join("")}</div>`;
-  if(e===4)return`<div class="rel4"><h5>A seguir <em>REPRODUÇÃO AUTOMÁTICA <i></i></em></h5>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)}</small><small>${fmt(r.views)} visualizações</small></span></a>`).join("")}</div>`;
-  return`<div class="rel5"><div class="chipsr"><b>Tudo</b><span>Do ${CANAL}</span><span>Relacionados</span></div>${L.map(r=>`<a class="ri" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)} ${icon("check","vf")}</small><small>${short(r.views)} visualizações · ${ago(r.y)}</small></span></a>`).join("")}</div>`;
+  if(e===1)return`<div class="rel1"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>De: <u>${canal(r)}</u></small><small>Exibições: ${fmt(r.views)}</small></span></a>`).join("")}</div>`;
+  if(e===2)return`<div class="rel2"><h5>Vídeos relacionados</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${fmt(r.views)} exibições</small><small>${canal(r)}</small></span></a>`).join("")}</div>`;
+  if(e===3)return`<div class="rel3"><h5>Vídeos sugeridos</h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>de ${canal(r)}</small><small>${fmt(r.views)} exibições</small></span></a>`).join("")}</div>`;
+  if(e===4)return`<div class="rel4"><h5>A seguir <em>REPRODUÇÃO AUTOMÁTICA <i></i></em></h5>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)}</small><small>${fmt(r.views)} visualizações</small></span></a>`).join("")}</div>`;
+  return`<div class="rel5"><div class="chipsr"><b>Tudo</b><span>Do ${CANAL}</span><span>Relacionados</span></div>${L.map(r=>`<a class="ri" href="#" data-id="${r.id}">${thumb(r)}<span><b>${escapeHtml(r.t)}</b><small>${canal(r)} ${icon("check","vf")}</small><small>${short(r.views)} visualizações · ${ago(r.y)}</small></span></a>`).join("")}</div>`;
 }
 // botões do topo dos players: sons da época e alertas da época (os dois ficam salvos na conta)
 const sndBtn=()=>`<button class="snd" data-act="snd" aria-pressed="${SND.on}" title="Sons da época: ${SND.on?"ligados":"desligados"}">${icon(SND.on?"volume":"mute")}<span>Sons da época</span></button>`;
@@ -131,10 +131,10 @@ function videoPage(m,rel){
   };
   if(e===1)return`<div class="ytp e1">${headBar(1,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub1"><div data-rt></div><div class="vw1">Exibições: <b>${vw}</b></div></div>
-    <div class="tabs1"><a data-act="share">Compartilhar</a><a>Favoritos</a><a>Adicionar a listas</a><a>Sinalizar</a></div>${chan(1)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="tabs1"><a href="#" data-act="share">Compartilhar</a><a>Favoritos</a><a>Adicionar a listas</a><a>Sinalizar</a></div>${chan(1)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
   if(e===2)return`<div class="ytp e2">${headBar(2,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub2"><div data-rt></div><div class="vw2">${vw}</div></div>
-    <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a href="#" data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
   if(e===3)return`<div class="ytp e3">${headBar(3,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub3"><div class="cr"><img src="${avSrc(m)}" alt=""><a>${canal(m)}</a><span class="vs3">${icon("check","in")}Inscrito</span></div><div class="vw3">${vw}</div></div>
     <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share">Compartilhar</span></div>
@@ -211,7 +211,7 @@ function photoPage(m,rel){
   if(k==="tumblr")return`<div class="pg tumblr"><header><b class="tl">t</b><div class="sr"><input placeholder="Pesquisar no Tumblr"></div>${x}</header>
     <div class="tw"><main><div class="tpost"><img class="tav" src="${AV}" alt=""><div class="tc"><div class="tth"><b>naosalvo</b><span>Seguindo</span></div>${img}<div class="tcap"><b>${T}</b><p>${descTxt(m)}</p><small>#meme #${m.y} #brasil #naosalvo</small></div>
       <div class="tf"><span data-notes></span><div class="ti"><i>${icon("share","in")}</i><i>${icon("comment","in")}</i><i>${icon("reblog","in")}</i><div data-like-photo></div></div></div><div class="cmt" data-cmts></div></div></div>${btns(m.y)}</main></div></div>`;
-  const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
+  const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
   const nv=Math.max(12,Math.round((m.saves||100)*4.2));
   if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>ão</span></b><span class="fgu">flogao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
     <div class="fgw"><main><div class="fgd">${dNum(m.date)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
@@ -271,7 +271,7 @@ function initComments(el,m){
       <form class="cf" autocomplete="off"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true">
        ${k==="fotolog"||k==="orkut"||k==="flogao"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
        <button type="submit">${T.bt}</button></form>
-      <div class="cn">${me?`comentando como <b>${escapeHtml(me)}</b>`:`<a data-act="login">entre na sua conta</a> para comentar`}</div>`;
+      <div class="cn">${me?`comentando como <b>${escapeHtml(me)}</b>`:`<a href="#" data-act="login">entre na sua conta</a> para comentar`}</div>`;
     const f=box.querySelector(".cf");
     f.onsubmit=async ev=>{ev.preventDefault();const t=f.t.value.trim();if(!t)return;
       if(!temConta()){needAccount("comentar");return}
@@ -419,6 +419,7 @@ async function compartilharYT(m){if(m.cuidado){avisoCuidadoOff();return}
 let VW=null;
 function closeViewer(){if(!VW)return;removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
+  if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)
   // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
   if(!(VW&&VW.m===m)){delete m.__rede;delete m.__app}
   closeViewer();marcarVertical(m);
@@ -438,8 +439,9 @@ function openViewer(m,opt={}){
   el.addEventListener("click",ev=>{if(ev.target===el){closeViewer();return}const a=ev.target.closest("[data-act],[data-id],[data-like],[data-star]");if(!a)return;
     if(m.cuidado&&(a.dataset.like||a.dataset.star||a.dataset.act==="share")){ev.preventDefault();avisoCuidadoOff();return}
     if(a.dataset.id){ev.preventDefault();sndClick();opt.onPick&&opt.onPick(a.dataset.id);return}
-    const act=a.dataset.act;
+    const act=a.dataset.act;if(a.tagName==="A"&&a.getAttribute("href")==="#")ev.preventDefault();
     if(act==="close")closeViewer();
+    else if(act==="login"){if(typeof openLogin==="function")openLogin()}
     else if(act==="year"){const y=m.y;closeViewer();opt.onYear&&opt.onYear(y)}
     else if(act==="share")compartilharYT(m);
     else if(act==="wiki"){closeViewer();location.href="memepedia.html#"+encodeURIComponent(m.id)}

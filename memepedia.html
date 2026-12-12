@@ -5,7 +5,7 @@
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231zu"></script>
+<script src="cliente-economia.js?v=20261231zx"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Memepédia · NÃO SALVO</title>
 <meta name="description" content="Memepédia: a enciclopédia dos memes brasileiros, escrita pela comunidade do Não Salvo. De onde vieram, por que viralizaram, como são usados e onde estão hoje.">
@@ -23,8 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zu">
-<link rel="stylesheet" href="viewer.css?v=20261231zu">
+<link rel="stylesheet" href="theme.css?v=20261231zx">
+<link rel="stylesheet" href="conquistas.css?v=20261231zx">
+<link rel="stylesheet" href="viewer.css?v=20261231zx">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 .wk{display:grid;grid-template-columns:260px minmax(0,1fr);gap:26px;max-width:1240px;margin:0 auto;padding:22px 22px 60px}
@@ -152,11 +153,13 @@
   <main class="wk-main" id="wm"></main>
 </div>
 
-<script src="common.js?v=20261231zu"></script>
+<script src="common.js?v=20261231zx"></script>
+<script src="sons-pacote.js?v=20261231zx"></script>
+<script src="conquistas.js?v=20261231zx"></script>
 <script src="data.js?v=20261204a"></script>
-<script src="player.js?v=20261231zu"></script>
-<script src="viewer.js?v=20261231zu"></script>
-<script src="alertas.js?v=20261231zu"></script>
+<script src="player.js?v=20261231zx"></script>
+<script src="viewer.js?v=20261231zx"></script>
+<script src="alertas.js?v=20261231zx"></script>
 <script>
 renderHeader("memepedia",{sub:menuSite()});
 setSubOn("wiki");renderWallet();
@@ -312,7 +315,7 @@ function ver(id){const m=MEMES.find(x=>x.id===id);if(!m)return;const relL=MEMES.
 function rota(){const id=decodeURIComponent(location.hash.slice(1));WK.dec="";
   const dc=/^decada\/(.+)$/.exec(id);if(dc){WK.ano="";paginaDecada(dc[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
   const an=/^ano\/(.+)$/.exec(id);if(an){lista();paginaAno(an[1]);lista();$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
-  if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);WK.ano="";lista();if(m)verbete(m);else home();
+  if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);WK.ano="";lista();if(m){verbete(m);if(window.Conquistas)Conquistas.evento("verbete",m.id)}else home();
   $("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"})}
 addEventListener("hashchange",rota);
 function onAccountChange(){rota()}

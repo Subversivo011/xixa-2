@@ -12,7 +12,7 @@ body.vw-open{overflow:hidden}
 .vw .th .ico.art{width:26px;height:26px}
 .vw .vx{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;cursor:pointer}
 .vw .vx .ico{width:18px;height:18px}
-.vw .snd{display:inline-flex;align-items:center;gap:5px;font-size:11px;cursor:pointer;opacity:.8}
+.vw .snd{display:inline-flex;align-items:center;gap:5px;font-size:12px;cursor:pointer;opacity:.8}
 .vw .snd .ico{width:16px;height:16px}
 .vw .snd:hover{opacity:1}
 .vw .yl{height:30px;width:auto;display:block}
@@ -32,7 +32,7 @@ body.vw-open{overflow:hidden}
 .vw .stars button .ico{width:20px;height:20px;fill:currentColor;stroke:#b8860b;stroke-width:1}
 .vw .stars button.on{color:#f5b400}
 .vw .stars:hover button{color:#f5b400}.vw .stars button:hover~button{color:#ccc}
-.vw .stars small{margin-left:8px;font-size:11px;color:#666}
+.vw .stars small{margin-left:8px;font-size:12px;color:#666}
 .vw .bar{display:block;height:4px;background:#ccc;overflow:hidden}.vw .bar i{display:block;height:100%}
 
 /* ---- avisos da época ---- */
@@ -45,7 +45,7 @@ body.vw-open{overflow:hidden}
 .etoast.scrap b{background:#d9e4f7;color:#3b5ba5}
 .etoast.zap{background:#fff;border-radius:12px;color:#222;font-family:Arial}
 .etoast.zap b{background:#25d366;color:#fff;border-radius:50%}
-.lan{position:fixed;left:14px;bottom:14px;z-index:5;display:flex;flex-direction:column;gap:1px;padding:8px 12px;background:#111;color:#0f0;font:11px "Courier New",monospace;border:2px solid #0a0;box-shadow:0 0 12px #0f03}
+.lan{position:fixed;left:14px;bottom:14px;z-index:5;display:flex;flex-direction:column;gap:1px;padding:8px 12px;background:#111;color:#0f0;font:12px "Courier New",monospace;border:2px solid #0a0;box-shadow:0 0 12px #0f03}
 .lan b{color:#ff0;letter-spacing:2px}.lan small{color:#9c9}
 
 /* ---- discagem ---- */
@@ -67,7 +67,7 @@ body.vw-open{overflow:hidden}
 .xtb{display:flex;justify-content:space-between;align-items:center;padding:5px 6px 5px 8px;background:linear-gradient(#0a5fd8,#0842b0 60%,#0a3d9c);color:#fff;font:bold 12px Tahoma,Arial,sans-serif;border-radius:7px 7px 0 0;text-shadow:1px 1px #0004}
 .xtb span{display:flex;align-items:center;gap:6px}
 .xi{width:16px;height:16px}
-.xc{gap:2px!important}.xc i,.xc b{display:grid;place-items:center;width:21px;height:21px;border:1px solid #fff;border-radius:3px;background:linear-gradient(#3c8cf6,#1d5fd8);font-style:normal;font-size:11px;cursor:default}
+.xc{gap:2px!important}.xc i,.xc b{display:grid;place-items:center;width:21px;height:21px;border:1px solid #fff;border-radius:3px;background:linear-gradient(#3c8cf6,#1d5fd8);font-style:normal;font-size:12px;cursor:default}
 .xc b{background:linear-gradient(#e8796a,#c23a24);cursor:pointer}
 .vw-e0{background:linear-gradient(#2c7ae8 0%,#73b2f5 38%,#bfe0fb 52%,#4ea83a 53%,#2f8a25 100%)}
 .xp{min-height:100%;padding:24px 24px 60px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start;font:12px Tahoma,Arial,sans-serif;color:#000;max-width:1180px;margin:0 auto}
@@ -86,9 +86,9 @@ body.vw-open{overflow:hidden}
 .ml .ri span{font-weight:bold}.ml .ri small{color:#888}
 .xtask{position:fixed;left:0;right:0;bottom:0;height:32px;display:flex;align-items:center;gap:6px;background:linear-gradient(#3168d5,#245edc 20%,#1941a5);padding-right:10px}
 .xstart{height:100%;display:flex;align-items:center;padding:0 20px 0 14px;background:linear-gradient(#3c9a3c,#2e8b2e);color:#fff;font:italic bold 16px "Trebuchet MS",Arial;border-radius:0 12px 12px 0;text-transform:lowercase}
-.xt{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px;color:#fff;background:#3c81f3;border-radius:3px;font-size:11px}
+.xt{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px;color:#fff;background:#3c81f3;border-radius:3px;font-size:12px}
 .xt.on{background:#1e52b7;box-shadow:inset 1px 1px 2px #0006}
-.xtray{margin-left:auto;display:flex;align-items:center;gap:6px;height:100%;padding:0 10px;color:#fff;background:#0f94e8;font-size:11px}
+.xtray{margin-left:auto;display:flex;align-items:center;gap:6px;height:100%;padding:0 10px;color:#fff;background:#0f94e8;font-size:12px}
 .vw-e0 .vp-e0{background:#000;border:0;border-radius:0;padding:0}
 
 /* ---- 2005–2007 ---- */
@@ -116,7 +116,7 @@ body.vw-open{overflow:hidden}
 .cb1 p{clear:both;padding-top:8px;line-height:1.45}
 .cb1 dl{display:grid;grid-template-columns:auto 1fr;gap:3px 6px;margin-top:8px}.cb1 dt{color:#666}.cb1 dd a{font-weight:normal;margin-right:4px}
 .rel1 h5,.rel2 h5{font-size:13px;padding:5px 8px;background:#ccc;margin-bottom:6px}
-.rel1 .ri{grid-template-columns:100px 1fr;padding:4px;border-bottom:1px solid #eee;font-size:11px}
+.rel1 .ri{grid-template-columns:100px 1fr;padding:4px;border-bottom:1px solid #eee;font-size:12px}
 .rel1 .th{width:100px;height:75px;border:1px solid #999}
 .rel1 b{display:block;color:#03c;text-decoration:underline;font-size:12px;margin-bottom:2px}.rel1 small,.rel2 small,.rel3 small{display:block;color:#666}
 .e1 .vb{padding:4px 14px;font:bold 12px Arial;color:#03c;background:linear-gradient(#fff,#d5e1f2);border:1px solid #8aa6d5;border-radius:3px;cursor:pointer}
@@ -138,7 +138,7 @@ body.vw-open{overflow:hidden}
 .cb2 img{width:44px;height:44px;border:1px solid #ccc}.cb2 a{color:#03c;font-weight:bold;display:block}.cb2 small{color:#666}
 .vs2{padding:4px 8px;background:linear-gradient(#fff9d9,#ffe471);border:1px solid #e3b23c;border-radius:3px;font-weight:bold;color:#333}
 .cb2 p{margin-top:8px;line-height:1.45}
-.rel2 .ri{grid-template-columns:120px 1fr;padding:5px 0;font-size:11px}
+.rel2 .ri{grid-template-columns:120px 1fr;padding:5px 0;font-size:12px}
 .rel2 .th{width:120px;height:68px}
 .rel2 b{display:block;color:#03c;font-size:12px;margin-bottom:2px}
 .e2 .vb{padding:5px 14px;font:bold 12px Arial;color:#000;background:linear-gradient(#fff,#d8d8d8);border:1px solid #aaa;border-radius:3px;cursor:pointer}
@@ -155,18 +155,18 @@ body.vw-open{overflow:hidden}
 .e3 h1{font:normal 22px Arial;color:#333;margin-bottom:10px}
 .ub3{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e2e2e2}
 .ub3 .cr{display:flex;align-items:center;gap:8px}.ub3 img{width:32px;height:32px}.ub3 a{font-weight:bold;color:#333;font-size:13px}
-.vs3{padding:3px 8px;font-size:11px;font-weight:bold;color:#555;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px}
+.vs3{padding:3px 8px;font-size:12px;font-weight:bold;color:#555;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px}
 .vw3{font-size:19px;font-weight:bold;color:#333}
 .ac3{display:flex;gap:10px;align-items:center;padding:10px 0}.ac3 .a{font-size:12px;color:#555;padding:4px 8px;border:1px solid #ddd;border-radius:2px;background:#f8f8f8}
 .lk3{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.lk3 button{display:flex;align-items:center;gap:4px;padding:4px 10px;font:bold 11px Arial;color:#333;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px;cursor:pointer}
+.lk3 button{display:flex;align-items:center;gap:4px;padding:4px 10px;font:bold 12px Arial;color:#333;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px;cursor:pointer}
 .lk3 button .ico{width:15px;height:15px}
 .lk3 button.on{background:linear-gradient(#d9ecc4,#b3d98f);border-color:#8bb35d}
 .lk3 button[data-like="-1"].on{background:linear-gradient(#f6d3d3,#e8a4a4);border-color:#c66}
-.lk3 .bar{width:130px;background:#c00}.lk3 .bar i{background:#390}.lk3 small{width:100%;font-size:11px;color:#666}
+.lk3 .bar{width:130px;background:#c00}.lk3 .bar i{background:#390}.lk3 small{width:100%;font-size:12px;color:#666}
 .ds3{padding:10px;background:#f1f1f1;font-size:12px;line-height:1.5;margin-top:4px}.ds3 p{margin:4px 0}.ds3 a{color:#167ac6}
 .rel3 h5{font-size:12px;color:#666;margin-bottom:8px}
-.rel3 .ri{grid-template-columns:120px 1fr;padding:4px 0;font-size:11px}.rel3 .th{width:120px;height:68px}.rel3 b{display:block;color:#333;font-size:12px;margin-bottom:2px}
+.rel3 .ri{grid-template-columns:120px 1fr;padding:4px 0;font-size:12px}.rel3 .th{width:120px;height:68px}.rel3 b{display:block;color:#333;font-size:12px;margin-bottom:2px}
 .e3 .vb{padding:6px 14px;font:bold 12px Arial;color:#333;background:linear-gradient(#fcfcfc,#e0e0e0);border:1px solid #ccc;border-radius:2px;cursor:pointer}
 .e3 .vb:hover{border-color:#999}
 .e3 .vx{width:28px;height:28px;border-radius:2px;border:1px solid #ccc;background:linear-gradient(#fcfcfc,#e0e0e0)}
@@ -192,8 +192,8 @@ body.vw-open{overflow:hidden}
 .ds4{margin:0 15px;padding:12px 0;font-size:13px;line-height:1.5;border-top:1px solid #e2e2e2}.ds4 a{color:#167ac6}
 .e4 .lbx,.e4 .vbs{margin-left:15px;margin-right:15px}
 .rel4{background:#fff;padding:10px;box-shadow:0 1px 2px #0001}
-.rel4 h5{display:flex;justify-content:space-between;font-size:13px;color:#222;margin-bottom:8px}.rel4 h5 em{font-style:normal;font-size:11px;color:#767676}
-.rel4 .ri{grid-template-columns:168px 1fr;padding:4px 0;font-size:11px}.rel4 .th{width:168px;height:94px}.rel4 b{display:block;font-size:13px;color:#222;margin-bottom:3px}.rel4 small{display:block;color:#767676}
+.rel4 h5{display:flex;justify-content:space-between;font-size:13px;color:#222;margin-bottom:8px}.rel4 h5 em{font-style:normal;font-size:12px;color:#767676}
+.rel4 .ri{grid-template-columns:168px 1fr;padding:4px 0;font-size:12px}.rel4 .th{width:168px;height:94px}.rel4 b{display:block;font-size:13px;color:#222;margin-bottom:3px}.rel4 small{display:block;color:#767676}
 .e4 .vb{padding:7px 14px;font:500 12px Arial;color:#fff;background:#167ac6;border:0;border-radius:2px;cursor:pointer;text-transform:none}
 .e4 .vb.sec{background:#f8f8f8;color:#333;border:1px solid #d3d3d3}
 .e4 .vx{width:32px;height:32px;color:#666}
@@ -229,7 +229,7 @@ body.vw-open{overflow:hidden}
 .vw-photo .pimg{display:block;width:100%;height:auto}
 .vw-photo .pimg.ph{aspect-ratio:1/1;display:grid;place-items:center;color:#fff;position:relative}
 .vw-photo .pimg.ph .ico.art{width:30%;height:30%}
-.vw-photo .pimg.ph small{position:absolute;bottom:10px;font:11px Arial;opacity:.8}
+.vw-photo .pimg.ph small{position:absolute;bottom:10px;font:12px Arial;opacity:.8}
 .vw-photo .tb{width:64px;height:48px;display:grid;place-items:center;background-size:cover!important;color:#fff;flex:none}
 .vw-photo .tb .ico.art{width:20px;height:20px}
 .vw-photo .ri{grid-template-columns:64px 1fr;font-size:12px;margin:6px 0}
@@ -242,11 +242,11 @@ body.vw-open{overflow:hidden}
 .flw{max-width:900px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:20px}
 .fr{padding:10px;background:#fff;box-shadow:0 0 0 4px #ff6600}
 .fotolog h2{margin:14px 0 6px;font:bold 15px Verdana;color:#ff66cc}
-.fx{line-height:1.6;color:#9cf}.fx i{color:#ff6600;font-size:11px}
-.gb{margin-top:16px;padding:10px;border:1px dashed #666}.gb h4{color:#ff6600;margin-bottom:8px;text-transform:uppercase;font-size:11px;letter-spacing:2px}
+.fx{line-height:1.6;color:#9cf}.fx i{color:#ff6600;font-size:12px}
+.gb{margin-top:16px;padding:10px;border:1px dashed #666}.gb h4{color:#ff6600;margin-bottom:8px;text-transform:uppercase;font-size:12px;letter-spacing:2px}
 .gb .plk{color:#9cf;margin-bottom:8px}.gbl div{padding:6px 0;border-bottom:1px dotted #333}.gbl b{color:#ff66cc}
-.fotolog aside{font-size:11px}.fotolog aside>img{width:100%;border:3px solid #ff6600}.fotolog aside>b{display:block;margin-top:6px;color:#fff}.fotolog aside h5{margin:14px 0 6px;color:#ff6600}
-.fotolog .vb{padding:4px 12px;background:#333;color:#ff6600;border:1px solid #ff6600;font:bold 11px Verdana;cursor:pointer}
+.fotolog aside{font-size:12px}.fotolog aside>img{width:100%;border:3px solid #ff6600}.fotolog aside>b{display:block;margin-top:6px;color:#fff}.fotolog aside h5{margin:14px 0 6px;color:#ff6600}
+.fotolog .vb{padding:4px 12px;background:#333;color:#ff6600;border:1px solid #ff6600;font:bold 12px Verdana;cursor:pointer}
 /* ---- fotos: Orkut ---- */
 .orkut{min-height:100%;background:#bfd0ea;font:12px Verdana,Arial,sans-serif;color:#000}
 .orkut header{display:flex;align-items:center;gap:20px;padding:8px 20px;background:linear-gradient(#fff,#e7ecf6);border-bottom:2px solid #c5d3ec}
@@ -255,12 +255,12 @@ body.vw-open{overflow:hidden}
 .okw{max-width:1000px;margin:12px auto;display:grid;grid-template-columns:170px minmax(0,1fr) 200px;gap:10px}
 .okp,.okr,.orkut main{background:#fff;padding:10px;border:1px solid #9fb6e1;border-radius:6px}
 .okp img{width:100%;border-radius:4px}.okp b{display:block;margin-top:6px;color:#3b5998}.okp small{display:block;color:#666;margin-bottom:6px}.okp a{display:block;color:#3b5998;padding:3px 0;text-decoration:underline}
-.okb{color:#666;font-size:11px;margin-bottom:6px}.orkut h2{font:bold 15px Verdana;color:#3b5998;margin-bottom:6px}
+.okb{color:#666;font-size:12px;margin-bottom:6px}.orkut h2{font:bold 15px Verdana;color:#3b5998;margin-bottom:6px}
 .okn{display:flex;justify-content:space-between;padding:4px 0;color:#3b5998}.okf{background:#e8eef7;padding:8px;text-align:center}
 .orkut p{margin:8px 0;line-height:1.5}.orkut .plk{color:#3b5998;font-weight:bold}.orkut .plk .ico{width:18px;height:18px}
 .okc{margin-top:10px}.okc h4{background:#e8eef7;padding:4px 6px;color:#3b5998;margin-bottom:4px}.okc div{padding:5px 6px;border-bottom:1px solid #e8eef7}.okc b{color:#3b5998}
 .okr h5{color:#3b5998;margin-bottom:4px}
-.orkut .vb{padding:4px 12px;background:linear-gradient(#fff,#d9e1f2);border:1px solid #9fb6e1;border-radius:3px;color:#3b5998;font:bold 11px Verdana;cursor:pointer}
+.orkut .vb{padding:4px 12px;background:linear-gradient(#fff,#d9e1f2);border:1px solid #9fb6e1;border-radius:3px;color:#3b5998;font:bold 12px Verdana;cursor:pointer}
 /* ---- fotos: Tumblr ---- */
 .tumblr{min-height:100%;background:#36465d;font:14px "Helvetica Neue",Arial,sans-serif;color:#444}
 .tumblr header{display:flex;align-items:center;gap:16px;padding:10px 20px;background:#36465d;border-bottom:1px solid #2e3c50}
@@ -286,7 +286,7 @@ body.vw-open{overflow:hidden}
 .igh{display:flex;align-items:center;gap:10px;padding:14px 16px}.igh img{width:32px;height:32px;border-radius:50%}.igh i,.igt{margin-left:auto;color:#999}
 .igb{display:flex;gap:16px;align-items:center;padding:8px 16px}.igb .ico{width:26px;height:26px}.igb .bm{margin-left:auto}
 .ig15 .igb .plk{padding:4px 10px;border:1px solid #dbdbdb;border-radius:3px}
-.igc{padding:0 16px 12px}.igc p{margin:6px 0;line-height:1.45}.igc small{color:#999;font-size:10px;letter-spacing:.2px}.igin{margin-top:10px;padding-top:12px;border-top:1px solid #efefef;color:#999}
+.igc{padding:0 16px 12px}.igc p{margin:6px 0;line-height:1.45}.igc small{color:#999;font-size:12px;letter-spacing:.2px}.igin{margin-top:10px;padding-top:12px;border-top:1px solid #efefef;color:#999}
 .ig article .vbs{padding:0 16px 14px}
 .ig aside .igme{display:flex;align-items:center;gap:12px;margin-bottom:16px}.ig aside .igme img{width:56px;height:56px;border-radius:50%}.ig aside h5{color:#999;margin-bottom:8px}
 .ig .vb{padding:6px 14px;background:#0095f6;color:#fff;border:0;border-radius:4px;font-weight:600;cursor:pointer}.ig .vb.sec{background:#efefef;color:#262626}
@@ -302,7 +302,7 @@ body.vw-open{overflow:hidden}
   .snd span{display:none}
   .rel4 .ri,.rel5 .ri{grid-template-columns:140px 1fr}.rel4 .th,.rel5 .th{width:140px;height:79px}
   .tpost{grid-template-columns:1fr}.tav{display:none}
-  .lan{bottom:auto;top:10px;left:auto;right:10px;font-size:10px}
+  .lan{bottom:auto;top:10px;left:auto;right:10px;font-size:12px}
 }
 
 /* ---- janela central (tamanho do player anterior), sem sugeridos ---- */
@@ -343,7 +343,7 @@ body.vw-open{overflow:hidden}
   .vw-win .vbs .vb{flex:1}
   .vw-win .xtb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vw-win .xmn{overflow:hidden;white-space:nowrap}
-  .lan{top:auto!important;bottom:12px!important;right:auto!important;left:12px!important;padding:4px 8px;font-size:9px!important;flex-direction:row;gap:8px;align-items:center}
+  .lan{top:auto!important;bottom:12px!important;right:auto!important;left:12px!important;padding:4px 8px;font-size:12px!important;flex-direction:row;gap:8px;align-items:center}
   .lan>span:nth-of-type(1),.lan>small{display:none}
   .etoast{left:10px;right:10px;bottom:10px;max-width:none}
   .dial>div{width:calc(100vw - 28px)!important;max-width:360px}
@@ -391,20 +391,20 @@ body.vw-open{overflow:hidden}
 .cmt .cf textarea,.cmt .cf input{flex:1;font:inherit;resize:vertical;min-width:0}
 .cmt .cf button{cursor:pointer;white-space:nowrap}
 .cmt .cf button:disabled{opacity:.5}
-.cmt .cn{font-size:11px;opacity:.75;margin-top:5px}
+.cmt .cn{font-size:12px;opacity:.75;margin-top:5px}
 .cmt .cn a{text-decoration:underline;cursor:pointer}
 /* fotolog: livro de visitas */
 .fotolog .cmt .ci{border-bottom:1px dotted #444;padding-bottom:5px}
 .fotolog .cmt .ci b{color:#ff66cc}
 .fotolog .cmt .cf textarea{background:#111;color:#ddd;border:1px solid #ff6600;padding:6px;font:12px Verdana,Arial,sans-serif}
-.fotolog .cmt .cf button{background:#ff6600;color:#fff;border:0;padding:6px 12px;font:bold 11px Verdana,Arial,sans-serif;text-transform:lowercase}
+.fotolog .cmt .cf button{background:#ff6600;color:#fff;border:0;padding:6px 12px;font:bold 12px Verdana,Arial,sans-serif;text-transform:lowercase}
 .fotolog .cmt .cn a{color:#ff9933}
 /* orkut */
 .orkut .cmt .ci{background:#fff;border:1px solid #c9d7f1;padding:6px 8px}
 .orkut .cmt .ci b{color:#3b5998}
 .orkut .cmt .cf{flex-direction:column;align-items:stretch}
 .orkut .cmt .cf textarea{border:1px solid #9fb6dd;padding:6px;font:12px Verdana,Arial,sans-serif;background:#fff}
-.orkut .cmt .cf button{align-self:flex-start;background:linear-gradient(#fff,#dbe5f5);border:1px solid #8aa5d6;color:#2a4a8f;padding:4px 12px;font:bold 11px Verdana,Arial,sans-serif;border-radius:3px}
+.orkut .cmt .cf button{align-self:flex-start;background:linear-gradient(#fff,#dbe5f5);border:1px solid #8aa5d6;color:#2a4a8f;padding:4px 12px;font:bold 12px Verdana,Arial,sans-serif;border-radius:3px}
 .orkut .cmt .cn a{color:#3b5998}
 /* tumblr */
 .tumblr .cmt{padding:12px 16px;border-top:1px solid #e6e6e6}
@@ -429,13 +429,13 @@ body.vw-open{overflow:hidden}
 .etoast .ex{position:absolute;top:6px;right:6px;width:22px;height:22px;display:grid;place-items:center;border:0;background:transparent;color:inherit;opacity:.55;cursor:pointer;padding:0}
 .etoast .ex:hover{opacity:1}.etoast .ex .ico.in{width:13px;height:13px;margin:0}
 .etoast .ebs{display:flex;gap:6px;margin-top:6px}
-.etoast .eb{font:inherit;font-size:11px;padding:4px 10px;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;border-radius:3px}
+.etoast .eb{font:inherit;font-size:12px;padding:4px 10px;cursor:pointer;border:1px solid currentColor;background:transparent;color:inherit;border-radius:3px}
 .etoast .ebar{display:block;height:10px;margin-top:5px;border:1px solid #7a8aa0;background:#fff}
 .etoast .ebar s{display:block;height:100%;background:repeating-linear-gradient(90deg,#2fb330 0 7px,#fff 7px 9px)}
 .vw-win.shake{animation:nudge .5s linear}
 @keyframes nudge{10%,50%,90%{transform:translate(-7px,3px)}30%,70%{transform:translate(7px,-3px)}}
 /* Windows XP: balão da bandeja */
-.etoast.xpb,.etoast.xpb2,.etoast.dl{background:#ffffe1;border:1px solid #000;color:#000;border-radius:8px;font:11px Tahoma,Arial,sans-serif}
+.etoast.xpb,.etoast.xpb2,.etoast.dl{background:#ffffe1;border:1px solid #000;color:#000;border-radius:8px;font:12px Tahoma,Arial,sans-serif}
 .etoast.xpb .ei,.etoast.xpb2 .ei{background:none;color:#c00;width:24px;height:24px}
 .etoast.xpb2 .ei{color:#0a54d6}
 .etoast.dl{background:#ece9d8;border-radius:0;border:2px solid #0a54d6;border-top-width:18px}
@@ -458,7 +458,7 @@ body.vw-open{overflow:hidden}
 .etoast.scrap{font:12px Verdana,Arial,sans-serif}
 .etoast.scrap em{color:#e3007a;text-transform:lowercase}
 /* LAN house */
-.etoast.lanw{background:#111;color:#0f0;border:2px solid #0a0;font:11px "Courier New",monospace;border-radius:0}
+.etoast.lanw{background:#111;color:#0f0;border:2px solid #0a0;font:12px "Courier New",monospace;border-radius:0}
 .etoast.lanw .ei{background:#030;color:#0f0}.etoast.lanw em{color:#ff0;letter-spacing:2px}
 /* celular Nokia */
 .etoast.nok{background:#9bbc0f;color:#0f380f;border:6px solid #3a3a3a;border-radius:14px;font:bold 12px "Courier New",monospace}
@@ -510,7 +510,7 @@ body.vw-open{overflow:hidden}
 .etoast.meet{background:#202124;color:#fff;font:13px Arial,sans-serif;border-radius:8px}
 .etoast.meet .ei{background:#ea4335;color:#fff;border-radius:50%}
 /* Fotolog, câmera digital, Tumblr */
-.etoast.ftl{background:#000;color:#ddd;border:2px solid #ff6600;font:11px Verdana,Arial,sans-serif;border-radius:0}
+.etoast.ftl{background:#000;color:#ddd;border:2px solid #ff6600;font:12px Verdana,Arial,sans-serif;border-radius:0}
 .etoast.ftl .ei{background:#ff6600;color:#000}.etoast.ftl em{color:#ff6600}
 .etoast.cam{background:#1b1b1b;color:#7cf;border:4px solid #555;font:bold 12px "Courier New",monospace;border-radius:6px}
 .etoast.cam .ei{background:#000;color:#f55}
@@ -518,7 +518,7 @@ body.vw-open{overflow:hidden}
 .etoast.tum .ei{background:#fff;color:#36465d;border-radius:4px}.etoast.tum em{text-transform:lowercase}
 @media(max-width:700px){.etoast{left:10px;right:10px;bottom:10px;max-width:none;min-width:0}}
 [data-act="share"]{cursor:pointer}
-.xrt .xsh{margin-top:8px;display:inline-flex;align-items:center;gap:4px;font:11px Tahoma,Arial,sans-serif;padding:3px 10px;background:linear-gradient(#fff,#e3e3db);border:1px solid #7f9db9;border-radius:3px;cursor:pointer}
+.xrt .xsh{margin-top:8px;display:inline-flex;align-items:center;gap:4px;font:12px Tahoma,Arial,sans-serif;padding:3px 10px;background:linear-gradient(#fff,#e3e3db);border:1px solid #7f9db9;border-radius:3px;cursor:pointer}
 /* aviso do envio de link (vale também no álbum) */
 .vw .lbx .chk{margin-top:6px;padding:7px 9px;border-radius:4px;font-size:12px;border:1px solid #bbb;background:#f6f6f6;color:#333}
 .vw .lbx .chk.ok{border-color:#2f9a2a;background:#eaf7e8;color:#1d6b19}
@@ -543,12 +543,12 @@ body.vw-open{overflow:hidden}
 .vw-win .etoast.top .et em{font-size:12px;opacity:.75;text-transform:none}
 .vw-win .etoast.top .etx{font-weight:500}
 @keyframes etdown{from{transform:translate(-50%,-140%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
-.vw-win .lan{position:absolute!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;z-index:25;pointer-events:none;display:flex!important;flex-direction:column!important;gap:1px!important;padding:8px 12px!important;font-size:11px!important;border:2px solid #0a0!important;box-shadow:0 0 12px #0f03!important;width:auto}
+.vw-win .lan{position:absolute!important;right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;z-index:25;pointer-events:none;display:flex!important;flex-direction:column!important;gap:1px!important;padding:8px 12px!important;font-size:12px!important;border:2px solid #0a0!important;box-shadow:0 0 12px #0f03!important;width:auto}
 /* XP: fica acima da barra de tarefas; avisos que somem sobem para não ficar embaixo do cronômetro */
 .vw-win.vw-e0 .lan{bottom:46px!important}
 .vw-win.tem-lan .etoast:not(.top){bottom:96px!important}
 .vw-win.vw-e0.tem-lan .etoast:not(.top){bottom:130px!important}
-@media(max-width:700px){.vw-win .lan{right:8px!important;bottom:8px!important;padding:4px 8px!important;font-size:9px!important}.vw-win.vw-e0 .lan{bottom:44px!important}.vw-win.tem-lan .etoast:not(.top){bottom:70px!important}}
+@media(max-width:700px){.vw-win .lan{right:8px!important;bottom:8px!important;padding:4px 8px!important;font-size:12px!important}.vw-win.vw-e0 .lan{bottom:44px!important}.vw-win.tem-lan .etoast:not(.top){bottom:70px!important}}
 @media(max-width:700px){.vw-win .etoast{right:8px!important;bottom:8px!important;max-width:calc(100% - 16px)!important}.vw-win .etoast.top{top:8px!important}}
 
 /* botão da Memepédia nos botões de baixo */
@@ -575,7 +575,7 @@ body.vw-open{overflow:hidden}
 .tkr{position:absolute;right:8px;bottom:56px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px}
 .tka{position:relative;width:44px;height:44px}.tka img{width:44px;height:44px;border-radius:50%;border:2px solid #fff}
 .tka i{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;background:var(--tk,#fe2c55);color:#fff;font:700 13px/18px sans-serif;text-align:center;font-style:normal}
-.tki,.tkl{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;background:none;border:0;cursor:pointer;font-size:11px;text-shadow:0 1px 3px #000c}
+.tki,.tkl{display:flex;flex-direction:column;align-items:center;gap:2px;color:#fff;background:none;border:0;cursor:pointer;font-size:12px;text-shadow:0 1px 3px #000c}
 .tki .ico,.tkl .ico{width:30px;height:30px;padding:6px;border-radius:50%;background:#0006;stroke-width:2}
 .tkl.on .ico{color:var(--tk,#fe2c55);fill:var(--tk,#fe2c55)}
 .tkd{min-width:0}
@@ -615,7 +615,7 @@ body.vw-open{overflow:hidden}
 /* selo de suicídio: o apoio (CVV 188) vem antes da lei, em verde-água acolhedor */
 .cdo-apoio{background:#e6f7f2;border-left:3px solid #13856b;color:#0b3d32;padding:8px 10px;border-radius:6px;font-size:13px}
 .cdo-orgs{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px}
-.cdo-orgs small{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#667}
+.cdo-orgs small{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#667}
 .cdo-orgs a{display:flex;align-items:center;gap:8px;color:#1a56db;text-decoration:none;font-weight:600;font-size:13px}
 .cdo-orgs a .ico.in{width:14px;height:14px;margin:0}
 .cdo-ver,.cdo-sair{font:600 13px Inter,system-ui,sans-serif;border-radius:10px;padding:10px 16px;cursor:pointer;border:1px solid #1c1f2a}
@@ -707,7 +707,7 @@ body.vw-open{overflow:hidden}
 .flogao{min-height:100%;background:#fff7ee;color:#333;font:13px Verdana,Tahoma,sans-serif}
 .flogao header{display:flex;align-items:center;gap:14px;padding:10px 20px;background:linear-gradient(#ff8a1a,#ff6a00);color:#fff}
 .fgl{font:bold 26px/1 Verdana,sans-serif;letter-spacing:-1px;color:#fff}.fgl span{color:#ffd23f}
-.fgu{font-size:12px;opacity:.95}.fgp{padding:2px 8px;border-radius:3px;background:#ffd23f;color:#5a2b00;font:bold 11px Verdana,sans-serif}.flogao .vx{margin-left:auto;color:#fff}
+.fgu{font-size:12px;opacity:.95}.fgp{padding:2px 8px;border-radius:3px;background:#ffd23f;color:#5a2b00;font:bold 12px Verdana,sans-serif}.flogao .vx{margin-left:auto;color:#fff}
 .fgw{max-width:960px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:20px}
 .fgd{font:bold 12px Verdana,sans-serif;color:#a34a00;margin-bottom:8px}
 .fgf{padding:10px;background:#fff;box-shadow:0 0 0 1px #ffb26b,0 8px 18px #a34a0022}

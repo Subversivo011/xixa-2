@@ -158,7 +158,7 @@ a{color:inherit}
 .sg-form{grid-area:form;padding:30px 30px 0;display:flex;flex-direction:column}
 .sg-bar{grid-area:bar;align-self:start;padding:6px 30px 24px}
 .sg-steps{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--mut);margin-bottom:18px}
-.sg-steps span{display:flex;align-items:center;gap:6px}.sg-steps b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:10px}
+.sg-steps span{display:flex;align-items:center;gap:6px}.sg-steps b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:12px}
 .sg-steps i{flex:0 0 26px;height:2px;background:var(--line2);border-radius:2px}
 .sg-box h2{font-size:32px;line-height:1.05;font-weight:800;letter-spacing:-.5px;margin:0 0 8px}
 .sg-box h2 em{font-style:normal;color:var(--brand-display)}
@@ -424,7 +424,7 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 @media(min-width:1200px) and (max-width:1279px){
   .header-menu,.account-tools,.hd .tools{gap:4px}
   .brand img{height:18px}
-  .sg-cta{padding-inline:6px;font-size:11px}
+  .sg-cta{padding-inline:6px;font-size:12px}
   .tsw span{padding-inline:2px}
   .wl-c{font-size:16px;gap:4px}
   .wl-c .ico{width:16px;height:16px}
@@ -696,3 +696,6 @@ body.ala .hero p{color:var(--mut-strong)}
 @media(max-width:420px){.sg-lay{grid-template-columns:32px minmax(0,1fr);padding:8px}.sg-lay-m{width:32px;height:32px}}
 .sg-p2 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .sg-steps b{width:22px;height:22px;font-size:12px}
+
+/* <small> sem tamanho próprio encolhe para ~83% do pai; nunca fica abaixo de 12px (legibilidade) */
+small{font-size:max(12px,.83em)}

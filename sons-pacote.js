@@ -55,6 +55,22 @@
     repetida:seguro(()=>{tom({f:nota(55),t:.04,d:.12,tipo:"triangle",v:.14});tom({f:nota(52),t:.12,d:.14,tipo:"triangle",v:.1})}),
     joga:seguro(dir=>sopro({d:.32,v:.22,f:700,f2:2600,q:.8,pan2:dir*.9})),
     volta:seguro(()=>{tom({f:nota(67),f2:nota(74),d:.09,v:.12});tom({f:nota(74),t:.08,d:.06,v:.06})}),
+    // conquista desbloqueada: quanto mais rara, mais longa e cheia (comum: plim; rara: arpejo com brilho;
+    // épica: chegada, batida e fanfarra; lendária: fanfarra maior com coro; mítica: subida de suspense, explosão e coro brilhante)
+    conquista:seguro(rr=>{const r=Math.max(0,["comum","rara","epica","lendaria","mitica"].indexOf(rr));
+      if(r===0){tom({f:nota(84),d:.14,tipo:"triangle",v:.14});tom({f:nota(91),t:.09,d:.35,tipo:"triangle",v:.14});brilho(.12,3,93,.03);return}
+      if(r===1){[79,84,88,91].forEach((n,i)=>tom({f:nota(n),t:i*.07,d:i===3?.6:.14,tipo:"triangle",v:.14}));brilho(.25,7,91,.04);sopro({d:.25,v:.06,tipo:"highpass",f:4000,f2:9000,q:.5});return}
+      const t0=r===4?1.1:.42;
+      if(r===4){sopro({d:1.1,v:.16,f:300,f2:6000,q:3,ataque:1});tom({f:nota(48),f2:nota(84),d:1.1,tipo:"sawtooth",v:.04,ataque:1});for(let i=0;i<14;i++)sopro({t:i*.07,d:.04,v:.04+.1*i/14,f:220,q:1.5})}
+      else sopro({d:.45,v:.16,f:400,f2:3200,q:.7});
+      tom({f:120,f2:40,t:t0,d:.5,v:.45});sopro({t:t0,d:.3,v:.18,tipo:"lowpass",f:900});
+      const F=[[72,76,79,84],[72,76,79,84,88,91],[69,72,76,81,84,88,93]][r-2],p=.085,tf=t0+.15+F.length*p;
+      F.forEach((n,i)=>{const fim=i===F.length-1;tom({f:nota(n),t:t0+.15+i*p,d:fim?1.2:.16,tipo:"square",v:.05});tom({f:nota(n),t:t0+.15+i*p,d:fim?1.2:.16,tipo:"triangle",v:.08})});
+      acorde(r>=3?[60,64,67,72,76]:[60,64,67,72],tf,1.6+r*.3,"triangle",.06);brilho(tf,6+r*4,86,.045);
+      if(r>=3)acorde([48,55,60,64],tf,2,"sawtooth",.022);
+      if(r===4){acorde([72,76,79,84,88],tf+.4,2.6,"sine",.05);[96,100,103,108].forEach((n,i)=>tom({f:nota(n),t:tf+.3+i*.12,d:.8,tipo:"sine",v:.035,pan:i%2?.6:-.6}));sopro({t:tf,d:2,v:.1,tipo:"highpass",f:3000,f2:9000,q:.5})}
+      if(ligado()&&navigator.vibrate)try{navigator.vibrate(r===4?[80,50,160]:r===3?[60,40,120]:[40,30,80])}catch(e){}}),
+    conquistaPassa:seguro(()=>{sopro({d:.12,v:.14,f:1800,f2:3600,q:1});tom({f:nota(84),t:.04,d:.12,tipo:"triangle",v:.08})}),
     // álbum expandido: pegar a figurinha da bandeja, colar na vaga (acorde que cresce com a raridade), vaga errada e repetida indo pro bolinho
     pega:seguro(()=>sopro({d:.09,v:.16,f:2200,f2:4200,q:1.2})),
     cola:seguro(r=>{r=Math.max(0,Math.min(5,r|0));sopro({d:.06,v:.55,tipo:"lowpass",f:2000,f2:450,q:.7});tom({f:160,f2:70,d:.13,v:.45});

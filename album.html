@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zu"></script>
-<script src="cliente-economia.js?v=20261231zu"></script>
+<script src="gate.js?v=20261231zx"></script>
+<script src="cliente-economia.js?v=20261231zx"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Álbum de Figurinhas da Internet</title>
 <meta name="description" content="Colecione figurinhas dos maiores memes e personalidades da internet brasileira. Abra pacotes diários e complete suas coleções.">
@@ -23,8 +23,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=Lilita+One&family=Comfortaa:wght@700&family=Luckiest+Guy&family=Anton&family=Permanent+Marker&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zu">
-<link rel="stylesheet" href="viewer.css?v=20261231zu">
+<link rel="stylesheet" href="theme.css?v=20261231zx">
+<link rel="stylesheet" href="conquistas.css?v=20261231zx">
+<link rel="stylesheet" href="viewer.css?v=20261231zx">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -66,20 +67,20 @@
 .card{position:relative;aspect-ratio:3/4.1;border-radius:14px;padding:6px;text-align:left;border:2px solid var(--rc);background:linear-gradient(160deg,#1a1f2c,#0b0e16);color:#ececf6;box-shadow:0 0 16px color-mix(in srgb,var(--rc) 40%,transparent);transition:.2s;overflow:hidden;display:flex;flex-direction:column}
 .card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 0 28px color-mix(in srgb,var(--rc) 70%,transparent)}
 .card.sel{outline:3px solid var(--brand);outline-offset:2px}
-.card .top{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:2px 5px 4px;font-family:Rajdhani}
+.card .top{display:flex;justify-content:space-between;font-size:12px;font-weight:800;letter-spacing:.6px;padding:2px 5px 4px;font-family:Rajdhani}
 .card .top em{font-style:normal;color:var(--rc);text-transform:uppercase}
 .card .art{flex:1;border-radius:8px;display:grid;place-items:center;font-size:clamp(40px,5.5vw,70px);position:relative;overflow:hidden}
 .card .art::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff33 48%,transparent 60%);transform:translateX(-120%);transition:transform .6s}
 .card:hover .art::after{transform:translateX(120%)}
 .card .nm{margin-top:6px;border:1px solid color-mix(in srgb,var(--rc) 70%,#000);border-radius:6px;background:#06070b;text-align:center;font-family:Rajdhani;font-weight:700;font-size:clamp(11px,1.3vw,15px);text-transform:uppercase;padding:6px 4px;letter-spacing:.4px;line-height:1.05;display:flex;align-items:center;justify-content:center;min-height:36px}
-.card .ft{text-align:center;font-size:9.5px;color:#8a8aa3;padding:5px 0 2px;letter-spacing:.5px}
+.card .ft{text-align:center;font-size:12px;color:#8a8aa3;padding:5px 0 2px;letter-spacing:.5px}
 .card .star{position:absolute;right:8px;top:30px;font-size:16px;z-index:2}
 .card.lock{--rc:var(--line2);background:var(--sunk);color:var(--mut);box-shadow:none}
 .card.lock .art{background:repeating-linear-gradient(45deg,var(--panel2) 0 6px,var(--sunk) 6px 12px);font-size:64px;color:var(--line2)}
 .card.lock .nm{background:var(--panel);color:var(--mut)}
 .card.lock .ft{color:var(--faint)}
-.card .cp{position:absolute;left:8px;top:30px;font-size:10px;background:#000b;border-radius:10px;padding:1px 6px;z-index:2;font-weight:700}
-.card .yr{position:absolute;right:8px;bottom:62px;font-size:9.5px;background:#000b;border-radius:6px;padding:1px 6px;z-index:2;font-weight:700;font-family:Rajdhani;letter-spacing:.5px}
+.card .cp{position:absolute;left:8px;top:30px;font-size:12px;background:#000b;border-radius:10px;padding:1px 6px;z-index:2;font-weight:700}
+.card .yr{position:absolute;right:8px;bottom:62px;font-size:12px;background:#000b;border-radius:6px;padding:1px 6px;z-index:2;font-weight:700;font-family:Rajdhani;letter-spacing:.5px}
 .card.foil .art::before{content:"";position:absolute;top:0;bottom:0;left:-100%;width:300%;background:linear-gradient(120deg,transparent 20%,#ff00c855 35%,#00e1ff55 50%,#fff20055 65%,transparent 80%);mix-blend-mode:color-dodge;animation:holo2 3.5s linear infinite;pointer-events:none;will-change:transform}
 @keyframes holo2{from{transform:translateX(33%)}to{transform:translateX(-33%)}}
 @keyframes holo{from{background-position:100% 0}to{background-position:-200% 0}}
@@ -163,8 +164,8 @@
 @media(max-width:1100px){.layout{grid-template-columns:210px minmax(0,1fr)}.det{grid-column:1/-1;border:0;padding:0;position:static;max-width:380px;margin:0 auto}}
 @media(max-width:720px){.layout{grid-template-columns:1fr;padding:12px}.cards{grid-template-columns:repeat(2,1fr)}.album{padding-left:34px}.pack{grid-template-columns:repeat(3,1fr);gap:8px}}
 </style>
-<link rel="stylesheet" href="album.css?v=20261231zu">
-<link rel="stylesheet" href="trocas.css?v=20261231zu">
+<link rel="stylesheet" href="album.css?v=20261231zx">
+<link rel="stylesheet" href="trocas.css?v=20261231zx">
 </head>
 <body>
 
@@ -225,13 +226,14 @@
 <button class="pfab" id="pfab" onclick="packFab()" aria-label="Abrir pacotes"></button>
 <div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="mbox" id="mbox"></div></div>
 
-<script src="common.js?v=20261231zu"></script>
-<script src="data.js?v=20261231zu"></script>
-<script src="player.js?v=20261231zu"></script>
-<script src="viewer.js?v=20261231zu"></script>
-<script src="alertas.js?v=20261231zu"></script>
-<script src="trocas.js?v=20261231zu"></script>
-<script src="sons-pacote.js?v=20261231zu"></script>
+<script src="common.js?v=20261231zx"></script>
+<script src="conquistas.js?v=20261231zx"></script>
+<script src="data.js?v=20261231zx"></script>
+<script src="player.js?v=20261231zx"></script>
+<script src="viewer.js?v=20261231zx"></script>
+<script src="alertas.js?v=20261231zx"></script>
+<script src="trocas.js?v=20261231zx"></script>
+<script src="sons-pacote.js?v=20261231zx"></script>
 <script>
 renderHeader("album",{sub:[
   {k:"cols",ic:"collections",label:"Coleções",fn:()=>{setSubOn("cols");document.querySelector(".side>h6").scrollIntoView({behavior:"smooth",block:"start"})}},
@@ -790,7 +792,7 @@ async function sincronizarCartas(){
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()});
 </script>
-<script src="album-mesa.js?v=20261231zu"></script>
-<script src="/nav.js?v=20261231zu"></script>
+<script src="album-mesa.js?v=20261231zx"></script>
+<script src="/nav.js?v=20261231zx"></script>
 </body>
 </html>

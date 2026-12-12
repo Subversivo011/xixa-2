@@ -66,7 +66,7 @@ body.ep-thr .lt-top small{color:#333}
 .th-live .lt-hero{background:radial-gradient(ellipse at 50% 120%,#d4000044,transparent 60%),#111}
 .th-live .lt-big{display:flex;align-items:center;justify-content:center;gap:.18em;font:900 clamp(64px,12vw,128px)/.95 Inter,sans-serif;color:#fff;letter-spacing:-4px}
 .th-live .lt-big:before{content:"AO VIVO";flex:none;padding:4px 10px;border-radius:4px;background:#d40000;font:800 14px/1.2 Inter,sans-serif;letter-spacing:1px} /* centrado na altura do ano */
-@media(max-width:700px){.th-live .lt-big:before{padding:2px 6px;font-size:11px;letter-spacing:.5px;border-radius:3px}}
+@media(max-width:700px){.th-live .lt-big:before{padding:2px 6px;font-size:12px;letter-spacing:.5px;border-radius:3px}}
 .th-live .lt-era{color:#ff9e9e}.th-live .lt-lema{color:#fff}.th-live .lt-sub{color:#d6d6d6;opacity:1}
 .th-live .nav{background:#ffffff1a;border:1px solid #ffffff33;color:#fff;border-radius:10px}
 .th-live .lt-deco{background:#d40000;color:#fff}
