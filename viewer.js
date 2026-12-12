@@ -419,6 +419,7 @@ async function compartilharYT(m){if(m.cuidado){avisoCuidadoOff();return}
 let VW=null;
 function closeViewer(){if(!VW)return;removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
+  if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)
   // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
   if(!(VW&&VW.m===m)){delete m.__rede;delete m.__app}
   closeViewer();marcarVertical(m);

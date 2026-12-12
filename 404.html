@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=20261231zv">
-<link rel="stylesheet" href="medalhas.css?v=20261231zv">
+<link rel="stylesheet" href="conquistas.css?v=20261231zv">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* ===== 404 · "Onde é que eu tô? Será que tô na Lagoinha?" — o gatinho é o avatar de quem está navegando ===== */
@@ -105,7 +105,7 @@
 </main>
 <script src="common.js?v=20261231zv"></script>
 <script src="sons-pacote.js?v=20261231zv"></script>
-<script src="medalhas.js?v=20261231zv"></script>
+<script src="conquistas.js?v=20261231zv"></script>
 <script src="data.js?v=20261204a"></script>
 <script>
 renderHeader("x",{sub:menuSite()});
@@ -134,5 +134,7 @@ updateAccount=function(){
   const a=document.getElementById("aleatorio");a.onclick=()=>{a.href="memepedia.html#"+encodeURIComponent(l[Math.floor(Math.random()*l.length)].id)}})();
 </script>
 <script src="/nav.js?v=20261129a"></script>
+<script>// achar esta página conta como conquista secreta ("Cadê o Chinelo?"); a marca espera a sessão chegar
+if(window.Conquistas)Conquistas.evento("pagina404","404");</script>
 </body>
 </html>

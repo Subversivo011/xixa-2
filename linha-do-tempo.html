@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="theme.css?v=20261231zv">
-<link rel="stylesheet" href="medalhas.css?v=20261231zv">
+<link rel="stylesheet" href="conquistas.css?v=20261231zv">
 <link rel="stylesheet" href="viewer.css?v=20261231zv">
 <link rel="stylesheet" href="linha-imersiva.css?v=20261231zv">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
@@ -537,7 +537,7 @@ body.ep-xp .lt-top small{color:#fff}
 
 <script src="common.js?v=20261231zv"></script>
 <script src="sons-pacote.js?v=20261231zv"></script>
-<script src="medalhas.js?v=20261231zv"></script>
+<script src="conquistas.js?v=20261231zv"></script>
 <script src="data.js?v=20261204a"></script>
 <script src="player.js?v=20261231zv"></script>
 <script src="viewer.js?v=20261231zv"></script>
@@ -667,7 +667,7 @@ function palco(){
   document.title=`${yLab(k)} · Linha do tempo · NÃO SALVO`;
 }
 function avisar(t){const a=$("aviso");a.textContent="";setTimeout(()=>a.textContent=t,30)}
-function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;ANO_PEDIDO=null;const veioDaRegua=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#yrs,.lt-rail");
+function ir(k,foco){if(!temAno(k)||(ALA&&!KEYS.includes(k)))return;if(window.Conquistas)Conquistas.evento("ano",k);ANO_PEDIDO=null;const veioDaRegua=document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#yrs,.lt-rail");
   ST.ano=k;ST.cat="Todas";ST.fmt="todos";history.replaceState(null,"","#"+encodeURIComponent(k));marcarAnoVisto(k);anos();palco();
   const n=doAno(k).length;avisar(`Ano ${yLab(k)}, ${n} ${n===1?"viral":"virais"}`);
   // devolve o foco ao botão equivalente (a régua e o palco foram refeitos)
