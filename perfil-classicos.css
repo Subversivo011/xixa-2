@@ -1046,3 +1046,14 @@
 /* em todas as redes: figurinha de publicação e de troca em tamanho de miniatura, para não quebrar o visual da rede */
 .pf .pf-post .pmid:not(.pmeme){max-width:120px}
 .pf .vit-grade{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+/* Instagram no computador: sem a moldura do celular (barra de status e abas de baixo só no celular) */
+@media(min-width:641px){
+  .ig2-pg{grid-template-columns:minmax(0,600px) 300px}
+  .ig2-fone{border:1px solid #d8d8d8;border-radius:4px;box-shadow:0 1px 3px #0002}
+  .ig2-sb,.ig2-tab{display:none}
+  .ig2-cab{grid-template-columns:110px minmax(0,1fr);padding:16px}
+  .ig2-bio{padding:0 16px 12px}
+  .ig2-gr{gap:3px}
+}
+@media(max-width:900px) and (min-width:641px){.ig2-pg{grid-template-columns:minmax(0,600px)}}
+@media(max-width:640px){.ig2-fone{border:0;border-radius:0;box-shadow:none}.ig2-sb{display:none}}
