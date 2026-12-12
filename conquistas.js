@@ -174,31 +174,54 @@
       ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</button></div>`}
 
   // ---------- lista completa (diálogo) ----------
+  // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
+  const IC_GRUPO={especial:"👑",album:"📒",trocas:"🔄",comunidade:"💬",exploracao:"🧭",frequencia:"📅",secretas:"🕵️"};
+  const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
+    kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
+    twitter:a=>`@${a} › Conquistas`,facebook:a=>`${a} › Conquistas`,ask:a=>`@${a} › Conquistas`,vine:a=>`${a} › Conquistas`,instagram:a=>`${a} · conquistas`,
+    flogao:a=>`flog de ${a} › conquistas`,myspace:a=>`${a}'s Conquistas`,blog:a=>`Blog de ${a} › Conquistas`,tumblr:a=>`${a} › conquistas`,pinterest:a=>`${a} › Pasta: Conquistas`};
   function abrirLista(cq,o){o=o||{};if(!cq||!cq.itens)return;
     const eu=!!o.eu,max=3;let dest=(cq.destaque_escolhido?cq.destaque:[]).slice(0,max),filtro="todas";
+    const lay=(o.layout||"").replace(/[^a-z]/g,""),apel=esc(o.apelido||"você");
     let d=document.querySelector("dialog.cq-dlg");if(d)d.remove();
-    d=document.createElement("dialog");d.className="cq-dlg"+(o.layout?" cq-lay-"+o.layout.replace(/[^a-z]/g,""):"");d.setAttribute("aria-labelledby","cqLT");
+    d=document.createElement("dialog");d.className="cq-dlg"+(lay?" cq-lay-"+lay:"");d.setAttribute("aria-labelledby","cqLT");
     const pct=cq.total?Math.round(cq.ganhas/cq.total*100):0;
-    const cont={};cq.itens.forEach(x=>{if(x.ganha_em)cont[x.raridade]=(cont[x.raridade]||0)+1});
+    const cont={},tot={};cq.itens.forEach(x=>{const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
+    const pctPg=x=>x.progresso&&x.progresso.meta?Math.min(1,x.progresso.atual/x.progresso.meta):0;
+    let n=0;
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso;
-      return `<li class="cq-card cq-c-${r}${g?" ganha":""}" data-g="${esc(x.grupo)}">
+      return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
+        <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
         <span class="cq-card-e">${emblema(x,{tam:64,bloqueada:!g})}</span>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
-          <small>${g?`Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"Bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
+          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
           ${g&&x.meme?`<a class="cq-card-m" href="memepedia.html#${encodeURIComponent(x.meme)}">Ver o meme na Memepédia</a>`:""}</span>
         ${eu&&g?`<button type="button" class="cq-est" data-est="${esc(x.id)}" aria-pressed="${dest.includes(x.id)}" title="Mostrar na vitrine do perfil">${dest.includes(x.id)?"★":"☆"}<span class="cq-sr">Destacar no perfil</span></button>`:""}</li>`};
     const ordenar=l=>l.slice().sort((a,b)=>(!!b.ganha_em-!!a.ganha_em)||RAR.indexOf(b.raridade)-RAR.indexOf(a.raridade));
-    const grupos=()=>ORDEM_GRUPO.filter(gk=>filtro==="todas"||filtro===gk).map(gk=>{const l=cq.itens.filter(x=>x.grupo===gk);if(!l.length)return "";const t=l.filter(x=>x.ganha_em).length;
-      return `<section class="cq-gr"><h3>${esc(GRUPO[gk])} <small>${t} de ${l.length}</small></h3><ul>${ordenar(l).map(card).join("")}</ul></section>`}).join("");
+    // "quase lá": as bloqueadas com mais progresso (só o dono vê progresso)
+    const quase=cq.itens.filter(x=>!x.ganha_em&&pctPg(x)>0&&x.id!=="platina").sort((a,b)=>pctPg(b)-pctPg(a)).slice(0,3);
+    const quaseHTML=()=>filtro!=="todas"||!quase.length?"":`<section class="cq-quase" aria-label="Quase lá"><h3><span aria-hidden="true">🔥</span> Quase lá</h3><ul>${quase.map(x=>{const p=Math.round(pctPg(x)*100);
+      return `<li class="cq-c-${rarOk(x.raridade)}"><span class="cq-quase-e">${emblema(x,{tam:40,bloqueada:true})}</span><span class="cq-quase-t"><b>${esc(x.nome)}</b><span class="cq-barra" role="progressbar" aria-label="Progresso de ${esc(x.nome)}" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${Math.max(3,p)}%"></i></span><small>${p}% · ${x.progresso.atual.toLocaleString("pt-BR")} de ${x.progresso.meta.toLocaleString("pt-BR")}</small></span></li>`}).join("")}</ul></section>`;
+    const grupos=()=>{n=0;return quaseHTML()+ORDEM_GRUPO.filter(gk=>filtro==="todas"||filtro===gk).map(gk=>{const l=cq.itens.filter(x=>x.grupo===gk);if(!l.length)return "";const t=l.filter(x=>x.ganha_em).length;
+      return `<section class="cq-gr"><h3><span class="cq-gr-ic" aria-hidden="true">${IC_GRUPO[gk]||"🏅"}</span><span class="cq-gr-n">${esc(GRUPO[gk])}</span><small>${t} de ${l.length}</small><span class="cq-gr-b" aria-hidden="true"><i style="width:${Math.round(t/l.length*100)}%"></i></span></h3><ul>${ordenar(l).map(card).join("")}</ul></section>`}).join("")};
     const abas=["todas",...ORDEM_GRUPO.filter(gk=>cq.itens.some(x=>x.grupo===gk))];
-    d.innerHTML=`<div class="cq-dlg-in"><header class="cq-dlg-h">
-        <div class="cq-dlg-anel">${anel(cq.ganhas,cq.total,84)}</div>
-        <div class="cq-dlg-tit"><h2 id="cqLT">${eu?"Minhas conquistas":`Conquistas de ${esc(o.apelido||"")}`}</h2>
+    // vitrine em destaque no cabeçalho: as escolhidas ou, sem escolha, as mais raras
+    const vit=(dest.length?dest.map(id=>cq.itens.find(x=>x.id===id)).filter(Boolean):ordenar(cq.itens.filter(x=>x.ganha_em))).slice(0,3);
+    // barra por raridade: cada fatia é do tamanho do total daquela raridade; o preenchido é o que já tem
+    const rbar=`<span class="cq-rbar" aria-hidden="true">${RAR.slice().reverse().filter(r=>tot[r]).map(r=>`<span class="cq-rbar-s cq-c-${r}" style="flex:${tot[r]}"><i style="width:${Math.round((cont[r]||0)/tot[r]*100)}%"></i></span>`).join("")}</span>`;
+    const jan=JANELA[lay]?JANELA[lay](apel):"";
+    d.innerHTML=`<div class="cq-dlg-in">
+      ${jan?`<div class="cq-jan"><span class="cq-jan-t">${jan}</span><span class="cq-jan-bts" aria-hidden="true"><i>_</i><i>□</i></span><button type="button" class="cq-jan-x" data-x aria-label="Fechar">✕</button></div>`:""}
+      <header class="cq-dlg-h">
+        <div class="cq-dlg-anel">${anel(cq.ganhas,cq.total,96)}</div>
+        <div class="cq-dlg-tit"><h2 id="cqLT">${eu?"Minhas conquistas":`Conquistas de ${apel}`}</h2>
           <p><b>${pct}%</b> do museu completo${eu?` · <span id="cqDestN">${dest.length} de ${max} na vitrine</span>`:""}</p>
-          <p class="cq-dlg-rar">${RAR.slice().reverse().map(r=>`<span class="cq-chip cq-chip-${r}"><i class="cq-dot cq-dot-${r}"></i>${cont[r]||0} ${esc(NOME_RAR[r])}</span>`).join("")}</p></div>
+          ${rbar}
+          <p class="cq-dlg-rar">${RAR.slice().reverse().map(r=>`<span class="cq-chip cq-chip-${r}"><i class="cq-dot cq-dot-${r}"></i>${cont[r]||0}/${tot[r]||0} ${esc(NOME_RAR[r])}</span>`).join("")}</p></div>
+        ${vit.length?`<div class="cq-dlg-vit" role="group" aria-label="Em destaque"><span class="cq-dlg-vit-t">Em destaque</span><span class="cq-dlg-vit-m">${vit.map(x=>`<span title="${esc(x.nome)}">${emblema(x,{tam:58})}</span>`).join("")}</span></div>`:""}
         <button type="button" class="cq-x" data-x aria-label="Fechar">✕</button></header>
-      <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${esc(a==="todas"?"Todas":GRUPO[a])}</button>`).join("")}</nav>
+      <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${a==="todas"?"✨ Todas":`<span aria-hidden="true">${IC_GRUPO[a]||""}</span> ${esc(GRUPO[a])}`}</button>`).join("")}</nav>
       ${eu?`<p class="cq-dica">Toque na ☆ para escolher até ${max} conquistas para a vitrine. Sem escolha, aparecem as mais raras.</p>`:""}
       <div class="cq-grs">${grupos()}</div>
       ${eu?`<footer><span class="cq-msg" role="status" aria-live="polite"></span><button type="button" class="cq-bt pri" data-salvar>Salvar vitrine</button></footer>`:""}</div>`;
@@ -218,7 +241,7 @@
         try{await Api.conquistasDestaque(dest,{silencioso:true});msg.textContent="Vitrine salva!";som("conquistaPassa");if(o.aoSalvar)o.aoSalvar(dest);setTimeout(()=>d.open&&d.close(),500)}
         catch(err){msg.textContent=(err&&err.erro)||"Não deu para salvar agora.";s.disabled=false}}});
     d.addEventListener("close",()=>setTimeout(()=>d.remove(),50));
-    d.showModal();const f=d.querySelector("[data-x]");f&&f.focus({preventScroll:true})}
+    d.showModal();const f=[...d.querySelectorAll("[data-x]")].find(b=>b.offsetParent);f&&f.focus({preventScroll:true})}
 
   // ---------- pergunta ao servidor depois das ações que podem dar conquista ----------
   function ligarApi(){if(!window.Api||Api.__conquistas)return;Api.__conquistas=true;
