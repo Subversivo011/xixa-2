@@ -152,21 +152,30 @@
       <text x="50" y="66" text-anchor="middle" font-size="11" font-weight="600" font-family="Inter,sans-serif" fill="currentColor" opacity=".75">de ${total}</text></svg>`}
 
   // ---------- vitrine do perfil (embaixo da patente, em todos os visuais) ----------
-  function vitrineHTML(cq,eu){if(!cq||!cq.itens)return "";
+  // cada visual do perfil fala do seu jeito: título, contador e "ver todas" no idioma da rede (o estilo fica no CSS)
+  const VOZ={
+    homepage:{t:"★ Minhas Conquistas ★",v:"Clique aqui!"},icq:{t:"Conquistas",v:"Ver todas"},orkut:{t:"conquistas",v:"ver todas"},
+    fotolog:{t:"conquistas",v:"ver todas »"},msn:{t:"Conquistas",v:"Ver todas"},twitter:{t:"Conquistas",v:"ver todas"},
+    facebook:{t:"Conquistas",v:"Ver todas"},ask:{t:"Conquistas",v:"Ver todas"},vine:{t:"Conquistas",v:"Ver todas"},
+    instagram:{t:"Conquistas",v:"Ver todas"},batepapo:{t:"Conquistas",v:"ver todas"},winamp:{t:"CONQUISTAS.M3U",v:"▶ PLAY"},
+    kazaa:{t:"Conquistas",v:"Abrir pasta"},flogao:{t:"conquistas",v:"ver todas"},myspace:{t:"Conquistas",v:"[ver todas]"},
+    blog:{t:"Minhas conquistas",v:"Ver todas »"},tumblr:{t:"conquistas",v:"ver todas"},pinterest:{t:"Pasta: Conquistas",v:"Ver pasta"}};
+  function vitrineHTML(cq,eu,o){o=o||{};if(!cq||!cq.itens)return "";
     const por=new Map(cq.itens.map(x=>[x.id,x])),dest=(cq.destaque||[]).map(id=>por.get(id)).filter(Boolean);
     const cont={};cq.itens.forEach(x=>{if(x.ganha_em)cont[x.raridade]=(cont[x.raridade]||0)+1});
+    const voz=VOZ[o.layout]||{t:"Conquistas",v:"Ver todas ›"};
     return `<div class="cq-vit"><button type="button" class="cq-vit-bt" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas">
-      <span class="cq-vit-anel">${anel(cq.ganhas,cq.total,58)}</span>
-      <span class="cq-vit-c"><span class="cq-vit-h"><b>Conquistas</b><span class="cq-vit-ver">Ver todas ›</span></span>
-        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<span class="cq-vit-i" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})">${emblema(x,{tam:44})}</span>`).join("")}</span>
-          <span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}`).join(" · ")}</span>`
-        :`<span class="cq-vit-v">${eu?"Abra pacotes, explore o museu e participe para desbloquear a primeira!":"Ainda sem conquistas."}</span>`}</span></button></div>`}
+      <span class="cq-vit-topo"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></span>
+      <span class="cq-vit-corpo"><span class="cq-vit-anel">${anel(cq.ganhas,cq.total,52)}</span>
+        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<span class="cq-vit-i" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})">${emblema(x,{tam:44})}</span>`).join("")}</span>`
+          :`<span class="cq-vit-v">${eu?"Abra pacotes, explore o museu e participe para desbloquear a primeira!":"Ainda sem conquistas."}</span>`}</span>
+      ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</button></div>`}
 
   // ---------- lista completa (diálogo) ----------
   function abrirLista(cq,o){o=o||{};if(!cq||!cq.itens)return;
     const eu=!!o.eu,max=3;let dest=(cq.destaque_escolhido?cq.destaque:[]).slice(0,max),filtro="todas";
     let d=document.querySelector("dialog.cq-dlg");if(d)d.remove();
-    d=document.createElement("dialog");d.className="cq-dlg";d.setAttribute("aria-labelledby","cqLT");
+    d=document.createElement("dialog");d.className="cq-dlg"+(o.layout?" cq-lay-"+o.layout.replace(/[^a-z]/g,""):"");d.setAttribute("aria-labelledby","cqLT");
     const pct=cq.total?Math.round(cq.ganhas/cq.total*100):0;
     const cont={};cq.itens.forEach(x=>{if(x.ganha_em)cont[x.raridade]=(cont[x.raridade]||0)+1});
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso;

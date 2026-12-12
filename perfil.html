@@ -146,11 +146,11 @@ function patHTML(){
    <div class="pf-cap">${fmt(P.xp)} XP${prox?` · faltam ${fmt(prox.faltam)} para ${esc(prox.nome)}`:" · patente máxima"}</div>${cqHTML()}</div>`;
 }
 // conquistas: vitrine de até 3 embaixo da patente (aparece em todos os visuais) e a lista completa no diálogo (conquistas.js)
-function cqHTML(){return window.Conquistas&&P.conquistas?Conquistas.vitrineHTML(P.conquistas,P.perfil.eh_meu):""}
+function cqHTML(){return window.Conquistas&&P.conquistas?Conquistas.vitrineHTML(P.conquistas,P.perfil.eh_meu,{layout:P.perfil.layout}):""}
 function abrirConquistas(){if(!window.Conquistas||!P||!P.conquistas)return;
   // a própria lista vem do GET /api/conquistas (tem o progresso de cada uma); a de outra pessoa vem do perfil público
-  if(P.perfil.eh_meu&&window.Api&&Api.conquistas)return Api.conquistas({silencioso:true}).then(r=>Conquistas.abrirLista(r,{eu:true,apelido:P.perfil.apelido,aoSalvar:()=>carregar(P.perfil.apelido)})).catch(()=>Conquistas.abrirLista(P.conquistas,{eu:true,apelido:P.perfil.apelido,aoSalvar:()=>carregar(P.perfil.apelido)}));
-  Conquistas.abrirLista(P.conquistas,{eu:false,apelido:P.perfil.apelido})}
+  if(P.perfil.eh_meu&&window.Api&&Api.conquistas)return Api.conquistas({silencioso:true}).then(r=>Conquistas.abrirLista(r,{eu:true,layout:P.perfil.layout,apelido:P.perfil.apelido,aoSalvar:()=>carregar(P.perfil.apelido)})).catch(()=>Conquistas.abrirLista(P.conquistas,{eu:true,layout:P.perfil.layout,apelido:P.perfil.apelido,aoSalvar:()=>carregar(P.perfil.apelido)}));
+  Conquistas.abrirLista(P.conquistas,{eu:false,layout:P.perfil.layout,apelido:P.perfil.apelido})}
 // a celebração leva ao próprio perfil: abre a lista na hora (sem recarregar)
 window.abrirMinhasConquistas=()=>{if(P&&P.perfil&&P.perfil.eh_meu)carregar(P.perfil.apelido).then(()=>abrirConquistas())};
 document.addEventListener("click",e=>{if(e.target.closest("[data-cq-todas]"))abrirConquistas()});
