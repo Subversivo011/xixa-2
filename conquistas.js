@@ -148,8 +148,10 @@
       <defs><linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset=".5" stop-color="#ff7ae6"/><stop offset="1" stop-color="#4aa3ff"/></linearGradient></defs>
       <circle cx="50" cy="50" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="9"/>
       <circle cx="50" cy="50" r="${R}" fill="none" stroke="url(#${k})" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(L*p).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 50 50)"/>
-      <text x="50" y="49" text-anchor="middle" font-size="22" font-weight="800" font-family="Baloo 2,Inter,sans-serif" fill="currentColor">${ganhas}</text>
-      <text x="50" y="66" text-anchor="middle" font-size="11" font-weight="600" font-family="Inter,sans-serif" fill="currentColor" opacity=".75">de ${total}</text></svg>`}
+      ${tam<80 /* anel pequeno: só o troféu no meio; o número fica no contador do título, legível */
+        ?`<text x="50" y="63" text-anchor="middle" font-size="40" aria-hidden="true">🏆</text>`
+        :`<text x="50" y="50" text-anchor="middle" font-size="27" font-weight="800" font-family="Baloo 2,Inter,sans-serif" fill="currentColor">${ganhas}</text>
+      <text x="50" y="69" text-anchor="middle" font-size="${Math.ceil(12.5*100/tam)}" font-weight="600" font-family="Inter,sans-serif" fill="currentColor">de ${total}</text>`}</svg>`}
 
   // ---------- vitrine do perfil (embaixo da patente, em todos os visuais) ----------
   // cada visual do perfil fala do seu jeito: título, contador e "ver todas" no idioma da rede (o estilo fica no CSS)
