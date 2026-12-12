@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zza"></script>
-<script src="cliente-economia.js?v=20261231zza"></script>
+<script src="gate.js?v=20261231zzb"></script>
+<script src="cliente-economia.js?v=20261231zzb"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zza">
-<link rel="stylesheet" href="conquistas.css?v=20261231zza">
-<link rel="stylesheet" href="viewer.css?v=20261231zza">
-<link rel="stylesheet" href="perfil.css?v=20261231zza">
-<link rel="stylesheet" href="trocas.css?v=20261231zza">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zza">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zza">
+<link rel="stylesheet" href="theme.css?v=20261231zzb">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzb">
+<link rel="stylesheet" href="viewer.css?v=20261231zzb">
+<link rel="stylesheet" href="perfil.css?v=20261231zzb">
+<link rel="stylesheet" href="trocas.css?v=20261231zzb">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzb">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzb">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,15 +58,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zza"></script>
-<script src="sons-pacote.js?v=20261231zza"></script>
-<script src="conquistas.js?v=20261231zza"></script>
-<script src="data.js?v=20261231zza"></script>
-<script src="player.js?v=20261231zza"></script>
-<script src="viewer.js?v=20261231zza"></script>
-<script src="alertas.js?v=20261231zza"></script>
-<script src="trocas.js?v=20261231zza"></script>
-<script src="perfil-classicos.js?v=20261231zza"></script>
+<script src="common.js?v=20261231zzb"></script>
+<script src="sons-pacote.js?v=20261231zzb"></script>
+<script src="conquistas.js?v=20261231zzb"></script>
+<script src="data.js?v=20261231zzb"></script>
+<script src="player.js?v=20261231zzb"></script>
+<script src="viewer.js?v=20261231zzb"></script>
+<script src="alertas.js?v=20261231zzb"></script>
+<script src="trocas.js?v=20261231zzb"></script>
+<script src="perfil-classicos.js?v=20261231zzb"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -181,7 +181,7 @@ function escolherDestaque(tipo){
   let sel=(troca?(P.trocas&&P.trocas.destaque)||[]:P.perfil.figurinhas_destaque||[]).filter(id=>lista.some(c=>c.id===id));
   let d=document.getElementById("pfEsc");if(d)d.remove();
   d=document.createElement("dialog");d.id="pfEsc";d.className="pf-esc-dlg";d.setAttribute("aria-labelledby","pfEscT");
-  const item=c=>`<button type="button" class="pf-esc-it" data-id="${esc(c.id)}" aria-pressed="${sel.includes(c.id)}" title="${esc(c.nome)} (${esc(c.raridade)})">${quadro(c,"q")}<span>${esc(c.nome)}</span><i aria-hidden="true">✓</i></button>`;
+  const item=c=>`<button type="button" class="pf-esc-it" data-id="${esc(c.id)}" aria-pressed="${sel.includes(c.id)}" title="${esc(c.nome)} (${esc(c.raridade)})">${carta(c)}<i aria-hidden="true">✓</i></button>`;
   d.innerHTML=`<form method="dialog" class="pf-esc-in"><header><h2 id="pfEscT">${troca?"Repetidas em destaque":"Figurinhas em destaque"}</h2>
     <p>Escolha até ${FIG_MAX}. ${troca?"Elas aparecem de cara na vitrine de trocas; as outras repetidas ficam num botão.":"Elas aparecem de cara no seu perfil; as outras ficam guardadas num botão. A favorita continua na caixa dela."}</p>
     <p class="pf-esc-n" role="status" aria-live="polite"><b id="pfEscN">${sel.length}</b> de ${FIG_MAX} escolhidas</p>
@@ -611,6 +611,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zza"></script>
+<script src="/nav.js?v=20261231zzb"></script>
 </body>
 </html>
