@@ -421,3 +421,5 @@ html.pf-previa body{background:#fff}
 .pf-esc-in footer .pf-bt{min-height:44px;padding:0 18px}
 .pf-esc-in footer .pri{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
 @media(max-width:520px){.pf-esc-gr{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:12px}}
+/* com a arte carregada o emoji fica escondido (ele só aparece se a imagem falhar) */
+.q .em[hidden],.pf .q .em[hidden]{display:none!important}
