@@ -806,7 +806,7 @@ function renderHeader(page,opt={}){
   const field=search?.querySelector("input");
   if(search){
     search.hidden=true;
-    search.insertAdjacentHTML("beforebegin",`<button type="button" class="hd-icon search-toggle" aria-label="Buscar no acervo" aria-expanded="false" aria-controls="q">${icon("search")}<span class="st-tx" aria-hidden="true">Buscar memes…</span></button>`);
+    search.insertAdjacentHTML("beforebegin",`<button type="button" class="hd-icon search-toggle" aria-label="Buscar no acervo" aria-expanded="false" aria-controls="q">${icon("search")}<span class="st-tx" aria-hidden="true">Buscar…</span></button>`);
     field.setAttribute("aria-label","Buscar no acervo");
   }
   const searchButton=hd.querySelector(".search-toggle");
