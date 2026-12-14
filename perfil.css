@@ -294,6 +294,18 @@
 .pf-lapis:hover{transform:scale(1.08)}
 .pf-lapis:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .pf-lapis .ico{width:19px;height:19px}
+/* foto de perfil: lápis escondido, aparece ao tocar na foto (classe .aberto) */
+.pf-edw-av{cursor:pointer}
+.pf-edw-av:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+/* alvo de toque de 44px, mas o círculo desenhado é menor (34px) */
+.pf-edw-av .pf-lapis{right:-11px;bottom:-11px;background:none;border:0;box-shadow:none;opacity:0;visibility:hidden;transform:scale(.6);transition:opacity .15s,transform .15s,visibility 0s .15s}
+.pf-edw-av .pf-lapis::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#0a6a9a;border:2px solid #fff;box-shadow:0 2px 8px #0005}
+.pf-edw-av .pf-lapis .ico{position:relative;width:15px;height:15px}
+.pf-edw-av.aberto .pf-lapis{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .15s}
+/* desktop (mouse): aparece também ao passar o mouse na foto */
+@media (hover:hover) and (pointer:fine){.pf-edw-av:hover .pf-lapis{opacity:1;visibility:visible;transform:none;transition:opacity .15s,transform .15s}}
+.pf-edw-av.aberto .pf-lapis:hover{transform:scale(1.08)}
+@media (prefers-reduced-motion:reduce){.pf-edw-av .pf-lapis{transition:none}}
 .pf-edw-fav{max-width:230px;margin:0 auto}
 .pf-fotolog .post .pf-edw-fav{max-width:300px}
 .pf-edw-fav .pf-lapis{top:42%;right:-12px;bottom:auto}

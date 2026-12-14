@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="gate.js?v=20261231zzc"></script>
-<script src="cliente-economia.js?v=20261231zzc"></script>
+<script src="gate.js?v=20261231zzd"></script>
+<script src="cliente-economia.js?v=20261231zzd"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -24,13 +24,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzc">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzc">
-<link rel="stylesheet" href="viewer.css?v=20261231zzc">
-<link rel="stylesheet" href="perfil.css?v=20261231zzc">
-<link rel="stylesheet" href="trocas.css?v=20261231zzc">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzc">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzc">
+<link rel="stylesheet" href="theme.css?v=20261231zzd">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzd">
+<link rel="stylesheet" href="viewer.css?v=20261231zzd">
+<link rel="stylesheet" href="perfil.css?v=20261231zzd">
+<link rel="stylesheet" href="trocas.css?v=20261231zzd">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzd">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzd">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -58,15 +58,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzc"></script>
-<script src="sons-pacote.js?v=20261231zzc"></script>
-<script src="conquistas.js?v=20261231zzc"></script>
-<script src="data.js?v=20261231zzc"></script>
-<script src="player.js?v=20261231zzc"></script>
-<script src="viewer.js?v=20261231zzc"></script>
-<script src="alertas.js?v=20261231zzc"></script>
-<script src="trocas.js?v=20261231zzc"></script>
-<script src="perfil-classicos.js?v=20261231zzc"></script>
+<script src="common.js?v=20261231zzd"></script>
+<script src="sons-pacote.js?v=20261231zzd"></script>
+<script src="conquistas.js?v=20261231zzd"></script>
+<script src="data.js?v=20261231zzd"></script>
+<script src="player.js?v=20261231zzd"></script>
+<script src="viewer.js?v=20261231zzd"></script>
+<script src="alertas.js?v=20261231zzd"></script>
+<script src="trocas.js?v=20261231zzd"></script>
+<script src="perfil-classicos.js?v=20261231zzd"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -137,7 +137,7 @@ function favHTML(){
 // lápis de edição (só para o dono do perfil)
 const lapis=(k,t)=>`<button type="button" class="pf-lapis" data-ed="${k}" title="${esc(t)}" aria-label="${esc(t)}">${icon("edit")}</button>`;
 // foto do perfil (gatinho) com o lápis no cantinho para o dono
-function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
+function fotoPerfil(p){const g=gato(p.avatar_gato,p.apelido);return p.eh_meu?`<span class="pf-edw pf-edw-av" role="button" tabindex="0" aria-expanded="false" aria-label="Sua foto de perfil: toque para mostrar o botão de editar o gatinho" title="Editar o gatinho">${g}${lapis("gato","Editar gatinho e apelido")}</span>`:g}
 function patHTML(){
   const p=P.patente,cor=p&&/^#[0-9a-f]{3,8}$/i.test(p.cor||"")?p.cor:"#0a6a9a",prox=P.proxima_patente;
   const pct=prox?Math.max(4,Math.min(100,Math.round(P.xp/(P.xp+prox.faltam)*100))):100;
@@ -545,11 +545,18 @@ async function copiarLink(){
   else{toast("Não deu para copiar sozinho. Copie o link: "+u,8000);avisar("Não deu para copiar. O link está na tela.")}
 }
 // lápis e botões de edição (delegação: o perfil é redesenhado a cada mudança)
+// foto de perfil (só no meu perfil): o lápis do gatinho fica escondido e aparece ao tocar/clicar na foto
+function lapisFoto(w,abrir){if(!w)return;w.classList.toggle("aberto",abrir);w.setAttribute("aria-expanded",abrir?"true":"false")}
+document.addEventListener("click",ev=>{const w=ev.target.closest(".pf-edw-av");document.querySelectorAll(".pf-edw-av.aberto").forEach(x=>{if(x!==w)lapisFoto(x,false)});
+  if(!w||ev.target.closest(".pf-lapis"))return;const abrir=!w.classList.contains("aberto");lapisFoto(w,abrir);if(abrir&&ev.detail===0){const l=w.querySelector(".pf-lapis");if(l)l.focus()}});
+document.addEventListener("keydown",ev=>{const w=ev.target.closest&&ev.target.closest(".pf-edw-av");
+  if(ev.key==="Escape"){const a=document.querySelector(".pf-edw-av.aberto");if(a){lapisFoto(a,false);a.focus()}return}
+  if(w&&ev.target===w&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();w.click()}});
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-ed]");if(!b||!P||!P.perfil.eh_meu)return;
   const k=b.dataset.ed;if(k==="gato"){if(typeof openSignup==="function")openSignup()}else abrirEdicao(k==="fav"?"fav":"")});
 // depois de salvar o gatinho/apelido no criador, o perfil é recarregado (o apelido pode ter mudado)
 function onAccountChange(){if(!P||!P.perfil.eh_meu||!SESSAO||!SESSAO.usuario)return;const ap=SESSAO.usuario.apelido;history.replaceState(null,"","perfil.html?u="+encodeURIComponent(ap));carregar(ap).then(()=>{ // o perfil é redesenhado: devolve o foco ao lápis do gatinho (ou ao título), não ao body
-    const l=document.querySelector(".pf-lapis[data-ed=gato]")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
+    const l=document.querySelector(".pf-edw-av")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
 function abrirEdicao(foco){
   const p=P.perfil;
   // cada opção: miniatura do perfil naquela rede (com o seu gatinho) e o nome na letra típica da época (sem logo)
@@ -611,6 +618,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzc"></script>
+<script src="/nav.js?v=20261231zzd"></script>
 </body>
 </html>
