@@ -316,7 +316,7 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
 });
 
 test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acessórios novos e bandeiras com legenda", opts, async () => {
-  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true]]) {
+  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true], [320, 640, true]]) {
     const { ctx, page } = await abrir({ w, h, toque });
     await abrirEditor(page);
     const linhas = async (aba) => { await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
@@ -332,6 +332,9 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     assert.ok(band.length >= 10, "bandeiras");
     assert.ok(band.every(([n, fs]) => n && /^[A-ZÁÉÍÓÚ]/.test(n) && fs >= 12 && fs <= 14), "legenda legível em cada bandeira: " + JSON.stringify(band.slice(0, 3)));
     assert.ok(band.some(([n]) => n === "Trans") && band.some(([n]) => n === "Progress Pride"));
+    // nenhuma palavra da legenda é quebrada no meio (ex.: "bissexua / l")
+    const quebra = await page.$$eval("#sgOpts .sg-band-n", (l) => l.filter((e) => { const fs = parseFloat(getComputedStyle(e).fontSize); return e.getBoundingClientRect().height > fs * 1.3 * (e.textContent.split(" ").length) || e.scrollWidth > e.clientWidth + 1; }).map((e) => e.textContent));
+    assert.deepStrictEqual(quebra, [], `${w}px: legendas sem palavra cortada`);
     await ctx.close();
   }
 });
