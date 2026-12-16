@@ -502,7 +502,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 :root[data-theme="dark"] #tl[data-dec="2000"] :is(.cur,.mini,.decs,.side .arw,.vt-bottom){color-scheme:light;
   --bg:#eaf6fd;--panel:#ffffff;--panel2:#f3faff;--sunk:#f6fbff;--line:#cfe4f3;--line2:#a9d3ee;--txt:#0b2a3a;--mut:#46636f;--mut-strong:#34505c;--faint:#546f7e;
   --brand-text:#0a6a9a;--brand-ink:#055669;--brand-soft:#e1f2fc;--gold-text:#946200}
-:root[data-theme="dark"] #tl[data-dec="2000"] .mini{color:var(--txt)}
+:root[data-theme="dark"] #tl[data-dec="2000"] :is(.cur,.mini,.decs){color:var(--txt)}
 :root[data-theme="dark"] #tl[data-dec="2000"] .imv{background:linear-gradient(180deg,#fff 0,#ece9d8 85%,#d6d0c0);color:#0a246a;border-color:#003c74}
 :root[data-theme="dark"] #tl[data-dec="2000"] a.vt-bottom.vt-bottom{background:#fff;color:#0a3a5c;box-shadow:0 2px 8px #0003}
 
