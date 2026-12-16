@@ -310,7 +310,7 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
     const i = nomes.indexOf("Chupeta");
     await page.locator("#sgOpts .sg-o").nth(i).click();
     assert.strictEqual(await page.evaluate(() => sgO.acc), i);
-    assert.ok(await page.evaluate(() => /#7ec8ff/.test(document.getElementById("sgBig").innerHTML)), "a prévia mostra a chupeta");
+    assert.ok(await page.evaluate(() => /#a9dcff/.test(document.getElementById("sgBig").innerHTML)), "a prévia mostra a chupeta");
     await ctx.close();
   }
 });
