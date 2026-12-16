@@ -727,3 +727,13 @@ small{font-size:max(12px,.83em)}
 :root[data-theme="dark"] .pop button small{color:var(--mut)}
 :root[data-theme="dark"] .ft-legal small{color:#d3cadb}
 :root[data-theme="dark"] ::placeholder{color:var(--faint);opacity:1}
+
+/* ===== telas de toque (celular e tablet, inclusive o tablet em modo paisagem): alvos de pelo menos 44px ===== */
+@media (pointer:coarse){
+  .sec-title a,.hj-corpo .lnk,.ft-legal small a{min-height:44px!important;display:inline-flex;align-items:center}
+  .rkh-tabs button,.imv,.lt-chips button,.lt-mais button,.ft-legal p button,.chips .chip,.chip{min-height:44px!important}
+  .rl-arr{width:44px!important;height:44px!important}
+  details>summary{min-height:44px!important;display:flex;align-items:center}
+  .sub>:is(a,button){min-height:44px}
+  .brand{min-height:44px;display:inline-flex;align-items:center}
+}
