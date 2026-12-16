@@ -40,7 +40,7 @@ const SG_ACC_ICO=[
  '<rect x="2.5" y="10" width="12" height="11" rx="1.6" fill="#ff2d3d" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="17.5" y="10" width="12" height="11" rx="1.6" fill="#22d3ee" fill-opacity=".8" stroke="#f6f6f6" stroke-width="2.2"/><rect x="2.5" y="10" width="27" height="11" rx="1.6" fill="none" stroke="#9aa3ad" stroke-width=".8"/><path d="M14.5 13h3" stroke="#f6f6f6" stroke-width="2.2"/>',
  '<path d="M3 9Q16 18 29 9" stroke="#d6282f" stroke-width="4.4" fill="none" stroke-linecap="round"/><circle cx="8" cy="11.2" r="1" fill="#f2c230"/><circle cx="24" cy="11.2" r="1" fill="#f2c230"/><path d="M16 15v3" stroke="#a8800f" stroke-width="1.6"/><path d="M10.5 26Q10.5 18 16 18Q21.5 18 21.5 26Z" fill="#f2c230"/><rect x="9.5" y="25" width="13" height="2.4" rx="1.2" fill="#d9a91d"/><circle cx="16" cy="28.4" r="1.6" fill="#6b5410"/><path d="M13 21q1-1.6 2.6-1.8" stroke="#fff6c8" stroke-width="1.2" fill="none" stroke-linecap="round"/>'
 ,
- '<circle cx="16" cy="24" r="5" fill="none" stroke="#b07d00" stroke-width="3.2"/><circle cx="16" cy="24" r="5" fill="none" stroke="#ffd54a" stroke-width="2"/><path d="M16 9.5C20 6.5 28.5 6 30 11C31.5 16 25.5 20 16 19C6.5 20 .5 16 2 11C3.5 6 12 6.5 16 9.5Z" fill="#a9dcff" stroke="#2f86d6" stroke-width="1.5"/><path d="M4.5 10.5C5.5 8 9.5 7.6 12.5 9.2" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><ellipse cx="8.5" cy="13.5" rx="2" ry="1.4" fill="#2f86d6" opacity=".35"/><ellipse cx="23.5" cy="13.5" rx="2" ry="1.4" fill="#2f86d6" opacity=".35"/><circle cx="16" cy="13.5" r="3.6" fill="#fff" stroke="#2f86d6" stroke-width="1.2"/><circle cx="16" cy="13.5" r="1.6" fill="#ff8fb8"/>'];
+ '<path d="M16 9.5C18.5 5.8 29 5.2 29.3 11.2C29.6 16.8 22.8 20.2 16 19.7C9.2 20.2 2.4 16.8 2.7 11.2C3 5.2 13.5 5.8 16 9.5Z" fill="#f48fb1" stroke="#d9487d" stroke-width="1"/><path d="M5 10.5C5.6 8.2 9.2 7.6 11.8 8.9" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".75"/><path d="M10.2 12.5H21.8V21Q21.8 27 16 27Q10.2 27 10.2 21Z" fill="none" stroke="#9e1450" stroke-width="3.4" stroke-linejoin="round"/><path d="M10.2 12.5H21.8V21Q21.8 27 16 27Q10.2 27 10.2 21Z" fill="none" stroke="#d81b60" stroke-width="2" stroke-linejoin="round"/><circle cx="16" cy="12.8" r="4.8" fill="#e91e63" stroke="#ad1457" stroke-width=".9"/><ellipse cx="14.4" cy="11" rx="1.9" ry="1.1" fill="#fff" opacity=".55"/>'];
 const sgIco=i=>`<svg class="sg-ic" viewBox="0 0 32 32" aria-hidden="true" focusable="false">${SG_ACC_ICO[i]||""}</svg>`;
 let sgN=0;
 const SPHYNX=9; // "Rosa" vira gato Sphynx (sem pelo)
@@ -153,14 +153,16 @@ function catSVG(o){
   if(acc===14) s+=`<rect x="68" y="2" width="64" height="56" rx="5" fill="#17171d"/><rect x="68" y="42" width="64" height="11" fill="#b3262d"/><ellipse cx="100" cy="60" rx="52" ry="9" fill="#24242c"/><path d="M76 8v34" stroke="#ffffff22" stroke-width="5"/>`;
   if(acc===15) s+=`<circle cx="52" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/><circle cx="148" cy="80" r="6.5" fill="none" stroke="#f0c040" stroke-width="2.6"/>`;
   if(acc===16) s+=`<rect x="56" y="88" width="40" height="27" rx="3" fill="#ff2d3d" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><rect x="104" y="88" width="40" height="27" rx="3" fill="#22d3ee" fill-opacity=".55" stroke="#f6f6f6" stroke-width="4"/><path d="M96 96h8M56 94L44 88M144 94L156 88" stroke="#f6f6f6" stroke-width="4"/>`;
-  // chupeta (18): escudo de "borboleta" azul-bebê com dois furinhos e brilho, botão branco no meio e argola dourada pendurada
-  if(acc===18) s+=`<g stroke-linejoin="round">
-   <circle cx="100" cy="143" r="8.6" fill="none" stroke="#b07d00" stroke-width="5.2"/><circle cx="100" cy="143" r="8.6" fill="none" stroke="#ffd54a" stroke-width="3.4"/>
-   <path d="M95.5 140.5q4.5-3 9 0" fill="none" stroke="#fff3b0" stroke-width="1.3" stroke-linecap="round"/>
-   <path d="M100 121.5C107 116.5 121 115.5 124 123.5C126.5 131 116.5 137.5 100 135.5C83.5 137.5 73.5 131 76 123.5C79 115.5 93 116.5 100 121.5Z" fill="#a9dcff" stroke="#2f86d6" stroke-width="2"/>
-   <path d="M80.5 123.5C82 119 90 118.5 95.5 121.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-   <ellipse cx="87.5" cy="128" rx="3.6" ry="2.4" fill="#2f86d6" opacity=".32"/><ellipse cx="112.5" cy="128" rx="3.6" ry="2.4" fill="#2f86d6" opacity=".32"/>
-   <circle cx="100" cy="128" r="5.8" fill="#fff" stroke="#2f86d6" stroke-width="1.8"/><circle cx="100" cy="128" r="2.6" fill="#ff8fb8"/><circle cx="98.4" cy="126.4" r="1.3" fill="#fff"/>
+  // chupeta (18): escudo em forma de coração rosa, argola em "D" saindo do botão (na frente do escudo) e botão grande por cima
+  if(acc===18) s+=`<g stroke-linejoin="round" stroke-linecap="round">
+   <path d="M100 120.5C105 113 125 112 125.5 123.5C126 134 113 140.5 100 139.5C87 140.5 74 134 74.5 123.5C75 112 95 113 100 120.5Z" fill="#f48fb1" stroke="#d9487d" stroke-width="1.6"/>
+   <path d="M76.5 127C80 136 92 139.5 100 139C108 139.5 120 136 123.5 127C120 133 110 136 100 135.5C90 136 80 133 76.5 127Z" fill="#e8739a"/>
+   <path d="M80 121C81 116.5 88 115.5 93 118" fill="none" stroke="#fff" stroke-width="2.2" opacity=".7"/><path d="M116.5 117.5q4 1 5.5 4.5" fill="none" stroke="#fff" stroke-width="1.8" opacity=".6"/>
+   <path d="M86.5 125.5H113.5V140Q113.5 151.5 100 151.5Q86.5 151.5 86.5 140Z" fill="none" stroke="#9e1450" stroke-width="5.4"/>
+   <path d="M86.5 125.5H113.5V140Q113.5 151.5 100 151.5Q86.5 151.5 86.5 140Z" fill="none" stroke="#d81b60" stroke-width="3.4"/>
+   <path d="M88.8 140q.4 8 7.5 9" fill="none" stroke="#ff8ab4" stroke-width="1.2" opacity=".8"/>
+   <circle cx="100" cy="126.5" r="8.6" fill="#e91e63" stroke="#ad1457" stroke-width="1.4"/>
+   <ellipse cx="97" cy="123.2" rx="3.4" ry="2" fill="#fff" opacity=".55" transform="rotate(-25 97 123.2)"/>
   </g>`;
   return s+"</svg>";
 }
