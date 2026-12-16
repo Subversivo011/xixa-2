@@ -1151,5 +1151,8 @@ function esconderJujuba(tentativa=0){
       }else toast(`${achou} O XP da jujuba de hoje você já ganhou. Amanhã tem outra!`,4600);
     }catch(e){toast(`${achou} Não consegui dar o XP agora; tente de novo mais tarde.`,4600);NS.jujuba=null;NS.jujubas=Math.max(0,(NS.jujubas||1)-1);nsSave()}};
   el.appendChild(b);
+  // não fica por cima de um botão ou link (em telas estreitas o canto sorteado pode cair em cima de um): tenta os outros cantos
+  const tampa=()=>{const q=b.getBoundingClientRect();return[...el.querySelectorAll("a,button,input,select,[role=switch]")].some(x=>{if(x===b||x.contains(b))return false;const r=x.getBoundingClientRect();return r.width&&r.left<q.right+6&&r.right>q.left-6&&r.top<q.bottom+6&&r.bottom>q.top-6})};
+  for(const [v,h] of [["top","left"],["bottom","left"],["bottom","right"],["top","right"]]){if(!tampa())break;b.style.top=b.style.bottom=b.style.left=b.style.right="";b.style[v]="14px";b.style[h]="6px"}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);

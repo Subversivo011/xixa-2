@@ -460,7 +460,7 @@ body.mesa-on{overflow:hidden}
 @media(max-width:600px){.card .top,.card .top em,.card .ft,.card .yr,.card .cp,.card .nm,.nm{font-size:12px}}
 
 /* ===== celular: coleções primeiro (faixa que rola de lado), depois o álbum de ponta a ponta, a carta e o resumo ===== */
-@media(max-width:720px){
+@media(max-width:1100px){
   .layout{padding:10px 10px 96px;gap:12px}
   .layout>.side{display:contents}
   .side>h6:first-child{order:-6;margin:2px 4px -4px}
@@ -568,7 +568,7 @@ body.mesa-on{overflow:hidden}
 .det-kv b.r[data-r="Relíquia"]{color:#6d28d9}.det-kv b.r[data-r="Lendário"]{color:#8a5a00}.det-kv b.r[data-r="Mítico"]{color:#c01818}
 :root[data-theme="dark"] .det-kv b.r[data-r="Comum"]{color:#c3cad4}:root[data-theme="dark"] .det-kv b.r[data-r="Relevante"]{color:#5fe08d}:root[data-theme="dark"] .det-kv b.r[data-r="Raro"]{color:#93bdff}
 :root[data-theme="dark"] .det-kv b.r[data-r="Relíquia"]{color:#cfaaff}:root[data-theme="dark"] .det-kv b.r[data-r="Lendário"]{color:#ffcf57}:root[data-theme="dark"] .det-kv b.r[data-r="Mítico"]{color:#ff9090}
-@media(max-width:720px){
+@media(max-width:1100px){
   .det>.det-palco{grid-column:1;grid-row:2/span 3;padding:6px;border-radius:14px;align-self:start}
   .det>.det-palco .h{display:none}
   .det>.det-palco .card{margin:0;width:200px;zoom:.5}
@@ -578,7 +578,7 @@ body.mesa-on{overflow:hidden}
   .det-kv b{font-size:15px}
 }
 .det>.det-palco+h2{margin-top:12px}
-@media(max-width:720px){.det>.det-palco+h2{margin-top:0}}
+@media(max-width:1100px){.det>.det-palco+h2{margin-top:0}}
 /* rodapé da carta no detalhe: o nome da coleção com a letra e a cor da coleção (as mesmas do título da página do álbum), em tamanho de rodapé */
 .card .ft{text-transform:uppercase}
 .det-palco .card .ft{padding:5px 4px 3px;overflow:visible}
@@ -589,7 +589,7 @@ body.mesa-on{overflow:hidden}
 .det-palco.t-orkut .card .ft-col,.det-palco.t-expansao .card .ft-col,.det-palco.t-redes .card .ft-col{text-shadow:1px 1px 0 #fff}
 .det-palco.t-grupinhos .card .ft-col{text-shadow:1px 1px 0 #b9e27a}
 .det-palco.t-comunidades .card .ft-col,.det-palco.t-plataformas .card .ft-col{padding:2px 8px;border-radius:4px}
-@media(max-width:720px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
+@media(max-width:1100px){.det-palco .card .ft-col{font-size:17px!important}} /* a carta do celular é desenhada em 50% (zoom) */
 .pa-som{display:grid;place-items:center;color:var(--brand-text);cursor:pointer}.pa-som .ico{width:20px;height:20px}.pa-som[aria-pressed="false"]{color:var(--mut)}
 
 /* ===== PC (a partir de 1101px): barra de números em cima, coleções em cartões de 2 colunas, página com 18 vagas
@@ -1029,3 +1029,19 @@ body:has(.exp-g.on) #pfab{opacity:0;visibility:hidden}
 :root[data-theme="dark"] .t-youtube.pg :is(h1,h3.tt){color:#ff5252;text-shadow:3px 3px 0 #000}
 :root[data-theme="dark"] .t-redes.pg :is(h1,h3.tt){color:#5ccdf0;text-shadow:2px 2px 0 #04202b}
 :root[data-theme="dark"] .t-grupinhos.pg :is(h1,h3.tt){color:#b9e27a;text-shadow:2px 2px 0 #1a2e05}
+
+/* ===== tablet (721–1100px): mesmo arranjo do celular (coleções em faixa, página larga, detalhe embaixo),
+   mas as vagas não crescem demais: até 190px cada, centralizadas ===== */
+@media(min-width:721px) and (max-width:1100px){
+  .album .pg .grade{grid-template-columns:repeat(3,minmax(0,190px));justify-content:center;gap:18px 5%}
+  .album .page.pg{padding:22px 28px 18px}
+  .layout{max-width:980px;margin:0 auto}
+}
+/* celular estreito: "Expandir álbum" ocupa a largura da página (antes passava da borda e o "i" saía da tela) */
+@media(max-width:420px){
+  .a-bts,.a-bts .exp-g{width:100%}
+  .a-bts .exp-g{flex:1 1 100%;min-width:0}
+  .a-bts .about.exp{width:100%;min-width:0}
+  .a-bts .about.exp .exp-tx{min-width:0}
+  .a-bts .about.exp .exp-tx small{white-space:normal}
+}
