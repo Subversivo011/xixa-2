@@ -649,3 +649,29 @@ test("álbum expandido: trocar uma repetida acontece num painel em cima da mesa 
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("celular e tablet (álbum normal): ao abrir o pacote a carta da vez aparece e dá para arrastar com o dedo para a próxima", opts, async () => {
+  for (const vp of [{ width: 390, height: 844 }, { width: 820, height: 1100 }]) {
+    const api = criarApi({ pacotes: [{ tipo: "classico", nome: "Pacote Clássico", colecao_id: null, quantidade: 1 }], qtd: { ...QTD } });
+    const ctx = await browser.newContext({ viewport: vp, hasTouch: true, isMobile: vp.width < 700 });
+    await api.instalar(ctx);
+    const page = await ctx.newPage();
+    const erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(base + "/album.html");
+    await esperarEconomia(page);
+    await page.evaluate(() => packFab());
+    await page.waitForSelector("#pkW");
+    await page.tap("#pkW");
+    await page.waitForFunction(() => PA && PA.ativo, null, { timeout: 8000 });
+    const c = await page.evaluate(() => { const t = paTopo(), q = t.getBoundingClientRect(); return { w: q.width, h: q.height, x: q.left + q.width / 2, y: q.top + q.height / 2, display: getComputedStyle(t).display }; });
+    assert.ok(c.w > 150 && c.h > 200 && c.display !== "none", `${vp.width}px: carta da vez visível (${JSON.stringify(c)})`);
+    // arrasta com o dedo (eventos de toque de verdade)
+    const s = await ctx.newCDPSession(page);
+    await s.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c.x, y: c.y }] });
+    for (let k = 1; k <= 10; k++) await s.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: c.x - 22 * k, y: c.y + k }] });
+    await s.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await page.waitForFunction(() => PA && PA.i === 1, null, { timeout: 4000 });
+    assert.deepStrictEqual(erros, []);
+    await ctx.close();
+  }
+});

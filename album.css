@@ -184,7 +184,7 @@
 .pa-pilha{position:absolute;left:50%;top:50%;width:180px;height:246px;margin:-123px 0 0 -90px;transform:scale(calc(var(--s,1) * 1.42));z-index:3}
 .pa-c{position:absolute;inset:0;transform:var(--t);transition:transform .5s cubic-bezier(.2,.9,.3,1),opacity .45s;touch-action:none}
 .pa-c img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
-.pa-c.topo{transform:scale(1.03);cursor:grab}
+.pa-c.pa-vez{transform:scale(1.03);cursor:grab} /* "pa-vez": a carta da vez (antes "topo", que no celular e no tablet era escondida pela regra da barra de números do PC) */
 .pa-c.arr{transition:none;cursor:grabbing}
 .pa-c.sai{opacity:0}
 .pa-cd{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.9,.3,1.1)}
