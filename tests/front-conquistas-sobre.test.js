@@ -113,3 +113,51 @@ for (const vp of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) fo
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
+
+test("Sobre o projeto: o texto salvo no painel substitui o padrão (título com destaque, parágrafos e negrito)", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (route) => {
+    const p = new URL(route.request().url()).pathname, j = (s, o) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
+    if (p === "/api/sobre") return j(200, { conteudo: { chapeu: "Quem somos", titulo: "Feito pela *comunidade*", chamada: "Chamada nova.", ideia_titulo: "A ideia", ideia: "Um <b>x</b> parágrafo.\n\nOutro com **negrito**.", historia_titulo: "Linha da história", historia_sub: "Sub nova", fim: "Convite novo." } });
+    return j(404, {});
+  });
+  await ctx.addInitScript(() => { try { localStorage.setItem("ns_convidado", "1"); } catch (e) { /* */ } });
+  const page = await ctx.newPage();
+  await page.goto(base + "/sobre.html");
+  await page.waitForFunction(() => document.getElementById("sbK").textContent === "Quem somos");
+  const r = await page.evaluate(() => ({ h1: document.getElementById("sbT").innerHTML, lead: document.getElementById("sbLead").textContent, it: document.getElementById("sbIdeiaT").textContent,
+    ps: [...document.querySelectorAll("#sbIdeiaTx p")].map((p) => p.innerHTML), hist: document.getElementById("historia").textContent, sub: document.getElementById("sbHistSub").textContent, fim: document.getElementById("sbFim").textContent }));
+  assert.strictEqual(r.h1, "Feito pela <em>comunidade</em>");
+  assert.strictEqual(r.lead, "Chamada nova."); assert.strictEqual(r.it, "A ideia");
+  assert.deepStrictEqual(r.ps, ["Um &lt;b&gt;x&lt;/b&gt; parágrafo.", "Outro com <b>negrito</b>."], "HTML do texto não é interpretado");
+  assert.strictEqual(r.hist, "Linha da história"); assert.strictEqual(r.sub, "Sub nova"); assert.strictEqual(r.fim, "Convite novo.");
+  await ctx.close();
+});
+
+test("painel (admin): aba Sobre o projeto mostra o texto, edita, publica e lista as versões", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  let salvo = null; const versoes = [], posts = [];
+  await ctx.route("**/api/**", (route) => {
+    const req = route.request(), p = new URL(req.url()).pathname, m = req.method(), j = (s, o) => route.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(o) });
+    if (p === "/api/eu") return j(200, { usuario: { id: 1, apelido: "Ana" }, papel: "admin", csrf: "tok", moedas: 1, xp: 1 });
+    if (p === "/api/admin/sobre" && m === "GET") return j(200, { atual: salvo, versoes });
+    if (p === "/api/admin/sobre" && m === "POST") { const b = req.postDataJSON(); posts.push({ b, csrf: req.headers()["x-csrf"] }); salvo = { id: 1, conteudo: b.conteudo, autor: "Ana", em: "2026-12-16T12:00:00Z" }; versoes.unshift({ id: 1, autor: "Ana", criado_em: salvo.em }); return j(201, { ok: true, id: 1 }); }
+    return j(200, { itens: [] });
+  });
+  const page = await ctx.newPage();
+  await page.goto(base + "/seppzone/index.html#sobre");
+  await page.waitForSelector("#p-sobre .item");
+  assert.match(await page.textContent("#p-sobre"), /texto padrão/);
+  await page.click("#p-sobre >> text=Editar texto");
+  await page.waitForSelector("dialog[open] form");
+  await page.fill("dialog[open] input[maxlength='90']", "Um museu feito *pela comunidade*.");
+  await page.click("dialog[open] button[type=submit]");
+  await page.waitForFunction(() => /editado por Ana/.test(document.querySelector("#p-sobre").textContent));
+  assert.strictEqual(posts.length, 1); assert.strictEqual(posts[0].csrf, "tok");
+  assert.strictEqual(posts[0].b.conteudo.titulo, "Um museu feito *pela comunidade*.");
+  assert.ok(posts[0].b.conteudo.ideia && posts[0].b.conteudo.chamada, "manda o texto completo");
+  assert.match(await page.textContent("#p-sobre"), /Atual/);
+  await ctx.close();
+});
