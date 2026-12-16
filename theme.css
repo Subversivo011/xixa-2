@@ -215,10 +215,9 @@ a{color:inherit}
 .sg-grade .sg-o.sq .sg-ic,.sg-grade .sg-o.sq i{margin:0 auto}
 .sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
 /* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
-.sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sg-bandeiras .sg-o.sg-band{width:100%;min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 6px;text-align:center}
-.sg-bandeiras .sg-flag{flex:none;width:52px;height:34px;border-radius:6px;margin:0}
-.sg-bandeiras .sg-o .sg-band-n{display:block;max-width:100%;font-size:13px;line-height:1.2;font-weight:600;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
+.sg-band{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.sg-band .sg-band-n{display:block;max-width:76px;font-size:12px;line-height:1.2;font-weight:600;text-align:center;color:var(--txt);cursor:pointer;overflow-wrap:normal;word-break:normal;hyphens:manual}
 /* tablet e celular (<=980px): folha de tela cheia. Prévia compacta e sticky no topo (sempre visível ao rolar até as cores),
    Salvar numa barra sticky embaixo (fora do bloco do formulário, com safe-area). overflow:clip (e não hidden) para o sticky funcionar. */
 @media(max-width:980px){
