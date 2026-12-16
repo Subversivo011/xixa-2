@@ -49,13 +49,13 @@ async function nova(vp, { tema = "light", moedas = 211, sessao = true } = {}) {
   return { ctx, page, erros };
 }
 
-for (const moedas of [211, 9999]) test(`cabeçalho no PC: "Enviar meme" com o mesmo espaço até o Álbum e até as moedas (${moedas} moedas)`, opts, async () => {
+for (const moedas of [211, 9999]) test(`cabeçalho no PC: "Enviar meme" com o mesmo espaço até o Álbum e até a busca (que vem antes das moedas) (${moedas} moedas)`, opts, async () => {
   for (const width of [1200, 1280, 1366, 1440, 1920]) {
     const { ctx, page, erros } = await nova({ width, height: 800 }, { moedas });
     await page.goto(base + "/index.html");
     await page.waitForSelector(".sub .cta");
     await page.waitForFunction(() => /\d/.test(document.querySelector(".wl")?.textContent || ""));
-    const r = await page.evaluate(() => { const cta = document.querySelector(".sub .cta").getBoundingClientRect(), wl = document.querySelector(".wl").getBoundingClientRect();
+    const r = await page.evaluate(() => { const cta = document.querySelector(".sub .cta").getBoundingClientRect(), wl = (document.querySelector(".busca-pc") || document.querySelector(".wl")).getBoundingClientRect();
       const ult = [...document.querySelectorAll(".sub>:is(a,button)")].filter((e) => !e.classList.contains("cta") && e.offsetParent).pop().getBoundingClientRect();
       return { antes: cta.left - ult.right, depois: wl.left - cta.right }; });
     assert.ok(r.antes > 0 && r.depois > 0, `${width}px: nada encostado (${JSON.stringify(r)})`);

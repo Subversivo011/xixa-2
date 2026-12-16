@@ -105,3 +105,33 @@ test("álbum em 320px: paginação numa linha só, alvos de 44px sem encostar; E
   assert.ok(r.dentro, "Expandir álbum e o i dentro da página");
   await ctx.close();
 });
+
+test("PC: a busca fica logo depois do menu e antes das moedas e do gatinho; no celular continua a lupa na barra de cima", opts, async () => {
+  for (const width of [1280, 1440, 1920]) {
+    const { ctx, page } = await nova({ width, height: 800 });
+    await page.goto(base + "/index.html");
+    await page.waitForFunction(() => /\d/.test(document.querySelector(".wl")?.textContent || ""));
+    const r = await page.evaluate(() => { const x = (s) => document.querySelector(s).getBoundingClientRect(); return { cta: x(".sub .cta").right, busca: x(".search-toggle").left, buscaD: x(".search-toggle").right, wl: x(".wl").left, acct: x("#acct").left, tema: x("#themeB").left }; });
+    assert.ok(r.cta < r.busca && r.buscaD < r.wl && r.wl < r.acct && r.acct < r.tema, `${width}px: Enviar meme → busca → moedas → gatinho → tema (${JSON.stringify(r)})`);
+    await page.click(".search-toggle");
+    const caixa = await page.evaluate(() => { const s = document.querySelector(".srch").getBoundingClientRect(), b = document.querySelector(".search-toggle").getBoundingClientRect(); return { abaixo: s.top >= b.bottom, w: s.width, dentro: s.left >= 0 && s.right <= innerWidth }; });
+    assert.ok(caixa.abaixo && caixa.w >= 300 && caixa.dentro, `${width}px: campo de busca abre embaixo do botão (${JSON.stringify(caixa)})`);
+    await ctx.close();
+  }
+  const { ctx, page } = await nova({ width: 390, height: 800 }, { toque: true });
+  await page.goto(base + "/index.html");
+  await page.waitForSelector(".search-toggle");
+  assert.ok(await page.evaluate(() => document.querySelector(".search-toggle").closest(".tools") !== null), "no celular a lupa fica na barra de cima");
+  await ctx.close();
+});
+
+test("celular: na página inicial o Hoje na história da web vem antes da linha do tempo", opts, async () => {
+  for (const width of [360, 390, 768]) {
+    const { ctx, page } = await nova({ width, height: 800 }, { toque: true });
+    await page.goto(base + "/index.html");
+    await page.waitForSelector("#tl");
+    const r = await page.evaluate(() => ({ hoje: document.querySelector(".hoje-top").getBoundingClientRect().top, tl: document.getElementById("tl").getBoundingClientRect().top, hero: document.querySelector(".hero").getBoundingClientRect().top }));
+    assert.ok(r.hero < r.hoje && r.hoje < r.tl, `${width}px: herói → Hoje na história → linha do tempo (${JSON.stringify(r)})`);
+    await ctx.close();
+  }
+});
