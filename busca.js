@@ -70,7 +70,7 @@ function buscarMemes(q,lista){
     for(const tk of toks){
       if(/^\d{4}$/.test(tk)&&x.y===tk){s+=25;continue}
       const ct=casaB(tk,x.tw);if(ct){s+=ct*12;if(ct===1)parecido=true;continue}
-      if(x.c&&casaB(tk,x.c.split(" "))>=2){s+=10;continue}
+      if(x.c&&casaB(tk,x.c.split(" "))>=2){s+=30;continue}
       const co=casaB(tk,x.ow);if(co){s+=co*4;if(co===1)parecido=true;continue}
       ok=false;break}
     if(!ok||!s)continue;
