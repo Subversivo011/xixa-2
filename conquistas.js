@@ -80,7 +80,7 @@
 
   // ---------- fila de celebração ----------
   const FILA=[],VISTAS=new Set();let tocando=false,tAg=0,ULTIMO=null;
-  const ocupado=()=>!!document.querySelector("#modal.open,dialog[open]:not(.cq-dlg),.mbox.pa-on,.vw-open");
+  const ocupado=()=>!!document.querySelector("#modal.open,dialog[open]:not(.cq-dlg):not(.cq-zoom),.mbox.pa-on,.vw-open");
   async function verificar(){
     if(!window.Api||!Api.conquistas||!logado())return null;
     let r;try{r=await Api.conquistas({silencioso:true})}catch(e){return null}
@@ -166,12 +166,37 @@
     const por=new Map(cq.itens.map(x=>[x.id,x])),dest=(cq.destaque||[]).map(id=>por.get(id)).filter(Boolean);
     const cont={};cq.itens.forEach(x=>{if(x.ganha_em)cont[x.raridade]=(cont[x.raridade]||0)+1});
     const voz=VOZ[o.layout]||{t:"Conquistas",v:"Ver todas ›"};
-    return `<div class="cq-vit"><button type="button" class="cq-vit-bt" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas">
-      <span class="cq-vit-topo"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></span>
+    // a caixa toda abre a lista; cada emblema abre o detalhe ampliado da conquista
+    return `<div class="cq-vit"><div class="cq-vit-bt" data-cq-todas>
+      <button type="button" class="cq-vit-topo" data-cq-todas aria-label="Conquistas: ${cq.ganhas} de ${cq.total}. Ver todas"><b class="cq-vit-tit">${esc(voz.t)}</b><span class="cq-vit-n">${cq.ganhas}/${cq.total}</span><span class="cq-vit-ver">${esc(voz.v)}</span></button>
       <span class="cq-vit-corpo"><span class="cq-vit-anel">${anel(cq.ganhas,cq.total,52)}</span>
-        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<span class="cq-vit-i" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})">${emblema(x,{tam:44})}</span>`).join("")}</span>`
+        ${cq.ganhas?`<span class="cq-vit-m">${dest.map(x=>`<button type="button" class="cq-vit-i" data-cq-ver="${esc(x.id)}" title="${esc(x.nome)} (${esc(NOME_RAR[rarOk(x.raridade)])})" aria-label="Ver a conquista ${esc(x.nome)}">${emblema(x,{tam:44})}</button>`).join("")}</span>`
           :`<span class="cq-vit-v">${eu?"Abra pacotes, explore o museu e participe para desbloquear a primeira!":"Ainda sem conquistas."}</span>`}</span>
-      ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</button></div>`}
+      ${cq.ganhas?`<span class="cq-vit-r">${RAR.slice().reverse().filter(r=>cont[r]).map(r=>`<span><i class="cq-dot cq-dot-${r}"></i>${cont[r]} ${esc(plural(NOME_RAR[r].toLowerCase(),cont[r]))}</span>`).join("")}</span>`:""}</div></div>`}
+
+  // ---------- detalhe: a conquista "cresce" do lugar onde foi tocada até o meio da tela ----------
+  function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
+    document.querySelector("dialog.cq-zoom")?.remove();
+    const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
+    d.innerHTML=`<div class="cq-zoom-in"><button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
+      <div class="cq-zoom-palco"><span class="cq-zoom-luz" aria-hidden="true"></span><span class="cq-zoom-e">${emblema(x,{tam:200,bloqueada:!g})}</span></div>
+      <p class="cq-zoom-r"><span class="cq-pill cq-pill-${r}">${esc(NOME_RAR[r])}</span><span>${esc(GRUPO[x.grupo]||"")}</span></p>
+      <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
+      ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
+      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Ainda bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
+    document.body.appendChild(d);d.showModal();som("conquistaPassa");
+    // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
+    const alvo=d.querySelector(".cq-zoom-e"),caixa=d.querySelector(".cq-zoom-in");
+    if(origem&&origem.getBoundingClientRect&&!reduz()){const a=origem.getBoundingClientRect(),b=alvo.getBoundingClientRect();
+      if(a.width&&b.width){const sx=a.width/b.width,dx=(a.left+a.width/2)-(b.left+b.width/2),dy=(a.top+a.height/2)-(b.top+b.height/2);
+        alvo.style.transform=`translate(${dx}px,${dy}px) scale(${sx})`;caixa.classList.add("entrando");
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
+    const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
+    d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar()});
+    d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
+    d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
+    d.querySelector("[data-x]").focus({preventScroll:true})}
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
@@ -192,7 +217,7 @@
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso;
       return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
-        <span class="cq-card-e">${emblema(x,{tam:64,bloqueada:!g})}</span>
+        <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
           <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:"🔒 Bloqueada"}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
@@ -229,6 +254,7 @@
     const msg=d.querySelector(".cq-msg"),nEl=d.querySelector("#cqDestN"),grs=d.querySelector(".cq-grs");
     d.addEventListener("click",async e=>{
       if(e.target===d||e.target.closest("[data-x]")){d.close();return}
+      const zv=e.target.closest("[data-cq-ver]");if(zv){detalhe(cq.itens.find(x=>x.id===zv.dataset.cqVer),zv);return}
       const ab=e.target.closest("[data-aba]");
       if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));grs.innerHTML=grupos();grs.scrollTop=0;return}
       const b=e.target.closest("[data-est]");
@@ -251,5 +277,5 @@
   // a visita do dia pode ter saído antes deste arquivo carregar: confere uma vez quando a sessão estiver pronta
   (()=>{let n=0;const t=setInterval(()=>{if(logado()){clearInterval(t);agendar(1800)}else if(++n>40)clearInterval(t)},500)})();
 
-  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,ultimo:()=>ULTIMO};
+  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,ultimo:()=>ULTIMO};
 })();
