@@ -332,6 +332,14 @@ async function iniciarEconomia(){
 // ---- UI compartilhada ----
 function toast(m,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}
   t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",ms||2400)}
+// "Imagem para o Discord" (compartilhar.js + .css): só carrega quando alguém pede, com o mesmo ?v= do common.js
+let SHR_PRONTO=null;
+function carregarCompartilhar(){if(window.Compartilhar)return Promise.resolve(window.Compartilhar);if(SHR_PRONTO)return SHR_PRONTO;
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  SHR_PRONTO=new Promise((ok,erro)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="/compartilhar.css?v="+v;document.head.appendChild(l);
+    const s=document.createElement("script");s.src="/compartilhar.js?v="+v;s.onload=()=>ok(window.Compartilhar);s.onerror=()=>{SHR_PRONTO=null;erro(new Error("falhou"))};document.head.appendChild(s)});
+  return SHR_PRONTO}
+const ICO_DISCORD_BALAO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></svg>';
 // miniatura leve das imagens de memes/ (WebP de 480px gerado no build em memes/p/). Grades e listas pedem a miniatura;
 // se ela não existir (site rodando sem o build), o <img> volta sozinho para a imagem original (ouvinte de erro abaixo).
 const MINI_ORIG={};
@@ -821,6 +829,7 @@ function toggleTheme(){const escuro=document.documentElement.dataset.theme==="li
 function pularParaConteudo(){
   if(document.querySelector(".skip-link"))return;
   const a=document.createElement("a");a.className="skip-link";a.href="#conteudo";a.textContent="Pular para o conteúdo";
+  const mn=document.querySelector("main");if(mn){if(!mn.id)mn.id="conteudo";a.href="#"+mn.id} // o link aponta para um alvo que existe
   a.addEventListener("click",e=>{
     const m=document.querySelector("main");if(!m)return;
     e.preventDefault();if(!m.hasAttribute("tabindex"))m.setAttribute("tabindex","-1");

@@ -4,34 +4,40 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzy"></script>
-<script src="gate.js?v=20261231zzy"></script>
-<script src="cliente-economia.js?v=20261231zzy"></script>
+<script src="erros-site.js?v=20261231zzz"></script>
+<script src="gate.js?v=20261231zzz"></script>
+<script src="cliente-economia.js?v=20261231zzz"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/perfil.html">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="NÃO SALVO">
 <meta property="og:title" content="Perfil · NÃO SALVO">
 <meta property="og:description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
 <meta property="og:url" content="https://naosalvo.fishlab.com.br/perfil.html">
-<meta property="og:image" content="https://naosalvo.fishlab.com.br/avatar-ns.png">
+<meta property="og:image" content="https://naosalvo.fishlab.com.br/og/perfil.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Perfil de colecionador no Não Salvo">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Perfil · NÃO SALVO">
 <meta name="twitter:description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
-<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/avatar-ns.png">
+<meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/perfil.jpg">
+<meta name="theme-color" content="#0a6a9a">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzy">
-<link rel="stylesheet" href="viewer.css?v=20261231zzy">
-<link rel="stylesheet" href="perfil.css?v=20261231zzy">
-<link rel="stylesheet" href="trocas.css?v=20261231zzy">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzy">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzy">
+<link rel="stylesheet" href="theme.css?v=20261231zzz">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzz">
+<link rel="stylesheet" href="viewer.css?v=20261231zzz">
+<link rel="stylesheet" href="perfil.css?v=20261231zzz">
+<link rel="stylesheet" href="trocas.css?v=20261231zzz">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzz">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzz">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -70,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzy"></script>
-<script src="sons-pacote.js?v=20261231zzy"></script>
-<script src="conquistas.js?v=20261231zzy"></script>
-<script src="data.js?v=20261231zzy"></script>
-<script src="player.js?v=20261231zzy"></script>
-<script src="viewer.js?v=20261231zzy"></script>
-<script src="alertas.js?v=20261231zzy"></script>
-<script src="trocas.js?v=20261231zzy"></script>
-<script src="perfil-classicos.js?v=20261231zzy"></script>
+<script src="common.js?v=20261231zzz"></script>
+<script src="sons-pacote.js?v=20261231zzz"></script>
+<script src="conquistas.js?v=20261231zzz"></script>
+<script src="data.js?v=20261231zzz"></script>
+<script src="player.js?v=20261231zzz"></script>
+<script src="viewer.js?v=20261231zzz"></script>
+<script src="alertas.js?v=20261231zzz"></script>
+<script src="trocas.js?v=20261231zzz"></script>
+<script src="perfil-classicos.js?v=20261231zzz"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -347,6 +353,7 @@ let VIT_PEDIDO=false;
 function carregarMeuAlbum(){if(VIT_PEDIDO||!P||P.perfil.eh_meu||!nsLogado()||!(P.trocas&&P.trocas.mostrar))return;VIT_PEDIDO=true;meuAlbum().then(()=>montar()).catch(()=>{})}
 // ---- cada rede monta o perfil do seu jeito ----
 function montar(){
+  if(window.Conquistas)Conquistas.dono={apelido:P.perfil.apelido,gato:P.perfil.avatar_gato,eu:!!P.perfil.eh_meu};
   const p=P.perfil,L=LAYOUTS[p.layout]||LAYOUTS.orkut,ap=esc(p.apelido),desde=dataBR(p.membro_desde),nRec=REC.length;
   const a=P.album,figs=figsHTML(12),cols=colsHTML(),rec=recadosHTML(L),pat=patHTML(),fav=favHTML(),posts=postsHTML(p.layout),caixa=(cls,h)=>h?`<div class="${cls}">${h}</div>`:"",vit=vitrineHTML();
   // grade/story de publicações (Instagram, Snapchat): quadradinhos, com "apagar" para o dono
@@ -558,8 +565,11 @@ function contaLgpd(){
 
 // endereço completo do perfil (funciona em qualquer pasta do site)
 const urlPerfil=ap=>new URL(linkPerfil(ap),location.href).href;
+// o link copiado passa pela prévia (/api/og/perfil/<apelido>): no Discord e no WhatsApp aparece o cartão com o resumo do
+// perfil (patente, figurinhas, conquistas, meme favorito); quem clica cai direto no perfil
+const urlCompartilhar=ap=>new URL("/api/og/perfil/"+encodeURIComponent(ap),location.href).href;
 async function copiarLink(){
-  const u=urlPerfil(P.perfil.apelido),bt=$("btCopiar");
+  const u=urlCompartilhar(P.perfil.apelido),bt=$("btCopiar");
   let ok=false;
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(u);ok=true}}catch(e){}
   if(!ok){ // reserva: copia por um campo escondido (navegadores sem a API de área de transferência)
@@ -667,6 +677,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzy"></script>
+<script src="/nav.js?v=20261231zzz"></script>
 </body>
 </html>

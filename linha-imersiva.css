@@ -647,3 +647,18 @@ body.ep-snap::before{background:repeating-conic-gradient(from 0deg at 50% -20%,#
 }
 /* celular: abas do Kwai e do TikTok quebram linha em vez de passar da borda (as moedas iam para fora da tela) */
 @media(max-width:480px){.ii-kwt,.ii-ttt{flex-wrap:wrap;gap:8px 14px;font-size:15px}.ii-coin{flex:0 0 auto}}
+
+/* ---------- contraste mínimo 4.5:1 nas redes de cores fortes ----------
+   botões preenchidos, selos e textos cinza ficam um tom mais escuros que a cor original da rede (mesma cara, dá para ler) */
+.th-blog .lt-chips button.on,.th-blog .lt-mais button,.th-blog .nav:not(:disabled),.th-blog .lt-deco{background:#b55c00!important;border-color:#b55c00!important;color:#fff!important}
+.th-flogao .lt-chips button.on,.th-flogao .lt-mais button,.th-flogao .lt-deco{background:#c45100!important;border-color:#c45100!important;color:#fff!important}
+.ii-fgh{background:#b34a00}.ii-fgi .ii-bt{background:#c45100}.ii-fgl span{color:#fff1b0}.ii-fgu{opacity:1}
+.th-ig .lt-chips button.on,.th-ig .lt-mais button,.th-ig .nav:not(:disabled){background:#0078c7!important;border-color:#0078c7!important;color:#fff!important}
+.th-ig .lt-era,.th-ig.lt-stage .lt-era{color:#737373!important}
+.th-tumb .lt-mais button,.th-tumb .nav:not(:disabled),.th-tumb .lt-chips button.on{background:#3f7b9f!important;border-color:#3f7b9f!important;color:#fff!important}
+.th-tumb .lt-chips button small{color:#555}.th-tumb .lt-chips button.on small{color:#fff}
+.th-tt .lt-deco,.th-tt .lt-chips button.on{background:#df264a!important;border-color:#df264a!important;color:#fff!important}
+.th-zap .lt-deco,.th-zap .lt-chips button.on{background:#178440!important;border-color:#178440!important;color:#fff!important}
+.th-zap .lt-chips button.on small{color:#fff}
+.ii-90c{color:#fff}.ii-ctg.ii-off{color:#5a6a55}.ii-twq .ii-cnt{color:#6b6b6b}
+.ii-msq .ii-on{color:#17772a}.ii-bgt span,.ii-bgs b{color:#666}

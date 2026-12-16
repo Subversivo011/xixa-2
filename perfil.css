@@ -60,7 +60,7 @@
 .pf-form{display:grid;gap:8px;margin-bottom:12px}
 .pf-form textarea{width:100%;min-height:72px;resize:vertical;padding:10px 12px;border-radius:8px;border:1px solid #0003;font:14px/1.4 inherit;font-family:inherit;background:#fff;color:#1d2129}
 .pf-form .ln{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.pf-form .ln small{font-size:12px;opacity:.85}
+.pf-form .ln small{font-size:12px}
 .pf-form button{min-height:44px;padding:0 18px;border-radius:8px;border:0;font:700 13px Inter,sans-serif;cursor:pointer}
 .pf-form button[disabled]{opacity:.6;cursor:default}
 .pf-rcs{display:grid;gap:10px;list-style:none;margin:0;padding:0}

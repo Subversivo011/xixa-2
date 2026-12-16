@@ -31,9 +31,12 @@ test("termos: perfil usa Patente (não Nível); álbum chama de carta o que o se
 });
 
 test("cache-bust: index, perfil e álbum usam o mesmo ?v= e nenhum antigo", () => {
+  // a versão atual é a do common.js na index (muda a cada entrega); as três páginas usam a mesma e nenhuma outra de data
+  const v = (/common\.js\?v=(2026\d{4}[a-z]+)/.exec(ler("index.html")) || [])[1];
+  assert.ok(v, "index.html sem ?v= no common.js");
   for (const f of ["index.html", "perfil.html", "album.html"]) {
     const h = ler(f);
-    assert.ok(h.includes("?v=20261231zzs"), `${f} sem o ?v= novo`);
-    assert.ok(!/\?v=2026\d{4}[a-z]/.test(h.replace(/\?v=20261231zzs/g, "")), `${f} mistura ?v= de datas diferentes`);
+    assert.ok(h.includes("?v=" + v), `${f} sem o ?v= novo`);
+    assert.ok(!/\?v=2026\d{4}[a-z]/.test(h.split("?v=" + v).join("")), `${f} mistura ?v= de datas diferentes`);
   }
 });
