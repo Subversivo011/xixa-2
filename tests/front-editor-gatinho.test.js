@@ -314,3 +314,24 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
     await ctx.close();
   }
 });
+
+test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acessórios novos e bandeiras com legenda", opts, async () => {
+  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true]]) {
+    const { ctx, page } = await abrir({ w, h, toque });
+    await abrirEditor(page);
+    const linhas = async (aba) => { await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
+      return page.$$eval("#sgOpts .sg-grade .sg-o", (l) => { const r = {}; l.forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }); };
+    for (const aba of [1, 2]) { const l = await linhas(aba); assert.ok(l.every((n) => n === l[0]), `${w}px aba ${aba}: linhas completas (${l.join(",")})`); }
+    await page.evaluate(() => { sgTab = 1; sgRender(); });
+    const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));
+    for (const n of ["Óculos de coração", "Flor na orelha"]) assert.ok(nomes.includes(n), n);
+    await page.evaluate(() => { sgTab = 2; sgRender(); });
+    assert.ok((await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()))).includes("Jaqueta de couro"));
+    await page.evaluate(() => { sgTab = 3; sgRender(); });
+    const band = await page.$$eval("#sgOpts .sg-band", (l) => l.map((b) => [b.querySelector(".sg-band-n").textContent, parseFloat(getComputedStyle(b.querySelector(".sg-band-n")).fontSize), b.getBoundingClientRect().height]));
+    assert.ok(band.length >= 10, "bandeiras");
+    assert.ok(band.every(([n, fs]) => n && /^[A-ZÁÉÍÓÚ]/.test(n) && fs >= 12 && fs <= 14), "legenda legível em cada bandeira: " + JSON.stringify(band.slice(0, 3)));
+    assert.ok(band.some(([n]) => n === "Trans") && band.some(([n]) => n === "Progress Pride"));
+    await ctx.close();
+  }
+});
