@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <script src="gate.js?v=20261120c"></script>
-<script src="cliente-economia.js?v=20261231zzq"></script>
+<script src="cliente-economia.js?v=20261231zzv"></script>
 <title>Sobre o projeto · NÃO SALVO</title>
 <meta name="description" content="Por que o novo Não Salvo existe: um museu da internet brasileira feito por fãs, a partir de uma ideia do Cid, e a história do Não Salvo.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/sobre.html">
@@ -21,8 +21,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzq">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzq">
+<link rel="stylesheet" href="theme.css?v=20261231zzv">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzv">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* Sobre o projeto: na identidade do site (azul do logo, Baloo nos títulos, cartões claros/escuros pelo tema) */
@@ -70,17 +70,17 @@
 <main class="sob" id="sobre">
   <section class="sob-hero" aria-labelledby="sbT">
     <div>
-      <p class="sob-k">Sobre o projeto</p>
+      <p class="sob-k" id="sbK">Sobre o projeto</p>
       <h1 id="sbT">Um museu da <em>internet brasileira</em>.</h1>
-      <p class="sob-lead">O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.</p>
+      <p class="sob-lead" id="sbLead">O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.</p>
     </div>
     <div class="sob-logo"><picture><source srcset="logo-hero.webp?v=4" type="image/webp"><img src="logo-hero.png?v=4" alt="Não Salvo" width="640" height="528"></picture></div>
   </section>
 
   <section class="sob-ideia" aria-labelledby="sbIdeia">
-    <h2 id="sbIdeia"><i data-ic="star"></i>De onde veio a ideia</h2>
+    <h2 id="sbIdeia"><i data-ic="star"></i><span id="sbIdeiaT">De onde veio a ideia</span></h2><div id="sbIdeiaTx">
     <p>Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um <b>museu da internet brasileira</b>, um lugar para guardar a memória dos memes que marcaram o país.</p>
-    <p>A gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.</p>
+    <p>A gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.</p></div>
   </section>
 
   <ul class="sob-feat" aria-label="O que tem no museu">
@@ -91,17 +91,17 @@
   </ul>
 
   <h2 class="sob-h2" id="historia">A história do Não Salvo</h2>
-  <p class="sob-sub">O blog de humor que virou vitrine dos virais brasileiros, contado a partir do verbete da Memepédia.</p>
+  <p class="sob-sub" id="sbHistSub">O blog de humor que virou vitrine dos virais brasileiros, contado a partir do verbete da Memepédia.</p>
   <div class="sob-hist" id="sbHist"></div>
 
   <div class="sob-fim">
-    <p>Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo.</p>
+    <p id="sbFim">Quer ajudar a contar essa história? Escreva ou corrija verbetes na Memepédia e envie os memes que ainda não estão no acervo.</p>
     <div class="bts"><a class="btn" href="memepedia.html"><i data-ic="book"></i>Abrir a Memepédia</a><a class="btn ghost" href="linha-do-tempo.html"><i data-ic="timeline"></i>Explorar por ano</a></div>
   </div>
 </main>
-<script src="common.js?v=20261231zzq"></script>
-<script src="sons-pacote.js?v=20261231zzq"></script>
-<script src="conquistas.js?v=20261231zzq"></script>
+<script src="common.js?v=20261231zzv"></script>
+<script src="sons-pacote.js?v=20261231zzv"></script>
+<script src="conquistas.js?v=20261231zzv"></script>
 <script src="data.js?v=20261204a"></script>
 <script>
 renderHeader("sobre",{sub:menuSite()});
@@ -119,6 +119,18 @@ function capHTML([k,tit]){const c=SB[k];if(!c||!c.texto)return"";
   return`<article class="sob-cap" id="${k}"><h3>${escapeHtml(tit)}</h3>${corpo}${host?`<a class="sob-fonte" href="${escapeHtml(c.fonte)}" target="_blank" rel="noopener noreferrer">${icon("link")}Fonte: ${escapeHtml(host)}</a>`:""}</article>`}
 function pintar(){document.getElementById("sbHist").innerHTML=CAPS.map(capHTML).join("")}
 pintar();
+// texto da equipe (editável no painel, aba "Sobre o projeto"): sem versão salva, fica o texto que já está na página
+const fmtSobre=(t,forte)=>escapeHtml(t).replace(forte?/\*\*([^*]+)\*\*/g:/\*([^*]+)\*/g,forte?"<b>$1</b>":"<em>$1</em>");
+function textoEquipe(c){if(!c||typeof c!=="object")return;const $=id=>document.getElementById(id);
+  if(c.chapeu)$("sbK").textContent=c.chapeu;
+  if(c.titulo){$("sbT").innerHTML=fmtSobre(c.titulo,false);document.title=c.titulo.replace(/\*/g,"")+" · NÃO SALVO"}
+  if(c.chamada)$("sbLead").textContent=c.chamada;
+  if(c.ideia_titulo)$("sbIdeiaT").textContent=c.ideia_titulo;
+  if(c.ideia)$("sbIdeiaTx").innerHTML=paragrafos(c.ideia).map(p=>`<p>${fmtSobre(p,true)}</p>`).join("");
+  if(c.historia_titulo)$("historia").textContent=c.historia_titulo;
+  if(c.historia_sub)$("sbHistSub").textContent=c.historia_sub;
+  if(c.fim)$("sbFim").textContent=c.fim}
+fetch("/api/sobre",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null).then(d=>{if(d&&d.conteudo)textoEquipe(d.conteudo)}).catch(()=>{});
 fetch("/api/memepedia",{headers:{accept:"application/json"}}).then(r=>r.ok&&(r.headers.get("content-type")||"").includes("json")?r.json():null)
   .then(d=>{const v=d&&d[VERBETE];if(v&&typeof v==="object"&&CAPS.some(([k])=>v[k]&&v[k].texto)){SB=Object.assign({},SB,v);pintar()}}).catch(()=>{});
 document.querySelectorAll("[data-ic]").forEach(e=>{e.outerHTML=icon(e.dataset.ic)});

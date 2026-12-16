@@ -12,9 +12,19 @@
 .cq-epica:not(.cq-bloq){filter:drop-shadow(0 0 6px rgba(176,124,255,.55))}
 .cq-lendaria:not(.cq-bloq){filter:drop-shadow(0 0 8px rgba(255,200,61,.65));animation:cqPulsa 2.8s ease-in-out infinite}
 .cq-mitica:not(.cq-bloq){filter:drop-shadow(0 0 10px rgba(255,122,230,.7));animation:cqHolo 6s linear infinite}
+/* ícone, raios, brilhinhos e órbita dentro do emblema */
+.cq-e-raios{transform-origin:60px 60px;animation:cqEgira 26s linear infinite}
+.cq-e-cint path{transform-box:fill-box;transform-origin:center;animation:cqCintila 2.6s ease-in-out infinite}
+.cq-e-cint path:nth-child(2){animation-delay:-.9s}.cq-e-cint path:nth-child(3){animation-delay:-1.7s}.cq-e-cint path:nth-child(4){animation-delay:-.4s}
+.cq-e-orb{transform-origin:60px 60px;animation:cqEgira 8s linear infinite}
+.cq-mitica:not(.cq-bloq) .cq-ico{animation:cqIcoFlut 3.2s ease-in-out infinite}
+.cq-lendaria:not(.cq-bloq) .cq-ico{animation:cqIcoFlut 4s ease-in-out infinite}
+@keyframes cqEgira{to{transform:rotate(360deg)}}
+@keyframes cqCintila{0%,100%{transform:scale(.2) rotate(0);opacity:0}50%{transform:scale(1) rotate(45deg);opacity:1}}
+@keyframes cqIcoFlut{50%{transform:translateY(-2.5px)}}
 @keyframes cqBrilho{0%,55%{transform:skewX(-20deg) translateX(0);opacity:0}60%{opacity:.4}85%,100%{transform:skewX(-20deg) translateX(230px);opacity:0}}
 @keyframes cqPulsa{0%,100%{filter:drop-shadow(0 0 6px rgba(255,200,61,.5))}50%{filter:drop-shadow(0 0 14px rgba(255,200,61,.9))}}
-@keyframes cqHolo{0%{filter:drop-shadow(0 0 10px rgba(255,122,230,.7)) hue-rotate(0deg)}100%{filter:drop-shadow(0 0 10px rgba(255,122,230,.7)) hue-rotate(360deg)}}
+@keyframes cqHolo{0%,100%{filter:drop-shadow(0 0 9px rgba(255,122,230,.75))}33%{filter:drop-shadow(0 0 13px rgba(122,184,255,.8))}66%{filter:drop-shadow(0 0 11px rgba(122,255,200,.75))}}
 
 /* ---------- aviso (comum e rara): desce no topo ---------- */
 .cq-avisos{position:fixed;top:12px;left:50%;z-index:10040;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;width:min(440px,calc(100vw - 20px));pointer-events:none}
@@ -112,7 +122,8 @@ html.cq-trava{overflow:hidden}
   .cq-ov.on .cq-emb,.cq-ov.on .cq-onda,.cq-ov.on .cq-flash,.cq-ov.on .cq-cena,.cq-ov-mitica .cq-fundo::after,.cq-ov-mitica .cq-nome,.cq-orb{animation:none!important}
   .cq-ov.on .cq-tx,.cq-ov.on .cq-raios{animation:none;opacity:1}
   .cq-conf,.cq-brasa{display:none}
-  .cq-emb,.cq-brilho,.cq-av-rara::after,.cq-av-e{animation:none!important}
+  .cq-emb,.cq-brilho,.cq-av-rara::after,.cq-av-e,.cq-e-raios,.cq-e-cint path,.cq-e-orb,.cq-ico{animation:none!important}
+  .cq-e-cint path{opacity:.8;transform:none}
   .cq-aviso{transition:opacity .2s}
 }
 @media (max-height:640px){.cq-palco{width:130px;height:132px}.cq-palco .cq-emb{width:130px;height:132px}}
