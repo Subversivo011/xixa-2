@@ -1180,6 +1180,34 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf [aria-current="page"].pf-ir{font-weight:800;text-decoration:underline;text-underline-offset:3px}
 .bp-salas{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:2px 12px;background:#1b2a44;color:#ffe066;font:bold 12px Verdana,sans-serif}
 .bp-salas .pf-ir{color:#fff}.bp-salas .pf-ir[aria-current="page"]{color:#ffe066}
+
+/* ---- menus dos perfis alinhados: itens centrados na mesma linha e, no celular, em colunas iguais ---- */
+.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.pi2-bar{align-items:center}
+#pf :is(.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.pi2-bar)>:is(.pf-ir,span,b){display:inline-flex;align-items:center;min-height:44px;line-height:1.2}
+.vn2-top nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:auto}
+/* MSN: janela estreita, os itens ficam numa grade de colunas iguais (em vez de linhas tortas) */
+.mn-menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:0 8px}
+#pf .mn-menu .pf-ir{justify-content:flex-start;text-align:left;padding:0 4px}
+/* Instagram: todas as abas com ícone, do mesmo tamanho */
+.ig2-abas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.ig2-abas .v{clip-path:polygon(18% 6%,94% 50%,18% 94%)}
+.ig2-abas .r{clip-path:polygon(0 50%,30% 14%,30% 38%,70% 38%,70% 14%,100% 50%,70% 86%,70% 62%,30% 62%,30% 86%)}
+/* Winamp: fica o alinhamento do #305 (mais abaixo), já no ar */
+@media(max-width:640px){
+  /* menus de texto viram grade de 3 colunas iguais; os "links" de enfeite (sem função) saem para não bagunçar a grade */
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px;width:100%;margin-left:0}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav)>span[aria-hidden]{display:none}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar)>.pf-ir{justify-content:flex-start;text-align:left}
+  .bp-salas{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:0 10px}
+  .bp-salas>b{grid-row:span 2}
+  .hp-frame{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+  #pf .hp-frame>.pf-ir{display:flex;align-items:center;justify-content:flex-start;text-align:left}
+  .hp-frame>:not(.pf-ir):not(.hp-fl):not(.hp-88){grid-column:1/-1;justify-self:center}
+  #pf .pi2-bar>span.pi2-sep{display:none}
+  .vn2-top{flex-wrap:wrap}
+  .tw2-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #pf .tw2-abas .pf-ir{justify-content:center;text-align:center;padding:6px 4px}
+}
 @media(max-width:600px){.mn-favs .mn-tit i{display:none}}
 /* Winamp: barra de controle alinhada. Todos os botões (os de enfeite e os que abrem partes do perfil) com a mesma
    altura de 44px e dividindo a largura da linha por igual; os de texto (FAIXAS+, CAPAS, REPETIDAS) no mesmo jeito;
