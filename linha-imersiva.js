@@ -173,7 +173,7 @@
   LTI.item.ask=(m,j,c)=>{const H=c.H;return art("ask",m,`<p class="ii-q" aria-hidden="true">${T(um(C.ask,m,j),m,H)}</p><div class="ii-anon" aria-hidden="true">Pergunta anônima · respondida há ${num(m,1,9)} horas</div><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">${H.icon("heart")}${H.short(m.saves||100)} curtidas · Responder · Compartilhar</div>`)};
 
   // ===== 2014: WhatsApp (os vídeos já são as mensagens no grupo da família) =====
-  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av ii-gato" style="background-image:url('/gatos/familia.webp')"></i><div><b>Família</b><span>Tia chata, Primo caloteiro, Vó do bom dia, Tio do pavê, Mãe coruja, você</span></div></div>`;
+  LTI.topo.zap=()=>`<div class="ii-zh" aria-hidden="true"><i class="ii-av ii-gato" style="background-image:url('/gatos/familia.webp?v=2')"></i><div><b>Família</b><span>Tia chata, Primo caloteiro, Vó do bom dia, Tio do pavê, Mãe coruja, você</span></div></div>`;
   LTI.fim.zap=()=>`<div class="ii-zin" aria-hidden="true"><span class="ii-in">Digite uma mensagem</span><span class="ii-mic">${icon("mic")}</span></div>`;
 
   // ===== 2015: Vine =====
