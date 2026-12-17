@@ -1272,3 +1272,41 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
   background:linear-gradient(#ffffff,#e3edf9);box-shadow:inset 0 1px 0 #fff;font:600 12.5px/1.15 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #pf .mn-menu .pf-ir:hover{background:linear-gradient(#ffffff,#d3e3f6);border-color:#7fa6d6;text-decoration:none}
 #pf .mn-menu .pf-ir[aria-current="page"]{background:linear-gradient(#cfe2f8,#b9d3f1);border-color:#5f8fca;font-weight:800}
+
+/* =========================================================================================
+   CELULAR: menus e abas de todas as redes numa linha só, como no computador (desliza para o lado),
+   com os itens do mesmo jeito e alinhados; nada de grade de 3 colunas com buracos
+   ========================================================================================= */
+@media(max-width:640px){
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav){
+    display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:2px;width:auto;max-width:100%;margin-left:0;
+    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;
+    padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)::-webkit-scrollbar{display:none}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{
+    flex:none;scroll-snap-align:start;white-space:nowrap}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>.pf-ir{
+    display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;text-align:center}
+  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;margin:0}
+  #pf .bp-salas>b{display:inline-flex;align-items:center;padding:0 6px 0 2px;grid-row:auto}
+  #pf .pi2-bar>.pf-ir{flex-direction:row;gap:5px}
+  /* barras de topo: logo em cima, o menu ocupa a largura toda embaixo */
+  #pf :is(.ok2-top,.fb2-top,.fo2-top,.fg2-top,.tb2-top,.ak2-top,.vn2-top,.tw2-topo,.my2-top,.bg2-nb){flex-wrap:wrap;row-gap:4px}
+  #pf :is(.ok2-top,.fb2-top,.fo2-top,.fg2-top,.tb2-top,.ak2-top,.vn2-top,.tw2-topo,.bg2-nb)>nav{flex:1 1 100%;order:5}
+  /* MSN: o contador de amigos dentro da margem da janela */
+  #pf .mn-lista>.pf-int{margin:2px 10px 8px}
+  /* Orkut: a foto e o nome centralizados na coluna, como o cartão do computador */
+  #pf .ok2-esq{text-align:center}#pf .ok2-foto{margin-inline:auto}
+  /* Bate-papo: a foto alinhada em cima, com o nome ao lado */
+  #pf .bp-eu{align-items:flex-start}
+  /* Facebook: a foto do perfil centralizada na coluna */
+  #pf .fb2-foto{margin-inline:auto}
+  /* Anos 90: "Sobre mim" numa linha só */
+  #pf .hp-tab caption .hp-h2{white-space:nowrap}
+}
+@media(max-width:420px){
+  /* Instagram: os 4 números em 2 linhas de 2 (no celular estreito "seguidores" não cabia) */
+  #pf .ig2-num{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:row}
+  #pf .ig2-num>:nth-child(3){border-left:0}
+  #pf .ig2-num>:nth-child(n+3){border-top:1px solid #c9c9c9}
+}
