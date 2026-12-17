@@ -561,3 +561,7 @@ dialog.cq-zoom::backdrop{background:radial-gradient(60% 60% at 50% 45%,color-mix
 .cq-zoom .shr-abrir{display:flex;width:100%;margin:12px 0 0;min-height:44px;border-radius:12px;border:0;background:#5865f2;color:#fff;font:800 14px Inter,sans-serif;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .cq-zoom .shr-abrir svg{width:18px;height:18px}
 .cq-zoom .shr-abrir:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+/* Pixel Meme (em breve): bloqueadas para todos até o jogo entrar na Memepédia */
+.cq-card.breve{border-style:dashed}
+.cq-card.breve::before{content:"EM BREVE";position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:99px;background:var(--d-ac);color:var(--d-ac-fg);font:800 11px var(--d-fonte);letter-spacing:.06em}
+.cq-card.breve .cq-card-q{font-weight:700;color:var(--d-forte)}
