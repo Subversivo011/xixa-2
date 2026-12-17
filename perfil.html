@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzza"></script>
-<script src="gate.js?v=20261231zzza"></script>
-<script src="cliente-economia.js?v=20261231zzza"></script>
+<script src="erros-site.js?v=20261231zzzb"></script>
+<script src="gate.js?v=20261231zzzb"></script>
+<script src="cliente-economia.js?v=20261231zzzb"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Perfil · NÃO SALVO</title>
 <meta name="description" content="Perfil de colecionador no Não Salvo: veja figurinhas, cartas favoritas e conquistas no museu da internet brasileira.">
@@ -31,13 +31,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzza">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzza">
-<link rel="stylesheet" href="viewer.css?v=20261231zzza">
-<link rel="stylesheet" href="perfil.css?v=20261231zzza">
-<link rel="stylesheet" href="trocas.css?v=20261231zzza">
-<link rel="stylesheet" href="perfil-redes.css?v=20261231zzza">
-<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzza">
+<link rel="stylesheet" href="theme.css?v=20261231zzzb">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzb">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzb">
+<link rel="stylesheet" href="perfil.css?v=20261231zzzb">
+<link rel="stylesheet" href="trocas.css?v=20261231zzzb">
+<link rel="stylesheet" href="perfil-redes.css?v=20261231zzzb">
+<link rel="stylesheet" href="perfil-classicos.css?v=20261231zzzb">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 </head>
 <body>
@@ -76,15 +76,15 @@
   </form>
 </dialog>
 
-<script src="common.js?v=20261231zzza"></script>
-<script src="sons-pacote.js?v=20261231zzza"></script>
-<script src="conquistas.js?v=20261231zzza"></script>
-<script src="data.js?v=20261231zzza"></script>
-<script src="player.js?v=20261231zzza"></script>
-<script src="viewer.js?v=20261231zzza"></script>
-<script src="alertas.js?v=20261231zzza"></script>
-<script src="trocas.js?v=20261231zzza"></script>
-<script src="perfil-classicos.js?v=20261231zzza"></script>
+<script src="common.js?v=20261231zzzb"></script>
+<script src="sons-pacote.js?v=20261231zzzb"></script>
+<script src="conquistas.js?v=20261231zzzb"></script>
+<script src="data.js?v=20261231zzzb"></script>
+<script src="player.js?v=20261231zzzb"></script>
+<script src="viewer.js?v=20261231zzzb"></script>
+<script src="alertas.js?v=20261231zzzb"></script>
+<script src="trocas.js?v=20261231zzzb"></script>
+<script src="perfil-classicos.js?v=20261231zzzb"></script>
 <script>
 renderHeader("perfil",{sub:menuSite()});
 renderWallet();
@@ -578,7 +578,7 @@ function imagemDoPerfil(bt){
       patente:P.patente&&P.patente.nome,corPatente:P.patente&&P.patente.cor,figurinhas:`${P.album.tenho}/${P.album.total}`,
       conquistas:`${cq.ganhas||0}/${cq.total||0}`,colecoes:P.album.colecoes_completas||0,desde:dataBR(p.membro_desde),
       emblemas:window.Conquistas?dest.slice(0,3).map(x=>Conquistas.emblema(x,{tam:300})):[],
-      meme:m?{titulo:m.titulo,capa:urlArte(m.imagem,g,m.youtube_id||(g&&g.yt))}:null},{origem:bt})})
+      meme:m?{titulo:m.titulo,capa:urlArte(m.imagem,g,m.youtube_id||(g&&g.yt)),tipo:m.tipo||(g&&g.tipo)||"video",vert:!!(g&&g.vert),ano:m.ano||(g&&g.y)||""}:null},{origem:bt})})
     .catch(()=>{bt.disabled=false;toast("Não consegui abrir agora. Tente de novo.")})}
 // o link copiado passa pela prévia (/api/og/perfil/<apelido>): no Discord e no WhatsApp aparece o cartão com o resumo do
 // perfil (patente, figurinhas, conquistas, meme favorito); quem clica cai direto no perfil
@@ -692,6 +692,6 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
-<script src="/nav.js?v=20261231zzza"></script>
+<script src="/nav.js?v=20261231zzzb"></script>
 </body>
 </html>
