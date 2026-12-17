@@ -18,10 +18,11 @@ after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 const como = (u) => ({ headers: { 'X-Test-User': u } });
 const novo = async () => { const u = 'pcq' + (++n) + 'x'; const e = await s.get('/api/eu', como(u)); return { u, id: e.json.usuario.id }; };
 
-test('secreta ainda não ganha: "???" na lista, com o nome e o texto de verdade em spoiler (para revelar)', () => {
+test('secreta ainda não ganha: "???" na lista, só com o nome de verdade em spoiler (o texto continua secreto)', () => {
   const x = POR_ID.get('konami'), p = publica(x, null);
   assert.equal(p.nome, '???');
-  assert.deepEqual(p.spoiler, { nome: x.nome, desc: x.desc });
+  assert.deepEqual(p.spoiler, { nome: x.nome });
+  assert.ok(!JSON.stringify(p).includes(x.desc), 'o texto não vai para o navegador');
   assert.ok(!('spoiler' in publica(x, { ganha_em: new Date() })), 'ganha: sem spoiler');
 });
 

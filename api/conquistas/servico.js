@@ -90,11 +90,11 @@ export async function verificar(pool, usuario) {
   return { novas: rows.map((r) => r.conquista_id), m };
 }
 
-/** Forma pública. Secreta ainda não ganha: nome e texto escondidos ("???"), com o de verdade em `spoiler` para quem pedir para revelar. */
+/** Forma pública. Secreta ainda não ganha: nome e texto escondidos ("???"), com o nome de verdade em `spoiler` para quem pedir para revelar (o texto não vai). */
 export function publica(x, ganha) {
   const base = { id: x.id, raridade: x.raridade, grupo: x.grupo, secreta: !!x.secreta, ganha_em: ganha ? ganha.ganha_em : null };
-  // spoiler: o nome e o texto de verdade, para a lista mostrar só quando a pessoa pedir para revelar
-  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null, spoiler: { nome: x.nome, desc: x.desc } };
+  // spoiler: só o nome de verdade (o texto continua secreto), para a lista mostrar quando a pessoa pedir para revelar
+  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null, spoiler: { nome: x.nome } };
   return { ...base, nome: x.nome, desc: x.desc, emoji: x.emoji, meme: x.meme || null };
 }
 

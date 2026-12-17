@@ -348,7 +348,7 @@
     const pctPg=x=>x.progresso&&x.progresso.meta?Math.min(1,x.progresso.atual/x.progresso.meta):0;
     let n=0;
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso,sp=!g&&revelar&&x.spoiler;
-      if(sp)x=Object.assign({},x,{nome:x.spoiler.nome,desc:x.spoiler.desc});
+      if(sp)x=Object.assign({},x,{nome:x.spoiler.nome});
       return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
         <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
@@ -384,7 +384,7 @@
       <div class="cq-ferr"><div class="cq-modo" role="group" aria-label="Ver as conquistas em">
           <button type="button" data-modo="lista" aria-pressed="${modo==="lista"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>Lista</button>
           <button type="button" data-modo="grade" aria-pressed="${modo==="grade"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Grade</button></div>
-        ${temSpoiler?`<button type="button" class="cq-revela" data-revelar aria-pressed="false" hidden>${ico("olho",17)}<span>Revelar nomes e legendas</span></button>`:""}</div>
+        ${temSpoiler?`<button type="button" class="cq-revela" data-revelar aria-pressed="false" hidden>${ico("olho",17)}<span>Revelar os nomes</span></button>`:""}</div>
       ${eu?`<p class="cq-dica">Toque na ☆ para escolher até ${max} conquistas para a vitrine. Sem escolha, aparecem as mais raras.</p>`:""}
       <div class="cq-grs cq-${modo}">${grupos()}</div>
       ${eu?`<footer><span class="cq-msg" role="status" aria-live="polite"></span><button type="button" class="cq-bt pri" data-salvar>Salvar vitrine</button></footer>`:""}</div>`;
@@ -393,7 +393,7 @@
     d.addEventListener("click",async e=>{
       if(e.target===d||e.target.closest("[data-x]")){d.close();return}
       const zv=e.target.closest("[data-cq-ver]");if(zv){let it=cq.itens.find(x=>x.id===zv.dataset.cqVer);
-        if(it&&revelar&&!it.ganha_em&&it.spoiler)it=Object.assign({},it,{nome:it.spoiler.nome,desc:it.spoiler.desc});detalhe(it,zv);return}
+        if(it&&revelar&&!it.ganha_em&&it.spoiler)it=Object.assign({},it,{nome:it.spoiler.nome});detalhe(it,zv);return}
       const ab=e.target.closest("[data-aba]");
       if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));
         const rv=d.querySelector("[data-revelar]");if(rv)rv.hidden=filtro!=="secretas";
@@ -402,7 +402,7 @@
       if(mb){modo=mb.dataset.modo;try{localStorage.setItem("ns_cq_modo",modo)}catch(er){}
         d.querySelectorAll("[data-modo]").forEach(b=>b.setAttribute("aria-pressed",String(b===mb)));grs.classList.toggle("cq-lista",modo==="lista");grs.classList.toggle("cq-grade",modo==="grade");return}
       const rv=e.target.closest("[data-revelar]");
-      if(rv){revelar=!revelar;rv.setAttribute("aria-pressed",String(revelar));rv.querySelector("span").textContent=revelar?"Esconder de novo":"Revelar nomes e legendas";grs.innerHTML=grupos();return}
+      if(rv){revelar=!revelar;rv.setAttribute("aria-pressed",String(revelar));rv.querySelector("span").textContent=revelar?"Esconder de novo":"Revelar os nomes";grs.innerHTML=grupos();return}
       const b=e.target.closest("[data-est]");
       if(b){const id=b.dataset.est,on=dest.includes(id);
         if(!on&&dest.length>=max){msg.textContent=`Você já escolheu ${max}. Tire uma estrela antes.`;return}

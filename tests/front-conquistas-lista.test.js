@@ -25,7 +25,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const mk = (id, nome, desc, raridade, grupo, g, extra) => Object.assign({ id, nome, desc, raridade, grupo, meme: null, secreta: false, ganha_em: g ? "2026-12-10T10:00:00Z" : null, pct: 6.3 }, extra || {});
 const IT = [mk("pacotes-25", "Pegando Fogo", "Abriu 25 pacotes.", "rara", "album", 1), mk("mitica", "Unicórnio", "Tirou uma figurinha mítica.", "mitica", "album", 1),
   mk("pacotes-100", "Caçador", "Abriu 100 pacotes.", "epica", "album", 0, { progresso: { atual: 80, meta: 100 } }),
-  { id: "madrugada", nome: "???", desc: "Conquista secreta. Continue explorando o museu.", raridade: "rara", grupo: "secretas", secreta: true, ganha_em: null, pct: 2, meme: null, spoiler: { nome: "Que Viagem É Essa, Véi?", desc: "Começou o dia no museu entre meia-noite e 5 da manhã." } }];
+  { id: "madrugada", nome: "???", desc: "Conquista secreta. Continue explorando o museu.", raridade: "rara", grupo: "secretas", secreta: true, ganha_em: null, pct: 2, meme: null, spoiler: { nome: "Que Viagem É Essa, Véi?" } }];
 const CQ = { total: IT.length, ganhas: 2, destaque: ["mitica"], destaque_escolhido: false, itens: IT, nao_vistas: [] };
 
 async function abrir(hash) {
@@ -62,7 +62,7 @@ test("sininho: #conquista-<id> abre exatamente aquela conquista, com efeitos da 
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
-test("lista: quase lá com a legenda, lista/grade guardada, revelar secretas só na aba Secretas; post de conquista no perfil", opts, async () => {
+test("lista: quase lá com a legenda, lista/grade guardada, revelar o nome das secretas só na aba Secretas; post de conquista no perfil", opts, async () => {
   const { ctx, page, erros } = await abrir("#conquistas");
   await page.waitForSelector("dialog.cq-dlg[open]");
   assert.match(await page.textContent(".cq-quase"), /Abriu 100 pacotes\./);
@@ -74,7 +74,8 @@ test("lista: quase lá com a legenda, lista/grade guardada, revelar secretas só
   await page.click("[data-aba=secretas]");
   assert.doesNotMatch(await page.textContent(".cq-grs"), /Que Viagem/);
   await page.click("[data-revelar]");
-  assert.match(await page.textContent(".cq-grs"), /Que Viagem É Essa, Véi\?.*Começou o dia/s);
+  const t = await page.textContent(".cq-grs");
+  assert.match(t, /Que Viagem É Essa, Véi\?/); assert.match(t, /Conquista secreta\. Continue explorando/, "a legenda continua secreta");
   await page.keyboard.press("Escape");
   assert.ok(await page.$("#pf .pcq"), "publicação da conquista no perfil");
   assert.deepStrictEqual(erros, []); await ctx.close();
