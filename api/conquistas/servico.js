@@ -84,16 +84,17 @@ export async function verificar(pool, usuario) {
   if (ja.length) {
     for (const r of rows.slice(0, 3)) {
       const x = POR_ID.get(r.conquista_id);
-      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquistas');
+      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquista-' + encodeURIComponent(x.id));
     }
   }
   return { novas: rows.map((r) => r.conquista_id), m };
 }
 
-/** Forma pública. Secreta ainda não ganha: só raridade e grupo (nome, texto, emoji e meme escondidos). */
+/** Forma pública. Secreta ainda não ganha: nome e texto escondidos ("???"), com o de verdade em `spoiler` para quem pedir para revelar. */
 export function publica(x, ganha) {
   const base = { id: x.id, raridade: x.raridade, grupo: x.grupo, secreta: !!x.secreta, ganha_em: ganha ? ganha.ganha_em : null };
-  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null };
+  // spoiler: o nome e o texto de verdade, para a lista mostrar só quando a pessoa pedir para revelar
+  if (x.secreta && !ganha) return { ...base, nome: '???', desc: 'Conquista secreta. Continue explorando o museu.', emoji: null, meme: null, spoiler: { nome: x.nome, desc: x.desc } };
   return { ...base, nome: x.nome, desc: x.desc, emoji: x.emoji, meme: x.meme || null };
 }
 

@@ -72,13 +72,34 @@
     else if(f==="rede"&&rede){a=rede.bg[0];b=rede.bg[1]}else{a=mix(cor,"#05060c",.72);b=mix(cor,"#05060c",.38)}
     const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
     const claro=lum(mix(a,b,.5))>.45;
-    if(f!=="rede"){ // raios a partir do destaque
-      ctx.save();ctx.translate(W*.28,H*.5);ctx.fillStyle=f==="noite"?"#ffffff08":"#ffffff10";
-      for(let i=0;i<24;i++){ctx.rotate(Math.PI/12);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.max(W,H)*1.4,-Math.max(W,H)*.09);ctx.lineTo(Math.max(W,H)*1.4,Math.max(W,H)*.09);ctx.fill()}
-      ctx.restore()}
     if(f==="noite"){for(let i=0;i<90;i++){const x=(i*397)%W,y=(i*211)%H,r=i%7===0?2.2:1.1;ctx.fillStyle=`rgba(255,255,255,${.25+(i%5)*.12})`;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}}
     const txt=f==="rede"&&rede?legivel(rede.txt,mix(a,b,.5)):claro?"#111":"#fff";
     return {txt,sub:f==="rede"&&rede?legivel(rede.sub,mix(a,b,.5)):claro?"#333":"#ffffffdd",fx:0,fy:0,claro}}
+
+  // ---------- enfeites do fundo, desenhados depois de saber onde fica o destaque (emblema ou figurinha) ----------
+  // céu e noite: raios saindo do próprio destaque. raridade: outro desenho — anéis hexagonais (a forma do emblema) em volta
+  // do destaque, colmeia bem clarinha e brilhos; quanto mais rara, mais anéis e mais brilhos.
+  function raios(ctx,W,H,cx,cy,f){const L=Math.hypot(Math.max(cx,W-cx),Math.max(cy,H-cy))*1.1;
+    ctx.save();ctx.translate(cx,cy);ctx.fillStyle=f==="noite"?"#ffffff0a":"#ffffff14";
+    for(let i=0;i<24;i++){ctx.rotate(Math.PI/12);ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(L,-L*.07);ctx.lineTo(L,L*.07);ctx.fill()}
+    ctx.restore()}
+  function hexPath(ctx,cx,cy,r){ctx.beginPath();for(let i=0;i<6;i++){const a=-Math.PI/2+i*Math.PI/3,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath()}
+  function brilho(ctx,x,y,r){ctx.beginPath();ctx.moveTo(x,y-r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.quadraticCurveTo(x,y,x,y+r);ctx.quadraticCurveTo(x,y,x-r,y);ctx.quadraticCurveTo(x,y,x,y-r);ctx.fill()}
+  function fundoRaridade(ctx,W,H,cx,cy,hs,cor,nv){
+    // colmeia clarinha por toda a arte
+    const t=Math.max(W,H)*.045,dx=t*Math.sqrt(3),dy=t*1.5;ctx.save();ctx.strokeStyle=mix(cor,"#ffffff",.4)+"1c";ctx.lineWidth=Math.max(1,t*.05);
+    for(let row=-1,y=0;y<H+t;row++,y=row*dy)for(let x=(row%2?dx/2:0)-dx;x<W+dx;x+=dx){hexPath(ctx,x,y,t*.92);ctx.stroke()}
+    ctx.restore();
+    // anéis hexagonais em volta do destaque, cada vez mais fracos
+    const n=3+nv;ctx.save();
+    for(let i=0;i<n;i++){const r=hs*(.62+i*.24),a=Math.round(Math.max(.05,.4-i*.08)*255).toString(16).padStart(2,"0");
+      hexPath(ctx,cx,cy,r);ctx.strokeStyle=mix(cor,"#ffffff",.35)+a;ctx.lineWidth=Math.max(2,hs*(.018-i*.0015));ctx.stroke()}
+    ctx.restore();
+    // brilhos espalhados (posição fixa, sem sorteio: a mesma arte sempre sai igual)
+    ctx.save();const q=6+nv*7;
+    for(let i=0;i<q;i++){const x=(i*397+53)%W,y=(i*229+31)%H;if(Math.hypot(x-cx,y-cy)<hs*.7)continue;
+      const r=Math.min(W,H)*(i%4===0?.02:.009);ctx.fillStyle=i%3?mix(cor,"#ffffff",.6)+"aa":"#ffffffcc";brilho(ctx,x,y,r)}
+    ctx.restore()}
 
   // ---------- figurinha desenhada (moldura da raridade, arte, nome) ----------
   async function carta(ctx,x,y,w,h,c){
@@ -138,6 +159,8 @@
       tx=hx+hs+pad*(o.layout==="faixa"?1:1.1);tw=W-tx-pad-fx;
       let k=1;for(;;){T=blocos(ctx,d,o,tw,S*k,F,cor,retro);if(T.h<=base-topo||k<.6)break;k-=.06}
       T.y=topo+(base-topo-T.h)/2}
+    if(!retro){const cx=hx+hs/2,cy=hy+hs/2;
+      if(fd==="raridade")fundoRaridade(ctx,W,H,cx,cy,hs,cor,d.nivel||0);else raios(ctx,W,H,cx,cy,fd)}
     if(!retro){const r=ctx.createRadialGradient(hx+hs/2,hy+hs/2,hs*.1,hx+hs/2,hy+hs/2,hs*.75);r.addColorStop(0,cor+"77");r.addColorStop(1,cor+"00");ctx.fillStyle=r;ctx.fillRect(hx-hs,hy-hs,hs*3,hs*3)}
     if(ehCarta){const cw=hs*.74;await carta(ctx,hx+(hs-cw)/2,hy,cw,hs,d)}
     else{const im=await svgImg(d.emblema||"");if(im){ctx.save();if(!retro){ctx.shadowColor=cor;ctx.shadowBlur=hs*.12}const ew=hs*148/150;ctx.drawImage(im,hx+(hs-ew)/2,hy,ew,hs);ctx.restore()}}
@@ -377,7 +400,7 @@
   const svgIco=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
   function amostra(k,d){const R=REDE[d.rede]||null;
     if(k==="rede"&&R)return `linear-gradient(135deg,${R.bg[0]},${R.bg[1]})`;
-    if(k==="raridade")return `linear-gradient(135deg,${mix(d.cor||"#4aa3ff","#05060c",.72)},${mix(d.cor||"#4aa3ff","#05060c",.3)})`;
+    if(k==="raridade")return `repeating-radial-gradient(circle at 28% 50%,${mix(d.cor||"#4aa3ff","#ffffff",.3)}66 0 2px,transparent 2px 9px),linear-gradient(135deg,${mix(d.cor||"#4aa3ff","#05060c",.72)},${mix(d.cor||"#4aa3ff","#05060c",.3)})`;
     if(k==="ceu")return "repeating-conic-gradient(from 0deg at 25% 50%,#ffffff1c 0 8deg,transparent 8deg 16deg),linear-gradient(135deg,#0a6a9a,#25aae3)";
     if(k==="noite")return "radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#0b1020,#1d2550)";
     return "linear-gradient(#000080 0 30%,#c0c0c0 30% 100%)"}
@@ -444,12 +467,13 @@
   const origemSite=()=>location.origin;
   const linkPerfil=ap=>ap?origemSite()+"/api/og/perfil/"+encodeURIComponent(ap):origemSite();
   function conquista(x,o){o=o||{};const r=COR_CQ[x.raridade]?x.raridade:"comum",g=gatoDe(o.gato);
-    return abrir({tipo:"conquista",id:x.id,titulo:x.nome,desc:x.desc,raridade:NOME_CQ[r],cor:COR_CQ[r],emblema:window.Conquistas?Conquistas.emblema(x,{tam:600}):"",
+    return abrir({tipo:"conquista",id:x.id,titulo:x.nome,desc:x.desc,raridade:NOME_CQ[r],cor:COR_CQ[r],nivel:Object.keys(COR_CQ).indexOf(r),emblema:window.Conquistas?Conquistas.emblema(x,{tam:600}):"",
       data:x.ganha_em?"Desbloqueada em "+dataBR(x.ganha_em):"",pct:typeof x.pct==="number"&&x.pct>0?String(x.pct).replace(".",",")+"% dos colecionadores têm":"",
       apelido:o.apelido||"",gato:g,gatoHTML:g||"",origem:o.origem,
       texto:`${o.eu===false&&o.apelido?o.apelido+" desbloqueou":"Desbloqueei"} a conquista "${x.nome}" (${NOME_CQ[r]}) no Não Salvo!`,link:linkPerfil(o.apelido)})}
   function figurinha(c,o){o=o||{};const g=gatoDe(o.gato);
     return abrir({tipo:"figurinha",id:c.id,titulo:c.nome,desc:[c.colecao,c.ano].filter(Boolean).join(" · "),raridade:c.raridade,num:c.num,nome:c.nome,colecao:c.colecao,
+      nivel:Math.max(0,["Comum","Relevante","Raro","Relíquia","Lendário","Mítico"].indexOf(c.raridade)*4/5),
       cor:c.corRar||"#4aa3ff",corRar:c.corRar,bg:c.bg,img:c.img,data:c.copias>1?`Tenho ${c.copias} cópias`:c.copias===1?"Tenho esta figurinha":"",pct:"",
       apelido:o.apelido||"",gato:g,gatoHTML:g||"",origem:o.origem,
       texto:`Consegui a figurinha Nº ${c.num} "${c.nome}" (${c.raridade}) no álbum do Não Salvo!`,link:linkPerfil(o.apelido)})}
