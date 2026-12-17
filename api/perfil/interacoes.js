@@ -18,11 +18,15 @@ const linkDe = (apelido) => `/perfil.html?u=${encodeURIComponent(apelido)}`;
 /** Conta a visita (uma por visitante por dia) e devolve { total, hoje }. */
 export async function visitar(pool, donoId, visitante) {
   if (visitante && Number(visitante.id) !== Number(donoId)) {
-    await pool.query(`INSERT INTO perfil_visitas (dono_id, visitante_id) VALUES ($1, $2) ON CONFLICT DO NOTHING`, [donoId, visitante.id]).catch(() => {});
+    // visita nova do dia soma 1 no total acumulado (as linhas diárias somem em 90 dias; o total fica)
+    await pool.query(
+      `WITH nova AS (INSERT INTO perfil_visitas (dono_id, visitante_id) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING dono_id)
+       INSERT INTO perfil_visitas_total (dono_id, total) SELECT dono_id, 1 FROM nova
+       ON CONFLICT (dono_id) DO UPDATE SET total = perfil_visitas_total.total + 1`, [donoId, visitante.id]).catch(() => {});
   }
   const { rows: [v] } = await pool.query(
-    `SELECT count(*)::int AS total, count(*) FILTER (WHERE dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date)::int AS hoje
-       FROM perfil_visitas WHERE dono_id = $1`, [donoId]);
+    `SELECT coalesce((SELECT total FROM perfil_visitas_total WHERE dono_id = $1), 0)::int AS total,
+            (SELECT count(*) FROM perfil_visitas WHERE dono_id = $1 AND dia = (now() AT TIME ZONE 'America/Sao_Paulo')::date)::int AS hoje`, [donoId]);
   return v;
 }
 
