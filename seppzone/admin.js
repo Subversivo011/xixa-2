@@ -1363,7 +1363,7 @@ const SOBRE_PADRAO = {
   chapeu: "Sobre o projeto",
   titulo: "Um museu da *internet brasileira*.",
   chamada: "O novo Não Salvo guarda os vídeos virais, os memes e os momentos que fizeram a nossa internet, organizados por ano, contados na Memepédia e colecionados em um álbum de figurinhas.",
-  ideia_titulo: "De onde veio a ideia",
+  ideia_titulo: "De onde veio a ideia desse site",
   ideia: "Este site é feito por fãs do Cid, da comunidade Xet, sem fins lucrativos. Mas a ideia não é nossa: foi o próprio Cid que, em uma de suas lives na Twitch, falou de um novo site do Não Salvo que fosse um **museu da internet brasileira**, um lugar para guardar a memória dos memes que marcaram o país.\n\nA gente pegou essa ideia e transformou em projeto: um acervo colaborativo, em que a comunidade envia os memes, a moderação revisa e cada um ganha o seu lugar na história.",
   historia_titulo: "A história do Não Salvo",
   historia_sub: "O blog que virou a vitrine da internet brasileira, e o cara que ensinou um país inteiro a rir junto pela tela.",
