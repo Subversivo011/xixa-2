@@ -204,6 +204,8 @@ function interacoesHTML(layout){
   for(const [t,txt,on] of C.marcas||[]){const tem=(I.minhas_marcas||[]).includes(t),q=(I.marcas||{})[t]||0;
     bts.push(eu?`<span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`:`<button type="button" class="pf-bt pf-int-b${tem?" on":""}" data-marca="${t}" aria-pressed="${tem}">${esc(tem?on:txt)}</button><span class="pf-int-n">${plural(q,CONTA_MARCA[t])}</span>`)}
   for(const [t,txt] of C.toques||[]){const q=(I.toques||{})[t]||0;
+    // MSN: quem visita chama a atenção pela barra de emoticons da janela de conversa (perfil-classicos.js), não aqui
+    if(!eu&&layout==="msn"&&t==="atencao")continue;
     bts.push(eu?(q?`<span class="pf-int-n">${plural(q,CONTA_TOQUE[t])} recebid${t==="uhoh"?"o":"a"}s</span>`:""):`<button type="button" class="pf-bt pf-int-b" data-toque="${t}">${esc(txt)}${t==="sorrir"?" "+ap:""}</button>`)}
   if(bts.length)h+=`<div class="pf-int-l">${bts.join("")}</div>`;
   return h?`<div class="pf-int pf-int-${esc(layout)}">${h}</div>`:"";
