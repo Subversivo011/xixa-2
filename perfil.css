@@ -470,3 +470,7 @@ html.pf-previa body{background:#fff}
 /* ajustes por rede: Tumblr tem a lateral escura; no MySpace a caixa não tem respiro interno */
 .tb2-sb .pf-mf,.tb2-sb .pf-mf-vazio{color:#fff}
 .my2-box.pf-mfb>.pf-mf,.my2-box.pf-mfb>.pf-edw-mf,.my2-box.pf-mfb>.pf-mf-vazio{width:auto;margin:10px}
+/* "Imagem para o Discord" na barra do perfil (só para o dono) */
+.pf-tools .pf-tb.pf-tb-dc{background:#5865f2;border-color:#5865f2;color:#fff}
+.pf-tools .pf-tb.pf-tb-dc:hover{background:#4752c4;border-color:#4752c4}
+.pf-tb-dc svg{width:18px;height:18px;flex:none}

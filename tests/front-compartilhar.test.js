@@ -56,18 +56,25 @@ test("conquista: o detalhe tem \"Imagem para o Discord\" (só ganha), o diálogo
   // o desenho não é um retângulo vazio: tem várias cores
   const cores = await page.$eval(".shr-cv", (c) => { const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 4 * 997) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
   assert.ok(cores > 40, "arte com conteúdo: " + cores + " cores");
-  await page.click(".shr-chip:has-text('Quadrado')"); assert.deepStrictEqual(await tam(), [1080, 1080], "quadrado");
-  await page.click(".shr-chip:has-text('Faixa')"); assert.deepStrictEqual(await tam(), [1500, 500], "faixa");
-  for (const f of ["Céu do Não Salvo", "Noite", "Retrô (anos 90)", "Cor da raridade"]) { await page.click(`.shr-chip:has-text('${f}')`); await tam(); }
+  await page.click(".shr-lay:has-text('Quadrado')"); assert.deepStrictEqual(await tam(), [1080, 1080], "quadrado");
+  await page.click(".shr-lay:has-text('Faixa')"); assert.deepStrictEqual(await tam(), [1500, 500], "faixa");
+  assert.deepStrictEqual(await page.$$eval(".shr-fd input", (l) => l.map((i) => i.value)), ["raridade", "ceu", "noite", "retro"], "conquista: fundos sem o do perfil");
+  for (const f of ["ceu", "noite", "retro", "raridade"]) { await page.click(`.shr-fd:has(input[value=${f}])`); await tam(); }
+  // chaves liga/desliga com nome e estado
+  const chaves = await page.$$eval(".shr-swl input", (l) => l.map((i) => [i.getAttribute("role"), i.closest("label").textContent.trim()]));
+  assert.ok(chaves.length >= 3 && chaves.every(([r, t]) => r === "switch" && t), JSON.stringify(chaves));
+  await page.click(".shr-swl:has(input[name=apelido])");
+  assert.strictEqual(await page.$eval(".shr-swl input[name=apelido]", (i) => i.checked), false);
   await page.fill(".shr-leg input", "finalmente!!!"); await tam();
   // a escolha fica guardada (sem a legenda)
   const pref = await page.evaluate(() => JSON.parse(localStorage.getItem("ns_share_pref")));
-  assert.strictEqual(pref.layout, "faixa"); assert.strictEqual(pref.legenda, undefined);
+  assert.strictEqual(pref.layout, "faixa"); assert.strictEqual(pref.legenda, undefined); assert.strictEqual(pref.apelido, false);
+  assert.strictEqual(await page.textContent(".shr-leg-n"), String(80 - "finalmente!!!".length), "contador da legenda");
   const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-acao="baixar"]')]);
   assert.strictEqual(dl.suggestedFilename(), "naosalvo-conquista-konami.png");
   assert.match(await page.textContent(".shr-msg"), /baixado/);
   // controles com nome e alvo de toque
-  const pequenos = await page.$$eval("dialog.shr-dlg button, dialog.shr-dlg .shr-chip span, dialog.shr-dlg .shr-tg", (l) => l.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()));
+  const pequenos = await page.$$eval("dialog.shr-dlg button, dialog.shr-dlg .shr-lay-c, dialog.shr-dlg .shr-fd-c, dialog.shr-dlg .shr-swl", (l) => l.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()));
   assert.deepStrictEqual(pequenos, []);
   await page.keyboard.press("Escape");
   await page.waitForFunction(() => !document.querySelector("dialog.shr-dlg"));
@@ -85,5 +92,23 @@ test("conquista bloqueada não oferece a imagem; lista de conquistas sem emoji",
   await page.click(".cq-vit-topo");
   await page.waitForSelector("dialog.cq-dlg[open]");
   assert.ok(!/\p{Extended_Pictographic}/u.test(await page.textContent("dialog.cq-dlg")), "sem emoji na lista");
+  await ctx.close();
+});
+
+test("perfil: o dono tem \"Imagem para o Discord\" na barra; a arte usa a rede do perfil e o fundo \"Do meu perfil\"", opts, async () => {
+  const { ctx, page, erros } = await abrirPerfil();
+  await page.click("#btImgPerfil");
+  await page.waitForSelector("dialog.shr-dlg[open]");
+  assert.match(await page.textContent(".shr-k"), /meu perfil/i);
+  assert.deepStrictEqual(await page.$$eval(".shr-fd input", (l) => l.map((i) => i.value)), ["rede", "ceu", "noite", "retro"]);
+  await page.waitForTimeout(600);
+  assert.deepStrictEqual(await page.$eval(".shr-cv", (c) => [c.width, c.height]), [1200, 630]);
+  // a barra da rede (orkut) no topo da arte: o mesmo tom do perfil
+  const topo = await page.$eval(".shr-cv", (c) => [...c.getContext("2d").getImageData(600, 10, 1, 1).data].slice(0, 3));
+  assert.deepStrictEqual(topo, [255, 255, 255], "barra branca do orkut");
+  for (const l of ["quadrado", "faixa"]) { await page.click(`.shr-lay:has(input[value=${l}])`); await page.waitForTimeout(400); }
+  const [dl] = await Promise.all([page.waitForEvent("download"), page.click('[data-acao="baixar"]')]);
+  assert.strictEqual(dl.suggestedFilename(), "naosalvo-perfil-ana.png");
+  assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

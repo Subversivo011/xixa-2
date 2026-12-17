@@ -786,3 +786,13 @@ small{font-size:max(12px,.83em)}
 }
 @keyframes nsPgSai{to{opacity:0}}
 @keyframes nsPgEntra{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- ala LGBTQIAPN+ no modo noturno: o mesmo contraste reforçado do resto do site ----------
+   as faixas coloridas do fundo ficam mais discretas atrás do texto, os textos secundários usam o tom mais forte
+   e o título das páginas (que fica direto sobre as faixas) ganha um fundo para ler sem esforço */
+:root[data-theme="dark"] body.ala::before{opacity:.42}
+:root[data-theme="dark"] body.ala{--mut:var(--mut-strong);--faint:#b9cad8}
+:root[data-theme="dark"] body.ala:not(.home) main>p,:root[data-theme="dark"] body.ala .wk-intro,:root[data-theme="dark"] body.ala .wk-dica{color:var(--mut-strong)}
+body.ala .lt-top .lt-tt>div,body.ala .lt-top>p{display:inline-block;max-width:100%;box-sizing:border-box;padding:6px 14px;margin-left:-14px;border-radius:14px;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.ala .lt-top>p{margin-bottom:16px}
