@@ -238,7 +238,7 @@ const NOMES={homepage:{posts:"» Novidades!!!",fotos:"» Minhas fotos",figurinha
   pinterest:{posts:"Vídeos",fotos:"Fotos fixadas",figurinhas:"Todos os pins",trocas:"Pra trocar"}};
 let PAG="inicio";
 const homeDe=()=>HOME[P&&P.perfil.layout]||HOME.orkut;
-const parteDoAlvo=id=>{const x=document.getElementById(id);return x&&x.dataset.parte||String(id).replace(/^pfs-/,"")};
+const parteDoAlvo=id=>{const x=document.getElementById(id),d=x&&x.closest("[data-parte]");return d&&d.dataset.parte||String(id).replace(/^pfs-/,"")};
 function aplicarPagina(){
   const pf=$("pf");if(!pf||!P)return;const home=homeDe();
   // item de menu para toda parte que não fica na inicial e que o menu da rede ainda não tinha

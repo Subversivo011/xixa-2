@@ -3,12 +3,17 @@ const test = require("node:test");
 const assert = require("node:assert");
 const fs = require("fs");
 const path = require("path");
-const { chromium } = require("playwright");
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) {
+  if (!m) continue;
+  try { ({ chromium } = require(m)); break; } catch { /* tenta o próximo */ }
+}
+const opts = { skip: chromium ? false : "playwright não instalado" };
 const RAIZ = path.join(__dirname, "..");
 const cat = fs.readFileSync(path.join(RAIZ, "api/conquistas/catalogo.js"), "utf8");
 const itens = [...cat.matchAll(/^  c\('([^']*)', '[^']*', '[^']*', '[^']*', '([a-z]*)'/gm)].map((m) => ({ id: m[1], raridade: m[2], emoji: "⭐" }));
 
-test("emblemas: ícone próprio para cada conquista, sem emoji, e mais vida quanto mais rara", { timeout: 60000 }, async () => {
+test("emblemas: ícone próprio para cada conquista, sem emoji, e mais vida quanto mais rara", { ...opts, timeout: 60000 }, async () => {
   assert.ok(itens.length >= 60);
   const b = await chromium.launch();
   try {

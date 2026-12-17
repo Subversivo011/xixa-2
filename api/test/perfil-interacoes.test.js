@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
+import { limparVisitas } from '../lib/limpeza.js';
 
 const skip = semBanco();
 let db, s, n = 0;
@@ -27,6 +28,19 @@ test('visitas: o dono não conta; cada visitante conta uma vez por dia', { skip 
   await db.pool.query("UPDATE perfil_visitas SET dia = dia - 1 WHERE dono_id = $1 AND visitante_id = $2", [a.id, b.id]);
   await GET('/api/perfil/' + a.u, b.u);
   assert.deepEqual((await GET('/api/perfil/' + a.u, a.u)).json.visitas, { total: 3, hoje: 2 });
+});
+
+test('visitas: quem visitou quem some depois de 90 dias, o contador total do perfil fica', { skip }, async () => {
+  const a = await novo(), b = await novo(), c = await novo();
+  await GET('/api/perfil/' + a.u, b.u); await GET('/api/perfil/' + a.u, c.u);
+  await db.pool.query("UPDATE perfil_visitas SET dia = dia - 91 WHERE dono_id = $1 AND visitante_id = $2", [a.id, b.id]);
+  await db.pool.query("UPDATE perfil_visitas SET dia = dia - 90 WHERE dono_id = $1 AND visitante_id = $2", [a.id, c.id]);
+  assert.ok((await limparVisitas(db.pool)) >= 1);
+  const { rows } = await db.pool.query('SELECT visitante_id FROM perfil_visitas WHERE dono_id = $1 ORDER BY visitante_id', [a.id]);
+  assert.deepEqual(rows.map((r) => Number(r.visitante_id)), [Number(c.id)], 'só a de 91 dias sai; a de 90 fica');
+  assert.deepEqual((await GET('/api/perfil/' + a.u, a.u)).json.visitas, { total: 2, hoje: 0 }, 'o total não diminui com a limpeza');
+  await GET('/api/perfil/' + a.u, b.u); // b volta: visita nova do dia
+  assert.deepEqual((await GET('/api/perfil/' + a.u, a.u)).json.visitas, { total: 3, hoje: 1 });
 });
 
 test('notas do Orkut: 0 a 3, uma por pessoa (pode mudar), média no perfil; não vale no próprio perfil', { skip }, async () => {

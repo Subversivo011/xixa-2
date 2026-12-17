@@ -11,6 +11,13 @@ CREATE TABLE IF NOT EXISTS perfil_visitas (
   PRIMARY KEY (dono_id, visitante_id, dia)
 );
 CREATE INDEX IF NOT EXISTS perfil_visitas_dia_idx ON perfil_visitas (dono_id, dia);
+CREATE INDEX IF NOT EXISTS perfil_visitas_limpeza_idx ON perfil_visitas (dia);
+-- perfil_visitas_total: o contador da home page anos 90. As linhas de perfil_visitas (quem visitou quem, por dia) são
+-- apagadas depois de 90 dias (api/lib/limpeza.js); o total acumulado fica aqui, sem dizer quem visitou.
+CREATE TABLE IF NOT EXISTS perfil_visitas_total (
+  dono_id BIGINT PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE,
+  total   BIGINT NOT NULL DEFAULT 0
+);
 
 CREATE TABLE IF NOT EXISTS perfil_notas (
   dono_id       BIGINT NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
