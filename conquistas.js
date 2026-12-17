@@ -10,8 +10,8 @@
   "use strict";
   const RAR=["comum","rara","epica","lendaria","mitica"];
   const NOME_RAR={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
-  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",secretas:"Secretas",especial:"O topo do museu"};
-  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","secretas"];
+  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
+  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","pixelmeme","secretas"];
   // moldura (3 tons), miolo (2 tons) e brilho de cada raridade
   const COR={
     comum:{f:["#f4f7fb","#aeb9c7","#5d6878"],m:["#5f708a","#27303f"],g:"#9fb0c8"},
@@ -104,7 +104,18 @@
     pata:f("M24 25C18 25 13 32 13 37C13 41 17 42 20 41C22 40 26 40 28 41C31 42 35 41 35 37C35 32 30 25 24 25Z")+cf(11,20,3.8)+cf(19,12,4.2)+cf(29,12,4.2)+cf(37,20,3.8),
     diamante:p("M14 8H34L43 19L24 42L5 19Z")+p("M5 19H43")+p("M14 8L19 19L24 42L29 19L34 8")+p("M19 19L24 8L29 19"),
     cadeado:p("M11 22H37V42H11Z")+p("M16 22V16A8 8 0 0 1 32 16V22")+cf(24,30,3.4)+f("M22.5 31H25.5L26.5 37H21.5Z"),
-    interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3)
+    interroga:p("M16 16A8 8 0 1 1 28 22.5C25.5 24 24 25.5 24 29V31")+cf(24,38.5,3),
+    // Pixel Meme (em breve): quadradinhos, tela, lupa, mira, gráfico, alvo de pixels e pódio
+    pixel:f("M8 8H18V18H8ZM30 8H40V18H30ZM19 19H29V29H19ZM8 30H18V40H8ZM30 30H40V40H30Z")+p("M8 8H40V40H8Z"),
+    fliper:p("M14 42V10L18 5H30L34 10V42Z")+p("M17 11H31V24H17Z")+f("M20 14H23V17H20ZM25 18H28V21H25Z")+cf(20,31,2.4)+p("M27 29V33")+p("M10 42H38"),
+    chapeu_burro:p("M24 4L37 38H11Z")+p("M7 38H41V43H7Z")+f("M20.5 22H27.5L29 26.5H19Z")+p("M13 22L7 18M35 22L41 18"),
+    lupa_pixel:c(20,20,13)+p("M30 30L42 42")+f("M13 13H18V18H13ZM18 18H23V23H18ZM23 13H27V18H23ZM13 23H18V27H13Z"),
+    grafico:p("M6 42H42M6 42V6")+f("M11 32H17V42H11ZM20 25H26V42H20ZM29 16H35V42H29Z")+p("M11 24L21 15L28 19L41 6")+p("M35 6H41V12"),
+    mira:c(24,24,15)+p("M24 3V13M24 35V45M3 24H13M35 24H45")+f("M21 21H27V27H21Z"),
+    arco_iris:p("M5 36A19 19 0 0 1 43 36")+p("M11 36A13 13 0 0 1 37 36")+p("M17 36A7 7 0 0 1 31 36")+f("M3 37H11V41H3ZM37 37H45V41H37Z"),
+    placa:p("M24 44V6")+f("M24 9H39L43 14L39 19H24Z")+f("M24 22H9L5 27L9 32H24Z")+p("M17 44H31"),
+    aviao:p("M43 6L4 21L19 27L25 43L43 6Z")+p("M19 27L43 6")+f("M19 27L22 36L25 31Z"),
+    podio:f("M18 20H30V42H18Z")+p("M5 29H18V42H5ZM30 33H43V42H30Z")+est(24,10,6.5,2.8)+p("M3 42H45")
   };
   // cada conquista com o seu desenho (as que vierem depois sem desenho usam a estrela)
   const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"fogo","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
@@ -115,7 +126,7 @@
     "envio-aprovado":"vhs","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
     "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
     "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
-    "pagina-404":"chinelo",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
+    "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
   // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
   const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
@@ -304,7 +315,7 @@
       <p class="cq-zoom-r"><span class="cq-pill cq-pill-${r}">${esc(NOME_RAR[r])}</span><span>${esc(GRUPO[x.grupo]||"")}</span></p>
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
-      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",15)} Ainda bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
+      <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",15)} Em breve: chega com o jogo Pixel Meme, na Memepédia`:`${ico("cadeado",15)} Ainda bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
       ${g&&donoConquistas().eu&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
       ${g&&donoConquistas().eu&&logado()&&window.Api&&Api.publicar?`<button type="button" class="cq-pub" data-pub>${ico("camera",18)}<span>Compartilhar no meu perfil</span></button><p class="cq-pub-msg" role="status" aria-live="polite"></p>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
@@ -329,7 +340,7 @@
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",secretas:"interroga"};
+  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",pixelmeme:"pixel",secretas:"interroga"};
   const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
@@ -344,18 +355,18 @@
     let d=document.querySelector("dialog.cq-dlg");if(d)d.remove();
     d=document.createElement("dialog");d.className="cq-dlg"+(lay?" cq-lay-"+lay:"");d.setAttribute("aria-labelledby","cqLT");
     const pct=cq.total?Math.round(cq.ganhas/cq.total*100):0;
-    const cont={},tot={};cq.itens.forEach(x=>{const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
+    const cont={},tot={};cq.itens.forEach(x=>{if(x.em_breve)return;const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
     const pctPg=x=>x.progresso&&x.progresso.meta?Math.min(1,x.progresso.atual/x.progresso.meta):0;
     let n=0;
     const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso,pode=!g&&x.secreta&&x.spoiler,sp=pode&&revelados.has(x.id),id0=x.id;
       if(sp)x=Object.assign({},x,{nome:x.spoiler.nome});
-      return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
+      return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}${x.em_breve?" breve":""}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
         <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}${sp?` · <span class="cq-card-sp">revelada</span>`:""}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
           ${pode?`<button type="button" class="cq-revela" data-revelar="${esc(id0)}" aria-pressed="${sp}">${ico("olho",16)}<span>${sp?"Esconder o nome":"Revelar o nome"}</span></button>`:""}
-          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",13)} Bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
+          <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",13)} Em breve: chega com o jogo Pixel Meme`:`${ico("cadeado",13)} Bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
           ${g&&x.meme?`<a class="cq-card-m" href="memepedia.html#${encodeURIComponent(x.meme)}">Ver o meme na Memepédia</a>`:""}</span>
         ${eu&&g?`<button type="button" class="cq-est" data-est="${esc(x.id)}" aria-pressed="${dest.includes(x.id)}" title="Mostrar na vitrine do perfil">${dest.includes(x.id)?"★":"☆"}<span class="cq-sr">Destacar no perfil</span></button>`:""}</li>`};
     const ordenar=l=>l.slice().sort((a,b)=>(!!b.ganha_em-!!a.ganha_em)||RAR.indexOf(b.raridade)-RAR.indexOf(a.raridade));

@@ -632,6 +632,7 @@ const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.
 function montarAla(){
   if(!ALA||document.querySelector(".ala-faixa"))return;
   document.body.classList.add("ala");
+  if(window.Conquistas)Conquistas.evento("ala"); // conquista: entrou na ala
   const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
   f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
   f.querySelector(".ala-volta").onclick=sairDaAla;

@@ -634,3 +634,8 @@ dialog.cq-zoom-rara{--z-c:var(--cq-rara)}dialog.cq-zoom-epica{--z-c:var(--cq-epi
 .cq-zoom-mitica:not(.bloq) .cq-zoom-pts i:nth-child(3n){background:#ffe27a}.cq-zoom-mitica:not(.bloq) .cq-zoom-pts i:nth-child(3n+1){background:#7affc8}.cq-zoom-mitica:not(.bloq) .cq-zoom-pts i:nth-child(3n+2){background:#ff7ae6}
 .cq-zoom-mitica:not(.bloq) .cq-zoom-e{animation:cqZflut 3.4s ease-in-out infinite,cqHolo 3s linear infinite}
 @media(prefers-reduced-motion:reduce){.cq-zoom-in,.cq-zoom-e,.cq-zoom h2,.cq-zoom-pts i,.cq-zoom-aura,.cq-zoom-aurora,.cq-zoom-luz2{animation:none!important}.cq-zoom-pts i{opacity:.6}}
+
+/* Pixel Meme (em breve): bloqueadas para todos até o jogo entrar na Memepédia */
+.cq-card.breve{border-style:dashed}
+.cq-card.breve::before{content:"EM BREVE";position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:99px;background:var(--d-ac);color:var(--d-ac-fg);font:800 11px var(--d-fonte);letter-spacing:.06em}
+.cq-card.breve .cq-card-q{font-weight:700;color:var(--d-forte)}
