@@ -336,10 +336,10 @@
     twitter:a=>`@${a} › Conquistas`,facebook:a=>`${a} › Conquistas`,ask:a=>`@${a} › Conquistas`,vine:a=>`${a} › Conquistas`,instagram:a=>`${a} · conquistas`,
     flogao:a=>`flog de ${a} › conquistas`,myspace:a=>`${a}'s Conquistas`,blog:a=>`Blog de ${a} › Conquistas`,tumblr:a=>`${a} › conquistas`,pinterest:a=>`${a} › Pasta: Conquistas`};
   function abrirLista(cq,o){o=o||{};if(!cq||!cq.itens)return;
-    const eu=!!o.eu,max=3;let dest=(cq.destaque_escolhido?cq.destaque:[]).slice(0,max),filtro="todas",revelar=false;
+    const eu=!!o.eu,max=3;let dest=(cq.destaque_escolhido?cq.destaque:[]).slice(0,max),filtro="todas";
+    const revelados=new Set(); // secretas que a pessoa pediu para revelar o nome (uma por uma)
     // lista ou grade: a escolha fica guardada neste navegador
     let modo="lista";try{modo=localStorage.getItem("ns_cq_modo")==="grade"?"grade":"lista"}catch(e){}
-    const temSpoiler=cq.itens.some(x=>!x.ganha_em&&x.spoiler);
     const lay=(o.layout||"").replace(/[^a-z]/g,""),apel=esc(o.apelido||"você");
     let d=document.querySelector("dialog.cq-dlg");if(d)d.remove();
     d=document.createElement("dialog");d.className="cq-dlg"+(lay?" cq-lay-"+lay:"");d.setAttribute("aria-labelledby","cqLT");
@@ -347,13 +347,14 @@
     const cont={},tot={};cq.itens.forEach(x=>{const r=rarOk(x.raridade);tot[r]=(tot[r]||0)+1;if(x.ganha_em)cont[r]=(cont[r]||0)+1});
     const pctPg=x=>x.progresso&&x.progresso.meta?Math.min(1,x.progresso.atual/x.progresso.meta):0;
     let n=0;
-    const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso,sp=!g&&revelar&&x.spoiler;
+    const card=x=>{const g=!!x.ganha_em,r=rarOk(x.raridade),pg=x.progresso,pode=!g&&x.secreta&&x.spoiler,sp=pode&&revelados.has(x.id),id0=x.id;
       if(sp)x=Object.assign({},x,{nome:x.spoiler.nome});
       return `<li class="cq-card cq-c-${r}${g?" ganha":" bloq"}" data-g="${esc(x.grupo)}" style="--i:${Math.min(n++,18)}">
         <span class="cq-card-fita" aria-hidden="true">${esc(NOME_RAR[r])}</span>
         <button type="button" class="cq-card-e" data-cq-ver="${esc(x.id)}" aria-label="Ampliar ${esc(x.nome)}">${emblema(x,{tam:64,bloqueada:!g})}</button>
         <span class="cq-card-t"><span class="cq-card-r">${esc(NOME_RAR[r])}${sp?` · <span class="cq-card-sp">revelada</span>`:""}</span><b>${esc(x.nome)}</b><span class="cq-card-d">${esc(x.desc)}</span>
           ${!g&&pg?`<span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small>`:""}
+          ${pode?`<button type="button" class="cq-revela" data-revelar="${esc(id0)}" aria-pressed="${sp}">${ico("olho",16)}<span>${sp?"Esconder o nome":"Revelar o nome"}</span></button>`:""}
           <small class="cq-card-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:`${ico("cadeado",13)} Bloqueada`}${typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% têm`:" · ninguém tem ainda"):""}</small>
           ${g&&x.meme?`<a class="cq-card-m" href="memepedia.html#${encodeURIComponent(x.meme)}">Ver o meme na Memepédia</a>`:""}</span>
         ${eu&&g?`<button type="button" class="cq-est" data-est="${esc(x.id)}" aria-pressed="${dest.includes(x.id)}" title="Mostrar na vitrine do perfil">${dest.includes(x.id)?"★":"☆"}<span class="cq-sr">Destacar no perfil</span></button>`:""}</li>`};
@@ -383,8 +384,7 @@
       <nav class="cq-abas" role="tablist" aria-label="Filtrar conquistas">${abas.map(a=>`<button type="button" role="tab" aria-selected="${a===filtro}" data-aba="${a}">${a==="todas"?`${ico("brilhos",16)} Todas`:`${icGrupo(a,16)} ${esc(GRUPO[a])}`}</button>`).join("")}</nav>
       <div class="cq-ferr"><div class="cq-modo" role="group" aria-label="Ver as conquistas em">
           <button type="button" data-modo="lista" aria-pressed="${modo==="lista"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor"/></svg>Lista</button>
-          <button type="button" data-modo="grade" aria-pressed="${modo==="grade"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Grade</button></div>
-        ${temSpoiler?`<button type="button" class="cq-revela" data-revelar aria-pressed="false" hidden>${ico("olho",17)}<span>Revelar os nomes</span></button>`:""}</div>
+          <button type="button" data-modo="grade" aria-pressed="${modo==="grade"}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg>Grade</button></div></div>
       ${eu?`<p class="cq-dica">Toque na ☆ para escolher até ${max} conquistas para a vitrine. Sem escolha, aparecem as mais raras.</p>`:""}
       <div class="cq-grs cq-${modo}">${grupos()}</div>
       ${eu?`<footer><span class="cq-msg" role="status" aria-live="polite"></span><button type="button" class="cq-bt pri" data-salvar>Salvar vitrine</button></footer>`:""}</div>`;
@@ -393,16 +393,16 @@
     d.addEventListener("click",async e=>{
       if(e.target===d||e.target.closest("[data-x]")){d.close();return}
       const zv=e.target.closest("[data-cq-ver]");if(zv){let it=cq.itens.find(x=>x.id===zv.dataset.cqVer);
-        if(it&&revelar&&!it.ganha_em&&it.spoiler)it=Object.assign({},it,{nome:it.spoiler.nome});detalhe(it,zv);return}
+        if(it&&revelados.has(it.id)&&!it.ganha_em&&it.spoiler)it=Object.assign({},it,{nome:it.spoiler.nome});detalhe(it,zv);return}
       const ab=e.target.closest("[data-aba]");
       if(ab){filtro=ab.dataset.aba;d.querySelectorAll("[data-aba]").forEach(b=>b.setAttribute("aria-selected",String(b===ab)));
-        const rv=d.querySelector("[data-revelar]");if(rv)rv.hidden=filtro!=="secretas";
         grs.innerHTML=grupos();grs.scrollTop=0;return}
       const mb=e.target.closest("[data-modo]");
       if(mb){modo=mb.dataset.modo;try{localStorage.setItem("ns_cq_modo",modo)}catch(er){}
         d.querySelectorAll("[data-modo]").forEach(b=>b.setAttribute("aria-pressed",String(b===mb)));grs.classList.toggle("cq-lista",modo==="lista");grs.classList.toggle("cq-grade",modo==="grade");return}
       const rv=e.target.closest("[data-revelar]");
-      if(rv){revelar=!revelar;rv.setAttribute("aria-pressed",String(revelar));rv.querySelector("span").textContent=revelar?"Esconder de novo":"Revelar os nomes";grs.innerHTML=grupos();return}
+      if(rv){const id=rv.dataset.revelar;if(revelados.has(id))revelados.delete(id);else revelados.add(id);const y=grs.scrollTop;grs.innerHTML=grupos();grs.scrollTop=y;
+        const nb=grs.querySelector(`[data-revelar="${CSS.escape(id)}"]`);nb&&nb.focus({preventScroll:true});return}
       const b=e.target.closest("[data-est]");
       if(b){const id=b.dataset.est,on=dest.includes(id);
         if(!on&&dest.length>=max){msg.textContent=`Você já escolheu ${max}. Tire uma estrela antes.`;return}

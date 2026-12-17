@@ -571,7 +571,8 @@ dialog.cq-zoom-rara{--z-c:var(--cq-rara)}dialog.cq-zoom-epica{--z-c:var(--cq-epi
 .cq-modo{display:inline-flex;padding:3px;border-radius:12px;border:1px solid var(--d-card-borda);background:var(--d-card)}
 .cq-modo button,.cq-revela{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:var(--d-fg);font:700 13px var(--d-fonte);cursor:pointer}
 .cq-modo button[aria-pressed="true"]{background:var(--d-ac);color:var(--d-ac-fg)}
-.cq-revela{border:1.5px dashed var(--d-card-borda);background:var(--d-card)}
+.cq-revela{align-self:flex-start;min-height:44px;margin:4px 0 2px;padding:0 12px;border:1.5px dashed var(--d-card-borda);background:var(--d-card)}
+.cq-dlg .cq-grs.cq-grade .cq-revela{align-self:center}
 .cq-revela[hidden]{display:none}
 .cq-revela[aria-pressed="true"]{border-style:solid;border-color:var(--d-ac);color:var(--d-forte)}
 .cq-modo button:focus-visible,.cq-revela:focus-visible{outline:3px solid var(--d-ac);outline-offset:2px}

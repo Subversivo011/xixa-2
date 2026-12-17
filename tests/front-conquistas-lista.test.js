@@ -70,12 +70,14 @@ test("lista: quase lá com a legenda, lista/grade guardada, revelar o nome das s
   await page.click("[data-modo=grade]");
   assert.ok(await page.$(".cq-grs.cq-grade"));
   assert.equal(await page.evaluate(() => localStorage.getItem("ns_cq_modo")), "grade");
-  assert.equal(await page.isVisible("[data-revelar]"), false, "revelar escondido fora de Secretas");
+  assert.equal(await page.$$eval("[data-revelar]", (l) => l.map((b) => b.dataset.revelar).join()), "madrugada", "botão só na secreta bloqueada, nada no topo");
   await page.click("[data-aba=secretas]");
   assert.doesNotMatch(await page.textContent(".cq-grs"), /Que Viagem/);
-  await page.click("[data-revelar]");
+  await page.click("[data-revelar=madrugada]");
   const t = await page.textContent(".cq-grs");
-  assert.match(t, /Que Viagem É Essa, Véi\?/); assert.match(t, /Conquista secreta\. Continue explorando/, "a legenda continua secreta");
+  assert.match(t, /Que Viagem É Essa, Véi\?/); assert.match(t, /Esconder o nome/);
+  await page.click("[data-revelar=madrugada]"); assert.doesNotMatch(await page.textContent(".cq-grs"), /Que Viagem/, "esconde de novo");
+  await page.click("[data-revelar=madrugada]"); assert.match(t, /Conquista secreta\. Continue explorando/, "a legenda continua secreta");
   await page.keyboard.press("Escape");
   assert.ok(await page.$("#pf .pcq"), "publicação da conquista no perfil");
   assert.deepStrictEqual(erros, []); await ctx.close();
