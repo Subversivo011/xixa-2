@@ -166,20 +166,20 @@ function mfHTML(){
 // ---- interações no perfil de outra pessoa, no jeito de cada rede (notas do Orkut, cutucar, chamar a atenção, seguir...) ----
 // marcas: [tipo, texto do botão, texto quando já marcado]; toques: [tipo, texto do botão]. O dono vê só os números.
 const INTER={
-  homepage:{marcas:[["favorito","Adicionar aos Favoritos!!!","Está nos seus Favoritos!!!"]]},
+  homepage:{marcas:[["amigo","Me adicione como amigo!!!","Somos amigos!!!"],["favorito","Adicionar aos Favoritos!!!","Está nos seus Favoritos!!!"]]},
   icq:{toques:[["uhoh","Mandar um uh-oh!"]],marcas:[["amigo","Adicionar à lista de contatos","Na sua lista de contatos"]]},
-  orkut:{notas:true,marcas:[["fa","virar fã","você é fã"]]},
-  fotolog:{marcas:[["favorito","+ adicionar aos favoritos","nos seus favoritos"]]},
+  orkut:{notas:true,marcas:[["amigo","adicionar como amigo","amigos"],["fa","virar fã","você é fã"]]},
+  fotolog:{marcas:[["amigo","+ adicionar como amigo","amigo do seu flog"],["favorito","+ adicionar aos favoritos","nos seus favoritos"]]},
   msn:{toques:[["atencao","Chamar a atenção"]],marcas:[["amigo","Adicionar contato","Na sua lista de contatos"]]},
   twitter:{marcas:[["seguir","Seguir","Seguindo"]]},
   facebook:{toques:[["cutucar","Cutucar"]],marcas:[["amigo","Adicionar como amigo","Amigos"]]},
-  ask:{marcas:[["curtir","♥ Curtir","♥ Curtido"]]},
+  ask:{marcas:[["seguir","+ Seguir","Seguindo"],["curtir","♥ Curtir","♥ Curtido"]]},
   vine:{marcas:[["seguir","Seguir","Seguindo"]]},
   instagram:{marcas:[["seguir","Seguir","Seguindo"]]},
-  batepapo:{toques:[["sorrir","Sorrir para"]]},
-  winamp:{marcas:[["curtir","Curtir a playlist","Playlist curtida"]]},
-  kazaa:{marcas:[["favorito","Adicionar aos favoritos","Nos seus favoritos"]]},
-  flogao:{marcas:[["favorito","+ favoritos","nos seus favoritos"]]},
+  batepapo:{toques:[["sorrir","Sorrir para"]],marcas:[["amigo","Adicionar aos amigos","Nos seus amigos"]]},
+  winamp:{marcas:[["seguir","+ SEGUIR","SEGUINDO"],["curtir","Curtir a playlist","Playlist curtida"]]},
+  kazaa:{marcas:[["amigo","Adicionar à lista de amigos","Na sua lista de amigos"],["favorito","Adicionar aos favoritos","Nos seus favoritos"]]},
+  flogao:{marcas:[["amigo","+ adicionar amigo","amigo do flog"],["favorito","+ favoritos","nos seus favoritos"]]},
   myspace:{marcas:[["amigo","Adicionar aos amigos","Na sua rede de amigos"]]},
   blog:{marcas:[["seguir","Seguir este blog","Seguindo"]]},
   tumblr:{marcas:[["seguir","Seguir","Seguindo"]]},
@@ -470,6 +470,10 @@ async function mostrarTrocas(on){
 let VIT_PEDIDO=false;
 function carregarMeuAlbum(){if(VIT_PEDIDO||!P||P.perfil.eh_meu||!nsLogado()||!(P.trocas&&P.trocas.mostrar))return;VIT_PEDIDO=true;meuAlbum().then(()=>montar()).catch(()=>{})}
 // ---- cada rede monta o perfil do seu jeito ----
+// MSN: no quadro "você" da janela de conversa vai o gatinho de quem está vendo o perfil (a sessão pode chegar depois do perfil)
+function pintarVoce(){const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
+  document.querySelectorAll("#pf [data-voce]").forEach(e=>{e.innerHTML=u?gato(u.avatar_gato,u.apelido):""})}
+document.addEventListener("ns:prefs",pintarVoce);
 function montar(){
   if(window.Conquistas)Conquistas.dono={apelido:P.perfil.apelido,gato:P.perfil.avatar_gato,eu:!!P.perfil.eh_meu};
   const p=P.perfil,L=LAYOUTS[p.layout]||LAYOUTS.orkut,ap=esc(p.apelido),desde=dataBR(p.membro_desde),nRec=REC.length;
@@ -535,7 +539,7 @@ function montar(){
   // os visuais refeitos (perfil-classicos.js) valem por cima dos antigos
   Object.assign(T,perfilClassicos({p,L,ap,desde,nRec,a,figs,cols,rec,pat,fav,mf:mfHTML(),posts,vit,caixa,grade,ordem,visitas,inter,V,I:P.interacoes,fotosP}));
   const el=$("pf");el.className="pf pf-"+(LAYOUTS[p.layout]?p.layout:"orkut");el.innerHTML=(T[p.layout]||T.orkut)();
-  ligar(L);aplicarPagina();
+  ligar(L);aplicarPagina();pintarVoce();
   carregarMeuAlbum();
 }
 // "sorte do dia" do Orkut: muda por dia e por pessoa, sem servidor
