@@ -423,13 +423,14 @@
     const nomeArq=()=>"naosalvo-"+d.tipo+"-"+String(d.id||"arte").replace(/[^a-z0-9-]+/gi,"-").toLowerCase()+".png";
     const nativo=dlg.querySelector('[data-acao="nativo"]');
     try{if(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"a.png",{type:"image/png"})]})&&matchMedia("(pointer:coarse)").matches)nativo.hidden=false}catch(e){}
+    const marcou=()=>{try{if(window.Conquistas)Conquistas.evento("compartilhou")}catch(e){}}; // conquista: mandou a primeira imagem
     dlg.querySelector(".shr-acts").addEventListener("click",async e=>{const b=e.target.closest("[data-acao]");if(!b)return;const a=b.dataset.acao;
       if(a==="copiar"){
         try{if(!window.ClipboardItem||!navigator.clipboard||!navigator.clipboard.write)throw 0;
-          await navigator.clipboard.write([new ClipboardItem({"image/png":blob()})]);msg("Imagem copiada! Agora é só colar no Discord (Ctrl+V).");b.textContent="Copiada!";setTimeout(()=>b.textContent="Copiar imagem",2500)}
+          await navigator.clipboard.write([new ClipboardItem({"image/png":blob()})]);msg("Imagem copiada! Agora é só colar no Discord (Ctrl+V).");marcou();b.textContent="Copiada!";setTimeout(()=>b.textContent="Copiar imagem",2500)}
         catch(er){msg("Este navegador não deixa copiar imagem. Use \"Baixar PNG\" e arraste para o Discord.")}}
-      if(a==="baixar"){const bl=await blob();if(!bl)return msg("Não consegui gerar a imagem.");const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=nomeArq();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("PNG baixado. Arraste o arquivo para o Discord.")}
-      if(a==="nativo"){try{const bl=await blob();await navigator.share({files:[new File([bl],nomeArq(),{type:"image/png"})],text:d.texto||""})}catch(er){if(er&&er.name!=="AbortError")msg("Não deu para abrir o compartilhar. Use \"Baixar PNG\".")}}
+      if(a==="baixar"){const bl=await blob();if(!bl)return msg("Não consegui gerar a imagem.");const u=URL.createObjectURL(bl);const l=document.createElement("a");l.href=u;l.download=nomeArq();document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg("PNG baixado. Arraste o arquivo para o Discord.");marcou()}
+      if(a==="nativo"){try{const bl=await blob();await navigator.share({files:[new File([bl],nomeArq(),{type:"image/png"})],text:d.texto||""});marcou()}catch(er){if(er&&er.name!=="AbortError")msg("Não deu para abrir o compartilhar. Use \"Baixar PNG\".")}}
       if(a==="texto"){const t=(d.texto||d.titulo)+(d.link?"\n"+d.link:"");try{await navigator.clipboard.writeText(t);msg("Texto copiado: "+t.replace(/\n/g," "))}catch(er){msg(t)}}
     });
     const fechar=()=>{if(dlg&&dlg.open)dlg.close()};
