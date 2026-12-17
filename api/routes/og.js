@@ -90,7 +90,7 @@ export function htmlDoPerfil(p, origem) {
 }
 
 // páginas fixas que valem ir para o mapa do site (as fechadas ou de uso interno ficam de fora)
-const PAGINAS_MAPA = ['/', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html'];
+const PAGINAS_MAPA = ['/', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html', '/desenvolvedores.html'];
 
 /** Mapa do site (sitemap.xml): páginas fixas + a página de cada meme publicado. */
 export function xmlDoMapa(memes, origem) {
