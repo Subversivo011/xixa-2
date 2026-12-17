@@ -415,6 +415,16 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .hd .sub{position:static;align-items:center;gap:2px;padding:0;border:0;overflow:visible;background:transparent}
 .hd .sub .pop{position:absolute;top:100%;max-height:65vh;overflow-y:auto}
 .sub>:is(button,a){padding:8px;gap:5px;transition-property:color,background-color,border-color}
+/* PC largo (a partir de 1850px aparece o cargo/XP na carteira): o menu nunca fica menor que o próprio conteúdo, para o
+   "Enviar meme" não encostar na busca; quem cede espaço é o cargo/XP, que fica mais estreito e corta com reticências
+   (o texto inteiro está no title da carteira) */
+@media(min-width:1850px){
+  .hd .sub{min-width:max-content}
+  .wl{gap:8px;padding-inline:8px}
+  .wl-r{max-width:176px}
+  /* conta → sininho → tema com o mesmo espaço (8px) dos outros itens da área da conta */
+  .hd .header-menu{margin-right:-10px}
+}
 @media(min-width:1200px) and (max-width:1849px){
   .hd{gap:8px;padding-inline:12px}
   .tsw .lb{display:none}
@@ -834,3 +844,10 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 /* selo da patente no ranking: cores calculadas para ler bem em cada tema (corSelo, common.js) */
 .selo-pat{color:var(--sl-tx)!important;background:var(--sl-bg)!important;box-shadow:inset 0 0 0 1px var(--sl-bd)}
 :root[data-theme="dark"] .selo-pat{color:var(--sd-tx)!important;background:var(--sd-bg)!important;box-shadow:inset 0 0 0 1px var(--sd-bd)}
+
+/* "chamar a atenção" (MSN): a página treme */
+@keyframes ns-treme{0%,100%{transform:none}10%,50%,90%{transform:translate(-7px,2px)}30%,70%{transform:translate(7px,-2px)}}
+body.ns-treme{animation:ns-treme .8s linear}
+@media(prefers-reduced-motion:reduce){body.ns-treme{animation:none}}
+.nt-toque_atencao{background:#fff1c7;color:#7a5200}.nt-marca_fa,.nt-marca_curtir{background:#fde4ef;color:#8f1d52}
+:root[data-theme="dark"] .nt-toque_atencao{background:#43360f;color:#ffd970}:root[data-theme="dark"] .nt-marca_fa,:root[data-theme="dark"] .nt-marca_curtir{background:#4a1a33;color:#ffb3d1}

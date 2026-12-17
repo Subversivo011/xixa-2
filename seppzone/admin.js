@@ -446,6 +446,7 @@ const ABAS = [
   { id: "usuarios", nome: "Usuários", grupo: "Pessoas", papeis: ["admin"], montar: abaUsuarios },
   { id: "comunidade", nome: "Comunidade", grupo: "Pessoas", papeis: ["admin"], montar: abaComunidade },
   { id: "erros", nome: "Erros do site", grupo: "Sistema", papeis: ["admin"], montar: abaErros },
+  { id: "mudancas", nome: "Mudanças do site", grupo: "Sistema", papeis: ["admin"], montar: abaMudancas },
   { id: "log", nome: "Log", grupo: "Sistema", papeis: ["admin"], montar: abaLog },
   { id: "mcp", nome: "MCP", grupo: "Sistema", papeis: ["admin"], montar: abaMcp }
 ];
@@ -461,6 +462,7 @@ const ICONES = {
   erros: "M12 3 2 20h20zM12 10v4M12 17v.5",
   usuarios: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 7M22 21a7 7 0 0 0-4-6",
   comunidade: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  mudancas: "M4 6h10M4 12h10M4 18h7M18 3l1.2 2.3L21.5 6.5 19.2 7.7 18 10l-1.2-2.3-2.3-1.2 2.3-1.2z",
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   mcp: "M8 15a4 4 0 1 1 3.9-5H22v4h-3v3h-3v-3h-4.1A4 4 0 0 1 8 15z"
 };
@@ -946,6 +948,88 @@ function abaLog(p) {
     h("div", { class: "campo larg" }, h("label", { for: idA }, "Ação (ex.: meme.editar)"), acao, h("datalist", { id: idA + "l" }, ACOES.map((a) => h("option", { value: a })))),
     h("div", { class: "campo" }, h("label", { for: idU }, "ID do usuário"), usu, erroU), h("button", { class: "b pri", type: "submit" }, "Filtrar")), box);
   filtrar();
+}
+
+// ---------- Mudanças do site (patch notes): tudo o que entrou no site, quem fez e quando ----------
+// Dados de /api/admin/mudancas, gerados do histórico do git a cada publicação (scripts/gerar-mudancas.mjs).
+const TIPO_MUDANCA = { novidade: ["Novidade", "ok"], correcao: ["Correção", "warn"], ajuste: ["Ajuste", "info"] };
+const REPO_PR = "https://github.com/willianjack0/xixa-2/pull/";
+const diaLongo = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); };
+const diaCurto = (iso) => { const d = new Date(iso); return isNaN(d) ? "—" : d.toLocaleDateString("pt-BR"); };
+const hora = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }); };
+const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+function abaMudancas(p) {
+  trocar(p, carregando("Carregando o histórico de mudanças…"));
+  const POR_PAGINA = 40;
+  (async () => {
+    const r = await api("GET", "/api/admin/mudancas");
+    if (!r.ok) { trocar(p, vazio(msgErro(r))); return; }
+    const todos = Array.isArray(r.data.itens) ? r.data.itens : [];
+    if (!todos.length) { trocar(p, vazio("Ainda não há mudanças registradas.")); return; }
+    const idB = uid("mb"), idP = uid("mp"), idT = uid("mt");
+    const busca = h("input", { id: idB, type: "search", maxLength: 80, autocomplete: "off", placeholder: "título, commit ou #PR" });
+    const pessoas = [...new Set(todos.flatMap((m) => [m.autor, ...(m.colaboradores || [])]).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+    const pessoa = h("select", { id: idP }, h("option", { value: "" }, "Todas as pessoas"), pessoas.map((x) => h("option", { value: x }, x)));
+    const tipo = h("select", { id: idT }, h("option", { value: "" }, "Tudo"), [["novidade", "Novidades"], ["correcao", "Correções"], ["ajuste", "Ajustes"]].map(([k, rot]) => h("option", { value: k }, rot)));
+    const contagem = h("p", { class: "mini", role: "status" });
+    const ul = h("ul", { class: "lista mud-lista" });
+    const mais = h("button", { class: "b", type: "button" }, "Mostrar mais");
+    const pager = h("div", { class: "pager" }, mais);
+    let filtrados = todos, mostrados = 0, ultimoDia = "";
+
+    const linha = (m) => {
+      const [rot, cls] = TIPO_MUDANCA[m.tipo] || TIPO_MUDANCA.ajuste;
+      const com = (m.colaboradores || []).length ? " · com " + m.colaboradores.join(", ") : "";
+      const commits = m.commits || [];
+      return h("li", { class: "item mud mud-" + (m.tipo || "ajuste") },
+        h("div", { class: "item-h" }, chip(rot, cls), h("h3", null, m.titulo),
+          m.pr ? h("a", { class: "chip cod", href: REPO_PR + m.pr, target: "_blank", rel: "noopener", "aria-label": "Abrir o PR #" + m.pr + " no GitHub (abre em nova aba)" }, "#" + m.pr) : chip("direto, sem PR")),
+        h("div", { class: "meta" },
+          h("span", null, h("b", null, "Por " + m.autor), com),
+          h("span", null, "Feita em " + diaCurto(m.data) + (hora(m.data) ? " às " + hora(m.data) : "")),
+          m.no_ar ? chip("No ar desde " + diaCurto(m.no_ar), "ok") : chip("Ainda não está no ar", "warn")),
+        commits.length > 1 || (commits.length === 1 && commits[0].titulo !== m.titulo)
+          ? h("details", { class: "mud-det" }, h("summary", null, commits.length === 1 ? "Ver o commit" : "Ver os " + commits.length + " commits"),
+            h("ul", { class: "mud-commits" }, commits.map((c) => h("li", null, h("code", null, c.sha), " ", c.titulo, h("span", { class: "mini" }, " — " + c.autor + ", " + diaCurto(c.data))))))
+          : null);
+    };
+    function pintarMais() {
+      const ate = Math.min(filtrados.length, mostrados + POR_PAGINA);
+      for (; mostrados < ate; mostrados++) {
+        const m = filtrados[mostrados], dia = diaLongo(m.data);
+        if (dia !== ultimoDia) { ultimoDia = dia; ul.append(h("li", { class: "mud-dia", role: "presentation" }, h("h2", null, dia))); }
+        ul.append(linha(m));
+      }
+      pager.hidden = mostrados >= filtrados.length;
+      contagem.textContent = filtrados.length === todos.length
+        ? `${todos.length} mudanças no total · mostrando ${mostrados}`
+        : `${filtrados.length} de ${todos.length} mudanças com esses filtros · mostrando ${mostrados}`;
+    }
+    function filtrar() {
+      const q = semAcento(busca.value.trim()).replace(/^#/, ""), quem = pessoa.value, t = tipo.value;
+      filtrados = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
+        && (!q || String(m.pr) === q || semAcento(m.titulo).includes(q) || (m.commits || []).some((c) => semAcento(c.titulo).includes(q) || c.sha.startsWith(q))));
+      mostrados = 0; ultimoDia = ""; ul.replaceChildren();
+      if (!filtrados.length) { ul.append(h("li", { class: "estado" }, "Nenhuma mudança com esses filtros.")); pager.hidden = true; contagem.textContent = "0 mudanças com esses filtros."; return; }
+      pintarMais();
+    }
+    let espera = null;
+    busca.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(filtrar, 200); });
+    pessoa.addEventListener("change", filtrar); tipo.addEventListener("change", filtrar);
+    mais.addEventListener("click", () => { const antes = mostrados; pintarMais(); const prox = ul.querySelectorAll(".mud")[antes]; if (prox) { const a = prox.querySelector("h3"); a && a.setAttribute("tabindex", "-1"); a && a.focus(); } });
+    const n = (t) => todos.filter((m) => m.tipo === t).length;
+    trocar(p,
+      h("p", { class: "mud-intro" }, "Tudo o que mudou no site, da mais nova para a mais antiga: cada PR (e cada commit que entrou direto) com quem fez, a data e quando foi para o ar. ",
+        r.data.gerado_em ? h("span", { class: "mini" }, "Lista atualizada em " + quando(r.data.gerado_em) + ".") : null),
+      h("div", { class: "mud-resumo" }, chip(n("novidade") + " novidades", "ok"), chip(n("correcao") + " correções", "warn"), chip(n("ajuste") + " ajustes", "info")),
+      h("form", { class: "filtros", role: "search", on: { submit: (e) => { e.preventDefault(); filtrar(); } } },
+        h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar"), busca),
+        h("div", { class: "campo" }, h("label", { for: idT }, "Tipo"), tipo),
+        h("div", { class: "campo" }, h("label", { for: idP }, "Quem fez"), pessoa)),
+      contagem, ul, pager);
+    filtrar();
+  })();
 }
 
 // ---------- MCP: chaves de API e llms.txt ----------
