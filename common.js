@@ -48,6 +48,15 @@ let sgN=0;
 const SPHYNX=9; // "Rosa" vira gato Sphynx (sem pelo)
 // cores derivadas do pelo (sombra e brilho) para o gatinho "Fofinho"
 function mixHex(a,b,t){const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return"#"+A.map((x,i)=>Math.round(x+(B[i]-x)*t).toString(16).padStart(2,"0")).join("")}
+// selo da patente (ranking): fundo na cor da patente e letra clareada/escurecida até ler bem (contraste ≥ 4,5) nos dois temas
+function lumSelo(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0)}
+function contrasteHex(a,b){const x=lumSelo(a),y=lumSelo(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+function corSelo(cor){const c=/^#[0-9a-f]{6}$/i.test(cor||"")?cor:"#9aa3b2";
+  const um=escuro=>{const bg=escuro?mixHex(c,"#0b1626",.68):mixHex(c,"#ffffff",.86),alvo=escuro?"#ffffff":"#000000";
+    let t=.35,tx=mixHex(c,alvo,t);while(contrasteHex(tx,bg)<4.6&&t<1){t=Math.min(1,t+.05);tx=mixHex(c,alvo,t)}
+    return {tx,bg,bd:escuro?mixHex(c,"#0b1626",.35):mixHex(c,"#ffffff",.55)}};
+  const L=um(false),D=um(true); // as duas versões vão como variáveis: trocar o tema não precisa redesenhar a lista
+  return `--sl-tx:${L.tx};--sl-bg:${L.bg};--sl-bd:${L.bd};--sd-tx:${D.tx};--sd-bg:${D.bg};--sd-bd:${D.bd}`}
 const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return .2126*p[0]+.7152*p[1]+.0722*p[2]};
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
@@ -571,7 +580,7 @@ function rkAvatar(it){
 function rkLinha(it,unid){
   const eu=meuApelido()&&String(it.apelido).toLowerCase()===meuApelido().toLowerCase();
   const pat=RANKS.find(k=>k.name===it.patente),cor=escapeHtml(pat?pat.color:"#9aa3b2");
-  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt" style="color:${cor};background:${cor}22">${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
+  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
 }
 async function carregarRanking(el,metrica){
   if(!el)return;

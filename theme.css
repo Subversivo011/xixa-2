@@ -830,3 +830,7 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 :root[data-theme="dark"] .nt-conquista{background:#43360f;color:#ffd970}
 @media(max-width:700px){.nt-p{position:fixed;top:64px;left:12px;right:12px;width:auto}}
 
+
+/* selo da patente no ranking: cores calculadas para ler bem em cada tema (corSelo, common.js) */
+.selo-pat{color:var(--sl-tx)!important;background:var(--sl-bg)!important;box-shadow:inset 0 0 0 1px var(--sl-bd)}
+:root[data-theme="dark"] .selo-pat{color:var(--sd-tx)!important;background:var(--sd-bg)!important;box-shadow:inset 0 0 0 1px var(--sd-bd)}

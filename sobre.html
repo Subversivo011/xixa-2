@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzd"></script>
-<script src="gate.js?v=20261231zzzd"></script>
-<script src="cliente-economia.js?v=20261231zzzd"></script>
+<script src="erros-site.js?v=20261231zzze"></script>
+<script src="gate.js?v=20261231zzze"></script>
+<script src="cliente-economia.js?v=20261231zzze"></script>
 <title>Sobre o projeto · NÃO SALVO</title>
 <meta name="description" content="Por que o novo Não Salvo existe: um museu da internet brasileira feito por fãs, a partir de uma ideia do Cid, e a história do Não Salvo.">
 <link rel="canonical" href="https://naosalvo.fishlab.com.br/sobre.html">
@@ -29,8 +29,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzd">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzd">
+<link rel="stylesheet" href="theme.css?v=20261231zzze">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzze">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* Sobre o projeto: na identidade do site (azul do logo, Baloo nos títulos, cartões claros/escuros pelo tema) */
@@ -64,7 +64,12 @@
 .sob-texto{max-width:720px;margin:0 auto;font-size:18px;line-height:1.85;color:var(--txt)}
 .sob-texto>p{margin:0 0 22px}
 .sob-texto b{font-weight:700}
-.sob-abre::first-letter{float:left;margin:10px 12px 0 0;font:800 5.4em/.72 "Baloo 2",Inter,sans-serif;color:var(--brand-display)}
+/* abertura de revista: o primeiro parágrafo maior e mais suave, entre o selo "Desde 2008" e um tracinho azul */
+.sob-texto>p.sob-abre{font-size:22px;line-height:1.65;color:var(--mut-strong);margin-bottom:22px}
+.sob-abre b{color:var(--txt)}
+.sob-lide-k{display:flex;align-items:center;gap:12px;margin:0 0 18px!important;font:800 12px Inter,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand-text)}
+.sob-lide-k::before,.sob-lide-k::after{content:"";flex:1;height:1px;background:var(--line2)}
+.sob-lide-fim{width:60px;height:4px;border-radius:4px;background:var(--brand-display);margin:0 0 8px}
 .sob-marca{display:flex;align-items:center;gap:12px;margin:44px 0 16px!important;font:800 13px/1.2 Inter,sans-serif;letter-spacing:1.6px;text-transform:uppercase;color:var(--mut-strong)}
 .sob-marca span{flex:none;padding:5px 14px 4px;border-radius:99px;background:#0a6a9a;color:#fff;font:800 19px/1.2 "Baloo 2",Inter,sans-serif;letter-spacing:0;text-transform:none;box-shadow:0 6px 16px var(--glow)}
 .sob-marca::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--line2),transparent)}
@@ -103,7 +108,7 @@
 @media(max-width:860px){.sob-hero{grid-template-columns:1fr;text-align:center;padding:24px 20px}.sob-logo{order:-1;width:min(70%,240px)}.sob-feat{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sob-hom{padding:34px 26px 36px}.sob-curio,.sob-salto,.sob-num,.sob-obrigado{margin-left:0;margin-right:0}.sob-num{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.sob{padding:16px 14px 56px}.sob-ideia{padding:20px 18px 18px 22px}.sob-feat{grid-template-columns:1fr}.sob-fim{padding:18px}
-  .sob-hom{padding:28px 18px 26px;border-radius:24px}.sob-texto{font-size:17px;line-height:1.8}.sob-curio{padding:18px 18px}.sob-salto{padding:22px 20px}
+  .sob-hom{padding:28px 18px 26px;border-radius:24px}.sob-texto{font-size:17px;line-height:1.8}.sob-texto>p.sob-abre{font-size:19px}.sob-curio{padding:18px 18px}.sob-salto{padding:22px 20px}
   .sob-obrigado{grid-template-columns:1fr;justify-items:center;text-align:center;padding:24px 20px}.sob-marca{margin-top:36px!important}}
 @media(prefers-reduced-motion:reduce){.sob-feat a{transition:none}.sob-feat a:hover{transform:none}}
 </style>
@@ -121,13 +126,14 @@
 
   <section class="sob-hom" aria-labelledby="historia">
     <header class="sob-hom-cab">
-      <p class="sob-k">Uma homenagem</p>
       <h2 id="historia">A história do Não Salvo</h2>
       <p id="sbHistSub">O blog que virou a vitrine da internet brasileira, e o cara que ensinou um país inteiro a rir junto pela tela.</p>
     </header>
 
     <article class="sob-texto" id="sbHist">
+      <p class="sob-lide-k" aria-hidden="true">Desde 2008</p>
       <p class="sob-abre">Antes de existir feed, algoritmo ou “viralizar” como verbo, a graça da internet brasileira tinha endereço certo. Quem estava on-line no fim dos anos 2000 lembra do ritual: abrir o <b>Não Salvo</b> para descobrir o que o Brasil inteiro ia comentar no dia seguinte. Por trás dele estava <b>Maurício Cid</b>, o Cid, também conhecido como Cid Cidoso e Cid Não Salvo, um web designer que transformou o hábito de garimpar a internet em um dos capítulos mais importantes da cultura digital do país.</p>
+      <div class="sob-lide-fim" aria-hidden="true"></div>
 
       <p class="sob-marca"><span>2007</span>No Orkut</p>
       <p>A história começa no Orkut, por volta de 2007. Ali o Cid já mostrava o faro que viraria marca registrada: ele viralizou na rede e chegou a ter <b>mais de mil comunidades</b>.</p>
@@ -212,9 +218,9 @@
     <div class="bts"><a class="btn" href="memepedia.html"><i data-ic="book"></i>Abrir a Memepédia</a><a class="btn ghost" href="linha-do-tempo.html"><i data-ic="timeline"></i>Explorar por ano</a></div>
   </div>
 </main>
-<script src="common.js?v=20261231zzzd"></script>
-<script src="sons-pacote.js?v=20261231zzzd"></script>
-<script src="conquistas.js?v=20261231zzzd"></script>
+<script src="common.js?v=20261231zzze"></script>
+<script src="sons-pacote.js?v=20261231zzze"></script>
+<script src="conquistas.js?v=20261231zzze"></script>
 <script src="data.js?v=20261204a"></script>
 <script>
 renderHeader("sobre",{sub:menuSite()});
