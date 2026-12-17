@@ -597,9 +597,6 @@ dialog.cq-zoom-rara{--z-c:var(--cq-rara)}dialog.cq-zoom-epica{--z-c:var(--cq-epi
 @media(max-width:560px){.cq-dlg .cq-grs.cq-grade .cq-gr ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cq-dlg .cq-grs.cq-grade .cq-card-e svg{width:64px}}
 
 /* ---------- "Compartilhar no meu perfil" no detalhe ---------- */
-.cq-zoom .cq-pub{display:flex;width:100%;margin:8px 0 0;min-height:44px;border-radius:12px;border:1.5px solid color-mix(in srgb,var(--z-c) 70%,#fff);background:color-mix(in srgb,var(--z-c) 18%,#12152a);color:#fff;font:800 14px Inter,sans-serif;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.cq-zoom .cq-pub:disabled{opacity:.75;cursor:default}
-.cq-zoom .cq-pub:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .cq-pub-msg{margin:4px 0 0;min-height:1em;font:600 12.5px Inter,sans-serif;color:#d4daf0}
 
 /* ---------- detalhe: quanto mais rara, mais bonita ---------- */
@@ -639,3 +636,18 @@ dialog.cq-zoom-rara{--z-c:var(--cq-rara)}dialog.cq-zoom-epica{--z-c:var(--cq-epi
 .cq-card.breve{border-style:dashed}
 .cq-card.breve::before{content:"EM BREVE";position:absolute;top:10px;right:10px;padding:2px 8px;border-radius:99px;background:var(--d-ac);color:var(--d-ac-fg);font:800 11px var(--d-fonte);letter-spacing:.06em}
 .cq-card.breve .cq-card-q{font-weight:700;color:var(--d-forte)}
+
+/* detalhe: os botões de compartilhar iguais aos do álbum (no cartão escuro da conquista) */
+.cq-shr{display:flex;flex-direction:column;width:100%;margin-top:6px}
+.cq-zoom .shrbtn{--panel:rgba(255,255,255,.07);--panel2:rgba(255,255,255,.13);--line2:rgba(255,255,255,.2);--txt:#fff;--mut:#c9d0ea;--brand:color-mix(in srgb,var(--z-c) 75%,#fff);--brand-soft:color-mix(in srgb,var(--z-c) 30%,transparent);--brand-text:#fff;box-shadow:none}
+.cq-zoom .shrbtn .ci svg{width:18px;height:18px}
+.cq-zoom .shrbtn.shr-discord .ci{background:#5865f2;color:#fff}
+.cq-pubf{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:10px;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);text-align:left}
+.cq-pubf h3{margin:0;font:800 16px Inter,sans-serif;color:#fff}
+.cq-pubf p{margin:0;font:500 13.5px/1.4 Inter,sans-serif;color:#e4e8f7}
+.cq-pubf label{margin-top:4px;font:700 13px Inter,sans-serif;color:#fff}
+.cq-pubf textarea{width:100%;box-sizing:border-box;min-height:70px;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;font:500 16px Inter,sans-serif;resize:vertical}
+.cq-pubf textarea:focus-visible{outline:3px solid #ffbf00;outline-offset:1px}
+.cq-pubf small{font:600 12px Inter,sans-serif;color:#c9d0ea}
+.cq-pubf-bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cq-pubf-bt .cq-bt{flex:1 1 140px;min-height:44px;justify-content:center;text-align:center}

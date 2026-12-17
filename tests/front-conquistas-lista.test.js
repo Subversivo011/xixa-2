@@ -56,9 +56,12 @@ test("sininho: #conquista-<id> abre exatamente aquela conquista, com efeitos da 
   assert.equal(await page.textContent("dialog.cq-zoom h2"), "Unicórnio");
   assert.equal(await page.$$eval("dialog.cq-zoom .cq-zoom-pts i", (l) => l.length), 26, "mítica: mais partículas");
   assert.ok(await page.$("dialog.cq-zoom .cq-zoom-aurora"));
+  assert.ok(await page.$("dialog.cq-zoom .shrbtn.shr-discord svg path"), "botão do Discord com o logo, igual ao do álbum");
   await page.click("dialog.cq-zoom [data-pub]");
-  await page.waitForFunction(() => /Pronto/.test(document.querySelector(".cq-pub-msg").textContent));
-  assert.deepStrictEqual(posts, [{ conquista_id: "mitica" }]);
+  await page.fill("#cqPubL", "finalmente!");
+  await page.click("dialog.cq-zoom [data-pubok]");
+  await page.waitForFunction(() => /Publicado/.test(document.querySelector(".cq-pub-msg").textContent));
+  assert.deepStrictEqual(posts, [{ conquista_id: "mitica", legenda: "finalmente!" }]);
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 

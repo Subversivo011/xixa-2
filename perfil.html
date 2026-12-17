@@ -640,7 +640,7 @@ function onEconomiaPronta(){if(P){barra();if(P.trocas&&(P.trocas.mostrar||(P.tro
 function barra(){
   const b=$("barra");if(!P){b.innerHTML="";return}
   const eu=P.perfil.eh_meu,lay=LAYOUTS[P.perfil.layout]?P.perfil.layout:"orkut";
-  b.innerHTML=`<div class="pf-tools t-${lay}"><button type="button" class="pf-tb" id="btCopiar" aria-live="polite">${icon("link")}<span>Copiar link</span></button>${eu?`<button type="button" class="pf-tb" data-ed="visual" title="Trocar o visual do perfil">${icon("edit")}<span>Trocar visual</span></button>`:""}${eu?`<button type="button" class="pf-tb pf-tb-dc" id="btImgPerfil" title="Uma imagem do seu perfil para colar no Discord">${ICO_DISCORD_BALAO}<span>Imagem para o Discord</span></button>`:""}${trocaBtn(eu)}</div>${trocaNota(eu)}`;
+  b.innerHTML=`<div class="pf-tools t-${lay}"><button type="button" class="pf-tb" id="btCopiar" aria-live="polite">${icon("link")}<span>Copiar link</span></button>${eu?`<button type="button" class="pf-tb" data-ed="visual" title="Trocar o visual do perfil">${icon("edit")}<span>Trocar visual</span></button>`:""}${eu?`<button type="button" class="pf-tb pf-tb-dc" id="btImgPerfil" title="Uma imagem do seu perfil para mandar no Discord">${ICO_DISCORD_BALAO}<span>Compartilhar no Discord</span></button>`:""}${trocaBtn(eu)}</div>${trocaNota(eu)}`;
   $("btCopiar").onclick=copiarLink;
   const bi=$("btImgPerfil");if(bi)bi.onclick=()=>imagemDoPerfil(bi);
   const bt=$("btTroca");if(bt)bt.onclick=proporTroca;

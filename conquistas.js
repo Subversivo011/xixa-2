@@ -316,8 +316,8 @@
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
       <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",15)} Em breve: chega com o jogo Pixel Meme, na Memepédia`:`${ico("cadeado",15)} Ainda bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
-      ${g&&donoConquistas().eu&&typeof carregarCompartilhar==="function"?`<button type="button" class="shr-abrir" data-shr>${typeof ICO_DISCORD_BALAO==="string"?ICO_DISCORD_BALAO:""}Imagem para o Discord</button>`:""}
-      ${g&&donoConquistas().eu&&logado()&&window.Api&&Api.publicar?`<button type="button" class="cq-pub" data-pub>${ico("camera",18)}<span>Compartilhar no meu perfil</span></button><p class="cq-pub-msg" role="status" aria-live="polite"></p>`:""}
+      ${g&&donoConquistas().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
+        ${typeof carregarCompartilhar==="function"?`<button type="button" class="shrbtn shr-discord" data-shr><span class="ci">${typeof ICO_DISCORD==="string"?ICO_DISCORD:""}</span><span class="tx">Compartilhar no Discord<small>Imagem ou GIF da conquista</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}</div>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
     // FLIP: o emblema sai do tamanho e da posição de onde foi tocado
@@ -328,10 +328,19 @@
         requestAnimationFrame(()=>requestAnimationFrame(()=>{alvo.classList.add("voa");alvo.style.transform="";caixa.classList.remove("entrando")}))}}
     const fechar=()=>{if(!d.open)return;d.classList.add("sai");setTimeout(()=>d.close(),reduz()?0:180)};
     d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))fechar();
-      const pb=e.target.closest("[data-pub]");if(pb){const m=d.querySelector(".cq-pub-msg");pb.disabled=true;m.textContent="Publicando…";
-        Api.publicar({conquista_id:x.id},{silencioso:true}).then(()=>{m.textContent="Pronto! Ela aparece nas publicações do seu perfil.";pb.querySelector("span").textContent="Compartilhada no perfil";som("conquistaPassa");
-          try{document.dispatchEvent(new CustomEvent("ns:publicou",{detail:{tipo:"conquista",id:x.id}}))}catch(er){}})
-          .catch(er=>{pb.disabled=false;m.textContent=(er&&er.erro)||"Não deu para publicar agora. Tente de novo."});return}
+      // compartilhar no perfil: o mesmo caminho do álbum (aviso de como vai aparecer, legenda opcional, publicar)
+      if(e.target.closest("[data-pub]")){const caixa=d.querySelector(".cq-shr"),u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
+        caixa.innerHTML=`<div class="cq-pubf"><h3>Compartilhar no seu perfil</h3><p>A conquista <b>${esc(x.nome)}</b> vai aparecer nas publicações do seu perfil, para quem visitar.</p>
+          <label for="cqPubL">Legenda (opcional)</label><textarea id="cqPubL" maxlength="140" rows="3" placeholder="Escreva algo sobre essa conquista…"></textarea><small id="cqPubN" aria-live="polite">140 caracteres restantes</small>
+          <div class="cq-pubf-bt"><button type="button" class="cq-bt pri" data-pubok>Publicar no meu perfil</button><button type="button" class="cq-bt" data-pubx>Cancelar</button></div><p class="cq-pub-msg" role="status" aria-live="polite"></p></div>`;
+        const t=caixa.querySelector("textarea");t.oninput=()=>{caixa.querySelector("#cqPubN").textContent=`${140-[...t.value].length} caracteres restantes`};t.focus();
+        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem)};
+        caixa.querySelector("[data-pubok]").onclick=async ev=>{const b=ev.currentTarget,m=caixa.querySelector(".cq-pub-msg");b.disabled=true;m.textContent="Publicando…";
+          try{await Api.publicar({conquista_id:x.id,legenda:t.value.trim()||null},{silencioso:true});som("conquistaPassa");
+            try{document.dispatchEvent(new CustomEvent("ns:publicou",{detail:{tipo:"conquista",id:x.id}}))}catch(er){}
+            m.textContent="Publicado no seu perfil!";if(typeof toast==="function")toast("Publicado no seu perfil!");
+            caixa.querySelector(".cq-pubf-bt").innerHTML=`${u&&!/perfil\.html/.test(location.pathname)?`<a class="cq-bt pri" href="perfil.html?u=${encodeURIComponent(u.apelido)}">Ver no meu perfil</a>`:""}<button type="button" class="cq-bt" data-x>Fechar</button>`}
+          catch(er){b.disabled=false;m.textContent=(er&&er.erro)||"Não consegui publicar agora."}};return}
       const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();if(!dono.eu)return;sb.disabled=true;
         carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
