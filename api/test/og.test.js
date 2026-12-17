@@ -17,8 +17,8 @@ test('htmlDoMeme: título, descrição, imagem do meme e redirecionamento; sem t
   const h = htmlDoMeme({ id: 'x-1', titulo: '"><img src=x onerror=1>', ano: 2010, descricao: '<b>oi</b> '.repeat(60), youtube_id: null, imagem: 'memes/a b.jpg' }, 'https://exemplo.test');
   assert.ok(!/<img|<b>/.test(h));
   assert.match(h, /og:image" content="https:\/\/exemplo\.test\/memes\/a%20b\.jpg"/);
-  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/exemplo\.test\/memepedia\.html#x-1"/);
-  assert.match(h, /rel="canonical" href="https:\/\/exemplo\.test\/api\/og\/meme\/x-1"/);
+  assert.match(h, /http-equiv="refresh" content="0;url=https:\/\/exemplo\.test\/meme\/x-1"/);
+  assert.match(h, /rel="canonical" href="https:\/\/exemplo\.test\/meme\/x-1"/); // a página do meme é o endereço oficial
   assert.match(h, /og:description" content="&lt;b&gt;oi[^"]*…"/); // cortada em ~200 caracteres, com reticências
 });
 
@@ -35,7 +35,7 @@ test('GET /api/og/meme/:id: 200 com metatags do meme e cache curto', { skip }, a
   assert.match(r.headers.get('content-security-policy'), /default-src 'none'/);
   assert.match(r.json, /og:title" content="Havaianas de Pau \(2004\)/);
   assert.match(r.json, /og:image" content="https:\/\/naosalvo\.fishlab\.com\.br\/memes\//);
-  assert.match(r.json, /memepedia\.html#havaianas-de-pau/);
+  assert.match(r.json, /url=https:\/\/naosalvo\.fishlab\.com\.br\/meme\/havaianas-de-pau/);
 });
 
 test('GET /api/og/meme/:id: inexistente, id inválido, , oculto e removido dão 404', { skip }, async () => {

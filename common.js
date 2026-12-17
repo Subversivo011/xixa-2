@@ -712,7 +712,8 @@ document.addEventListener("keydown",e=>{const m=document.getElementById("acct-me
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const it=[...m.querySelectorAll("[role=menuitem]")],i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length].focus()}});
 function updateAccount(){
   const el=document.getElementById("acct");if(!el)return;
-  if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();return}
+  if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();if(typeof Notif!=="undefined")Notif.pintar();return}
+  if(typeof Notif!=="undefined")Notif.pintar();
   el.innerHTML=`<div class="account-actions">
     <button type="button" class="account-login" onclick="openLogin()">${icon("login")}Login</button>
   </div>`;
@@ -1214,3 +1215,92 @@ function esconderJujuba(tentativa=0){
   for(const [v,h] of [["top","left"],["bottom","left"],["bottom","right"],["top","right"]]){if(!tampa())break;b.style.top=b.style.bottom=b.style.left=b.style.right="";b.style[v]="14px";b.style[h]="6px"}
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(esconderJujuba,400));else setTimeout(esconderJujuba,400);
+
+// ---- Notificações (o sininho do topo) ----
+// Recado no perfil, proposta de troca, troca aceita/recusada, meme aprovado/recusado e conquista nova.
+// Só para quem entrou. Atualiza ao abrir a página, a cada 90 s com a aba visível e ao voltar para a aba.
+const Notif=(()=>{
+  let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
+  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",conquista:"star"};
+  const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
+    if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
+    const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};
+  const logado=()=>!!(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo!==false);
+  const ic=k=>{try{return icon(ICONS[k]?k:"bell")}catch(e){return""}};
+  function botao(){return document.getElementById("ntB")}
+  function pintar(){
+    const tools=document.querySelector(".hd .tools");if(!tools)return;
+    let b=botao();
+    if(!logado()){if(b){b.closest(".nt-wrap").remove()}parar();return}
+    if(!b){tools.insertAdjacentHTML("afterbegin",`<div class="nt-wrap"><button type="button" class="hd-icon nt-b" id="ntB" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntP">${icon("bell")}<span class="nt-n" id="ntN" hidden></span></button><div class="nt-p" id="ntP" role="dialog" aria-label="Notificações" hidden></div></div>`);
+      b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
+      document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
+      document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a)marcar([a.dataset.nt]);if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+    contador();if(!timer)iniciar()}
+  function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
+    el.hidden=!n;el.textContent=n>9?"9+":String(n);
+    b.setAttribute("aria-label",n?`Notificações: ${n} nova${n>1?"s":""}`:"Notificações");b.title=b.getAttribute("aria-label")}
+  function lista(){const p=document.getElementById("ntP");if(!p)return;
+    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),href=x.link?escapeHtml(x.link):"";
+      const corpo=`<span class="nt-i nt-${escapeHtml(x.tipo)}" aria-hidden="true">${ic(ICO[x.tipo]||"bell")}</span><span class="nt-tx"><span>${t}</span><time datetime="${escapeHtml(x.criada_em)}">${quando(x.criada_em)}</time></span>${x.lida?"":`<span class="nt-dot"><span class="sr-only">nova</span></span>`}`;
+      return `<li>${href?`<a class="nt-it${x.lida?"":" nova"}" href="${href}" data-nt="${escapeHtml(x.id)}">${corpo}</a>`:`<div class="nt-it${x.lida?"":" nova"}">${corpo}</div>`}</li>`}).join("");
+    p.innerHTML=`<div class="nt-h"><h2>Notificações</h2>${D.itens.some(x=>!x.lida)?`<button type="button" class="nt-todas" data-nt-todas>Marcar todas como lidas</button>`:""}</div>
+      ${itens?`<ul class="nt-l">${itens}</ul>`:`<div class="nt-vazio">${icon("bell")}<p>Nada por aqui ainda.</p><small>Recados, trocas, memes aprovados e conquistas aparecem aqui.</small></div>`}`}
+  async function buscar(){if(!logado())return;
+    try{const r=await fetch("/api/notificacoes",{credentials:"same-origin",cache:"no-store",headers:{accept:"application/json"}});if(!r.ok)return;
+      const d=await r.json();if(!d||!Array.isArray(d.itens))return;
+      const novas=carregado&&d.nao_lidas>D.nao_lidas&&d.itens[0]&&!d.itens[0].lida;
+      D=d;carregado=true;contador();if(aberto)lista();
+      if(novas&&!aberto&&typeof toast==="function")toast("Nova notificação: "+d.itens[0].texto,3600)}catch(e){}}
+  async function marcar(ids,todas){
+    const alvo=todas?D.itens:D.itens.filter(x=>ids.includes(x.id));if(!alvo.some(x=>!x.lida))return;
+    alvo.forEach(x=>x.lida=true);D.nao_lidas=D.itens.filter(x=>!x.lida).length;contador();if(todas)lista();
+    try{await postComSessao("/api/notificacoes/lidas",todas?{}:{ids})}catch(e){}}
+  function abrir(){const p=document.getElementById("ntP"),b=botao();if(!p)return;aberto=true;lista();p.hidden=false;b.setAttribute("aria-expanded","true");
+    const f=p.querySelector("a,button");f&&f.focus({preventScroll:true});buscar()}
+  function fechar(foco){const p=document.getElementById("ntP"),b=botao();if(!p)return;aberto=false;p.hidden=true;b.setAttribute("aria-expanded","false");if(foco)b.focus()}
+  function iniciar(){buscar();timer=setInterval(()=>{if(!document.hidden)buscar()},90000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)buscar()})}
+  function parar(){clearInterval(timer);timer=null}
+  return {pintar,buscar,get dados(){return D}};
+})();
+
+// ---- App (PWA): funciona instalado no celular e no computador, abre mais rápido e mostra uma página própria sem internet ----
+// sw.js guarda as páginas e arquivos já vistos. "Instalar o app" aparece no menu quando o navegador oferece
+// (Android/Chrome/Edge); no iPhone/iPad, explica o "Adicionar à Tela de Início" do Safari.
+const App=(()=>{
+  let pedido=null;
+  const instalado=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const podeMostrar=()=>!instalado()&&(pedido||ios());
+  // (fora dos testes automatizados: o cache do app atrapalharia as respostas simuladas da API)
+  if("serviceWorker" in navigator&&!navigator.webdriver&&(location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
+    addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{}));
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;botao();convite()});
+  addEventListener("appinstalled",()=>{pedido=null;document.querySelectorAll(".app-inst,.app-conv").forEach(x=>x.remove());toast("Pronto! O Não Salvo está instalado como app.",3200)});
+  function botao(){
+    const conta=document.querySelector(".hd .account-tools");if(!conta||conta.querySelector(".app-inst")||!podeMostrar())return;
+    conta.insertAdjacentHTML("beforeend",`<button type="button" class="app-inst">${icon("download")}Instalar o app</button>`);
+    conta.querySelector(".app-inst").onclick=instalar}
+  async function instalar(){
+    if(pedido){const p=pedido;pedido=null;p.prompt();try{await p.userChoice}catch(e){}document.querySelectorAll(".app-conv").forEach(x=>x.remove());return}
+    if(ios())dicaIOS()}
+  function dicaIOS(){let d=document.getElementById("appIos");
+    if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog class="app-ios" id="appIos" aria-labelledby="appIosT"><h2 id="appIosT">Instalar o Não Salvo</h2>
+      <ol><li>Toque em <b>Compartilhar</b> ${icon("share")} na barra do Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. O ícone do Não Salvo aparece junto dos seus apps.</li></ol>
+      <button type="button" class="btn" data-fechar>Entendi</button></dialog>`);d=document.getElementById("appIos");
+      d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()})}
+    d.showModal()}
+  // convite discreto no celular, a partir da 3ª página vista; some para sempre ao fechar ou instalar
+  function convite(){
+    if(!matchMedia("(max-width:700px)").matches||!podeMostrar()||document.querySelector(".app-conv"))return;
+    let n=0;try{if(localStorage.getItem("ns_app_conv")==="nao")return;n=+sessionStorage.getItem("ns_app_pv")||0}catch(e){return}
+    if(n<3)return;
+    document.body.insertAdjacentHTML("beforeend",`<div class="app-conv" role="region" aria-label="Instalar o app"><img src="/icones/app-192.png" alt="" width="40" height="40"><p><b>Não Salvo no seu celular</b><span>Instale o app e abra direto da tela inicial.</span></p><button type="button" class="app-conv-s">Instalar</button><button type="button" class="app-conv-x" aria-label="Agora não">${icon("xmark")}</button></div>`);
+    const c=document.querySelector(".app-conv");
+    c.querySelector(".app-conv-s").onclick=()=>{instalar();c.remove()};
+    c.querySelector(".app-conv-x").onclick=()=>{try{localStorage.setItem("ns_app_conv","nao")}catch(e){}c.remove()}}
+  try{sessionStorage.setItem("ns_app_pv",String((+sessionStorage.getItem("ns_app_pv")||0)+1))}catch(e){}
+  addEventListener("load",()=>setTimeout(()=>{botao();if(ios())convite()},400));
+  return {instalado,instalar,botao};
+})();

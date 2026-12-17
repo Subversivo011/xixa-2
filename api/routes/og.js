@@ -1,6 +1,7 @@
 // Pré-visualização de link POR MEME (Open Graph / Twitter Card).
 // O site é estático e os robôs (WhatsApp, Discord, Facebook, X...) não rodam JS, então o link compartilhado de um meme
-// aponta para esta rota: ela devolve um HTML curto só com as metatags do meme e manda o navegador para a Memepédia.
+// chegam a esta rota (o nginx manda os robôs de /meme/<id> para cá): ela devolve um HTML curto só com as metatags do meme
+// e manda o navegador para a página do meme (/meme/<id>).
 //   GET /api/og/meme/:id   (o Traefik já encaminha /api/* para a API; nada muda no nginx)
 // Só meme 'publicado' (oculto/removido/inexistente = 404 sem dizer qual). Todo texto do banco passa por escape.
 import { VOTE_ID } from './votos.js';
@@ -31,14 +32,14 @@ export function htmlDoMeme(meme, origem) {
   const img = meme.imagem ? `${origem}/${caminhoUrl(meme.imagem)}`
     : meme.youtube_id && /^[A-Za-z0-9_-]{6,20}$/.test(meme.youtube_id) ? `https://i.ytimg.com/vi/${meme.youtube_id}/hqdefault.jpg`
     : `${origem}/avatar-ns.png`;
-  const alvo = `${origem}/memepedia.html#${encodeURIComponent(id)}`;
+  const alvo = `${origem}/meme/${encodeURIComponent(id)}`;
   const pagina = `${origem}/api/og/meme/${encodeURIComponent(id)}`;
   const [t, d, i, a, p] = [titulo, descricao, img, alvo, pagina].map(esc);
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <title>${t}</title>
 <meta name="description" content="${d}">
-<link rel="canonical" href="${p}">
+<link rel="canonical" href="${a}">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="NÃO SALVO">
@@ -88,7 +89,28 @@ export function htmlDoPerfil(p, origem) {
 `;
 }
 
+// páginas fixas que valem ir para o mapa do site (as fechadas ou de uso interno ficam de fora)
+const PAGINAS_MAPA = ['/', '/linha-do-tempo.html', '/memepedia.html', '/album.html', '/sobre.html', '/privacidade.html', '/termos.html'];
+
+/** Mapa do site (sitemap.xml): páginas fixas + a página de cada meme publicado. */
+export function xmlDoMapa(memes, origem) {
+  const url = (loc, mod, pri) => `<url><loc>${esc(origem + loc)}</loc>${mod ? `<lastmod>${new Date(mod).toISOString().slice(0, 10)}</lastmod>` : ''}${pri ? `<priority>${pri}</priority>` : ''}</url>`;
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${PAGINAS_MAPA.map((p) => url(p, null, p === '/' ? '1.0' : '0.7')).join('\n')}
+${memes.map((m) => url(`/meme/${encodeURIComponent(m.id)}`, m.publicado_em, '0.6')).join('\n')}
+</urlset>
+`;
+}
+
 export default function registrar(r) {
+  r.get('/api/sitemap.xml', async ({ res, pool, auth }) => {
+    const { rows } = await pool.query(`SELECT id, publicado_em FROM memes WHERE status = 'publicado' ORDER BY publicado_em DESC NULLS LAST, id LIMIT 45000`);
+    const origem = (auth?.origemSite || ORIGEM_PADRAO).replace(/\/+$/, '');
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+    res.end(xmlDoMapa(rows, origem));
+  });
+
   // prévia do perfil (o "Copiar link" do perfil usa este endereço: no Discord/WhatsApp aparece o resumo de quem é)
   r.get(/^\/api\/og\/perfil\/([^/]+)$/, async ({ res, pool, params, auth }) => {
     let u;
