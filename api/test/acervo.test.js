@@ -96,7 +96,7 @@ test('categoria LGBTQIAPN+: existe e os memes marcados aparecem no filtro dela, 
   const cats = (await s.get('/api/categorias')).json.itens;
   const c = cats.find((x) => x.nome === 'LGBTQIAPN+');
   assert.ok(c, 'categoria criada'); assert.ok(c.total >= 3, 'tem memes: ' + c.total);
-  const f = (await s.get('/api/memes?categoria=' + encodeURIComponent('LGBTQIAPN+'))).json.itens.map((m) => m.id);
+  const f = (await s.get('/api/memes?categoria=' + encodeURIComponent('LGBTQIAPN+') + '&limite=500')).json.itens.map((m) => m.id);
   for (const id of ['vera-verao-epa-bicha-nao', 'vai-lacraia', 'clodovil-para-xuxa']) assert.ok(f.includes(id), id);
   const v = (await s.get('/api/memes/vai-lacraia')).json;
   assert.equal(v.categoria, 'Música'); assert.deepEqual(v.categorias, ['LGBTQIAPN+']);
