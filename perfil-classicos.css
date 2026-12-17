@@ -1266,3 +1266,9 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 .pf-int-myspace [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;color:#c00;font-weight:900}
 .pf-int-batepapo [data-marca="amigo"]::before,.pf-int-kazaa [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;font-weight:900}
 .pf-int-homepage [data-marca="amigo"]::before{content:"☺" / "";margin-right:5px}
+/* MSN: menu do perfil como os botões da barra do Messenger, em grade alinhada (mesma largura, texto centralizado) */
+#pf .mn-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:linear-gradient(#e8f0fa,#d6e4f5)}
+#pf .mn-menu .pf-ir{flex:1 1 98px;min-width:0;justify-content:center;text-align:center;min-height:44px;margin:0;padding:0 6px;border:1px solid #a9c3e3;border-radius:5px;
+  background:linear-gradient(#ffffff,#e3edf9);box-shadow:inset 0 1px 0 #fff;font:600 12.5px/1.15 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pf .mn-menu .pf-ir:hover{background:linear-gradient(#ffffff,#d3e3f6);border-color:#7fa6d6;text-decoration:none}
+#pf .mn-menu .pf-ir[aria-current="page"]{background:linear-gradient(#cfe2f8,#b9d3f1);border-color:#5f8fca;font-weight:800}
