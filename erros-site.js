@@ -28,6 +28,7 @@
   const calar=t=>{if(!t)return;for(const k of ["ready","finished","updateCallbackDone"])if(t[k]&&t[k].catch)t[k].catch(()=>{})};
   window.addEventListener("pagereveal",e=>calar(e.viewTransition));
   window.addEventListener("unhandledrejection",e=>{const r=e.reason;if(/Transition was aborted|ViewTransition|view transition/i.test(String(r&&r.message||r||"")))e.preventDefault()});
-  window.addEventListener("pageswap",e=>calar(e.viewTransition));
+  // redirecionamento (location.replace: login, saída, tela de entrar) não anima: a página nova pode nem estar pronta
+  window.addEventListener("pageswap",e=>{const t=e.viewTransition;calar(t);try{if(t&&e.activation&&e.activation.navigationType==="replace")t.skipTransition()}catch(er){}});
   window.NS_ERRO=enviar; // para registrar um erro tratado à mão, se precisar
 })();

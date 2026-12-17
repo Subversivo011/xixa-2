@@ -87,5 +87,3 @@ body.entrar::before{background:radial-gradient(1100px 620px at 50% -10%,var(--bg
 .ent-convnota{margin:8px 0 0;font-size:12.5px;color:var(--mut);line-height:1.5}
 @media (prefers-reduced-motion:reduce){.ent-conv{transition:none}}
 
-/* a tela de entrar redireciona sozinha quando já há sessão: sem transição entre páginas aqui */
-@view-transition{navigation:none}
