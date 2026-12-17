@@ -313,6 +313,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .fb-box textarea:focus,.fb-box input:focus{border-color:var(--brand);box-shadow:0 0 0 3px var(--glow)}
 .fb-hp{display:none}
 .fb-err{color:var(--bad);font-size:12px;min-height:14px}
+.fb-aviso{margin:0;font-size:12px;line-height:1.4;color:var(--mut-strong)}
 .fb-go{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;background:#2b2330;color:#fff;font-weight:800;font-size:15px;margin-top:6px}
 .fb-go .ico{width:17px;height:17px}
 :root[data-theme="dark"] .fb-go{background:#fff;color:#2b2330}
