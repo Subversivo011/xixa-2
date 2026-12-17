@@ -1,4 +1,4 @@
-// Endereço próprio de cada meme (/meme/<id> → meme.html), sininho de notificações e app instalável (manifesto, ícones, sw.js).
+// Endereço próprio de cada meme (/meme/<id> → meme.html) e sininho de notificações.
 const test = require("node:test");
 const assert = require("node:assert");
 const http = require("node:http");
@@ -106,16 +106,8 @@ test("sininho: contador, lista, marcar todas como lidas; some sem login", opts, 
   await fora.ctx.close();
 });
 
-test("app instalável: manifesto com ícones que existem, todas as páginas apontam para ele e o sw.js anda junto com o ?v", () => {
-  const man = JSON.parse(fs.readFileSync(path.join(RAIZ, "manifest.webmanifest"), "utf8"));
-  assert.strictEqual(man.display, "standalone"); assert.strictEqual(man.start_url, "/");
-  for (const ic of man.icons) assert.ok(fs.existsSync(path.join(RAIZ, ic.src)), ic.src);
-  assert.ok(man.icons.some((i) => i.purpose === "maskable" && i.sizes === "512x512"));
-  const paginas = fs.readdirSync(RAIZ).filter((f) => f.endsWith(".html") && f !== "offline.html");
-  for (const f of paginas) assert.match(fs.readFileSync(path.join(RAIZ, f), "utf8"), /<link rel="manifest" href="\/manifest\.webmanifest">/, f);
-  const v = /common\.js\?v=([\w]+)/.exec(fs.readFileSync(path.join(RAIZ, "index.html"), "utf8"))[1];
-  assert.match(fs.readFileSync(path.join(RAIZ, "sw.js"), "utf8"), new RegExp(`const VERSAO = "${v}"`));
-  assert.ok(fs.existsSync(path.join(RAIZ, "offline.html")));
+test("nginx: /meme/<id> abre a página do meme e os robôs de prévia vão para /api/og/meme/<id>", () => {
   const ng = fs.readFileSync(path.join(RAIZ, "deploy/nginx.conf"), "utf8");
-  assert.match(ng, /location = \/sw\.js/); assert.match(ng, /\^\/meme\//); assert.match(ng, /robo_previa/);
+  assert.match(ng, /\^\/meme\//); assert.match(ng, /robo_previa/); assert.match(ng, /\/api\/og\/meme\/\$1/);
+  assert.ok(fs.existsSync(path.join(RAIZ, "meme.html")));
 });

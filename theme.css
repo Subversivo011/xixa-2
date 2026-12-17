@@ -830,20 +830,3 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 :root[data-theme="dark"] .nt-conquista{background:#43360f;color:#ffd970}
 @media(max-width:700px){.nt-p{position:fixed;top:64px;left:12px;right:12px;width:auto}}
 
-/* ---- App instalável ---- */
-.app-inst{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--brand-soft);color:var(--brand-ink);font:700 14px Inter,sans-serif;cursor:pointer;white-space:nowrap}
-.app-inst svg{width:18px;height:18px}
-.app-inst:hover{background:color-mix(in srgb,var(--brand-soft) 70%,var(--brand) 30%)}
-.app-conv{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:90;display:grid;grid-template-columns:40px 1fr auto auto;gap:10px;align-items:center;
-  padding:10px 10px 10px 12px;border-radius:18px;background:var(--panel);color:var(--txt);box-shadow:0 0 0 1px var(--line),0 14px 40px var(--shadow,rgba(0,0,0,.3))}
-.app-conv img{border-radius:10px}
-.app-conv p{margin:0;display:flex;flex-direction:column;gap:2px;font:500 13px/1.35 Inter,sans-serif;color:var(--mut-strong)}
-.app-conv p b{font:800 14px Inter,sans-serif;color:var(--txt)}
-.app-conv-s{min-height:40px;padding:0 14px;border:0;border-radius:12px;background:#0a6a9a;color:#fff;font:800 14px Inter,sans-serif;cursor:pointer}
-.app-conv-x{width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:12px;background:none;color:var(--mut-strong);cursor:pointer}
-.app-conv-x svg{width:18px;height:18px}
-.app-ios{max-width:380px;border:0;border-radius:20px;padding:22px 22px 18px;background:var(--panel);color:var(--txt);box-shadow:0 20px 60px rgba(0,0,0,.35)}
-.app-ios::backdrop{background:rgba(5,10,20,.55)}
-.app-ios h2{margin:0 0 10px;font:800 20px "Baloo 2",Inter,sans-serif}
-.app-ios ol{margin:0 0 16px;padding-left:20px;font:500 15px/1.55 Inter,sans-serif}
-.app-ios svg{width:17px;height:17px;vertical-align:-3px}

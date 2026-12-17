@@ -1232,7 +1232,9 @@ const Notif=(()=>{
     const tools=document.querySelector(".hd .tools");if(!tools)return;
     let b=botao();
     if(!logado()){if(b){b.closest(".nt-wrap").remove()}parar();return}
-    if(!b){tools.insertAdjacentHTML("afterbegin",`<div class="nt-wrap"><button type="button" class="hd-icon nt-b" id="ntB" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntP">${icon("bell")}<span class="nt-n" id="ntN" hidden></span></button><div class="nt-p" id="ntP" role="dialog" aria-label="Notificações" hidden></div></div>`);
+    // logo antes do botão do tema: depois da busca (celular e tablet) e da conta (PC)
+    const ant=tools.querySelector("#themeB");
+    if(!b){(ant||tools).insertAdjacentHTML(ant?"beforebegin":"beforeend",`<div class="nt-wrap"><button type="button" class="hd-icon nt-b" id="ntB" aria-haspopup="dialog" aria-expanded="false" aria-controls="ntP">${icon("bell")}<span class="nt-n" id="ntN" hidden></span></button><div class="nt-p" id="ntP" role="dialog" aria-label="Notificações" hidden></div></div>`);
       b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
       document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
       document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
@@ -1265,42 +1267,3 @@ const Notif=(()=>{
   return {pintar,buscar,get dados(){return D}};
 })();
 
-// ---- App (PWA): funciona instalado no celular e no computador, abre mais rápido e mostra uma página própria sem internet ----
-// sw.js guarda as páginas e arquivos já vistos. "Instalar o app" aparece no menu quando o navegador oferece
-// (Android/Chrome/Edge); no iPhone/iPad, explica o "Adicionar à Tela de Início" do Safari.
-const App=(()=>{
-  let pedido=null;
-  const instalado=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  const ios=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-  const podeMostrar=()=>!instalado()&&(pedido||ios());
-  // (fora dos testes automatizados: o cache do app atrapalharia as respostas simuladas da API)
-  if("serviceWorker" in navigator&&!navigator.webdriver&&(location.protocol==="https:"||/^(localhost|127\.0\.0\.1)$/.test(location.hostname)))
-    addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(()=>{}));
-  addEventListener("beforeinstallprompt",e=>{e.preventDefault();pedido=e;botao();convite()});
-  addEventListener("appinstalled",()=>{pedido=null;document.querySelectorAll(".app-inst,.app-conv").forEach(x=>x.remove());toast("Pronto! O Não Salvo está instalado como app.",3200)});
-  function botao(){
-    const conta=document.querySelector(".hd .account-tools");if(!conta||conta.querySelector(".app-inst")||!podeMostrar())return;
-    conta.insertAdjacentHTML("beforeend",`<button type="button" class="app-inst">${icon("download")}Instalar o app</button>`);
-    conta.querySelector(".app-inst").onclick=instalar}
-  async function instalar(){
-    if(pedido){const p=pedido;pedido=null;p.prompt();try{await p.userChoice}catch(e){}document.querySelectorAll(".app-conv").forEach(x=>x.remove());return}
-    if(ios())dicaIOS()}
-  function dicaIOS(){let d=document.getElementById("appIos");
-    if(!d){document.body.insertAdjacentHTML("beforeend",`<dialog class="app-ios" id="appIos" aria-labelledby="appIosT"><h2 id="appIosT">Instalar o Não Salvo</h2>
-      <ol><li>Toque em <b>Compartilhar</b> ${icon("share")} na barra do Safari.</li><li>Escolha <b>Adicionar à Tela de Início</b>.</li><li>Toque em <b>Adicionar</b>. O ícone do Não Salvo aparece junto dos seus apps.</li></ol>
-      <button type="button" class="btn" data-fechar>Entendi</button></dialog>`);d=document.getElementById("appIos");
-      d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-fechar]"))d.close()})}
-    d.showModal()}
-  // convite discreto no celular, a partir da 3ª página vista; some para sempre ao fechar ou instalar
-  function convite(){
-    if(!matchMedia("(max-width:700px)").matches||!podeMostrar()||document.querySelector(".app-conv"))return;
-    let n=0;try{if(localStorage.getItem("ns_app_conv")==="nao")return;n=+sessionStorage.getItem("ns_app_pv")||0}catch(e){return}
-    if(n<3)return;
-    document.body.insertAdjacentHTML("beforeend",`<div class="app-conv" role="region" aria-label="Instalar o app"><img src="/icones/app-192.png" alt="" width="40" height="40"><p><b>Não Salvo no seu celular</b><span>Instale o app e abra direto da tela inicial.</span></p><button type="button" class="app-conv-s">Instalar</button><button type="button" class="app-conv-x" aria-label="Agora não">${icon("xmark")}</button></div>`);
-    const c=document.querySelector(".app-conv");
-    c.querySelector(".app-conv-s").onclick=()=>{instalar();c.remove()};
-    c.querySelector(".app-conv-x").onclick=()=>{try{localStorage.setItem("ns_app_conv","nao")}catch(e){}c.remove()}}
-  try{sessionStorage.setItem("ns_app_pv",String((+sessionStorage.getItem("ns_app_pv")||0)+1))}catch(e){}
-  addEventListener("load",()=>setTimeout(()=>{botao();if(ios())convite()},400));
-  return {instalado,instalar,botao};
-})();
