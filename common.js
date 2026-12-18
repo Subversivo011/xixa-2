@@ -774,20 +774,62 @@ const needAccount=(acao)=>{
 };
 
 // ---- Modo teste (para demonstrar a progressão) ----
+// ---- Pop-up do site (ranking e "Seu perfil"): a mesma moldura em qualquer página ----
+// fecha no X, no Esc e clicando fora; o foco fica preso dentro e volta para quem abriu
+const NSP={volta:null};
+function nspAbrir(id,cls,html){
+  let m=document.getElementById(id);
+  if(!m){m=document.createElement("div");m.id=id;m.className="nsp-ov";
+    m.addEventListener("click",e=>{if(e.target===m)nspFechar(id)});
+    m.addEventListener("keydown",e=>{
+      if(e.key==="Escape"){e.stopPropagation();nspFechar(id);return}
+      if(e.key!=="Tab")return;const f=[...m.querySelectorAll('a[href],button:not([disabled]),[tabindex="0"]')].filter(x=>x.offsetParent);if(!f.length)return;
+      const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
+    document.body.appendChild(m)}
+  if(!m.classList.contains("open"))NSP.volta=document.activeElement;
+  m.innerHTML=`<div class="nsp-box ${cls}" role="dialog" aria-modal="true" aria-labelledby="${id}-t">${html}</div>`;
+  m.classList.add("open");document.documentElement.classList.add("nsp-trava");
+  m.querySelectorAll("[data-nsp-x]").forEach(b=>b.addEventListener("click",()=>nspFechar(id)));
+  const x=m.querySelector("[data-nsp-x]");if(x)x.focus({preventScroll:true});
+  return m;
+}
+function nspFechar(id){const m=document.getElementById(id);if(!m||!m.classList.contains("open"))return;m.classList.remove("open");
+  if(!document.querySelector(".nsp-ov.open"))document.documentElement.classList.remove("nsp-trava");
+  const v=NSP.volta;NSP.volta=null;if(v&&v.isConnected&&v.focus)try{v.focus({preventScroll:true})}catch(e){}}
+const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-hidden="true">${icon(ic)}</span><div class="nsp-ht"><h2 id="${id}-t">${tit}</h2>${sub?`<p>${sub}</p>`:""}</div><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button></header>`;
+
+// Ranking da galera: abre de qualquer página (menu, rodapé, início e álbum)
+function abrirRanking(metrica,o){
+  if(barrarSemPapel("ver o ranking"))return;
+  o=o||{};
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking da galera"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+    `<div class="nsp-bd"><div id="rkBox"></div></div>`);
+  carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
+}
+// nas páginas que não têm o próprio openRank (o início e o álbum têm), o mesmo nome abre o pop-up
+if(typeof window.openRank!=="function")window.openRank=m=>abrirRanking(m);
+
+// "Seu perfil" (clique na patente/moedas do topo): gatinho, números, barra até a próxima patente e a trilha das patentes
 function openTestPanel(){
-  let m=document.getElementById("tp");
-  if(!m){m=document.createElement("div");m.id="tp";m.onclick=e=>{if(e.target===m)m.classList.remove("open")};document.body.appendChild(m)}
-  const p=ECO.patente||{nome:"…",cor:"#9aa3b2"};
-  m.innerHTML=`<div class="tp-box"><button class="sg-x" onclick="document.getElementById('tp').classList.remove('open')">×</button>
-   <h3>Seu perfil</h3>
-   <div class="tp-kv"><span>Moedas</span><b>${icon("coin")} ${fmt(ECO.moedas)}</b></div>
-   <div class="tp-kv"><span>XP</span><b>${fmt(ECO.xp)}</b></div>
-   <div class="tp-kv"><span>Patente</span><b style="color:${escapeHtml(p.cor)}">${escapeHtml(p.nome)}</b></div>
-   <div class="tp-kv"><span>Envios aprovados</span><b>${NS.approvedCount}</b></div>
-   <h4>Patentes</h4>${RANKS.map(k=>`<div class="tp-rk ${ECO.patente&&k.id===ECO.patente.id?'on':''}"><i style="background:${k.color}"></i><b>${k.name}</b><small>${fmt(k.xp)} XP · ${k.can}</small></div>`).join("")}
-   <div class="tp-btns"><button onclick="if(window.confirmReset!==1){window.confirmReset=1;this.textContent='Clique de novo p/ confirmar';return}localStorage.removeItem(NS_KEY);location.reload()">↺ Limpar dados deste navegador</button></div>
-   <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord.</p></div>`;
-  m.classList.add("open");
+  const u=SESSAO&&SESSAO.usuario,p=ECO.patente||{nome:"…",cor:"#9aa3b2",xp_minimo:0},nx=ECO.proxima_patente,xp=ECO.xp||0;
+  const cor=escapeHtml(p.cor||"#9aa3b2");
+  const pct=nx?Math.max(0,Math.min(100,Math.round((xp-(p.xp_minimo||0))/Math.max(1,nx.xp_minimo-(p.xp_minimo||0))*100))):100;
+  const atual=RANKS.findIndex(k=>ECO.patente&&k.id===ECO.patente.id);
+  const trilha=RANKS.map((k,i)=>{const st=atual<0?"":i<atual?"feita":i===atual?"on":"falta";
+    return `<li class="tp-rk ${st}" style="--rk:${escapeHtml(k.color)}"><i aria-hidden="true">${st==="feita"?icon("check"):st==="falta"?icon("lock"):""}</i><div><b>${escapeHtml(k.name)}${st==="on"?` <em>você está aqui</em>`:""}</b><small>${k.xp?fmt(k.xp)+" XP":"Começo"} · ${escapeHtml(k.can)}</small></div></li>`}).join("");
+  const card=(ic,rot,val,extra)=>`<div class="tp-card${extra?" "+extra:""}"><span aria-hidden="true">${icon(ic)}</span><b>${val}</b><small>${rot}</small></div>`;
+  const m=nspAbrir("tp","tp-box",`<div class="tp-hero" style="--rk:${cor}"><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button>
+     <span class="tp-av" aria-hidden="true">${u?avatarSessaoHTML(u):icon("user")}</span>
+     <div class="tp-id"><small>Seu perfil</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
+   <div class="tp-bd">
+   <div class="tp-prog" style="--rk:${cor}"><div class="tp-pl"><b>${fmt(xp)} XP</b><span>${nx?`faltam ${fmt(nx.faltam)} XP para <b>${escapeHtml(nx.nome)}</b>`:"Patente máxima! Respeito."}</span></div>
+     <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
+   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}${card("send","Envios aprovados",fmt(NS.approvedCount||0))}</div>
+   <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
+   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
+   <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
+  m.querySelector("[data-tp-rk]").onclick=()=>{nspFechar("tp");abrirRanking()};
+  const r=m.querySelector("[data-tp-reset]");r.onclick=()=>{if(r.dataset.ok!=="1"){r.dataset.ok="1";r.textContent="Clique de novo para confirmar";return}localStorage.removeItem(NS_KEY);location.reload()};
 }
 
 
@@ -967,13 +1009,13 @@ function renderHeader(page,opt={}){
 }
 let SUB=[],subOn=null;
 // menu completo do site (o mesmo do início) para as outras páginas; só o álbum tem menu próprio.
-// Fora do início, Categorias, Aleatório, Ranking e Moderação abrem no início (index.html#...), que trata o endereço.
+// Fora do início, Categorias, Aleatório e Moderação abrem no início (index.html#...), que trata o endereço. O Ranking abre o pop-up na própria página.
 function menuSite(extra){return[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
-  {k:"rank",ic:"ranking",label:"Ranking",href:"index.html#rank"},
+  {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
   ...(extra||[]),
@@ -1088,6 +1130,7 @@ function ftGo(k){
   const onIdx=nsPage()==="index";
   const fns={rank:"openRank",mod:"openMod",send:"openSubmit",rand:"randomPick"};
   if(k==="feedback")return openFeedback();
+  if(k==="rank")return abrirRanking();
   if(onIdx&&fns[k]&&typeof window[fns[k]]==="function")return window[fns[k]]();
   if(k==="tl"){location.href="linha-do-tempo.html";return}
   if(onIdx&&k==="todos"&&typeof setView==="function")return setView("todos");
