@@ -686,7 +686,7 @@ if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContent
 let SESSAO=null;
 async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();prefsPlayerDaConta();
+  updateAccount();prefsPlayerDaConta();avisoCargoAuto();
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
@@ -1268,7 +1268,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 const Notif=(()=>{
   let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
   const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",envio_editado:"edit",conquista:"star",
-    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star"};
+    toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star",cargo:"moderation"};
   const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
     if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;
     const d=Math.floor(s/86400);return d===1?"ontem":d<7?`há ${d} dias`:new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})};
@@ -1333,12 +1333,15 @@ function abrirAvisoCargo(papelForcado){
   const pat=SESSAO&&SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
   let o=document.getElementById("cargoPop");
   if(!o){o=document.createElement("div");o.id="cargoPop";o.className="cg-ov";document.body.appendChild(o);
-    o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-cg-x]"))fecharAvisoCargo()});
+    o.addEventListener("click",e=>{if(e.target.closest("[data-cg-ir]")){cargoVisto();return}if(e.target===o||e.target.closest("[data-cg-x]"))fecharAvisoCargo()});
+    // Tab fica dentro do pop-up
+    o.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...o.querySelectorAll("a[href],button")];if(!f.length)return;const a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("open"))fecharAvisoCargo()})}
   o.innerHTML=`<div class="cg-box ${adm?"cg-admin":"cg-mod"}" role="dialog" aria-modal="true" aria-labelledby="cgT">
     <button type="button" class="sg-x cg-x" data-cg-x aria-label="Fechar">×</button>
     <div class="cg-top"><span class="cg-sel" aria-hidden="true">${icon("moderation")}</span>
-      <p class="cg-k">${adm?"Novo cargo":"Novo cargo"}</p>
+      <p class="cg-k">Novo cargo</p>
       <h2 id="cgT">Agora você é ${adm?"admin":"moderador(a)"}!</h2>
       <p class="cg-s">${adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
     <div class="cg-como"><h3>Onde fica a ${nome}</h3>
@@ -1348,9 +1351,27 @@ function abrirAvisoCargo(papelForcado){
         <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
           <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
       </ol></div>
-    <div class="cg-bts"><a class="btn cg-ir" href="${dest}">${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
+    <div class="cg-bts"><a class="btn cg-ir" href="${dest}" data-cg-ir>${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
   </div>`;
   o.classList.add("open");document.body.classList.add("cg-trava");
   const f=o.querySelector(".cg-ir");f&&f.focus({preventScroll:true});
 }
-function fecharAvisoCargo(){const o=document.getElementById("cargoPop");if(!o)return;o.classList.remove("open");document.body.classList.remove("cg-trava")}
+function fecharAvisoCargo(){const o=document.getElementById("cargoPop");if(!o||!o.classList.contains("open"))return;o.classList.remove("open");document.body.classList.remove("cg-trava");
+  cargoVisto();if(location.hash==="#cargo")history.replaceState(null,"",location.pathname+location.search);
+  const v=window.__cgVolta;window.__cgVolta=null;if(v&&v.isConnected)v.focus({preventScroll:true})}
+// grava no servidor que o aviso foi visto (não abre de novo em nenhum aparelho) e marca como lida a notificação do cargo
+let _cargoVisto=false;
+function cargoVisto(){
+  if(_cargoVisto||!SESSAO||!SESSAO.usuario)return;_cargoVisto=true;
+  if(SESSAO.aviso_cargo){SESSAO.aviso_cargo=null;postComSessao("/api/eu/cargo-visto",{}).catch(()=>{_cargoVisto=false})}
+  try{const ids=((Notif.dados&&Notif.dados.itens)||[]).filter(x=>x.tipo==="cargo"&&!x.lida).map(x=>x.id);if(ids.length)postComSessao("/api/notificacoes/lidas",{ids}).then(()=>Notif.buscar()).catch(()=>{})}catch(e){}
+}
+// abre sozinho: papel novo ainda não explicado (GET /api/eu → aviso_cargo) ou link da notificação (#cargo)
+let _cargoAuto=false;
+function avisoCargoAuto(){
+  if(!SESSAO||!SESSAO.usuario||SESSAO.usuario.cadastro_completo===false)return;
+  const pelaNotif=location.hash==="#cargo";
+  if(!pelaNotif&&(_cargoAuto||!SESSAO.aviso_cargo))return;
+  _cargoAuto=true;setTimeout(()=>{window.__cgVolta=document.activeElement;abrirAvisoCargo()},pelaNotif?150:900);
+}
+window.addEventListener("hashchange",()=>{if(location.hash==="#cargo")avisoCargoAuto()});

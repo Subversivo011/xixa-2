@@ -959,5 +959,8 @@ body.cg-trava{overflow:hidden}
 @keyframes cgPop{from{transform:scale(.4) rotate(-14deg);opacity:0}}
 @keyframes cgCur{50%{transform:translate(-5px,-5px)}}
 @keyframes cgBrilho{50%{box-shadow:inset 0 0 0 1.5px var(--cg),0 0 0 4px color-mix(in srgb,var(--cg) 22%,transparent)}}
-@media (max-width:520px){.cg-top{padding:26px 18px 18px}.cg-top h2{font-size:22px}.cg-como{padding:2px 14px}.cg-bts{padding:14px;flex-direction:column-reverse}.cg-bts .btn{width:100%;justify-content:center}}
+@media (max-width:520px){.cg-ov{place-items:start center;padding:10px 10px 90px}
+  .cg-top{padding:20px 16px 12px}.cg-sel{width:58px;height:58px;border-radius:18px}.cg-sel svg{width:30px;height:30px}.cg-k{margin-top:10px}.cg-top h2{font-size:21px}.cg-s{font-size:13.5px}
+  .cg-como{padding:2px 12px}.cg-passos li{padding:10px}.cg-menu span{min-height:30px}
+  .cg-bts{padding:12px;flex-direction:column}.cg-bts .btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.cg-ov.open,.cg-sel,.cg-cur,.cg-menu .cg-alvo{animation:none}}
