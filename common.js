@@ -657,6 +657,10 @@ function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}loc
 // sai e recarrega a mesma página (se a URL só mudar no #, o navegador não recarregaria: força o reload)
 function sairDaAla(){try{sessionStorage.removeItem("ns_ala")}catch(e){}const u=new URL(location.href);u.searchParams.delete("ala");
   if(u.pathname+u.search===location.pathname+location.search)location.reload();else location.href=u.pathname+u.search+u.hash}
+// link próprio da categoria (/lgbt): nos apps aparece a prévia da ala (o nginx manda os robôs para /api/og/ala/lgbt)
+const ALA_LINK=()=>location.origin+"/lgbt";
+async function copiarLinkDaAla(){const url=ALA_LINK();
+  try{await navigator.clipboard.writeText(url);toast("Link da categoria LGBTQIAPN+ copiado: "+url,3200)}catch(e){prompt("Copie o link da categoria LGBTQIAPN+:",url)}}
 // link para um meme que não é da ala (ex.: verbete compartilhado): sai da ala para mostrar o meme
 const foraDaAla=id=>!!(ALA&&MEMES_TODOS&&!MEMES.some(m=>m.id===id)&&MEMES_TODOS.some(m=>m.id===id));
 function montarAla(){
@@ -664,8 +668,9 @@ function montarAla(){
   document.body.classList.add("ala");
   if(window.Conquistas)Conquistas.evento("ala"); // conquista: entrou na ala
   const f=document.createElement("div");f.className="ala-faixa";f.setAttribute("role","region");f.setAttribute("aria-label",ALA_CAT);
-  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><button class="ala-volta" type="button">← Voltar para todos os memes</button>`;
+  f.innerHTML=`${ALA_BANDEIRA}<div class="tx"><b>${ALA_CAT}</b><small>A cultura LGBTQIAPN+ na internet brasileira</small></div><div class="ala-bts"><button class="ala-link" type="button" title="Copiar o link da categoria LGBTQIAPN+ (com prévia no WhatsApp e no Discord)">${icon("link")}Copiar link</button><button class="ala-volta" type="button">← Voltar para todos os memes</button></div>`;
   f.querySelector(".ala-volta").onclick=sairDaAla;
+  f.querySelector(".ala-link").onclick=copiarLinkDaAla;
   const alvo=document.querySelector(".wk")||document.querySelector("main");if(alvo)alvo.parentNode.insertBefore(f,alvo);
   // raios da página inicial: saem do logo como sempre, sem vão, cada um de uma cor da Progress Pride (11 cores × 5)
   const r=document.getElementById("rays"),p=r&&r.querySelector("path");

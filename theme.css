@@ -654,7 +654,11 @@ body.ala.home::before{background:radial-gradient(1200px 620px at 50% -20%,#fff7f
 .ala-faixa .tx{flex:1;min-width:0}
 .ala-volta{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
 .ala-volta:hover{border-color:var(--txt)}
-@media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-volta{width:100%;justify-content:center}}
+.ala-bts{flex:none;display:flex;gap:8px;flex-wrap:wrap}
+.ala-link{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
+.ala-link svg{width:17px;height:17px;flex:none}
+.ala-link:hover{border-color:var(--txt)}
+@media(max-width:600px){.ala-faixa{flex-wrap:wrap;gap:10px 12px;padding:14px}.ala-faixa .flag{width:48px;height:32px}.ala-faixa b{font-size:18px}.ala-bts{width:100%}.ala-link{flex:0 0 auto;justify-content:center}.ala-volta{flex:1;justify-content:center}}
 /* item especial no menu Categorias */
 .pop button.pop-ala{position:relative;font-weight:800;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(90deg,var(--pp1),var(--pp2),var(--pp3),var(--pp4),var(--pp5),var(--pp6)) border-box;border:2px solid transparent;border-radius:10px;margin:4px 0}
 .pop button.pop-ala .flag{width:24px;height:16px;border-radius:3px;margin-right:8px;flex:none;box-shadow:0 0 0 1px #0000001a}
