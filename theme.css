@@ -742,7 +742,7 @@ body.ala .hero p{color:var(--mut-strong)}
   .sg-lay:hover{transform:none}
   .sg-lay-m{width:30px;height:30px}
   .sg-lay b{font-size:13px;white-space:nowrap}
-  .sg-lay small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sg-lay small{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sg-p2-bar{flex:none;position:static;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
   .sg-p2-bar .sg-err:empty{display:none}
   .sg-p2-bar .sg-go{flex:1 1 0;min-width:0;width:auto}.sg-p2-bar .sg-pular{flex:none}
@@ -887,3 +887,29 @@ body.ns-treme{animation:ns-treme .8s linear}
 .shrbtn .ci svg{width:18px;height:18px}
 .shrbtn.shr-discord .ci{background:#5865f2;color:#fff}
 .shrbtn:disabled{opacity:.7;cursor:progress}
+
+/* ---- lista de redes do cadastro: cada uma com a miniatura do nome escrito no jeito dela ---- */
+.sg-mini{display:grid!important;place-items:center;background:var(--mb)!important;box-shadow:inset 0 0 0 1px #0002}
+.sg-mini em{display:block;max-width:100%;padding:0 3px;overflow:hidden;font:max(12px,var(--ms))/1 var(--mf);font-style:normal;color:var(--mc);white-space:nowrap;text-decoration:none}
+.sg-mini u{text-decoration:none}
+/* computador: 2 colunas; cada rede é um cartão com a miniatura larga em cima, o nome e a época embaixo */
+@media(min-width:981px){
+  .sg-lays{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .sg-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:3px;align-items:start;align-content:start;min-height:0;padding:8px}
+  .sg-lay .sg-lay-m{grid-row:auto;width:100%;height:40px;border-radius:8px}
+  .sg-lay .sg-mini em{font-size:calc(var(--ms) * 1.3)}
+  .sg-lay b{font-size:13.5px}
+  .sg-lay small{font-size:12px}
+}
+/* tablet: cartões em quantas colunas couberem */
+@media(min-width:641px) and (max-width:980px){
+  .sg-lays{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .sg-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;row-gap:3px;align-items:start;align-content:start;padding:8px}
+  .sg-lay .sg-lay-m{grid-row:auto;width:100%;height:40px;border-radius:8px}
+  .sg-lay .sg-mini em{font-size:calc(var(--ms) * 1.3)}
+}
+/* celular: na faixa que desliza, a miniatura fica à esquerda do nome */
+@media(max-width:640px){
+  .sg-lay{grid-template-columns:76px minmax(0,1fr)}
+  .sg-lay .sg-lay-m{width:76px;height:40px;border-radius:7px}
+}
