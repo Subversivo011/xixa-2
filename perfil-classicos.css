@@ -163,7 +163,8 @@
 .mn-tit{display:flex;align-items:center;justify-content:space-between;padding:6px 8px 6px 12px;background:linear-gradient(#3d86e6,#1c58c4 60%,#1b4fb0);color:#fff;font:bold 13px "Segoe UI",Tahoma,sans-serif;text-shadow:0 1px #0005}
 .mn-tit>span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mn-tit i{display:flex;gap:3px}
-.mn-tit i b{width:20px;height:18px;border-radius:3px;background:linear-gradient(#5d9cf0,#2a66d0);border:1px solid #fff9}
+.mn-tit i b{display:grid;place-items:center;width:20px;height:18px;border-radius:3px;background:linear-gradient(#5d9cf0,#2a66d0);border:1px solid #fff9;box-shadow:inset 0 1px 0 #ffffff55}
+.mn-tit i b svg{width:11px;height:11px;display:block}
 .mn-tit i b:last-child{background:linear-gradient(#e8784e,#c2401a)}
 .mn-menu{display:flex;flex-wrap:wrap;gap:2px 12px;padding:4px 10px;font-size:12px;color:#10233f;background:#dfeaf7;border-bottom:1px solid #b6cde8}
 .mn-eu{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:12px;background:linear-gradient(#fff,#e2effb)}
@@ -187,11 +188,14 @@
 .mn-pat{padding:6px 10px 10px}
 .mn-ad{margin:0 10px 10px;padding:8px 10px;border:1px solid #b9d3ee;border-radius:4px;background:linear-gradient(#fefefe,#e8f1fa);color:#10233f;font-size:12.5px}
 .mn-ad b{color:#1a5fb4}
-.mn-tool{display:flex;gap:4px;padding:6px 8px;background:linear-gradient(#f8fbff,#dbe9f8);border-bottom:1px solid #b6cde8;overflow-x:auto}
-.mn-tool span{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:62px;font-size:12px;color:#10233f}
-.mn-ti{width:24px;height:22px;border-radius:5px;background:linear-gradient(#7fb5f0,#2c6dc9)}
-.mn-t1{background:linear-gradient(#fbe08a,#d59c0a)}.mn-t2{background:radial-gradient(circle,#333 0 4px,#aaa 5px 7px,transparent 8px),linear-gradient(#e8e8e8,#bbb)}
-.mn-t3{background:linear-gradient(#9fe08a,#3c9a1a)}.mn-t4{background:linear-gradient(#f0a0d0,#c2407a)}.mn-t5{background:linear-gradient(#c9a0f0,#7040c2)}
+/* barra da conversa: 6 botões em colunas iguais, ícone em cima e nome numa linha só embaixo */
+.mn-tool{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:6px 6px 5px;background:linear-gradient(#f8fbff,#dbe9f8);border-bottom:1px solid #b6cde8}
+.mn-tool span{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-width:0;padding:3px 2px;border:1px solid transparent;border-radius:4px;font-size:12px;color:#10233f}
+.mn-tool span:hover{background:linear-gradient(#fdfeff,#d9e8f8);border-color:#8fb3de}
+.mn-tool em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;line-height:1.2}
+.mn-tool s{text-decoration:none}
+.mn-ti{display:block;width:28px;height:28px}.mn-ti svg{display:block;width:100%;height:100%;filter:drop-shadow(0 1px 0 #ffffffaa)}
+@media(max-width:640px){.mn-tool{gap:0;padding-inline:3px}.mn-tool span{padding-inline:0}.mn-tool em{font-size:11px;letter-spacing:-.25px;text-overflow:clip}.mn-tool s{display:none}.mn-ti{width:26px;height:26px}}
 .mn-corpo{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;padding:10px}
 .mn-papo{display:flex;flex-direction:column;min-width:0;background:#fff;border:1px solid #b6cde8;border-radius:4px;padding:10px}
 .mn-para{margin:0 0 8px;font-size:12px;color:#3a5070;border-bottom:1px solid #e1ebf6;padding-bottom:6px}
