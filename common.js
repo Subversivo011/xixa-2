@@ -551,7 +551,10 @@ function sgPasso2(r){
     <div class="sg-p2-pv" id="sgP2Pv"></div>
     <fieldset class="sg-p2-ops"><legend class="sr-only">Visual do perfil</legend><div class="sg-lays" id="sgLays">${PERFIL_VISUAIS.map(([id,nome,ano,dica,c])=>`<label class="sg-lay${id===sgLay?" on":""}" style="--lbar:${c.bar};--lbg:${c.bg}"><input type="radio" name="sglay" value="${id}"${id===sgLay?" checked":""}><span class="sg-lay-m" aria-hidden="true"><i></i></span><b>${escapeHtml(nome)}</b><small>${escapeHtml(ano)} · ${escapeHtml(dica)}</small></label>`).join("")}</div></fieldset>
     <div class="sg-p2-bar"><div class="sg-err" id="sgErr2" role="alert"></div><button type="button" class="sg-pular" id="sgPular">Escolher depois</button><button type="button" class="sg-go" id="sgGo2">Salvar visual →</button></div>`;
-  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked))};
+  const pinta=()=>{sgPrevia();p2.querySelectorAll(".sg-lay").forEach(l=>l.classList.toggle("on",l.querySelector("input").checked));
+    // no celular as redes ficam numa faixa que desliza para o lado: a escolhida fica sempre à vista
+    const on=p2.querySelector(".sg-lay.on"),fx=document.getElementById("sgLays");
+    if(on&&fx&&fx.scrollWidth>fx.clientWidth+1){const a=on.offsetLeft-fx.offsetLeft,dx=a-(fx.clientWidth-on.offsetWidth)/2;fx.scrollTo({left:Math.max(0,dx),behavior:"smooth"})}};
   p2.querySelectorAll("input[name=sglay]").forEach(i=>i.onchange=()=>{sgLay=i.value;pinta()});
   document.getElementById("sgPular").onclick=()=>sgFim(false);
   document.getElementById("sgGo2").onclick=()=>sgFim(true);
