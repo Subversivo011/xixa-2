@@ -125,7 +125,7 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
     pool.query(
       `SELECT e.id, e.titulo, e.ano, coalesce(e.decidido_em, e.criado_em) AS em, m.id AS meme_id, m.titulo AS meme_titulo, m.ano AS meme_ano, m.youtube_id, m.emoji,
-              (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
+              CASE WHEN m.cuidado_tipo IS NULL THEN (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) END AS meme_imagem
          FROM envios e LEFT JOIN memes m ON m.id = e.meme_id AND m.status = 'publicado'
         WHERE e.usuario_id = $1 AND e.status = 'aprovado' ORDER BY em DESC, e.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES]),
     // conquistas que a pessoa compartilhou no perfil (só as que ela ainda tem e que ainda existem no catálogo)
@@ -137,7 +137,7 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
     pool.query(
       `SELECT p.id, p.legenda, p.criado_em, m.id AS meme_id, m.titulo, m.ano, m.youtube_id, m.emoji,
               (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
-         FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado'
+         FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado' AND m.cuidado_tipo IS NULL
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
   const l = [
@@ -203,10 +203,12 @@ export async function publicarMeme(pool, usuario, memeId, legenda) {
   if (typeof memeId !== 'string' || !/^[A-Za-z0-9_.:-]{1,120}$/.test(memeId)) throw new ErroNegocio(422, 'meme inválido');
   const leg = limparLegenda(legenda);
   const { rows: [m] } = await pool.query(
-    `SELECT m.id, m.titulo, m.ano, m.youtube_id, m.emoji,
+    `SELECT m.id, m.titulo, m.ano, m.youtube_id, m.emoji, m.cuidado_tipo,
             (SELECT md.caminho FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem' ORDER BY md.ordem, md.id LIMIT 1) AS meme_imagem
        FROM memes m WHERE m.id = $1 AND m.status = 'publicado'`, [memeId]);
   if (!m) throw new ErroNegocio(422, 'este meme não está no acervo');
+  // meme com selo de cuidado (inclusive +18) fica borrado no site e não é compartilhável: o perfil mostraria a imagem sem o aviso
+  if (m.cuidado_tipo) throw new ErroNegocio(422, 'meme com selo de cuidado não pode ser compartilhado');
   const { rows: [r] } = await pool.query(
     `INSERT INTO publicacoes_memes (usuario_id, meme_id, legenda) VALUES ($1, $2, $3)
      ON CONFLICT (usuario_id, meme_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda
