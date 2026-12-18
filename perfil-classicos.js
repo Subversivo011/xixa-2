@@ -129,6 +129,10 @@ function perfilClassicos(x){
     ["Atividades",`<svg viewBox="0 0 28 28"><defs>${G("mnt1","#ffd34d","#f08a00")}</defs><path d="M14 2.5l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L14 19l-6.5 3.4 1.3-7.2L3.5 10.1l7.3-1z" fill="url(#mnt1)" stroke="#b86200" stroke-width=".9" stroke-linejoin="round"/><circle cx="22.5" cy="22.5" r="3" fill="#e0408a"/><circle cx="5.5" cy="23" r="2.2" fill="#3a8ee6"/></svg>`],
     ["Jogos",`<svg viewBox="0 0 28 28"><defs>${G("mnj1","#c9a0f0","#6a35c2")}</defs><path d="M8.5 8.5h11c3.3 0 5.3 3.5 6 8.4.5 3.4-2.6 5-4.6 2.8l-2.3-2.6h-9.2L7.1 19.7c-2 2.2-5.1.6-4.6-2.8.7-4.9 2.7-8.4 6-8.4z" fill="url(#mnj1)" stroke="#4b2290" stroke-width=".9"/><path d="M9 11.2v4.4M6.8 13.4h4.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="19" cy="12" r="1.3" fill="#ffd34d"/><circle cx="21.5" cy="14.6" r="1.3" fill="#8fe36a"/></svg>`]
   ];
+  // controles do Winamp (e o play do MySpace) desenhados em SVG: os caracteres ⏮ ▶ ⏭ ⏏ viram emoji no celular
+  const WA_IC=(d)=>`<svg class="wa-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="${d}" fill="currentColor"/></svg>`;
+  const WA={ant:WA_IC("M2 3h2v10H2zM14 3v10L8.5 8zM8.5 3v10L3 8z"),play:WA_IC("M4 2.5v11L13.5 8z"),pausa:WA_IC("M3.5 3h3.2v10H3.5zM9.3 3h3.2v10H9.3z"),
+    parar:WA_IC("M3.5 3.5h9v9h-9z"),prox:WA_IC("M12 3h2v10h-2zM2 3v10l5.5-5zM7.5 3v10L13 8z"),ejetar:WA_IC("M8 2.5l5.5 6.3h-11zM2.5 10.5h11v2.8h-11z")};
   const mnJan=(t,corpo,cls)=>`<section class="mn-win ${cls||""}"><div class="mn-tit" aria-hidden="true"><span>${t}</span>${MN_BJ}</div>${corpo}</section>`;
   T.msn=()=>`<div class="mn-desk">
     ${mnJan("Não Salvo Messenger",`<nav class="mn-menu" aria-label="Partes do perfil">${ir("fav","Favoritos")}${ir("contatos","Contatos")}${ir("figurinhas","Arquivos")}${vit||posts?ir("trocas","Trocas"):""}${ir("recados","Conversa")}</nav>
@@ -224,15 +228,15 @@ function perfilClassicos(x){
   T.winamp=()=>`<div class="pf-g wa-g"><div class="pf-c">
      <section class="wa-win wa-main"><div class="wa-t" aria-hidden="true"><span>WINAMP</span></div>
        <div class="wa-lcd"><div class="wa-vis">${fotoPerfil(p)}</div>
-        <div class="wa-esq" aria-hidden="true"><span class="wa-play">▶</span><span class="wa-tempo">0:42</span><div class="wa-spec">${Array.from({length:14},(_,i)=>`<i style="--h:${20+((hs(p.apelido)>>i)%70)}%;--d:${(i%5)*.13}s"></i>`).join("")}</div></div>
+        <div class="wa-esq" aria-hidden="true"><span class="wa-play">${WA.play}</span><span class="wa-tempo">0:42</span><div class="wa-spec">${Array.from({length:14},(_,i)=>`<i style="--h:${20+((hs(p.apelido)>>i)%70)}%;--d:${(i%5)*.13}s"></i>`).join("")}</div></div>
         <div class="wa-inf"><div class="wa-mq"><h1 class="pf-nome"><span>1. ${ap} - ${fv?favNome:"Coleção completa"} (${a.tenho}/${a.total}) ***</span></h1></div>
          <div class="wa-kb" aria-hidden="true"><b>128</b> kbps <b>44</b> kHz <span>mono</span> <span class="on">estéreo</span></div></div></div>
        <div class="wa-seek" aria-hidden="true"><i></i></div>
-       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">⏮</b>${ir("fav","▶","wa-b")}<b aria-hidden="true">❚❚</b><b aria-hidden="true">■</b>${ir("figurinhas","⏭","wa-b")}${ir("recados","⏏","wa-b")}<span class="wa-sws" aria-hidden="true"><span class="wa-sw">SHUFFLE</span><span class="wa-sw on">REPEAT</span></span></nav>
+       <nav class="wa-bt" aria-label="Partes do perfil"><b aria-hidden="true">${WA.ant}</b>${ir("fav",WA.play+'<span class="sr-only">Favoritos</span>',"wa-b")}<b aria-hidden="true">${WA.pausa}</b><b aria-hidden="true">${WA.parar}</b>${ir("figurinhas",WA.prox+'<span class="sr-only">Figurinhas</span>',"wa-b")}${ir("recados",WA.ejetar+'<span class="sr-only">Recados</span>',"wa-b")}<span class="wa-sws" aria-hidden="true"><span class="wa-sw">SHUFFLE</span><span class="wa-sw on">REPEAT</span></span></nav>
        <div class="wa-pat">${pat}<small>no Não Salvo desde ${esc(desde)}</small></div>${inter}</section>
      <div${S("fav")}><section class="wa-win wa-fav"><div class="wa-t" aria-hidden="true"><span>CAPA DO ÁLBUM</span></div><h2 class="pf-h">Faixa favorita</h2>${fav}</section>${mf?`<section class="wa-win wa-fav pf-mfb"><div class="wa-t" aria-hidden="true"><span>VÍDEO</span></div><h2 class="pf-h">Clipe favorito</h2>${mf}</section>`:""}</div>
      <section class="wa-win wa-eq"${S("colecoes")}><div class="wa-t" aria-hidden="true"><span>WINAMP EQUALIZER</span></div><h2 class="pf-h">Coleções</h2>
-       <div class="wa-sl">${a.colecoes.map(k=>`<div class="wa-s"><span class="wa-tr" aria-hidden="true"><i style="height:${Math.max(6,pctCol(k))}%"></i></span><span class="wa-si" aria-hidden="true">${esc(colIc(k.id))}</span><span class="sr-only">${esc(k.nome)}: ${k.tenho} de ${k.total}</span></div>`).join("")}</div>${cols}</section></div>
+       <div class="wa-sl">${a.colecoes.map(k=>`<div class="wa-s"><span class="wa-tr" aria-hidden="true"><i style="height:${Math.max(6,pctCol(k))}%"></i></span><span class="wa-si" aria-hidden="true"></span><span class="sr-only">${esc(k.nome)}: ${k.tenho} de ${k.total}</span></div>`).join("")}</div>${cols}</section></div>
     <div class="pf-c"><section class="wa-win wa-pl"${S("figurinhas")}><div class="wa-t" aria-hidden="true"><span>WINAMP PLAYLIST EDITOR</span></div><h2 class="pf-h">Playlist: figurinhas (${a.tenho})</h2>
        ${lista(1).length?`<ol class="wa-lista">${lista(16).map((c,i)=>`<li class="${i===0?"on":""}">${mini(c)}<span class="n">${i+1}.</span><span class="t">${esc(c.nome)} - ${esc(colN(c.colecao_id))}</span><span class="d">${dur(c)}</span></li>`).join("")}</ol>${mais(16,"Mostrar a playlist inteira")}`:semFig("Playlist vazia.")}
        <div class="wa-plrod" aria-hidden="true"><b>ADD</b><b>REM</b><b>SEL</b><b>MISC</b><span>${ordem.length?`0:42/${totDur()}`:"0:00/0:00"}</span><b>LIST</b></div></section>
@@ -321,7 +325,7 @@ function perfilClassicos(x){
     const tabela=(tit,linhas)=>`<table class="my2-tb"><caption>${tit}</caption>${linhas.map(([k,v])=>`<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join("")}</table>`;
     return `<div class="my2-pg"><div class="my2-top" aria-hidden="true"><b class="my2-logo">myspace<i>.com</i></b><span class="my2-slog">um lugar para colecionadores</span><span class="my2-in">Pesquisar</span><span class="my2-ajuda">Ajuda · Sair</span></div>
      <nav class="my2-nav" aria-label="Partes do perfil">${ir("inicio","Início")}<span aria-hidden="true">Navegar</span><span aria-hidden="true">Procurar</span><span aria-hidden="true">Convidar</span>${ir("recados","Mensagens")}${ir("sobre","Blog")}${ir("fav","Favoritos")}<span aria-hidden="true">Fórum</span>${ir("colecoes","Grupos")}${ir("figurinhas","Música")}${ir("posts","Vídeos")}</nav>
-     <div class="my2-player" aria-hidden="true"><b class="my2-pl">▶</b><span><b>${ap}</b> — ${fv?favNome:"sem música no perfil"}</span><span class="my2-bar"><i></i></span><span>0:42 / 3:15</span></div>
+     <div class="my2-player" aria-hidden="true"><b class="my2-pl">${WA.play}</b><span><b>${ap}</b> — ${fv?favNome:"sem música no perfil"}</span><span class="my2-bar"><i></i></span><span>0:42 / 3:15</span></div>
      <div class="my2-g"><div class="my2-esq">
        <section class="my2-eu"${S("inicio")}><h1 class="pf-nome">${ap}</h1><div class="my2-ft">${fotoPerfil(p)}<div><p>"colecionando a internet"</p><p>Brasil</p><p class="my2-on"><i aria-hidden="true"></i>Online agora!</p></div></div><p class="my2-ver">Ver minhas: ${ir("fotos","Fotos")} | ${ir("posts","Vídeos")} | ${ir("figurinhas","Figurinhas")}</p></section>
        <section class="my2-box my2-cont"><h2>Contato com ${ap}</h2><div>${ir("recados","Enviar mensagem")}</div>${inter}</section>
