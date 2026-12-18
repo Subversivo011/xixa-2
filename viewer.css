@@ -611,6 +611,8 @@ body.vw-open{overflow:hidden}
 .cdo-selo{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#fff4d6;color:#7a4b00;border:1px solid #f0c060;font-size:12px}
 .cdo-selo .ico.in{width:16px;height:16px;margin:0}
 .cdo-selo span{opacity:.8}
+/* +18: selo vermelho com o número, nas telas do player e nas miniaturas (.cdo-t) */
+.cdo-selo.cdo-18{background:#ffe3e6;color:#8a0a1f;border-color:#f08a98}
 .cdo-lei{background:#f6f7fb;border-left:3px solid #d33;padding:8px 10px;border-radius:6px;font-size:13px}
 /* selo de suicídio: o apoio (CVV 188) vem antes da lei, em verde-água acolhedor */
 .cdo-apoio{background:#e6f7f2;border-left:3px solid #13856b;color:#0b3d32;padding:8px 10px;border-radius:6px;font-size:13px}

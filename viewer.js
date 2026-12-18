@@ -624,13 +624,20 @@ const CUIDADO={
     apoio:"Se você está passando por um momento difícil, você não está sozinho: converse com o CVV pelo telefone 188 (ligação gratuita, 24 horas) ou pelo chat no site deles.",
     lei:"Induzir, instigar ou ajudar alguém a se suicidar ou a se automutilar é crime (Código Penal, art. 122, Lei 13.968/2019): reclusão de 6 meses a 2 anos, e a pena pode dobrar se for pela internet, por rede social ou em transmissão ao vivo.",
     rotOrgs:"Onde buscar ajuda:",
-    orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]}
+    orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]},
+  // +18 não é preconceito: é conteúdo adulto (sexo, nudez, violência forte, drogas). Só abre para quem diz ter 18 anos ou mais
+  adulto:{nome:"conteúdo +18",selo:"+18",contem:"conteúdo para maiores de 18 anos",
+    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, palavrão pesado, violência forte ou drogas) e não é indicado para menores de 18 anos.",
+    rotLei:"Classificação indicativa.",
+    lei:"Pelo Estatuto da Criança e do Adolescente (Lei 8.069/1990, arts. 74 a 76) e pela classificação indicativa do Ministério da Justiça, conteúdo assim não é recomendado para menores de 18 anos.",
+    rotOrgs:"Para saber mais:",ver:"Tenho 18 anos ou mais, quero ver",
+    orgs:[["Classificação indicativa (Ministério da Justiça)","https://www.gov.br/mj/pt-br/assuntos/seus-direitos/classificacao"],["SaferNet Brasil (internet segura)","https://new.safernet.org.br"]]}
 };
 function cuidadoHTML(m,curto){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo;
-  return`<div class="cdo-selo">${icon("care","in")}<b>Selo de cuidado</b><span>contém ${c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
+  return`<div class="cdo-selo${c.selo?" cdo-18":""}">${c.selo?`<i class="cdo-18b" aria-hidden="true">${c.selo}</i>`:icon("care","in")}<b>${c.selo?"Proibido para menores de 18":"Selo de cuidado"}</b><span>${c.contem||"contém "+c.nome}</span></div>${curto?"":`<p>${escapeHtml(m.cuidado.nota||"")}</p>
    <p>${c.museu||"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente achava esse tipo de piada “normal”. Hoje sabemos que não é. Isso não é humor, é preconceito."}</p>
    ${c.apoio?`<p class="cdo-apoio"><b>Precisa conversar?</b> ${c.apoio}</p>`:""}
-   <p class="cdo-lei"><b>É crime.</b> ${c.lei}</p>
+   <p class="cdo-lei"><b>${c.rotLei||"É crime."}</b> ${c.lei}</p>
    <div class="cdo-orgs"><small>${c.rotOrgs||"Quem luta contra isso:"}</small>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink","in")}${n}</a>`).join("")}</div>`}`}
 // memes com selo de cuidado: sem nota, sem curtida, sem comentário e sem compartilhar
 const CDO_OFF="Desativado: meme com selo de cuidado";
@@ -641,7 +648,7 @@ function travarCuidado(el){
 function montarCuidado(el,m){
   const w=el.querySelector(".vw-win");if(!w)return;
   const box=document.createElement("div");box.className="cdo";
-  box.innerHTML=`<div class="cdo-in">${cuidadoHTML(m)}<button class="cdo-ver" data-act="reveal">${icon("eye","in")}Entendi, quero ver</button><button class="cdo-sair" data-act="close">Voltar</button></div>`;
+  box.innerHTML=`<div class="cdo-in">${cuidadoHTML(m)}<button class="cdo-ver" data-act="reveal">${icon("eye","in")}${(CUIDADO[m.cuidado.tipo]||{}).ver||"Entendi, quero ver"}</button><button class="cdo-sair" data-act="close">Voltar</button></div>`;
   w.appendChild(box);
   const info=document.createElement("div");info.className="cdo-faixa";info.innerHTML=cuidadoHTML(m,true)+`<button data-act="cdoinfo">por quê?</button>`;
   const alvo=w.querySelector(".vbs");if(alvo)alvo.before(info);
