@@ -426,9 +426,9 @@ function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="fu
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
 function abrirEnviarMeme(){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}window.open("index.html#send","_blank","noopener")}
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
-const semAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function buscarNoAcervo(q,foto,atual){const t=semAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
-  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=semAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y),ti=semAcento(x.t);
+const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
+  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y),ti=vSemAcento(x.t);
     if(!ps.every(p=>h.includes(p)))return null;return {x,s:(ti.startsWith(t)?3:ti.includes(t)?2:1)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
 function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
   el.querySelectorAll("header .sr").forEach(sr=>{const i=sr.querySelector("input");if(!i)return;i.setAttribute("enterkeyhint","search");
