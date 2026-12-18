@@ -31,9 +31,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzm">
+<link rel="stylesheet" href="theme.css?v=20261231s18">
 <link rel="stylesheet" href="conquistas.css?v=20261231zzzzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzm">
+<link rel="stylesheet" href="viewer.css?v=20261231s18">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 main{padding:24px 28px 60px;max-width:1280px;margin:0 auto}
@@ -236,12 +236,12 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzm"></script>
+<script src="common.js?v=20261231s18"></script>
 <script src="sons-pacote.js?v=20261231zzzzm"></script>
 <script src="conquistas.js?v=20261231zzzzm"></script>
 <script src="data.js?v=20261231zzzzm"></script>
 <script src="player.js?v=20261231zzzzm"></script>
-<script src="viewer.js?v=20261231zzzzm"></script>
+<script src="viewer.js?v=20261231s18"></script>
 <script src="alertas.js?v=20261231zzzzm"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
@@ -260,7 +260,7 @@ function anosAla(){if(!ALA)return;KEYS.length=0;KEYS.push(...KEYS_TODOS);anosDaA
 const GRAD=["#1d3a8a,#0b0f2a","#5b1d8a,#14061f","#8a3a1d,#2a0f06","#1d8a6e,#06241d","#8a1d4a,#240614","#1d6e8a,#06202a","#7a8a1d,#1f2406"];
 const grad=s=>"linear-gradient(135deg,"+GRAD[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%GRAD.length]+")";
 
-const art=a=>(a.cuidado?`<span class="cdo-t" title="Selo de cuidado: contém conteúdo preconceituoso">${icon("care","in")}<b>Selo de cuidado</b><small>clique para saber mais</small></span>`:"")+((a.img||a.yt)?`<img class="th${a.cuidado?" cdo-blur":""}" src="${a.img?miniImg(a.img):"https://i.ytimg.com/vi/"+a.yt+"/mqdefault.jpg"}" alt="" loading="lazy" decoding="async" width="320" height="180" onerror="this.remove()">`:"")+`<span class="ph">${a.art||icon(CAT_IC[a.c]||"video","art")}</span>`;
+const art=a=>(a.cuidado?`<span class="cdo-t" title="${ehMais18(a)?"Conteúdo para maiores de 18 anos":"Selo de cuidado: contém conteúdo preconceituoso"}">${seloIc(a)}<b>${seloNome(a)}</b><small>clique para saber mais</small></span>`:"")+((a.img||a.yt)?`<img class="th${a.cuidado?" cdo-blur":""}" src="${a.img?miniImg(a.img):"https://i.ytimg.com/vi/"+a.yt+"/mqdefault.jpg"}" alt="" loading="lazy" decoding="async" width="320" height="180" onerror="this.remove()">`:"")+`<span class="ph">${a.art||icon(CAT_IC[a.c]||"video","art")}</span>`;
 let ALL=[];
 function buildAll(){
   if(ALA)try{anosAla()}catch(e){/* primeira montagem: o ano atual ainda nem existe */}
@@ -594,7 +594,7 @@ async function openSubmit(y){
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">3</span>Selo de cuidado</legend>
     <label for="sS">O meme tem conteúdo preconceituoso ou sensível?</label><select id="sS" aria-describedby="sSh">${[["","Não tem"],...Object.entries(CUIDADO).map(([k,v])=>[k,v.nome.charAt(0).toUpperCase()+v.nome.slice(1)])].map(([k,n])=>`<option value="${k}">${escapeHtml(n)}</option>`).join("")}</select>
-    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio. Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
+    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio e conteúdo +18 (sexo, nudez, violência forte ou drogas). Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
    </fieldset>
    <div id="dup" aria-live="polite"></div>
    <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="closeM()">Cancelar</button></div></form>`;
@@ -824,7 +824,7 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="busca.js?v=20261231zzzzm"></script>
+<script src="busca.js?v=20261231s18"></script>
 <script src="/nav.js?v=20261231zzzzm"></script>
 </body>
 </html>

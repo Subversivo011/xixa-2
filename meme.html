@@ -25,9 +25,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzm">
+<link rel="stylesheet" href="theme.css?v=20261231s18">
 <link rel="stylesheet" href="conquistas.css?v=20261231zzzzm">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzm">
+<link rel="stylesheet" href="viewer.css?v=20261231s18">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 /* Página própria de cada meme (/meme/<id>): capa grande, ficha, botões e memes da mesma época */
@@ -79,12 +79,12 @@
 </head>
 <body>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
-<script src="common.js?v=20261231zzzzm"></script>
+<script src="common.js?v=20261231s18"></script>
 <script src="sons-pacote.js?v=20261231zzzzm"></script>
 <script src="conquistas.js?v=20261231zzzzm"></script>
 <script src="data.js?v=20261231zzzzm"></script>
 <script src="player.js?v=20261231zzzzm"></script>
-<script src="viewer.js?v=20261231zzzzm"></script>
+<script src="viewer.js?v=20261231s18"></script>
 <script src="alertas.js?v=20261231zzzzm"></script>
 <script>
 renderHeader("meme",{sub:menuSite()});
@@ -141,7 +141,7 @@ function pintar(){
         ${c?`<span class="fundo" style="background-image:url('${escapeHtml(c)}')"></span><img src="${escapeHtml(c)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}
         <span class="mm-selo">${escapeHtml(tipo.toUpperCase())} · ${escapeHtml(anoTxt(m.y))}</span>
         ${foto?"":`<span class="mm-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span>`}
-        ${m.cuidado?`<span class="mm-cdo">${icon("care")} Selo de cuidado: este meme tem conteúdo preconceituoso. Toque para saber mais antes de ver.</span>`:""}
+        ${m.cuidado?`<span class="mm-cdo">${ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i> Proibido para menores de 18: conteúdo adulto. Toque para saber mais antes de ver.':icon("care")+" Selo de cuidado: este meme tem conteúdo preconceituoso. Toque para saber mais antes de ver."}</span>`:""}
       </button>
       <div class="mm-info">
         <p class="mm-k">${escapeHtml(tipo)} · ${escapeHtml(m.c||"Meme")}</p>

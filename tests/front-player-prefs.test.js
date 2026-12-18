@@ -281,8 +281,25 @@ test("selo de cuidado vindo do banco: tema novo (xenofobia) com nota, lei e ONGs
   const txt = await page.textContent(".vw .cdo-in");
   assert.match(txt, /contém xenofobia/); assert.match(txt, /sotaque nordestino/); assert.match(txt, /procedência/);
   assert.ok(await page.$('.vw .cdo-in a[href="https://www.missaonspaz.org"]'));
-  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo", "suicidio"])
+  for (const t of ["racismo", "lgbtfobia", "machismo", "capacitismo", "xenofobia", "intolerancia_religiosa", "gordofobia", "etarismo", "suicidio", "adulto"])
     assert.ok(await page.evaluate((t) => !!(CUIDADO[t] && CUIDADO[t].lei && CUIDADO[t].orgs.length), t), t);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("selo +18: aviso próprio (Proibido para menores de 18), botão 'Tenho 18 anos ou mais' e selo +18 na miniatura", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2009");
+  await page.evaluate(() => { MEMES.find((x) => x.id === "selo-teste").cuidado = { tipo: "adulto", nota: "Tem palavrão pesado e nudez." }; });
+  await abrirMeme(page, "selo-teste");
+  const txt = await page.textContent(".vw .cdo-in");
+  assert.match(txt, /Proibido para menores de 18/); assert.match(txt, /maiores de 18 anos/); assert.match(txt, /Classificação indicativa/);
+  assert.doesNotMatch(txt, /É crime/);
+  assert.match(await page.textContent(".vw .cdo-ver"), /Tenho 18 anos ou mais/);
+  assert.strictEqual(await page.textContent(".vw .cdo-in .cdo-18b"), "+18");
+  if (process.env.SHOT) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.SHOT }); }
+  await page.click(".vw .cdo-ver");
+  await page.evaluate(() => closeViewer());
+  assert.strictEqual(await page.evaluate(() => seloNome(MEMES.find((x) => x.id === "selo-teste"))), "Proibido para menores de 18");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

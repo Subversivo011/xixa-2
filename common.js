@@ -647,6 +647,10 @@ const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(locatio
   if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
   return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
 const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
+// selo nas miniaturas: +18 tem o próprio selo; os outros temas usam o "Selo de cuidado"
+const ehMais18=m=>!!(m&&m.cuidado&&m.cuidado.tipo==="adulto");
+const seloIc=m=>ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i>':icon("care","in");
+const seloNome=m=>ehMais18(m)?"Proibido para menores de 18":"Selo de cuidado";
 // deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
 // MEMES_TODOS guarda o acervo inteiro: as cartas (perfil) e os links para memes de fora da ala ainda precisam dele
 let MEMES_TODOS=null;
