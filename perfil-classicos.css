@@ -1266,28 +1266,27 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 .pf-int-myspace [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;color:#c00;font-weight:900}
 .pf-int-batepapo [data-marca="amigo"]::before,.pf-int-kazaa [data-marca="amigo"]::before{content:"+" / "";margin-right:5px;font-weight:900}
 .pf-int-homepage [data-marca="amigo"]::before{content:"☺" / "";margin-right:5px}
-/* MSN: menu do perfil como os botões da barra do Messenger, em grade alinhada (mesma largura, texto centralizado) */
-#pf .mn-menu{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;background:linear-gradient(#e8f0fa,#d6e4f5)}
-#pf .mn-menu .pf-ir{flex:1 1 98px;min-width:0;justify-content:center;text-align:center;min-height:44px;margin:0;padding:0 6px;border:1px solid #a9c3e3;border-radius:5px;
-  background:linear-gradient(#ffffff,#e3edf9);box-shadow:inset 0 1px 0 #fff;font:600 12.5px/1.15 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pf .mn-menu .pf-ir:hover{background:linear-gradient(#ffffff,#d3e3f6);border-color:#7fa6d6;text-decoration:none}
-#pf .mn-menu .pf-ir[aria-current="page"]{background:linear-gradient(#cfe2f8,#b9d3f1);border-color:#5f8fca;font-weight:800}
+/* MSN: menu do perfil como a barra de menus do Messenger (Arquivo, Contatos, Ações...): itens de texto lado a lado,
+   alinhados à esquerda, com o realce azul do Windows ao passar o mouse; o item atual fica marcado */
+#pf .mn-menu{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px;padding:3px 6px;background:linear-gradient(#f4f8fd,#dfe9f6);border-bottom:1px solid #a9c3e3}
+#pf .mn-menu>.pf-ir.pf-ir{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;min-height:30px;margin:0;padding:0 9px;border:1px solid transparent;border-radius:3px;background:none;box-shadow:none;
+  font:400 13px/1.2 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;text-decoration:none}
+#pf .mn-menu>.pf-ir.pf-ir:hover{background:linear-gradient(#fdfeff,#d9e8f8);border-color:#8fb3de;text-decoration:none}
+#pf .mn-menu>.pf-ir.pf-ir[aria-current="page"]{background:linear-gradient(#e3eefb,#c6dbf4);border-color:#7fa6d6;font-weight:700;text-decoration:none}
+@media(max-width:640px){#pf .mn-menu>.pf-ir.pf-ir{min-height:38px;padding:0 10px}}
 
 /* =========================================================================================
-   CELULAR: menus e abas de todas as redes numa linha só, como no computador (desliza para o lado),
-   com os itens do mesmo jeito e alinhados; nada de grade de 3 colunas com buracos
+   CELULAR: menus e abas de todas as redes como no computador: itens lado a lado, no tamanho do texto, alinhados à
+   esquerda (o que não couber desce para a linha de baixo, como numa janela estreita); nada de grade de 3 colunas
    ========================================================================================= */
 @media(max-width:640px){
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav){
-    display:flex;flex-wrap:nowrap;align-items:stretch;justify-content:flex-start;gap:2px;width:auto;max-width:100%;margin-left:0;
-    overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;
-    padding-right:26px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
-  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)::-webkit-scrollbar{display:none}
-  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{
-    flex:none;scroll-snap-align:start;white-space:nowrap}
-  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>.pf-ir{
-    display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;text-align:center}
-  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;margin:0}
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 2px;width:auto;max-width:100%;margin-left:0;overflow:visible;grid-template-columns:none}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{flex:none;white-space:nowrap;width:auto;grid-column:auto;grid-row:auto}
+  /* os itens de enfeite (Navegar, Ajuda, Sair...) voltam, como no computador, com o mesmo espaçamento dos outros */
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>span[aria-hidden]:not(.pi2-sep){display:inline-flex}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>:is(.pf-ir,span:not(.pi2-sep),a){display:inline-flex;align-items:center;justify-content:flex-start;min-height:38px;padding:0 10px;text-align:left}
+  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;margin:0}
   #pf .bp-salas>b{display:inline-flex;align-items:center;padding:0 6px 0 2px;grid-row:auto}
   #pf .pi2-bar>.pf-ir{flex-direction:row;gap:5px}
   /* barras de topo: logo em cima, o menu ocupa a largura toda embaixo */
