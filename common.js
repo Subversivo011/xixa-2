@@ -1323,3 +1323,34 @@ function tremerTela(){const b=document.body;if(!b)return;
   try{if(typeof sndNudge==="function")sndNudge()}catch(e){}
   if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
   b.classList.remove("ns-treme");void b.offsetWidth;b.classList.add("ns-treme");setTimeout(()=>b.classList.remove("ns-treme"),900)}
+
+// ---- Aviso de cargo novo (moderador / admin): explica onde fica a Moderação ou a Área Admin ----
+// Abre pela notificação "cargo" (link #cargo). Mostra só o botão do cargo da pessoa.
+function abrirAvisoCargo(papelForcado){
+  const papel=papelForcado||(SESSAO&&SESSAO.papel);if(papel!=="admin"&&papel!=="moderador")return;
+  const adm=papel==="admin",u=(SESSAO&&SESSAO.usuario)||{apelido:"Você"};
+  const nome=adm?"Área Admin":"Moderação",dest=adm?"/seppzone/":"/seppzone/#moderacao";
+  const pat=SESSAO&&SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
+  let o=document.getElementById("cargoPop");
+  if(!o){o=document.createElement("div");o.id="cargoPop";o.className="cg-ov";document.body.appendChild(o);
+    o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-cg-x]"))fecharAvisoCargo()});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&o.classList.contains("open"))fecharAvisoCargo()})}
+  o.innerHTML=`<div class="cg-box ${adm?"cg-admin":"cg-mod"}" role="dialog" aria-modal="true" aria-labelledby="cgT">
+    <button type="button" class="sg-x cg-x" data-cg-x aria-label="Fechar">×</button>
+    <div class="cg-top"><span class="cg-sel" aria-hidden="true">${icon("moderation")}</span>
+      <p class="cg-k">${adm?"Novo cargo":"Novo cargo"}</p>
+      <h2 id="cgT">Agora você é ${adm?"admin":"moderador(a)"}!</h2>
+      <p class="cg-s">${adm?"Você cuida do Não Salvo: moderação dos envios, feedbacks, usuários e o resto da casa ficam na Área Admin.":"Você ajuda a decidir o que entra no acervo: os memes enviados pela galera passam por você antes de ir para o ar."}</p></div>
+    <div class="cg-como"><h3>Onde fica a ${nome}</h3>
+      <ol class="cg-passos">
+        <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
+          <div class="cg-demo cg-acct" aria-hidden="true"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido||"")}${pat?`<b>${escapeHtml(pat)}</b>`:""}</span><i class="cg-cur"></i></div></div></li>
+        <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
+          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
+      </ol></div>
+    <div class="cg-bts"><a class="btn cg-ir" href="${dest}">${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
+  </div>`;
+  o.classList.add("open");document.body.classList.add("cg-trava");
+  const f=o.querySelector(".cg-ir");f&&f.focus({preventScroll:true});
+}
+function fecharAvisoCargo(){const o=document.getElementById("cargoPop");if(!o)return;o.classList.remove("open");document.body.classList.remove("cg-trava")}
