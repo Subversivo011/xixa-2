@@ -978,7 +978,6 @@ body.vw-open{overflow:hidden}
 .vsr-orkut b{color:#3b5998}.vsr-flickr b{color:#0063dc}.vsr-tumblr h5{color:#fff}
 /* botão do perfil no topo (YouTube 2013+ e Instagram): o gatinho da pessoa */
 .pfi{display:inline-grid;place-items:center;cursor:pointer}
-.pfg{display:block;width:30px;height:30px;border-radius:50%;overflow:hidden}.pfg svg{width:100%;height:100%;display:block}
 .yh2 .lk .pf,.yh3 .lk .pf{font-size:12px;color:#03c;text-decoration:underline}
 [data-act=env],[data-act=perf]{cursor:pointer}
 
