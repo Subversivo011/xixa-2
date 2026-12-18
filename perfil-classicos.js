@@ -442,3 +442,32 @@ function perfilClassicos(x){
 
   return T;
 }
+
+// ===== Menus dos perfis no celular: todos os itens numa linha só; se não couberem, em 2 (ou 3) linhas equilibradas =====
+// Colunas iguais em todas as linhas (grade), espalhadas na largura toda: tudo alinhado, sem linha com 1 item sobrando.
+// Os enfeites que não são clicáveis (Navegar, Ajuda, Sair...) saem no celular pelo CSS.
+(function(){
+  if(typeof window==="undefined"||!window.matchMedia)return;
+  const SEL="#pf :is(.mn-menu,.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)";
+  const CEL=matchMedia("(max-width:640px)");
+  function alinhar(){
+    document.querySelectorAll(SEL).forEach(nav=>{
+      nav.classList.remove("pf-mlin");nav.style.removeProperty("--pf-mcols");
+      if(!CEL.matches)return;
+      const itens=[...nav.children].filter(e=>getComputedStyle(e).display!=="none");const n=itens.length;if(n<2)return;
+      nav.classList.add("pf-mlin");nav.classList.remove("pf-mjunto");
+      const cabe=c=>{nav.style.setProperty("--pf-mcols",c);return nav.scrollWidth<=nav.clientWidth+1};
+      // menos linhas possível; a última linha nunca fica com 1 item só (aperta o espaçamento antes de aceitar isso)
+      const boa=c=>c>=n||n%c!==1;
+      // para cada número de linhas: primeiro no espaçamento normal, depois mais junto (uma linha junta vale mais que duas)
+      for(let r=1;r<=4;r++){const c=Math.ceil(n/r);if((r>1&&Math.ceil(n/c)<r)||!boa(c))continue;
+        nav.classList.remove("pf-mjunto");if(cabe(c))return;nav.classList.add("pf-mjunto");if(cabe(c))return}
+      for(let r=1;r<=4;r++)if(cabe(Math.ceil(n/r)))return;
+    });
+  }
+  let t=0;const agenda=()=>{cancelAnimationFrame(t);t=requestAnimationFrame(alinhar)};
+  const ligar=()=>{const pf=document.getElementById("pf");if(!pf)return;new MutationObserver(agenda).observe(pf,{childList:true,subtree:true});agenda()};
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ligar);else ligar();
+  addEventListener("resize",agenda);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(agenda);
+  window.alinharMenusPerfil=alinhar;
+})();

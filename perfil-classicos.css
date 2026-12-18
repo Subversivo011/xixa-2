@@ -1283,10 +1283,15 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav){
     display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 2px;width:auto;max-width:100%;margin-left:0;overflow:visible;grid-template-columns:none}
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{flex:none;white-space:nowrap;width:auto;grid-column:auto;grid-row:auto}
-  /* os itens de enfeite (Navegar, Ajuda, Sair...) voltam, como no computador, com o mesmo espaçamento dos outros */
-  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>span[aria-hidden]:not(.pi2-sep){display:inline-flex}
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>:is(.pf-ir,span:not(.pi2-sep),a){display:inline-flex;align-items:center;justify-content:flex-start;min-height:38px;padding:0 10px;text-align:left}
   #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;margin:0}
+  /* enfeites que não são clicáveis saem no celular (sobra espaço para os itens de verdade caberem numa linha) */
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas)>:is(span[aria-hidden],b[aria-hidden]){display:none!important}
+  /* grade montada pelo perfil-classicos.js: N colunas iguais em todas as linhas, espalhadas na largura toda */
+  #pf .pf-mlin.pf-mlin{display:grid!important;grid-template-columns:repeat(var(--pf-mcols,4),max-content);justify-content:space-between;align-items:center;gap:0 4px;flex-wrap:nowrap;overflow:hidden}
+  #pf .pf-mlin.pf-mlin>*,#pf .pf-mlin.pf-mlin>.pf-ir.pf-ir{min-width:0;padding-inline:6px;margin:0;justify-content:flex-start}
+  #pf .mn-menu.pf-mlin{padding:3px 4px}
+  #pf .pf-mjunto.pf-mjunto>*,#pf .pf-mjunto.pf-mjunto>.pf-ir.pf-ir{padding-inline:3px;font-size:12px;letter-spacing:-.1px}
   #pf .bp-salas>b{display:inline-flex;align-items:center;padding:0 6px 0 2px;grid-row:auto}
   #pf .pi2-bar>.pf-ir{flex-direction:row;gap:5px}
   /* barras de topo: logo em cima, o menu ocupa a largura toda embaixo */
