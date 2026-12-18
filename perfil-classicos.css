@@ -1273,11 +1273,11 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 /* MSN: menu do perfil como a barra de menus do Messenger (Arquivo, Contatos, Ações...): itens de texto lado a lado,
    alinhados à esquerda, com o realce azul do Windows ao passar o mouse; o item atual fica marcado */
 #pf .mn-menu{display:flex;flex-wrap:wrap;align-items:center;gap:1px 2px;padding:3px 6px;background:linear-gradient(#f4f8fd,#dfe9f6);border-bottom:1px solid #a9c3e3}
-#pf .mn-menu>.pf-ir.pf-ir{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;min-height:30px;margin:0;padding:0 9px;border:1px solid transparent;border-radius:3px;background:none;box-shadow:none;
+#pf .mn-menu>.pf-ir.pf-ir{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;margin:0;padding:0 9px;border:1px solid transparent;border-radius:3px;background:none;box-shadow:none;
   font:400 13px/1.2 "Segoe UI",Tahoma,sans-serif;color:#10233f;white-space:nowrap;text-decoration:none}
 #pf .mn-menu>.pf-ir.pf-ir:hover{background:linear-gradient(#fdfeff,#d9e8f8);border-color:#8fb3de;text-decoration:none}
 #pf .mn-menu>.pf-ir.pf-ir[aria-current="page"]{background:linear-gradient(#e3eefb,#c6dbf4);border-color:#7fa6d6;font-weight:700;text-decoration:none}
-@media(max-width:640px){#pf .mn-menu>.pf-ir.pf-ir{min-height:38px;padding:0 10px}}
+@media(max-width:640px){#pf .mn-menu>.pf-ir.pf-ir{padding:0 10px}}
 
 /* =========================================================================================
    CELULAR: menus e abas de todas as redes como no computador: itens lado a lado, no tamanho do texto, alinhados à
@@ -1287,8 +1287,8 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav){
     display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 2px;width:auto;max-width:100%;margin-left:0;overflow:visible;grid-template-columns:none}
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas,.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas,.bl-nav)>*{flex:none;white-space:nowrap;width:auto;grid-column:auto;grid-row:auto}
-  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>:is(.pf-ir,span:not(.pi2-sep),a){display:inline-flex;align-items:center;justify-content:flex-start;min-height:38px;padding:0 10px;text-align:left}
-  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 12px;margin:0}
+  #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.pi2-bar,.bp-salas)>:is(.pf-ir,span:not(.pi2-sep),a){display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:0 10px;text-align:left}
+  #pf :is(.tw2-abas,.kz-abas,.iq-abas,.vn2-abas,.ok2-abas)>.pf-ir{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;margin:0}
   /* enfeites que não são clicáveis saem no celular (sobra espaço para os itens de verdade caberem numa linha) */
   #pf :is(.my2-nav,.tw2-topo nav,.ok2-top nav,.fb2-top nav,.fo2-top nav,.fg2-top nav,.tb2-top nav,.ak2-top nav,.vn2-top nav,.bg2-nb nav,.bp-salas)>:is(span[aria-hidden],b[aria-hidden]){display:none!important}
   /* grade montada pelo perfil-classicos.js: N colunas iguais em todas as linhas, espalhadas na largura toda */
@@ -1328,7 +1328,7 @@ button.pf-ir:focus-visible{outline:2px solid currentColor;outline-offset:2px;bor
 #pf .ok2-fa{background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe866%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0a800%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z%22 fill=%22url%28%23g%29%22 stroke=%22%238a6200%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E")}
 #pf .pf-int-orkut .pf-nt{gap:10px}
 #pf .pf-int-orkut .pf-nt-ic{order:-1;gap:1px}
-#pf .pf-int-orkut .pf-nt-b{min-width:24px;min-height:24px;padding:2px}
+#pf .pf-int-orkut .pf-nt-b{min-width:24px;min-height:44px;padding:0 2px}
 #pf .pf-int-orkut .pf-nt b{min-width:0;flex:1;font-weight:400;font-size:13px;color:#222}
 #pf .pf-int-orkut .pf-nt b.zero{color:#7a8aa8}
 #pf .pf-int-orkut [data-marca="fa"]::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe866%22/%3E%3Cstop offset=%221%22 stop-color=%22%23e0a800%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 .9l2.1 4.5 4.9.6-3.6 3.4.9 4.9L8 11.9l-4.3 2.4.9-4.9L1 6l4.9-.6z%22 fill=%22url%28%23g%29%22 stroke=%22%238a6200%22 stroke-width=%22.8%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E") center/contain no-repeat}
