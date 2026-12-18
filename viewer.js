@@ -72,7 +72,7 @@ function sortear(L,grupo){if(L.length<2){ULT_SORTEIO[grupo]=L[0];return L[0]}con
 // a rede sorteada vale enquanto a foto estiver aberta (comentários, curtir e alertas usam a mesma)
 function redeFoto(m){if(!m.__rede)m.__rede=sortear(REDES_FOTO_DO_ANO(m.y),"foto");return m.__rede}
 const discada=y=>(parseInt(y)||2020)<=2006, lanhouse=y=>{y=parseInt(y)||0;return y>=2004&&y<=2009};
-const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Fernandinha acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
+const TOAST=y=>{y=parseInt(y)||0;return y>=2007&&y<=2009?{t:"msn",h:"Cid acabou de entrar.",s:sndChime}:y>=2010&&y<=2012?{t:"scrap",h:"Você tem 1 scrap novo: “kkkkk viu esse vídeo???”",s:sndPop}:y>=2013&&y<=2016?{t:"zap",h:"Família ❤ · 47 mensagens novas",s:sndPop}:null};
 
 // ---- partes comuns ----
 const relList=(rel,n)=>rel.slice(0,n||8);
