@@ -1034,7 +1034,7 @@ body.cg-trava{overflow:hidden}
 
 /* ---- "i" das moedas e do XP (ao lado da carteira, no topo): como ganhar cada um ---- */
 .wl-g{position:relative;display:inline-flex;min-width:0;max-width:100%}
-.wl-i{position:absolute;top:-8px;right:-8px;z-index:3;width:20px;height:20px;border-radius:50%;border:2px solid var(--panel);background:#0a6a9a;color:#fff;font:italic 800 11px/1 Georgia,serif;display:grid;place-items:center;cursor:help;box-shadow:0 2px 6px #0004;padding:0}
+.wl-i{position:absolute;top:-8px;right:-8px;z-index:3;width:20px;height:20px;border-radius:50%;border:2px solid var(--panel);background:#0a6a9a;color:#fff;font:italic 800 12px/1 Georgia,serif;display:grid;place-items:center;cursor:help;box-shadow:0 2px 6px #0004;padding:0}
 .wl-i::after{content:"";position:absolute;inset:-8px}
 .wl-i:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 .wl-tip{position:fixed;z-index:85;display:grid;gap:10px;padding:14px 16px;border-radius:14px;background:#fff;color:#1d2a3a;font:500 13px/1.45 Inter,sans-serif;text-align:left;white-space:normal;box-shadow:0 18px 40px #0a2a4a40,0 0 0 1px #00000014;
