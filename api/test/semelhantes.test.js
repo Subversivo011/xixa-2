@@ -99,7 +99,7 @@ test('conferência do formulário: só memes publicados, resposta guardada no en
     await s.get('/api/eu', como(u));
     await db.pool.query('UPDATE usuarios SET xp = xp + $2, papel = $3 WHERE apelido = $1', [u, xp, papel]);
     const { rows: [x] } = await db.pool.query('SELECT id FROM usuarios WHERE apelido = $1', [u]);
-    await db.pool.query("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1,$2,'teste',$3)", [x.id, xp, 'seed:' + u]);
+    if (xp) await db.pool.query("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1,$2,'teste',$3)", [x.id, xp, 'seed:' + u]);
   };
   await pessoa('confautor', 'usuario'); await pessoa('confmod', 'moderador'); await pessoa('confnovato', 'usuario', 0);
   const { rows: [m] } = await db.pool.query("SELECT id, titulo, ano, categoria FROM memes WHERE status = 'publicado' ORDER BY id DESC LIMIT 1");
