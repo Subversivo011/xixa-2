@@ -102,12 +102,22 @@ const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
-const linkBox=m=>linkBox0(m)+xAjuste(m);
+const linkBox=m=>xAviso(m)+linkBox0(m)+xAjuste(m);
 const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
   :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
-// admin: vídeo do X recortado do post (sem arquivo): ajusta onde fica o vídeo quando o recorte automático não bate
-const xAjuste=m=>m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt&&typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.papel==="admin"
-  ?`<div class="lbx xaj-b"><b>Vídeo do X ${m.xcorte?"com recorte ajustado":"com recorte automático"}.</b> Se aparecer texto do post ou o vídeo estiver cortado, ajuste a área.<div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div></div>`:"";
+// vídeo do X recortado do post (o X não entrega mais o arquivo do vídeo desde 12/2026)
+const xRecortado=m=>!!(m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt);
+// para todo mundo: por que este vídeo aparece diferente (e o que fazer se não carregar)
+const xAviso=m=>xRecortado(m)?`<details class="xav"><summary>${icon("alert","in")}Por que este vídeo aparece assim?</summary>
+  <p>Este vídeo é de um post do X (antigo Twitter). Desde dezembro de 2026, o X não deixa mais outros sites tocarem só o arquivo do vídeo: ele só libera o post completo. Por isso o museu mostra o post oficial do X atrás do player, com o texto e as bordas escondidos, e você vê apenas o vídeo.</p>
+  <p>O play, o volume e a barra de tempo são os do próprio X. Se o vídeo não aparecer, o post pode ter sido apagado ou estar fora do ar: <a href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">ver o post no X ↗</a></p></details>`:"";
+// equipe: a mesma explicação, com o que fazer quando o recorte não bate; só o admin grava o ajuste
+const xAjuste=m=>{if(!xRecortado(m)||typeof SESSAO==="undefined"||!SESSAO)return"";
+  const adm=SESSAO.papel==="admin",eq=adm||SESSAO.papel==="moderador"||linkEquipe();if(!eq)return"";
+  return`<div class="lbx xaj-b"><b>Vídeo do X ${m.xcorte?"com recorte ajustado":"com recorte automático"}.</b>
+  <p class="xaj-ex">Desde dezembro de 2026 o X não entrega mais o arquivo do vídeo para outros sites, só o post completo. Os memes do X adicionados antes disso continuam com o vídeo direto; os novos mostram o post oficial recortado só na área do vídeo. O recorte automático supõe um vídeo deitado (16:9) logo acima do rodapé do post, então pode errar em vídeo em pé ou em post que cita outro post.</p>
+  ${adm?`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, ajuste a área abaixo: o ajuste vale para todo mundo.</p><div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div>`
+    :`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, avise um admin: só o admin ajusta o recorte. Outra saída é achar o mesmo vídeo no YouTube e trocar o link.</p>`}</div>`};
 function abrirAjusteX(m,depois){
   const r=m.rede&&/\/status\/(\d+)/.exec(m.rede.url);if(!r)return;
   document.getElementById("xajPop")?.remove();

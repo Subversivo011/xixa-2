@@ -1043,3 +1043,8 @@ body.vw-open{overflow:hidden}
 .xaj-pr button{padding:5px 10px;border-radius:999px;border:1px solid var(--line2,#ccc);background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:12.5px}
 .xaj-bts{display:flex;flex-wrap:wrap;gap:8px}.xaj-m{min-height:18px;color:var(--mut,#666);font-size:13px}
 @media (max-width:640px){.xaj-c{grid-template-columns:1fr}}
+/* aviso "por que este vídeo aparece assim" (vídeo do X recortado) */
+.xav{margin:10px 0;padding:8px 12px;border-radius:10px;background:rgba(127,127,127,.12);font:13px/1.45 Arial,sans-serif;color:inherit}
+.xav summary{cursor:pointer;font-weight:bold;display:flex;align-items:center;gap:6px;list-style:none}.xav summary::-webkit-details-marker{display:none}
+.xav a{color:#1d9bf0}.xav summary svg{width:15px;height:15px;flex:none}.xav p{margin:8px 0 0;opacity:.9}
+.xaj-ex{margin:6px 0;font-size:13px;line-height:1.45;opacity:.9}
