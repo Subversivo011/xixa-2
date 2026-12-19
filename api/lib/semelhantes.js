@@ -6,6 +6,7 @@
 //   - mesmo vídeo do YouTube, trecho distante (mais de 60 s: compilação, outro meme) . 80
 //   - mesmo vídeo do YouTube, trecho entre 30 e 60 s ................................. 90
 //   - mesmo link (fora do YouTube, normalizado) ..................................... 100
+//   - título igual (ou com as mesmas palavras) e mesmo ano ........................... 90
 //   - mesmo bordão (frase entre aspas na descrição de um, no título ou nas aspas do outro) 70
 //  Semelhança (média ponderada só dos sinais que existem dos dois lados):
 //   - título 45% · descrição 15% · ano e categoria 10% (a imagem, 30%, entra na fase 2)
@@ -108,6 +109,8 @@ export function pontuar(e, c, { bordaoVale = () => true } = {}) {
   const st = similaridadeTitulo(e, c);
   soma += st * PESOS.titulo; pesos += PESOS.titulo;
   if (st >= 0.999) motivos.push(e._tnorm === c._tnorm ? 'título igual' : 'título com as mesmas palavras');
+  // a descrição escrita de outro jeito não pode tirar da faixa de duplicado um título igual no mesmo ano
+  if (st >= 0.999 && e.ano && e.ano === c.ano) piso = Math.max(piso, FAIXAS.duplicado);
   else if (st >= 0.5) motivos.push(`título ${Math.round(st * 100)}% parecido`);
   if (e._pd.size >= 3 && c._pd.size >= 3) {
     const sd = jaccard(e._pd, c._pd);

@@ -41,6 +41,14 @@ test('faixas: título igual e mesmo ano = provável duplicado; título igual em 
   assert.ok(diferente.pct < 35, String(diferente.pct));
 });
 
+test('título igual no mesmo ano fica em provável duplicado mesmo com descrição diferente', () => {
+  const e = preparar({ titulo: 'Joelma triste e feliz', ano: 2019, categoria: 'Imagens', descricao: 'As duas caras da Joelma, uma triste e outra rindo, num print.' });
+  const c = preparar({ titulo: 'Joelma Triste e Feliz', ano: 2019, categoria: 'Imagens', descricao: 'Duas caras da cantora viraram o meme de quem finge pena mas está aliviado com a notícia.' });
+  const r = pontuar(e, c);
+  assert.ok(r.pct >= 90, String(r.pct)); assert.equal(r.nivel, 'duplicado');
+  assert.ok(pontuar(e, preparar({ titulo: 'Joelma Triste e Feliz', ano: 2016, descricao: c.descricao })).pct < 90, 'outro ano não ganha o piso');
+});
+
 test('mesmo bordão entre aspas na descrição: título longo × título curto do mesmo meme vira parecido (70%)', () => {
   const longo = preparar({ titulo: '"Doação é o caralho, porra, não tenho dinheiro nem pra comprar um jogo de video game, morô cara.', ano: 2016, categoria: 'TV',
     descricao: '"Doação é o caralho" é um meme clássico do humorista Gil Brother Away, numa ligação de telemarketing pedindo doação.' });
