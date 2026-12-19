@@ -102,8 +102,46 @@ const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
-const linkBox=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
+const linkBox=m=>linkBox0(m)+xAjuste(m);
+const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
   :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
+// admin: vídeo do X recortado do post (sem arquivo): ajusta onde fica o vídeo quando o recorte automático não bate
+const xAjuste=m=>m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt&&typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.papel==="admin"
+  ?`<div class="lbx xaj-b"><b>Vídeo do X ${m.xcorte?"com recorte ajustado":"com recorte automático"}.</b> Se aparecer texto do post ou o vídeo estiver cortado, ajuste a área.<div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div></div>`:"";
+function abrirAjusteX(m,depois){
+  const r=m.rede&&/\/status\/(\d+)/.exec(m.rede.url);if(!r)return;
+  document.getElementById("xajPop")?.remove();
+  const o=document.createElement("div");o.id="xajPop";o.className="xaj-ov";
+  o.innerHTML=`<div class="xaj" role="dialog" aria-modal="true" aria-labelledby="xajT"><div class="xaj-h"><h2 id="xajT">Ajustar recorte do vídeo do X</h2><button type="button" class="xaj-x" data-x aria-label="Fechar">×</button></div>
+    <p class="xaj-d">Mova a faixa azul até ela cobrir só o vídeo do post. O que ficar fora dela some atrás do player.</p>
+    <div class="xaj-c"><div class="xaj-pv"><div class="xaj-esc"><iframe title="Post do X" src="${escapeHtml(redeEmbed(m.rede))}"></iframe><i class="xaj-r"></i></div><span class="xaj-sp">Carregando o post…</span></div>
+    <div class="xaj-f"><label>Topo do vídeo <output data-o="y"></output><input type="range" data-k="y" min="0" max="1000" step="1"></label>
+      <label>Altura do vídeo <output data-o="h"></output><input type="range" data-k="h" min="40" max="1000" step="1"></label>
+      <div class="xaj-pr"><span>Formato:</span><button type="button" data-p="281">16:9</button><button type="button" data-p="374">4:3</button><button type="button" data-p="499">Quadrado / vertical</button></div>
+      <div class="xaj-bts"><button type="button" class="btn" data-salvar disabled>Salvar recorte</button><button type="button" class="btn ghost" data-auto>Voltar ao automático</button></div><div class="xaj-m" aria-live="polite"></div></div></div></div>`;
+  document.body.appendChild(o);
+  const f=o.querySelector("iframe"),esc=o.querySelector(".xaj-esc"),pv=o.querySelector(".xaj-pv"),ret=o.querySelector(".xaj-r"),iy=o.querySelector('[data-k="y"]'),ih=o.querySelector('[data-k="h"]'),msg=o.querySelector(".xaj-m");
+  let H=0;
+  const desenhar=()=>{if(!H)return;const k=Math.min(1,(pv.clientWidth||550)/550,(innerHeight*.62)/H);esc.style.cssText=`width:${550*k}px;height:${H*k}px`;f.style.cssText=`width:550px;height:${H}px;transform:scale(${k})`;
+    const y=+iy.value,h=+ih.value;ret.style.cssText=`top:${y*k}px;height:${h*k}px;left:${18*k}px;width:${499*k}px`;o.querySelector('[data-o="y"]').textContent=y+"px";o.querySelector('[data-o="h"]').textContent=h+"px"};
+  const onMsg=ev=>{if(ev.source!==f.contentWindow)return;const h=alturaPostX(ev.data);if(!h)return;H=h;iy.max=H-40;ih.max=Math.min(1200,H);
+    const g=corteX(m.xcorte,H);iy.value=g.y;ih.value=g.vh;o.querySelector(".xaj-sp").remove();o.querySelector("[data-salvar]").disabled=false;desenhar()};
+  addEventListener("message",onMsg);addEventListener("resize",desenhar);
+  const fechar=()=>{removeEventListener("message",onMsg);removeEventListener("resize",desenhar);o.remove()};
+  const salvar=async corte=>{msg.textContent="Salvando…";
+    try{const rq=await fetch("/api/admin/memes/"+encodeURIComponent(m.id),{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json","X-CSRF":(SESSAO&&SESSAO.csrf)||""},body:JSON.stringify({video_corte:corte})});
+      if(!rq.ok){const j=await rq.json().catch(()=>null);throw new Error(j&&j.erro?(typeof j.erro==="string"?j.erro:"dados inválidos"):"HTTP "+rq.status)}
+      if(corte)m.xcorte=corte;else delete m.xcorte;fechar();toast(corte?"Recorte salvo: já vale para todo mundo.":"Voltou ao recorte automático.",3600);depois&&depois()}
+    catch(e){msg.textContent="Não salvou: "+e.message}};
+  o.addEventListener("input",desenhar);
+  o.addEventListener("click",e=>{const t=e.target;
+    if(t===o||t.closest("[data-x]"))return fechar();
+    if(t.closest("[data-p]")){const h=Math.min(+t.closest("[data-p]").dataset.p,+ih.max);const base=(+iy.value)+(+ih.value);ih.value=h;iy.value=Math.max(0,base-h);desenhar()}
+    if(t.closest("[data-salvar]")&&H)salvar({y:+iy.value,h:+ih.value,H});
+    if(t.closest("[data-auto]"))salvar(null)});
+  o.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+  o.querySelector("[data-x]").focus();
+}
 const descTxt=m=>escapeHtml(m.d||"");
 
 // ---- notas: estrelas (2004–2009) ou curtidas (2010+) ----
@@ -375,6 +413,8 @@ function memeDoServidor(m,s){
   const arq=typeof s.video_arquivo==="string"&&/^https:\/\/video\.twimg\.com\//.test(s.video_arquivo)?s.video_arquivo:"",
     capa=typeof s.video_capa==="string"&&/^https:\/\/pbs\.twimg\.com\//.test(s.video_capa)?s.video_capa:"";
   if(!yt&&arq&&m.rede&&m.rede.tipo==="x"){m.mp4={src:arq,capa,larg:+s.video_largura||0,alt:+s.video_altura||0};if(!m.img&&capa)m.img=capa}else delete m.mp4;
+  // post do X sem arquivo (o X parou de entregar em 12/2026): o player recorta o vídeo do post oficial; video_corte = ajuste do admin
+  const vc=s.video_corte;if(vc&&typeof vc==="object"&&[vc.y,vc.h,vc.H].every(Number.isFinite))m.xcorte={y:vc.y,h:vc.h,H:vc.H};else delete m.xcorte;
   // TikTok, Instagram e X sem capa guardada: a capa vem da própria rede, pela API (as capas delas vencem em poucos dias)
   if(!m.img&&m.rede&&!yt)m.img="/api/capa?u="+encodeURIComponent(m.rede.url);
   if(m.views==null)m.views=0;if(m.saves==null)m.saves=0;
@@ -520,6 +560,7 @@ function openViewer(m,opt={}){
     else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
     else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}
       if(!on)el.querySelectorAll(".etoast").forEach(t=>t.remove());a.outerHTML=alrBtn(m,a.classList.contains("nat"));const nb=el.querySelector('[data-act="alr"]');nb&&nb.focus()}
+    else if(act==="xcorte")abrirAjusteX(m,()=>openViewer(m));
     else if(act==="savelink"){const u=el.querySelector(".ol").value.trim(),out=el.querySelector(".olm");const r=enviarLinkSugerido(m,u);
       if(r&&r.then){out.innerHTML='<div class="chk">Enviando…</div>';r.then(h=>{out.innerHTML=h||"";if(h&&h.includes("chk ok"))el.querySelector(".ol").value=""})}else out.innerHTML=r||""}
     else if(a.dataset.like){vote(+a.dataset.like)}
