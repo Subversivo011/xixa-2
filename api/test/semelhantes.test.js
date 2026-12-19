@@ -41,6 +41,26 @@ test('faixas: título igual e mesmo ano = provável duplicado; título igual em 
   assert.ok(diferente.pct < 35, String(diferente.pct));
 });
 
+test('mesmo bordão entre aspas na descrição: título longo × título curto do mesmo meme vira parecido (70%)', () => {
+  const longo = preparar({ titulo: '"Doação é o caralho, porra, não tenho dinheiro nem pra comprar um jogo de video game, morô cara.', ano: 2016, categoria: 'TV',
+    descricao: '"Doação é o caralho" é um meme clássico do humorista Gil Brother Away, numa ligação de telemarketing pedindo doação.' });
+  const curto = preparar({ titulo: 'Doação é o caralho - Gil Away', ano: 2013, categoria: 'Zoeira',
+    descricao: 'O meme "Doação é o caralho" é um áudio do Gil Brother Away xingando uma atendente que pede R$ 70 para caridade.' });
+  const r = pontuar(longo, curto);
+  assert.equal(r.pct, 70); assert.equal(r.nivel, 'parecido');
+  assert.ok(r.motivos.includes('mesmo bordão: "doacao e o caralho"'), r.motivos.join());
+  // o bordão de um só lado já basta quando aparece no título do outro
+  assert.equal(pontuar(preparar({ titulo: 'Gil Away no telefone', descricao: 'Ele grita "doação é o caralho" para a atendente.' }),
+    preparar({ titulo: 'Doação é o caralho' })).pct, 70);
+  // entre aspas, mas é nome de programa (está no título de 3+ memes do acervo): não é bordão
+  const env = { tipo_alvo: 'envio', id: 9, titulo: 'Mano Quietinho', descricao: 'Quadro do "Pânico na TV" com o Mano.' };
+  const panico = ['Uh, Lady Gaga!', 'Gorete Quer Ser Gisele', 'Homem-Aranha Gay'].map((t, i) => meme({ id: 'p' + i, titulo: 'Pânico na TV: ' + t }));
+  assert.deepEqual(maisParecidos(env, panico), []);
+  assert.equal(maisParecidos(env, panico.slice(0, 1))[0].pct, 70, 'com um só no acervo ainda vale (pode ser o bordão)');
+  // aspas curtas ou de uma palavra só não contam
+  assert.ok(pontuar(preparar({ titulo: 'Fulano bravo', descricao: 'Ele diz "não sei" e sai.' }), preparar({ titulo: 'Não sei' })).pct < 60);
+});
+
 test('maisParecidos: top 4 em ordem, sem o próprio envio e sem os abaixo de 35%', () => {
   const env = { id: 7, titulo: 'Para nossa alegria', ano: 2012, categoria: 'Zoeira' };
   const cands = [
