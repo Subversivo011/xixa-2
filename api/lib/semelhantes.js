@@ -40,9 +40,9 @@ const dice = (a, b) => (a.size && b.size ? (2 * inter(a, b)) / (a.size + b.size)
  *  contam e 10+ letras, para "Não sei" ou "Porra" não casarem com tudo. Trechos do título sozinhos não entram: o
  *  começo do título costuma ser o nome da pessoa ou do programa ("Pânico na TV: …"), que se repete em memes diferentes. */
 function bordoes(x) {
-  const s = new Set();
+  const s = new Map(); // normalizado → como está escrito (para mostrar no motivo)
   for (const m of String(x.descricao || '').matchAll(/["“«]([^"“”«»]{6,90})["”»]/g)) {
-    const n = normalizar(m[1]); if (n.length >= 10 && palavras(n).size >= 2) s.add(n);
+    const n = normalizar(m[1]); if (n.length >= 10 && palavras(n).size >= 2 && !s.has(n)) s.set(n, m[1].trim().replace(/[.,;:!?]+$/, ''));
   }
   return s;
 }
@@ -50,8 +50,8 @@ const contemFrase = (texto, f) => !!texto && (' ' + texto + ' ').includes(' ' + 
 /** Um bordão de um lado que aparece no outro (nos bordões dele ou no título), ou null. `vale(f)` descarta os que
  *  são nome de pessoa ou programa (ver maisParecidos). */
 function bordaoComum(a, b, vale) {
-  for (const f of a._fr) if ((b._fr.has(f) || contemFrase(b._tnorm, f)) && vale(f)) return f;
-  for (const f of b._fr) if (contemFrase(a._tnorm, f) && vale(f)) return f;
+  for (const [f, txt] of a._fr) if ((b._fr.has(f) || contemFrase(b._tnorm, f)) && vale(f)) return txt;
+  for (const [f, txt] of b._fr) if (contemFrase(a._tnorm, f) && vale(f)) return txt;
   return null;
 }
 /** Bordão que está no título de 3+ candidatos é nome ("Pânico na TV", "Silvio Santos"), não a frase de um meme. */

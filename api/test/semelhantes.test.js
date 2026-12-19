@@ -56,7 +56,7 @@ test('mesmo bordão entre aspas na descrição: título longo × título curto d
     descricao: 'O meme "Doação é o caralho" é um áudio do Gil Brother Away xingando uma atendente que pede R$ 70 para caridade.' });
   const r = pontuar(longo, curto);
   assert.equal(r.pct, 70); assert.equal(r.nivel, 'parecido');
-  assert.ok(r.motivos.includes('mesmo bordão: "doacao e o caralho"'), r.motivos.join());
+  assert.ok(r.motivos.includes('mesmo bordão: "Doação é o caralho"'), r.motivos.join());
   // o bordão de um só lado já basta quando aparece no título do outro
   assert.equal(pontuar(preparar({ titulo: 'Gil Away no telefone', descricao: 'Ele grita "doação é o caralho" para a atendente.' }),
     preparar({ titulo: 'Doação é o caralho' })).pct, 70);
