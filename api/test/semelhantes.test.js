@@ -92,3 +92,39 @@ test('GET /api/mod/fila: cada envio traz os semelhantes com porcentagem, nível 
   assert.ok(top.pct >= 90, String(top.pct)); assert.equal(top.nivel, 'duplicado'); assert.ok(top.motivos.includes('título igual'));
   assert.ok(it.semelhantes.length <= 4);
 });
+
+test('conferência do formulário: só memes publicados, resposta guardada no envio e mostrada na fila', { skip }, async () => {
+  limparCacheSemelhantes();
+  const pessoa = async (u, papel, xp = 200) => {
+    await s.get('/api/eu', como(u));
+    await db.pool.query('UPDATE usuarios SET xp = xp + $2, papel = $3 WHERE apelido = $1', [u, xp, papel]);
+    const { rows: [x] } = await db.pool.query('SELECT id FROM usuarios WHERE apelido = $1', [u]);
+    await db.pool.query("INSERT INTO eventos_xp (usuario_id, valor, motivo, ref) VALUES ($1,$2,'teste',$3)", [x.id, xp, 'seed:' + u]);
+  };
+  await pessoa('confautor', 'usuario'); await pessoa('confmod', 'moderador'); await pessoa('confnovato', 'usuario', 0);
+  const { rows: [m] } = await db.pool.query("SELECT id, titulo, ano, categoria FROM memes WHERE status = 'publicado' ORDER BY id DESC LIMIT 1");
+  // um meme oculto com título único não pode aparecer para quem envia
+  await db.pool.query("INSERT INTO memes (id, titulo, ano, categoria, raridade, status) VALUES ('conf-oculto-xyz', 'Segredo oculto xyz', 2015, $1, 'Comum', 'oculto')", [m.categoria]);
+  limparCacheSemelhantes();
+
+  assert.equal((await s.post('/api/envios/conferir', { titulo: m.titulo }, como('confnovato'))).status, 403, 'patente mínima de envio');
+  assert.equal((await s.post('/api/envios/conferir', { titulo: 'x' }, como('confautor'))).status, 422);
+  const c = await s.post('/api/envios/conferir', { titulo: m.titulo, ano: m.ano, categorias: [m.categoria] }, como('confautor'));
+  assert.equal(c.status, 200, JSON.stringify(c.json));
+  assert.equal(c.json.nivel, 'duplicado'); assert.equal(c.json.semelhantes[0].id, m.id); assert.ok(c.json.semelhantes.length <= 3);
+  const oc = await s.post('/api/envios/conferir', { titulo: 'Segredo oculto xyz', ano: 2015 }, como('confautor'));
+  assert.ok(!oc.json.semelhantes.some((x) => x.id === 'conf-oculto-xyz'), 'meme oculto não aparece para quem envia');
+
+  assert.equal((await s.post('/api/envios', { url: 'https://www.youtube.com/watch?v=CONFERENC01', titulo: m.titulo, ano: m.ano, conferencia: { resposta: 'talvez' } }, como('confautor'))).status, 422);
+  const r = await s.post('/api/envios', { url: 'https://www.youtube.com/watch?v=CONFERENC01', titulo: m.titulo, ano: m.ano, categoria: m.categoria,
+    conferencia: { resposta: 'outro_meme', nota: 'é a versão remix', maior_pct: 1 } }, como('confautor'));
+  assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal(r.json.conferencia.resposta, 'outro_meme'); assert.equal(r.json.conferencia.nota, 'é a versão remix');
+  assert.ok(r.json.conferencia.maior_pct >= 90, 'a porcentagem é a do servidor, não a do navegador');
+  const sem = await s.post('/api/envios', { url: 'https://www.youtube.com/watch?v=CONFERENC02', titulo: m.titulo + ' de novo', ano: m.ano, categoria: m.categoria }, como('confautor'));
+  assert.equal(sem.status, 201); assert.equal(sem.json.conferencia.resposta, 'sem_resposta');
+
+  const f = await s.get('/api/mod/fila', como('confmod'));
+  const it = f.json.itens.find((x) => x.id === r.json.envio.id);
+  assert.equal(it.conferencia.resposta, 'outro_meme'); assert.equal(it.conferencia.viu[0].id, m.id);
+});

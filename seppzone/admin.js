@@ -800,6 +800,7 @@ function cartaoEnvio(i, box) {
       i.meu_voto ? chip("Seu voto: " + (VOTO_PASSADO[i.meu_voto] || i.meu_voto).toLowerCase(), "info") : null,
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação") + " · " + quando(i.editado_em), "warn") : null),
     h("div", { class: "meta" }, h("span", null, "Enviado por " + (i.autor || "—") + " · " + quando(i.criado_em)), h("span", null, (i.votos || 0) + (i.votos === 1 ? " voto" : " votos"))),
+    blocoConferencia(i.conferencia),
     blocoSemelhantes(i, motivo, votar),
     url ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.tipo === "imagem" ? "Origem: " + url : url)) : (i.url && i.tipo !== "imagem" ? h("p", { class: "mini" }, "Link inválido: " + i.url) : null),
     i.credito_por || i.credito_url ? h("p", { class: "mini" }, "Fonte: ", i.credito_por || "", i.credito_url && seguro(i.credito_url) ? [" · ", h("a", { href: seguro(i.credito_url), target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
@@ -813,6 +814,20 @@ function cartaoEnvio(i, box) {
 // semelhantes do envio (GET /api/mod/fila → semelhantes): os até 4 memes do acervo ou envios da fila mais parecidos, com a
 // porcentagem. 90%+ provável duplicado, 60–89% parecido (pode ser outro meme), abaixo disso só para conferência.
 const NIVEL_SEM = { duplicado: ["Provável duplicado", "bad"], parecido: ["Parecido", "warn"], baixo: ["Pouco parecido", ""] };
+// o que quem enviou viu no formulário (os parecidos daquele momento) e o que respondeu
+function blocoConferencia(c) {
+  if (!c || typeof c !== "object") return null;
+  const viu = Array.isArray(c.viu) ? c.viu : [];
+  const resp = c.resposta === "outro_meme" ? "respondeu que é outro meme" : c.resposta === "sem_resposta" ? "enviou sem responder se é outro meme" : null;
+  if (!viu.length && !resp) return null;
+  return h("div", { class: "mod-conf" + (c.resposta === "sem_resposta" ? " alerta" : "") },
+    h("p", { class: "mod-conf-t" }, h("b", null, "No envio: "), viu.length
+      ? ["quem enviou viu ", viu.map((v, k) => [k ? ", " : "", h("b", null, v.titulo), " (" + v.pct + "%)"]), resp ? " e " + resp : ""]
+      : resp || ""),
+    c.nota ? h("p", { class: "mod-conf-n" }, "“" + c.nota + "”") : null,
+    c.na_fila ? h("p", { class: "mini" }, "Já havia um envio muito parecido na fila.") : null);
+}
+
 function blocoSemelhantes(i, motivo, votar) {
   const sem = Array.isArray(i.semelhantes) ? i.semelhantes : [];
   if (!sem.length) return null;
