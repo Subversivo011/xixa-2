@@ -6,6 +6,7 @@
 //  - tudo grava em log_auditoria; XP e moedas só pelo razão (economia/servico.js), valores vindos de regras_economia.
 import { send, lerJson, limited, readBodyBuffer } from '../lib/http.js';
 import { guardarImagem, guardarImagemDoLink, MAX_UPLOAD } from './admin-uploads.js';
+import { maisParecidos, candidatosDoAcervo, candidatosDaFila } from '../lib/semelhantes.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
@@ -224,6 +225,12 @@ export default function registrar(r) {
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
         WHERE e.status = 'aberto' AND e.usuario_id <> $1 ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id]);
+    // semelhantes: os 4 memes do acervo ou envios da fila mais parecidos, com a porcentagem (duplicado × parecido × outro meme)
+    if (rows.length) {
+      const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
+      const todos = acervo.concat(fila);
+      for (const e of rows) e.semelhantes = maisParecidos(e, todos);
+    }
     return send(res, 200, { itens: rows });
   }, { papel: 'moderador' });
 
