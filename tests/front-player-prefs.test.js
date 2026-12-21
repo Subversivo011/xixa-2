@@ -294,6 +294,8 @@ test("selo +18: aviso próprio (Proibido para menores de 18), botão 'Tenho 18 a
   const txt = await page.textContent(".vw .cdo-in");
   assert.match(txt, /Proibido para menores de 18/); assert.match(txt, /maiores de 18 anos/); assert.match(txt, /Classificação indicativa/);
   assert.doesNotMatch(txt, /É crime/);
+  // vídeo de outra plataforma: o aviso diz que quem verifica a idade é a plataforma (ECA Digital: autodeclaração não basta)
+  if (await page.evaluate(() => !!plataformaDoMeme(MEMES.find((x) => x.id === "selo-teste")))) { assert.match(txt, /Quem confere a sua idade/); assert.match(txt, /ECA Digital/); }
   assert.match(await page.textContent(".vw .cdo-ver"), /Tenho 18 anos ou mais/);
   assert.strictEqual(await page.textContent(".vw .cdo-in .cdo-18b"), "+18");
   if (process.env.SHOT) { await page.waitForTimeout(900); await page.screenshot({ path: process.env.SHOT }); }
