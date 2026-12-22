@@ -90,3 +90,20 @@ test('etiquetas dos jogos: só na página do meme (link próprio); nem no cartã
     assert.deepEqual(await p.locator('.mm-etq .etq').allInnerTexts(),['Campeão da Copa dos Memes 2026','Sobreviveu ao Juízo Final 2026']);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(p.er,[]);await p.context().close()}
   const p=await abrir('/?ver=todos');await p.waitForSelector('#grid .card');await p.evaluate(()=>{const a=ALL.find(a=>a.yt);a.etq=['copa:2026'];renderGrid();openM(a.id)});await p.waitForSelector('.vw-win');assert.equal(await p.locator('.etq').count(),0);await p.context().close()
 });
+// a pessoa (e não o robô dos testes) vê a auréola com "Carregando…" por cima do jogo
+async function pessoa(o={}){const p=await abrir('/sobre.html',o);await p.context().addInitScript(()=>{Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false});sessionStorage.setItem('ns_abertura','1');localStorage.setItem('ns_novidades','["envios","progresso","sininho","jogos"]')});
+  p.req=[];p.on('request',r=>{const u=new URL(r.url()).pathname;if(/^\/api\/jogos/.test(u))p.req.push(u)});await p.goto(base+'/');await p.waitForFunction(()=>window.AUREOLA);return p}
+const rolar=(p,d)=>p.evaluate(d=>scrollTo({top:document.querySelector('#jogos').getBoundingClientRect().top+scrollY+(d?-innerHeight-d:-70),behavior:'instant'}),d);
+test('um jogo por vez: nada carrega antes de a rolagem chegar; cada aba carrega o seu, uma vez só, com a auréola e "Carregando…"',async()=>{
+  for(const w of [1280,390]){const p=await pessoa({w,h:800});await rolar(p,300);await p.waitForFunction(()=>window.Jogos);await p.waitForTimeout(500);
+    assert.deepEqual(p.req,[]);assert.equal(await p.locator('.jg-abre').count(),0);assert.equal(await p.locator('.jg-s .jg-carga').count(),4,'nenhum jogo montado');
+    await p.evaluate(()=>Jogos.ir(0,true,true));await rolar(p);await p.waitForSelector('.jg-abre .logo');assert.equal(await p.locator('.jg-abre p').innerText(),'Carregando…');
+    assert.ok(await p.evaluate(()=>{const a=document.querySelector('.jg-abre'),l=a.querySelector('.logo').getBoundingClientRect(),t=a.querySelector('p').getBoundingClientRect();return t.top>=l.bottom-1}),'texto abaixo do logo');
+    await p.waitForSelector('.jg-abre',{state:'detached'});assert.deepEqual(p.req,['/api/jogos/juizo']);assert.equal(await p.locator('.jg-s .jg-carga').count(),3);
+    await p.locator('.jg-abas button').nth(3).click();await p.waitForSelector('.jg-abre');await p.waitForSelector('.jg-abre',{state:'detached'});assert.deepEqual(p.req,['/api/jogos/juizo','/api/jogos/copa']);assert.equal(await p.locator('.jg-s .jg-carga').count(),2);
+    await p.locator('.jg-abas button').nth(0).click();await p.waitForTimeout(200);assert.equal(await p.locator('.jg-abre').count(),0,'voltar não carrega de novo');assert.equal(p.req.length,2);
+    // trocar no meio do carregamento: some a auréola do jogo que ficou para trás e o novo aceita clique
+    await p.locator('.jg-abas button').nth(1).click();await p.locator('.jg-abas button').nth(2).click();assert.equal(await p.locator('.jg-abre').count(),1);await p.waitForSelector('.jg-abre',{state:'detached'});
+    assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert)),[true,true,false,true]);await p.locator('.jg-liga').click();await p.waitForSelector('.jg-tela iframe');
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});

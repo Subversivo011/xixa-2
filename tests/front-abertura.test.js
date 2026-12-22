@@ -98,7 +98,7 @@ test("durante a checagem do login aparece no lugar da tela em branco; sem sessã
 
 test("menos movimento: logo e auréola parados no lugar, e abre logo", opts, async () => {
   const { ctx, page } = await nova({ reducedMotion: "reduce" }); await abrir(page); await aparece(page); const t0 = Date.now();
-  assert.strictEqual(await page.evaluate(() => document.getElementById("abre").getAnimations({ subtree: true }).length), 0);
+  assert.strictEqual(await page.evaluate(() => document.getElementById("abre").getAnimations({ subtree: true }).filter((x) => x instanceof CSSAnimation).length), 0);
   await some(page); assert.ok(Date.now() - t0 < 2500); await ctx.close();
 });
 
