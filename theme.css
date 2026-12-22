@@ -1086,19 +1086,21 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 @keyframes ftClarao{from{opacity:.78}}
 .ft-inferno i{position:absolute;right:0}
 /* as imagens só carregam perto da tela (classe "perto", posta pelo common.js) */
-.ft-inferno .cav{top:0;width:490px;height:100%}
+.ft-inferno .cav{top:0;width:490px;height:min(100%,400px)}
 .ft-inferno .fogo{bottom:-2px;width:640px;height:225px}
-.ft-inferno.perto .cav{background:url(/tema/caverna.webp) 100% 0/100% auto no-repeat}
-.ft-inferno.perto .fogo{background:url(/tema/fogo-anim.webp) 100% 100%/100% auto no-repeat}
+.ft-inferno .cav{-webkit-mask:linear-gradient(90deg,#0000,#000 46%),linear-gradient(#000 55%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 46%),linear-gradient(#000 55%,#0000);mask-composite:intersect}
+.ft-inferno .fogo{-webkit-mask:linear-gradient(90deg,#0000 3%,#000 30%);mask:linear-gradient(90deg,#0000 3%,#000 30%)}
+.ft-inferno.perto .cav{background:url(/tema/caverna.svg) 100% 0/100% auto no-repeat}
+.ft-inferno.perto .fogo{background:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat}
 .brasa{position:absolute;width:5px;height:8px;border-radius:60% 40% 60% 40%;background:linear-gradient(#ffe08a,#ff7a1f);box-shadow:0 0 7px 2px #ff6a1a99;opacity:0;animation:brasaSobe var(--t) linear infinite var(--d)}
 @keyframes brasaSobe{0%{transform:scale(var(--s)) rotate(10deg);opacity:0}12%{opacity:1}70%{opacity:.8}100%{transform:translate(var(--x),-190px) scale(calc(var(--s)*.4)) rotate(80deg);opacity:0}}
 .ft-inferno.fora::before,.ft-inferno.fora .brasa{animation-play-state:paused}
 /* ala LGBTQIAPN+: listra da bandeira em cima e as chamas nas cores dela */
 .ala .nsft2 .ft-band{border-top:0}
 .ala .ft-inferno::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
-.ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat}
-@media(max-width:760px){.ft-inferno .cav{width:300px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
-@media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo.webp)}}
+.ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo-hd-cel.webp) 100% 100%/100% auto no-repeat}
+@media(max-width:760px){.ft-inferno .cav{width:300px;height:245px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo-hd-parado.webp)}.ala .ft-inferno.perto .fogo::after{-webkit-mask-image:url(/tema/fogo-hd-parado.webp);mask-image:url(/tema/fogo-hd-parado.webp)}}
 
 /* voltar ao topo */
 .ns-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);box-shadow:0 6px 18px #0005;cursor:pointer}

@@ -101,7 +101,7 @@ test("a fumaça se mexe; com movimento reduzido tudo fica parado (e continua des
     const a = await foto(page); await page.waitForTimeout(500); const b = await foto(page);
     assert.ok(a.n > 100, "fumaça desenhada");
     assert.strictEqual(a.h !== b.h, mov === "no-preference");
-    if (mov === "reduce") assert.deepStrictEqual(await page.evaluate(() => [".ceu .cm", ".rays", ".fogo"].map((s) => getComputedStyle(document.querySelector(s))[s === ".fogo" ? "backgroundImage" : "animationName"].replace(/.*tema\//, "").replace(/".*/, ""))), ["none", "none", "fogo.webp"]);
+    if (mov === "reduce") assert.deepStrictEqual(await page.evaluate(() => [".ceu .cm", ".rays", ".fogo"].map((s) => getComputedStyle(document.querySelector(s))[s === ".fogo" ? "backgroundImage" : "animationName"].replace(/.*tema\//, "").replace(/".*/, ""))), ["none", "none", "fogo-hd-parado.webp"]);
     await fechar();
   }
 });
@@ -194,9 +194,9 @@ test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora d
 test("o fogo do rodapé só é baixado quando a pessoa chega perto dele", opts, async () => {
   pedidos.length = 0;
   const { page, fechar } = await abrir();
-  assert.ok(!pedidos.includes("/tema/fogo-anim.webp"), "não baixa no topo da página");
-  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); for (let i = 0; i < 40 && !pedidos.includes("/tema/fogo-anim.webp"); i++) await page.waitForTimeout(100);
-  assert.ok(pedidos.includes("/tema/fogo-anim.webp"));
+  assert.ok(!pedidos.includes("/tema/fogo-hd-cel.webp"), "não baixa no topo da página");
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight)); for (let i = 0; i < 40 && !pedidos.includes("/tema/fogo-hd-cel.webp"); i++) await page.waitForTimeout(100);
+  assert.ok(pedidos.includes("/tema/fogo-hd-cel.webp"));
   await fechar();
 });
 
