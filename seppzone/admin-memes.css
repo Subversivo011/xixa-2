@@ -48,3 +48,5 @@
 .foto-prev{display:flex;align-items:center;gap:12px;margin-bottom:8px}.foto-prev img{width:110px;height:110px;object-fit:contain;border-radius:12px;background:var(--sunk);border:1px solid var(--line)}
 .ps-ms{list-style:none;margin:0;padding:0}.ps-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.ps-m a{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
 .donos .ps-campo .dica:empty,.donos .ps-campo .erro:empty{display:none}
+/* celular: o código do meme quebra a linha em vez de alargar a tela */
+#p-memes .meme-lin .meta .cod{white-space:normal;overflow-wrap:anywhere;min-width:0}
