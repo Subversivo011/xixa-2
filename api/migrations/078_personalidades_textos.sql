@@ -1,4 +1,4 @@
--- 076 · Memepédia das pessoas e programas: primeiros textos (quem é, por que virou meme, onde está hoje, curiosidades).
+-- 078 · Memepédia das pessoas e programas: primeiros textos (quem é, por que virou meme, onde está hoje, curiosidades).
 -- Só preenche campo VAZIO: se alguém da equipe já publicou um texto naquele campo, o dela fica. Página que não existe é pulada.
 -- Autor: a conta Subversivo, quando existir (em banco novo fica sem autor). Tudo continua editável pela Memepédia, como qualquer texto.
 INSERT INTO personalidade_textos (personalidade_id, campo, texto, fonte, usuario_id, status, revisado_em)
@@ -1065,6 +1065,16 @@ Obs.: o motivo é a nossa leitura do meme.', 'https://pt.wikipedia.org/wiki/Toma
 - Muita gente considera a série a sucessora do Sai de Baixo.
 - Alessandra Maestrini, a Bozena, é de Sorocaba, bem longe de Pato Branco.
 - Adriana Esteves estava no elenco, anos antes da Carminha.', 'https://pt.wikipedia.org/wiki/Toma_L%C3%A1,_D%C3%A1_C%C3%A1'),
+  ('toquinho', 'origem', 'Guilherme Ribeiro dos Santos, o Tokinho, é humorista, ator, DJ e influenciador, nascido em Ibititá, no interior da Bahia. Foi para São Paulo aos 18 anos e ficou conhecido na TV, inclusive no Pânico na Band.', 'https://www.maisnovela.com.br/famosos/quem-e-tokinho-influenciador-que-passou-por-cirurgia-apos-incidente-com-vibrador.phtml'),
+  ('toquinho', 'porque', 'Ele está em toda festa, dança sem vergonha nenhuma e sempre tem uma história melhor que a sua. O humor dele parte dele mesmo, no tempo dele.
+
+Obs.: o motivo é a nossa leitura do meme.', 'https://www.maisnovela.com.br/famosos/quem-e-tokinho-influenciador-que-passou-por-cirurgia-apos-incidente-com-vibrador.phtml'),
+  ('toquinho', 'hoje', 'Tem cerca de 1 milhão de seguidores no Instagram, onde mostra a rotina, as viagens e as festas. Também fala de autoestima e do preconceito contra pessoas com nanismo.', 'https://www.metropoles.com/celebridades/quem-e-tokinho-influencer-que-levou-17-pontos-apos-acidente-com-vibrador'),
+  ('toquinho', 'curiosidades', '- Vídeos dele já foram compartilhados por Katy Perry e Snoop Dogg.
+- Foi dançarino de Tati Zaqui.
+- Participou do filme Marte Um.
+- É amigo de Anitta e Gkay.
+- Em 2024, pediu publicamente que não o chamem de “anão”: ele tem nanismo e tem nome.', 'https://www.metropoles.com/celebridades/tokinho-e-chamado-de-anao-e-se-irrita-precisamos-ter-respeito'),
   ('tulla-luana', 'origem', 'Tulla Luana é uma youtuber pernambucana que se apresenta como Web Diva, com símbolo de marca registrada e tudo. Começou em 2009, reclamando de empresas e serviços.', 'https://thetvdb.com/series/340319-show/seasons/official/0'),
   ('tulla-luana', 'porque', 'Ela diz a data, o assunto e o culpado, como num documento oficial, e então explode. O desabafo sobre a propaganda enganosa da Colheita Feliz é um clássico de 2010.
 
@@ -1116,3 +1126,6 @@ Obs.: o motivo é a nossa leitura do meme.', 'https://pt.wikipedia.org/wiki/Zorr
 
 -- Malévola é a influenciadora Malévola Alves, não a personagem do cinema
 UPDATE personalidades SET tipo = 'pessoa' WHERE id = 'malevola' AND tipo = 'personagem';
+-- o nome artístico é com K; o termo antigo continua valendo na busca
+UPDATE personalidades SET nome = 'Tokinho', termos = ARRAY['tokinho', 'toquinho']::text[] WHERE id = 'toquinho' AND nome = 'Toquinho'
+   AND NOT EXISTS (SELECT 1 FROM personalidades x WHERE lower(x.nome) = 'tokinho');

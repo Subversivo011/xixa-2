@@ -101,7 +101,7 @@ test('envio: pessoa escolhida e programa novo viram páginas quando o meme é ap
   assert.equal((await achar('programa-inventado')).tipo, 'programa');
 });
 
-test('textos iniciais (migração 076): páginas já vêm preenchidas, com fonte em link e sem texto repetido', { skip }, async () => {
+test('textos iniciais (migração 078): páginas já vêm preenchidas, com fonte em link e sem texto repetido', { skip }, async () => {
   const t = (await s.get('/api/personalidades/textos')).json;
   assert.ok(Object.keys(t).length > 130);
   for (const c of ['origem', 'porque', 'hoje', 'curiosidades']) assert.ok(t.gretchen[c].texto.length > 20, c);
