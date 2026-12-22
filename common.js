@@ -863,7 +863,7 @@ const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-
 function abrirRanking(metrica,o){
   if(barrarSemPapel("ver o ranking"))return;
   o=o||{};
-  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking da galera"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
     `<div class="nsp-bd"><div id="rkBox"></div></div>`);
   carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
 }
