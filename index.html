@@ -341,6 +341,7 @@ main{display:flex;flex-direction:column}
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
 <script src="common.js?v=20261231zzzzzudd"></script>
+<script src="patentes.js?v=20261231zzzzzudd"></script>
 <script src="sons-pacote.js?v=20261231zzzzzudd"></script>
 <script src="conquistas.js?v=20261231zzzzzudd"></script>
 <script src="data.js?v=20261231zzzzzudd"></script>
@@ -1003,7 +1004,7 @@ function renderRankHome(){
   const corDe=n=>{const k=RANKS.find(r=>r.name===n);return k?k.color:"#9aa3b2"};
   const eu=meuApelido().toLowerCase(),meu=eu?L.find(it=>String(it.apelido).toLowerCase()===eu):null;
   const linha=it=>{const c=corDe(it.patente),ehEu=meu&&it===meu;
-    return `<a class="rkh-i${ehEu?" me":""}" href="perfil.html?u=${encodeURIComponent(it.apelido)}"><span class="rkh-n1">${escapeHtml(it.posicao)}</span><span class="rkh-av">${rkAvatar(it)}</span><span class="rkh-nm"><b>${escapeHtml(it.apelido)}${ehEu?" (você)":""}</b>${it.admin?`<em class="rkh-eq adm">Admin</em>`:it.moderador?`<em class="rkh-eq">Moderador</em>`:""}${it.patente?`<small class="selo-pat" style="${corSelo(c)}">${escapeHtml(it.patente)}</small>`:""}</span><span class="rkh-xp">${fmt(it.valor)} <small>${uni}</small></span></a>`};
+    return `<a class="rkh-i${ehEu?" me":""}" href="perfil.html?u=${encodeURIComponent(it.apelido)}"><span class="rkh-n1">${escapeHtml(it.posicao)}</span><span class="rkh-av">${rkAvatar(it)}</span><span class="rkh-nm"><b>${escapeHtml(it.apelido)}${ehEu?" (você)":""}</b>${it.admin?`<em class="rkh-eq adm">Admin</em>`:it.moderador?`<em class="rkh-eq">Moderador</em>`:""}${it.patente?`<small class="selo-pat" style="${corSelo(c)}">${emblema(it.patente)}${escapeHtml(it.patente)}</small>`:""}</span><span class="rkh-xp">${fmt(it.valor)} <small>${uni}</small></span></a>`};
   el.innerHTML=abas+`<div class="rkh">${L.slice(0,5).map(linha).join("")}</div>${rkhEuHTML(L,meu,m,uni)}`;
   const bl=el.querySelector("[data-rkh-entrar]");if(bl)bl.onclick=()=>{if(typeof openLogin==="function")openLogin("Entre para ver a sua posição no ranking.")};
 }

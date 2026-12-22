@@ -77,6 +77,7 @@
 </dialog>
 
 <script src="common.js?v=20261231zzzzzudd"></script>
+<script src="patentes.js?v=20261231zzzzzudd"></script>
 <script src="sons-pacote.js?v=20261231zzzzzudd"></script>
 <script src="conquistas.js?v=20261231zzzzzudd"></script>
 <script src="data.js?v=20261231zzzzzudd"></script>
@@ -284,7 +285,7 @@ function patHTML(){
   const p=P.patente,cor=p&&/^#[0-9a-f]{3,8}$/i.test(p.cor||"")?p.cor:"#0a6a9a",prox=P.proxima_patente;
   const pct=prox?Math.max(4,Math.min(100,Math.round(P.xp/(P.xp+prox.faltam)*100))):100;
   const pp=P.perfil&&P.perfil.papel,selo=pp?`<span class="pf-papel ${pp==="admin"?"adm":"mod"}" title="${pp==="admin"?"Admin do Não Salvo":"Moderador da comunidade"}">${icon("moderation")}${pp==="admin"?"Admin":"Moderador"}</span>`:"";
-  return `<div style="--pc:${cor}">${p?`<span class="pf-pat">⬢ ${esc(p.nome)}</span>`:""}${selo}<div class="pf-xp" role="progressbar" aria-label="Patente" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+  return `<div style="--pc:${cor}">${p?`<span class="pf-pat">${emblema(p.id||p.nome)||"⬢ "}${esc(p.nome)}</span>`:""}${selo}<div class="pf-xp" role="progressbar" aria-label="Patente" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
    <div class="pf-cap">${fmt(P.xp)} XP${prox?` · faltam ${fmt(prox.faltam)} para ${esc(prox.nome)}`:" · patente máxima"}</div>${cqHTML()}</div>`;
 }
 // conquistas: vitrine de até 3 embaixo da patente (aparece em todos os visuais) e a lista completa no diálogo (conquistas.js)
