@@ -6,7 +6,7 @@ const RAIZ = path.join(__dirname, ".."), opts = { skip: chromium ? false : "play
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".svg": "image/svg+xml" };
 let srv, browser, base;
 test.before(async () => { if (!chromium) return;
-  srv = http.createServer((q, r) => { let u = decodeURIComponent(new URL(q.url, "http://x").pathname); if (u === "/") u = "/index.html"; const a = path.join(RAIZ, u);
+  srv = http.createServer((q, r) => { let u = decodeURIComponent(new URL(q.url, "http://x").pathname); if (u.endsWith("/")) u += "index.html"; const a = path.join(RAIZ, u);
     if (!a.startsWith(RAIZ) || !fs.existsSync(a) || fs.statSync(a).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { "content-type": MIME[path.extname(a)] || "application/octet-stream" }); fs.createReadStream(a).pipe(r); });
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); base = `http://127.0.0.1:${srv.address().port}`; browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); });
 test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
@@ -69,7 +69,8 @@ test("visitante 1.000.000: janela dos anos 90 com o prêmio; sem prêmio, nada a
 
 test("Instagram: tocar no balão leva para a caixa de comentário", opts, async () => {
   const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2018");
-  await page.evaluate(() => ver("foto")); await page.click(".vw [data-act=coment]");
+  // a foto sorteia a rede da época a cada vez que abre: abre até cair no Instagram
+  await page.evaluate(() => { let n = 0; do { closeViewer(); ver("foto"); } while (!document.querySelector(".vw .pg.ig") && ++n < 200); }); await page.click(".vw [data-act=coment]");
   assert.strictEqual(await page.evaluate(() => document.activeElement.closest(".cf") && document.activeElement.name), "t");
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
@@ -111,4 +112,32 @@ test("voltar ao topo aparece ao descer; o rodapé mostra o aviso legal do painel
   await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await page.waitForSelector("#nsTopo:not([hidden])"); await page.click("#nsTopo"); await page.waitForFunction(() => scrollY < 5);
   assert.deepStrictEqual(await page.$$eval(".ft-aviso", (l) => l.map((x) => x.textContent)), ["Aviso escrito no painel.", "Outro parágrafo."]);
   assert.match(await page.$eval(".ft-legal", (e) => e.textContent), /Peça a remoção/); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("admin: filtros novos, quem alterou, título com sugestão, sem emoji, símbolo no menu recolhido e aviso legal", opts, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), J = (r, b) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(b) }), urls = []; let salvo = null;
+  const M = { id: "nyan", titulo: "Nyan Cat", ano: 2011, categoria: "TV", status: "publicado", emoji: "🐱", publicado_em: "2026-12-01T10:00:00Z" };
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  await ctx.route("**/api/**", (r) => { const u = new URL(r.request().url()), p = u.pathname; urls.push(p + u.search);
+    if (p === "/api/eu") return J(r, { usuario: { id: 1, apelido: "chefe" }, papel: "admin", csrf: "t", moedas: 1, xp: 1 });
+    if (p === "/api/admin/memes") return J(r, { itens: [M], total: 1 });
+    if (p === "/api/admin/historico") return J(r, u.searchParams.get("alvo") ? { itens: [{ id: 1, acao: "meme.editar", quem: "bia", criado_em: "2026-12-02T10:00:00Z", detalhe: { campos: { titulo: { de: "Nyan", para: "Nyan Cat" } } } }] } : { ultimas: { "memes:nyan": { quem: "bia", acao: "meme.editar", criado_em: "2026-12-02T10:00:00Z" } } });
+    if (p === "/api/admin/textos/aviso-legal") { if (r.request().method() === "POST") { salvo = JSON.parse(r.request().postData()); return J(r, { ok: true }); } return J(r, { versoes: [{ id: 2, autor: "bia", texto: "Aviso atual do site.", criado_em: "2026-12-02T10:00:00Z" }] }); }
+    if (p === "/api/categorias") return J(r, { itens: [{ nome: "TV" }] });
+    return J(r, { itens: [], items: [], versoes: [] }); });
+  const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.setDefaultTimeout(10000);
+  await page.goto(base + "/seppzone/#memes"); await page.waitForSelector("#p-memes .autoria:not([hidden])");
+  assert.match(await page.textContent("#p-memes .autoria"), /Última alteração: bia/); assert.strictEqual(await page.textContent("#p-memes .meme-lin h3"), "Nyan Cat");
+  await page.click("#p-memes .autoria-b"); await page.waitForSelector(".hist-l"); assert.match(await page.textContent(".hist-l"), /bia.*Editou o meme.*Nyan → Nyan Cat/s); await page.click("dialog[open] footer button");
+  const campo = async (rot) => "#" + await page.$$eval("#p-memes label", (l, r) => l.find((x) => x.textContent === r).htmlFor, rot);
+  await page.selectOption(await campo("Link"), "sem"); await page.selectOption(await campo("Ordem"), "recentes"); await page.waitForTimeout(200);
+  assert.ok(urls.some((u) => /link=sem/.test(u) && /ordem=recentes/.test(u))); assert.match(await page.textContent("#p-memes .meme-lin"), /Adicionado em/);
+  await page.click(".mem-novo"); await page.click('dialog[open] button:has-text("Vídeo")'); await page.waitForSelector(".ti-info:not([hidden])");
+  assert.match(await page.textContent(".ti-info"), /Luva de Pedreiro: Receba!.*Tiririca - Florentina.*Pânico na TV \| Jô Suado.*só uma sugestão/s);
+  assert.ok(!(await page.$$eval("dialog[open] label", (l) => l.some((x) => /emoji/i.test(x.textContent)))));
+  await page.click(".ti-info button"); assert.ok(await page.$(".ti-info[hidden]")); await page.click(".ti-i"); assert.ok(await page.$(".ti-info:not([hidden])")); await page.keyboard.press("Escape");
+  await page.click('[aria-label="Recolher menu lateral"]'); assert.deepStrictEqual(await page.$$eval(".side-marca img", (l) => l.map((i) => i.offsetWidth)), [0, 42]);
+  await page.evaluate(() => { location.hash = "sobre"; }); await page.click("text=Editar aviso legal"); await page.fill("dialog[open] textarea", "Texto novo do aviso legal."); await page.click("dialog[open] button[type=submit]");
+  for (let i = 0; i < 40 && !salvo; i++) await page.waitForTimeout(50);
+  assert.deepStrictEqual(salvo, { texto: "Texto novo do aviso legal." }); assert.deepStrictEqual(erros, []); await ctx.close();
 });

@@ -318,13 +318,13 @@ function initComments(el,m){
   if(semVoto(m)){box.innerHTML=`<div class="ce cdo-off-txt">${icon("care","in")}Comentários desativados neste meme (selo de cuidado).</div>`;return}
   const k0=redeFoto(m),k=k0==="ig15"?"ig":k0,T=CMT_TXT[k];let list=localCmts(m.id).slice(),online=false;
   const render=()=>{const ncm=el.querySelector("[data-ncm]");if(ncm)ncm.textContent=list.length?`(${list.length})`:"";
-    const me=meuApelido();
+    const me=meuApelido(),f0=box.querySelector(".cf [name=t]"),foco=f0&&document.activeElement===f0,txt=f0?f0.value:""; // a lista chegou do servidor: não perde o que a pessoa já escrevia
     box.innerHTML=`<div class="cl">${list.length?list.map((c,i)=>`<div class="ci"><span class="cmt-t">${T.li(c)}</span>${c.pode_apagar&&c.id!=null?`<button type="button" class="cx" data-cx="${i}" aria-label="Excluir o comentário de ${escapeHtml(c.autor)}">excluir</button>`:""}</div>`).join(""):T.vazio?`<div class="ce">${T.vazio}</div>`:""}</div>
       <form class="cf" autocomplete="off"><input class="ch" name="bot-field" tabindex="-1" aria-hidden="true">
        ${k==="fotolog"||k==="orkut"||k==="flogao"?`<textarea name="t" rows="2" maxlength="300" placeholder="${T.ph}"></textarea>`:`<input name="t" maxlength="300" placeholder="${T.ph}">`}
        <button type="submit">${T.bt}</button></form>
       <div class="cn">${me?`comentando como <b>${escapeHtml(me)}</b>`:`<a href="#" data-act="login">entre na sua conta</a> para comentar`}</div>`;
-    const f=box.querySelector(".cf");
+    const f=box.querySelector(".cf");if(txt)f.t.value=txt;if(foco)f.t.focus({preventScroll:true});
     f.onsubmit=async ev=>{ev.preventDefault();const t=f.t.value.trim();if(!t)return;
       if(!temConta()){needAccount("comentar");return}
       const btn=f.querySelector("button");btn.disabled=true;
@@ -342,7 +342,7 @@ function initComments(el,m){
       btn.disabled=false;
       const c=r&&r.texto?r:{autor:meuApelido(),texto:t,em:new Date().toISOString(),local:true};
       if(!r){localCmts(m.id).push(c);nsSave()}
-      list.push(c);sndPop();render();const nf=box.querySelector(".cf [name=t]");nf&&nf.focus();
+      list.push(c);sndPop();f.t.value="";render();const nf=box.querySelector(".cf [name=t]");nf&&nf.focus();
       const cl=box.querySelector(".cl");cl.scrollTop=cl.scrollHeight;
       if(!r)toast("Comentário salvo neste navegador. Ele vai para todos quando o site estiver no ar.",3200);};
     const lg=box.querySelector('[data-act="login"]');if(lg)lg.onclick=e=>{e.stopPropagation();openSignup()};

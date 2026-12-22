@@ -84,7 +84,7 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
 test("moderação: seções numeradas com contagem, mesma informação e ações", opts, async () => {
   const { ctx, page, erros } = await abrir();
   assert.deepStrictEqual(await page.$$eval("#p-moderacao .mod-sec>h2", (n) => n.map((x) => x.textContent.trim())),
-    ["Fila de envios3 para você votar", "Artes de cartas1 pendente", "Seus envios2 registros", "Pedidos de remoção2 abertas"]);
+    ["Fila de envios3 para você votar", "Recusados", "Artes de cartas1 pendente", "Seus envios2 registros", "Pedidos de remoção2 abertas"]);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item", (n) => n.length), 3);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item button", (n) => n.length), 12, "4 votos por envio");
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-artes .item button", (n) => n.map((b) => b.textContent).join()), "Aprovar,Rejeitar");
@@ -185,4 +185,20 @@ test("fila: cartões padronizados (mesma altura, capa 16:9 e votos alinhados), c
       await ctx.close();
     }
   } finally { DADOS.fila = base0; }
+});
+
+test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusados; rejeitar pede a mensagem", opts, async () => {
+  DADOS.fila[0].recusas = [{ quem: "moda", voto: "rejeitado", motivo: "O vídeo é gringo.", em: "2026-11-21T10:00:00Z" }];
+  const { ctx, page, erros } = await abrir({ largura: 360 }); let voto = null;
+  await page.route("**/api/mod/fila/2/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
+  assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(1) .mod-recusas"), /moda.*Rejeitado.*O vídeo é gringo/);
+  assert.strictEqual(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas"), null);
+  await page.route("**/api/mod/recusados", (r) => json(r, 200, { itens: [{ id: 5, titulo: "Recusado", ano: 2010, status: "rejeitado", autor: "bia", decidido_em: "2026-11-21T10:00:00Z", recusas: [{ quem: "moda", voto: "rejeitado", motivo: "Já existe", em: "2026-11-21T10:00:00Z" }] }] }));
+  await page.evaluate(() => carregarRecusados(document.querySelector(".mod-recs-s>div"))).catch(() => {});
+  await page.click("#p-moderacao .mod-fila .item:nth-child(2) .acts .bad");
+  await page.fill("dialog[open] textarea", "Não é brasileiro"); await page.click("dialog[open] button[type=submit]");
+  for (let i = 0; i < 40 && !voto; i++) await page.waitForTimeout(50);
+  assert.deepStrictEqual(voto, { voto: "rejeitado", motivo: "Não é brasileiro" });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []);
+  delete DADOS.fila[0].recusas; await ctx.close();
 });
