@@ -187,3 +187,14 @@ test('Juízo Final: depois de julgar tudo somem a auréola e o fogo dos botões;
   for(const f of ['caverna.svg','juizo-longe.webp','juizo-n1.webp','juizo-n2.webp','juizo-n3.webp','juizo-meio.webp','juizo-frente.webp','fogo-hd.webp','fogo-hd-cel.webp','fogo-hd-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
   assert.deepEqual(p.er,[]);await p.context().close()
 });
+test('menu dos jogos usa a mesma letra do menu do site',async()=>{
+  const p=await jogo({},0);const [a,b]=await p.evaluate(()=>['.sub a','.jg-abas button'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.fontFamily,c.fontWeight]}));assert.deepEqual(b,a);assert.match(b[0],/^Inter/);await p.context().close()
+});
+
+test('menu dos jogos no celular: baixo (44px), com a área de toque inteira, e a aba escolhida sempre à vista',async()=>{
+  const p=await jogo({w:390},0);
+  for(let i=0;i<4;i++){await p.evaluate(i=>Jogos.ir(i,true),i);await p.waitForTimeout(500);
+    const r=await p.evaluate(i=>{const m=document.querySelector('.jg-abas'),a=m.getBoundingClientRect(),b=m.querySelectorAll('button')[i],c=b.getBoundingClientRect(),x=c.left+c.width/2;return {h:a.height,som:document.querySelector('.jg-sm').getBoundingClientRect().height,dentro:c.left>=a.left-1&&c.right<=a.right+1,toque:[a.top+1,a.bottom-1].every(y=>document.elementFromPoint(x,y)===b)}},i);
+    assert.deepEqual(r,{h:44,som:44,dentro:true,toque:true},'jogo '+i)}
+  await p.context().close()
+});
