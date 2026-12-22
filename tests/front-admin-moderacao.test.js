@@ -192,7 +192,7 @@ test("moderação: mensagem de recusa aparece para a equipe na fila e em Recusad
   const { ctx, page, erros } = await abrir({ largura: 360 }); let voto = null;
   await page.route("**/api/mod/fila/2/voto", (r) => { voto = JSON.parse(r.request().postData() || "{}"); return json(r, 200, { ok: true }); });
   assert.match(await page.textContent("#p-moderacao .mod-fila .item:nth-child(1) .mod-recusas"), /moda.*Rejeitado.*O vídeo é gringo/);
-  assert.strictEqual(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas"), null);
+  assert.strictEqual(!!(await page.$("#p-moderacao .mod-fila .item:nth-child(2) .mod-recusas")), false);
   // com selo e mensagem de recusa juntos, o selo aparece inteiro e a mensagem fica embaixo dele
   const selo = await page.$eval("#p-moderacao .mod-fila .item:nth-child(1) .mod-selos", (e) => { const c = e.querySelector(".chip"), m = e.querySelector(".mod-recusas"); return { cortado: c.scrollWidth > c.clientWidth, embaixo: m.getBoundingClientRect().top >= c.getBoundingClientRect().bottom }; });
   assert.deepStrictEqual(selo, { cortado: false, embaixo: true });
