@@ -184,6 +184,20 @@ test("pedido de remoção: POST /api/remocoes (nome, motivo, contato), confirma 
   await ctx.close();
 });
 
+test("pedido de remoção: abre no campo do nome e não puxa o cursor de quem já começou a escrever", opts, async () => {
+  const { ctx, page } = await abrir("/index.html");
+  await page.evaluate(() => openFeedback("remocao"));
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "fbSol");
+  for (const [campo, outro] of [["#fbSol", "#fbMsg"], ["#fbC", "#fbSol"]]) {
+    await page.evaluate(() => { document.getElementById("fbm").classList.remove("open"); document.activeElement.blur(); document.getElementById("fbF").reset(); openFeedback("remocao"); });
+    await page.focus(campo); await page.keyboard.type("Dono do vídeo", { delay: 10 });
+    assert.deepStrictEqual(await page.evaluate(([a, b]) => [document.querySelector(a).value, document.querySelector(b).value], [campo, outro]), ["Dono do vídeo", ""], campo);
+  }
+  await page.evaluate(() => { document.getElementById("fbm").classList.remove("open"); document.activeElement.blur(); openFeedback("ideia"); });
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === "fbMsg");
+  await ctx.close();
+});
+
 test("pedido de remoção: exige nome e motivo; falha de servidor/rede NÃO some em silêncio", opts, async () => {
   const a = await abrir("/index.html");
   await abrirRemocao(a.page, { nome: "" });

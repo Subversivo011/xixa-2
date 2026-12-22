@@ -1308,7 +1308,9 @@ function openFeedback(tipo){
   const r=m.querySelector(`input[value="${tipo||"ideia"}"]`);if(r)r.checked=true;
   const ajustaRemocao=()=>{const rem=m.querySelector('input[name="tipo"]:checked');const eh=!!rem&&rem.value==="remocao";const s=m.querySelector("#fbSol"),msg=m.querySelector("#fbMsg");s.hidden=!eh;s.required=eh;msg.placeholder=eh?"Qual é o conteúdo (cole o link) e por que quer a remoção? Respondemos em até 72 horas.":"Escreve aqui, sem vergonha…"};
   m.querySelectorAll('input[name="tipo"]').forEach(i=>i.onchange=ajustaRemocao);ajustaRemocao();
-  m.querySelector("#fbErr").textContent="";m.classList.add("open");setTimeout(()=>m.querySelector("#fbMsg").focus(),60);
+  m.querySelector("#fbErr").textContent="";m.classList.add("open");
+  // cursor no primeiro campo a preencher (na remoção, o nome); se a pessoa já entrou num campo, não puxa o cursor dela
+  setTimeout(()=>{const a=document.activeElement;if(!m.classList.contains("open")||a&&m.contains(a)&&a.matches('textarea,input:not([type="radio"])'))return;const s=m.querySelector("#fbSol");(s.hidden?m.querySelector("#fbMsg"):s).focus()},60);
 }
 async function sendFeedback(e){
   e.preventDefault();const f=e.target,msg=f.msg.value.trim(),er=document.getElementById("fbErr");
