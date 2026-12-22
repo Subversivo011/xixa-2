@@ -146,3 +146,10 @@ test('início: "Ver memes de todos os anos" é botão com ícone e segue a déca
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
     assert.equal(vistos.size,5,'um visual por década e o normal');assert.deepEqual(p.er,[]);await p.context().close()}
 });
+test('Zapeando: no computador a TV é mais alta e tem Bombril na antena; no celular não muda, e nada encosta no título',async()=>{
+  for(const [w,alt,bom] of [[1280,436,true],[900,300,true],[390,null,false]]){const p=await jogo({w},2);
+    const r=await p.evaluate(()=>{const c=s=>{const x=document.querySelector(s).getBoundingClientRect();return {l:x.left,t:x.top,r:x.right,b:x.bottom,h:x.height}};return {tela:c('.jg-tela'),la:c('.jg-la'),ant:c('.jg-ant'),tit:c('.jg-tit'),cx:c('.jg-cx'),caixa:c('.jg-caixa'),lado:document.documentElement.scrollWidth<=innerWidth}});
+    if(alt)assert.equal(Math.round(r.tela.h),alt);assert.equal(r.la.h>0,bom,'Bombril '+w);assert.ok(r.lado);
+    if(bom){assert.ok(r.la.t>=r.caixa.t&&r.la.b<=r.cx.t+10,'inteiro entre o topo e a TV');assert.ok(r.cx.t>r.tit.b,'TV abaixo do título');assert.ok(r.ant.l>r.tit.r||r.ant.t>r.tit.b,'antena longe do título')}
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});
