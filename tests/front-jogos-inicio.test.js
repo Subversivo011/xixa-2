@@ -85,8 +85,8 @@ test('linha do tempo completa: o botão "Ver memes de todos os anos" leva à pá
   for(const w of [1280,390]){const p=await abrir('/linha-do-tempo.html#2016',{w});const bt=p.locator('.lt-todos');assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.ok((await bt.boundingBox()).height>=44);assert.equal(await bt.locator('svg').count(),1);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await Promise.all([p.waitForURL(/\?ver=todos$/),bt.click()]);await p.waitForSelector('#grid .card');assert.ok(await p.evaluate(()=>document.querySelectorAll('#grid .card').length===ALL.length&&ALL.length>50));assert.deepEqual(p.er,[]);await p.context().close()}
 });
-test('etiquetas dos jogos: aparecem no cartão e em cima do meme aberto, sem estourar no celular',async()=>{
-  for(const w of [1280,390]){const p=await abrir('/?ver=todos',{w});await p.waitForSelector('#grid .card');const id=await p.evaluate(()=>{ALL.find(a=>a.yt).etq=['copa:2026','juizo:2026'];renderGrid();return ALL.find(a=>a.yt).id});
-    assert.deepEqual(await p.locator('#grid .etq').allInnerTexts(),['Campeão da Copa dos Memes 2026','Sobreviveu ao Juízo Final 2026']);await p.evaluate(i=>openM(i),id);await p.waitForSelector('.vw-etq');assert.equal(await p.locator('.vw-etq .etq').count(),2);
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(p.er,[]);await p.context().close()}
+test('etiquetas dos jogos: só na página do meme (link próprio); nem no cartão nem no meme aberto',async()=>{
+  for(const w of [1280,390]){const p=await abrir('/meme.html?id=dorgas-mano',{w});await p.waitForSelector('.mm-card');assert.equal(await p.locator('.etq').count(),0);await p.evaluate(()=>{MEMES.find(m=>m.id==='dorgas-mano').etq=['copa:2026','juizo:2026'];pintar()});
+    assert.deepEqual(await p.locator('.mm-etq .etq').allInnerTexts(),['Campeão da Copa dos Memes 2026','Sobreviveu ao Juízo Final 2026']);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(p.er,[]);await p.context().close()}
+  const p=await abrir('/?ver=todos');await p.waitForSelector('#grid .card');await p.evaluate(()=>{const a=ALL.find(a=>a.yt);a.etq=['copa:2026'];renderGrid();openM(a.id)});await p.waitForSelector('.vw-win');assert.equal(await p.locator('.etq').count(),0);await p.context().close()
 });
