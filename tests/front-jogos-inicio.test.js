@@ -81,3 +81,7 @@ test('página da categoria: abre pelo menu, tem endereço próprio, filtros e o 
   await p.goto(base+'/?ver=todos');assert.equal(await p.locator('#listaTopo h1').innerText(),'Todos os memes');await p.goto(base+'/?busca=neymar');assert.match(await p.locator('#listaTopo h1').innerText(),/neymar/);await p.goto(base+'/?categoria=nao-existe');assert.equal(await p.locator('#listaTopo h1').innerText(),'Todos os memes');await p.context().close();
   const m=await abrir('/?categoria=zoeira',{w:390,h:800});assert.ok(await m.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await m.context().close()
 });
+test('linha do tempo completa: o botão "Ver memes de todos os anos" leva à página com todos os memes do site',async()=>{
+  for(const w of [1280,390]){const p=await abrir('/linha-do-tempo.html#2016',{w});const bt=p.locator('.lt-todos');assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.ok((await bt.boundingBox()).height>=44);assert.equal(await bt.locator('svg').count(),1);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await Promise.all([p.waitForURL(/\?ver=todos$/),bt.click()]);await p.waitForSelector('#grid .card');assert.ok(await p.evaluate(()=>document.querySelectorAll('#grid .card').length===ALL.length&&ALL.length>50));assert.deepEqual(p.er,[]);await p.context().close()}
+});

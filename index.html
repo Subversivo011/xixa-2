@@ -3,7 +3,7 @@
 <head>
 <script>if(/[?&]envio=1/.test(location.search)&&window.parent!==window)document.documentElement.classList.add("so-envio")
 // página de lista (categoria, busca, pessoa ou todos): o mesmo index.html, só com a lista. Ex.: /?categoria=zoeira · /?busca=luiza · /?ver=todos
-else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search))document.documentElement.classList.add("modo-lista")</script>
+else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{return sessionStorage.getItem("ns_ala")==="lgbt"&&!/[?&]ala=0/.test(location.search)}catch(e){}})())document.documentElement.classList.add("modo-lista")</script>
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
@@ -964,6 +964,8 @@ placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRa
 <script src="personalidades.js?v=20261231zzzzztudos"></script>
 <script src="busca.js?v=20261231zzzzztudos"></script>
 <script>
+// na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
+if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
 if(LISTA){lerLista();if(typeof Pers!=="undefined"&&!Pers.chegou)Pers.carregar().then(lerLista).catch(()=>{})}
 // jogos da página inicial (Juízo Final, Que ano foi isso?, Zapeando e Copa dos Memes): só carregam quando estão chegando na tela
 else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[src^="common.js"]').src.match(/v=([^&]+)/)||[])[1]||"1";let foi=0;

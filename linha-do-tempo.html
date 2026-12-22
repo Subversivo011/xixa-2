@@ -579,7 +579,7 @@ body.ep-ns .lt-marcas{display:none}
 </head>
 <body>
 <main class="lt-wrap">
-  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><span class="lt-acoes"><button type="button" class="lt-bus" id="ltBusca" aria-haspopup="dialog"><i data-ic="search"></i>Buscar meme</button><span class="imv-g"><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><button type="button" class="imv-i" id="imvI" aria-label="O que é o modo Imersão?" aria-expanded="false" aria-controls="imvInfo">i</button>
+  <div class="lt-top"><div class="lt-tt"><div><small>Linha do tempo</small><h1>Explorar por ano</h1></div><span class="lt-acoes"><button type="button" class="lt-bus" id="ltBusca" aria-haspopup="dialog"><i data-ic="search"></i>Buscar meme</button><a class="lt-bus lt-todos" href="/?ver=todos"><i data-ic="categories"></i>Ver memes de todos os anos</a><span class="imv-g"><button type="button" class="imv" id="imvBtn" role="switch" aria-checked="false" aria-label="Linha do tempo imersiva"><span class="tx" aria-hidden="true">Imersão</span><span class="tg" aria-hidden="true"></span></button><button type="button" class="imv-i" id="imvI" aria-label="O que é o modo Imersão?" aria-expanded="false" aria-controls="imvInfo">i</button>
     <span class="imv-tip" id="imvInfo" role="tooltip"><b>Modo Imersão</b>
       <span>Cada ano vira a rede social que era famosa na época (Orkut, MSN, Fotolog, Twitter…), para você ver os memes como eles apareciam naquele tempo.</span>
       <span>Por isso a imersão <b>não muda com o modo claro ou noturno</b>: a rede aparece sempre com a cara dela, como era de verdade.</span>
@@ -767,7 +767,7 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   const it=b.closest(".lt-it")||b;$("stage").querySelectorAll(".lt-it").forEach(x=>{x.style.transitionDelay="0ms"});it.classList.add("in","achado");it.scrollIntoView({block:"center",behavior:"auto"});if(foco)b.focus({preventScroll:true});
   setTimeout(()=>it.classList.remove("achado"),Math.max(0,ACHADO.ate-Date.now()));return true}
 // buscar um meme em todos os anos: escolher leva ao ano dele e marca o meme na tela
-(function(){const bt=$("ltBusca");bt.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
+(function(){const bt=$("ltBusca");bt.parentNode.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
   const limpa=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
   const achar=q=>{const t=limpa(q).trim(),ps=t.split(/\s+/).filter(Boolean);if(!t)return[];
     return ALL.map(m=>{const ti=limpa(m.t),tudo=ti+" "+limpa(m.d)+" "+limpa(catsDo(m).join(" "))+" "+m.y;if(!ps.every(p=>tudo.includes(p)))return null;return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};
