@@ -700,7 +700,7 @@ const CUIDADO={
     museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente fazia piada com suicídio sem pensar em quem estava passando por isso. Hoje sabemos que não é brincadeira.",
     apoio:"Se você está passando por um momento difícil, você não está sozinho: converse com o CVV pelo telefone 188 (ligação gratuita, 24 horas) ou pelo chat no site deles.",
     lei:"Induzir, instigar ou ajudar alguém a se suicidar ou a se automutilar é crime (Código Penal, art. 122, Lei 13.968/2019): reclusão de 6 meses a 2 anos, e a pena pode dobrar se for pela internet, por rede social ou em transmissão ao vivo.",
-    rotOrgs:"Onde buscar ajuda:",
+    rotLei:"Incentivar o suicídio é crime.",rotOrgs:"Onde buscar ajuda:",
     orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]},
   // +18 não é preconceito: é conteúdo adulto (sexo, nudez, violência forte, drogas). Só abre para quem diz ter 18 anos ou mais
   adulto:{nome:"conteúdo +18",selo:"+18",contem:"conteúdo para maiores de 18 anos",
@@ -723,7 +723,8 @@ function travarCuidado(el){
   el.querySelectorAll("[data-rt] button,[data-like-photo] button,.tkr .tki:not([data-act=share])").forEach(b=>{b.setAttribute("aria-disabled","true");b.title=CDO_OFF;b.classList.add("cdo-off")});
   el.querySelectorAll("[data-stars] small").forEach(x=>x.textContent="Avaliação desativada")}
 // onde o vídeo/foto realmente está: o Não Salvo só mostra o conteúdo pelo player oficial da plataforma
-function plataformaDoMeme(m){if(m.yt)return"YouTube";if(m.fb)return"Facebook";if(m.mp4||(m.rede&&m.rede.tipo==="x"))return"X (Twitter)";
+// (vídeo do X que toca direto no nosso player não passa pela verificação da plataforma: aí não há o que prometer)
+function plataformaDoMeme(m){if(m.yt)return"YouTube";if(m.fb)return"Facebook";if(m.mp4||m.vid)return"";if(m.rede&&m.rede.tipo==="x")return"X (Twitter)";
   if(m.rede)return({instagram:"Instagram",tiktok:"TikTok"})[m.rede.tipo]||"rede de origem";return""}
 // aviso completo (tela por cima do meme): topo com ícone e título, blocos curtos, a lei recolhida e as organizações em botões
 function cuidadoAvisoHTML(m){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo,adulto=!!c.selo,apoio=!!c.apoio,pl=plataformaDoMeme(m);
@@ -734,10 +735,10 @@ function cuidadoAvisoHTML(m){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo,ad
     <span class="cdn-k">${adulto?"Proibido para menores de 18":"Selo de cuidado · "+(c.contem||"contém "+c.nome)}</span>
     <h2 id="cdnT">${titulo}</h2><p>${sub}</p></div>
   <div class="cdn-bd">
+    ${c.apoio?`<div class="cdn-apoio"><b>Precisa conversar?</b> ${c.apoio}</div>`:""}
     ${m.cuidado.nota?bloco("alert","Por que o selo",escapeHtml(m.cuidado.nota)):""}
     ${bloco("book","Por que ele está no museu",c.museu||"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória: na época, muita gente achava esse tipo de piada “normal”. Hoje sabemos que não é. Isso não é humor, é preconceito.")}
     ${adulto&&pl?`<div class="cdn-idade"><b>${icon("lock")}Quem confere a sua idade</b><p>O Não Salvo não guarda este conteúdo: ele só mostra o que está publicado no <strong>${pl}</strong>, pelo player oficial. Clicar no botão abaixo não é verificação de idade (pelo ECA Digital, só declarar a idade não basta). A verificação é feita pela própria plataforma, que pode pedir para você entrar na conta ou confirmar a idade antes de mostrar o vídeo.</p></div>`:""}
-    ${c.apoio?`<div class="cdn-apoio"><b>Precisa conversar?</b> ${c.apoio}</div>`:""}
     <details class="cdn-lei"><summary>${icon("lock")}${c.rotLei?c.rotLei.replace(/\.$/,""):"É crime: o que diz a lei"}</summary><p>${c.lei}</p></details>
     <div class="cdn-orgs"><small>${(c.rotOrgs||"Quem luta contra isso:").replace(/:$/,"")}</small><div>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink")}${n}</a>`).join("")}</div></div>
   </div>`}
