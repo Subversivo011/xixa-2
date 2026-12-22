@@ -546,9 +546,31 @@ body.ep-xp .lt-top small{color:#fff}
 .th-ns .lt-mais button:hover{background:var(--brand-soft)}
 .th-ns .lt-vazio a{color:var(--brand-text)}
 body.ep-ns .lt-marcas{display:none}
+/* ver em lista ou em grade (só com a imersão desligada) */
+.lt-barra{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 16px;margin:0 0 20px}
+.lt-barra .lt-chips{margin:0;min-width:0}
+.lt-modo{flex:none;display:inline-flex;gap:4px;padding:2px;margin-top:-1px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
+.lt-modo button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mut-strong);font:700 13px Inter,sans-serif;cursor:pointer}
+.lt-modo button:hover{color:var(--txt)}
+.lt-modo button.on{background:var(--brand-fill);color:var(--on-brand)}
+.lt-modo button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.lt-modo svg{width:16px;height:16px;flex:none}
+.th-ns .lt-list.grade{padding-left:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.th-ns .lt-list.grade:before{display:none}
+.lt-list.grade .lt-vazio{grid-column:1/-1}
+.lt-list.grade .lt-it{margin:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px;align-items:start;padding:10px}
+.lt-list.grade .lt-th{width:100%;max-width:none;margin:0;aspect-ratio:16/9}
+.lt-list.grade .lt-th img{width:100%;height:100%;object-fit:cover}
+.lt-list.grade .lt-tx{display:flex;flex-direction:column;height:100%;min-width:0}
+.lt-list.grade .lt-it h3{font-size:16px;margin:2px 0 8px;overflow-wrap:anywhere}
+.lt-list.grade .lt-it p,.lt-list.grade .lt-foot{display:none}
+.lt-list.grade .lt-meta{margin-top:auto}
 .th-flog .lt-sub,.th-tw .lt-sub,.th-ask .lt-sub,.th-vine .lt-sub,.th-snap .lt-sub,.th-kwai .lt-sub,.th-koo .lt-sub,.th-bsky .lt-sub{opacity:1}
 @media(max-width:760px){
-
+  .lt-barra{flex-direction:column}
+  .lt-modo{align-self:stretch;margin-top:0}.lt-modo button{flex:1;justify-content:center;min-height:44px}
+  .th-ns .lt-list.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .lt-list.grade .lt-it{padding:8px}.lt-list.grade .lt-it h3{font-size:14.5px}
   .th-vine .lt-it,.th-snap .lt-it{grid-template-columns:1fr}
   .th-snap .lt-th{max-width:220px;margin:6px auto 0;width:100%}
   .th-vine .lt-th{max-width:320px;width:100%}
@@ -642,6 +664,10 @@ const DETALHE_IC={"2012":`<svg class="poke" viewBox="0 0 20 20" width="18" heigh
 const ST={ano:"2012",cat:"Todas",fmt:"todos"};
 const calmo=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const rolar=()=>calmo()?"auto":"smooth";
+// ver em lista (padrão) ou em grade: só com a imersão desligada; a escolha fica neste navegador
+const MODOS=[["lista","Lista",'<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],["grade","Grade",'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>']];
+let MODO="lista";try{if(localStorage.getItem("ns_lt_ver")==="grade")MODO="grade"}catch(e){}
+const modoHTML=()=>`<div class="lt-modo" role="group" aria-label="Ver os memes em">${MODOS.map(([k,t,d])=>`<button type="button" class="${k===MODO?"on":""}" data-modo="${k}" aria-pressed="${k===MODO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${t}</button>`).join("")}</div>`;
 let ALL=MEMES.slice();
 const doAno=k=>ALL.filter(m=>yKey(m.y)===k);
 const foto=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:"";
@@ -678,7 +704,7 @@ function palco(){
   const fmts=nImg&&nVid?[["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]]:[];
   const F=L.filter(m=>(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   const grupos=[];F.forEach(m=>{const d=m.date?new Date(m.date+"T12:00:00"):null;const g=d&&!isNaN(d)?(k.includes("–")?`${MES[d.getMonth()]} de ${d.getFullYear()}`:MES[d.getMonth()]):String(m.y);let x=grupos.find(z=>z.g===g);if(!x)grupos.push(x={g,its:[]});x.its.push(m)});
-  const imv=imvOn();let idx=0;
+  const imv=imvOn(),grade=!imv&&MODO==="grade";let idx=0;
   if(imv&&LTI.precisaYt&&LTI.precisaYt[e])LTI.carregarYt(L,()=>{if(ST.ano===k)palco()});
   if(imv&&LTI.carregarReais){LTI.carregarReais(L,()=>{if(ST.ano===k)palco()});if(e==="95")LTI.carregarVisitantes(()=>{if(ST.ano===k)palco()})}
   const ctx={k,e,L:F,todos:L,lab:yLab(k),H:{esc:escapeHtml,th:thumbHTML,icon,fi,short,fmt,data:dataTxt,rod:m=>rodape[e]?rodape[e](m):""}};
@@ -689,11 +715,12 @@ function palco(){
      <div>${e==="ns"?"":`<div class="lt-era">${EPOCA_NOME[e]} · ${escapeHtml(epAnos(e))}</div>`}<div class="lt-big" role="heading" aria-level="2">${escapeHtml(yLab(k))}</div><div class="lt-lema">${escapeHtml(info.lema)}</div>
       <p class="lt-sub">${L.length} ${L.length===1?"viral salvo":"virais salvos"} · ${escapeHtml(info.txt)}</p>${det[0]&&e!=="ns"?`<span class="lt-deco">${DETALHE_IC[k]||""}${escapeHtml(det[0])}</span>`:""}</div>
      <button class="nav" ${n?`data-k="${escapeHtml(n)}" data-f="next"`:"disabled"} aria-label="Próximo ano">›</button></div>
-   <div class="lt-body"><div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}${fmts.length?`<span class="lt-sep" aria-hidden="true"></span>`+fmts.map(([f,l,ic,n])=>`<button class="lt-fmt ${ST.fmt===f?"on":""}" data-fmt="${f}" aria-pressed="${ST.fmt===f}">${icon(ic)}${l} <small>${n}</small></button>`).join(""):""}</div>
-    ${imv?`<div class="ii-cols${ex.lado?" tem-lado":""}${ex.esq?" esq":""}"><div class="ii-main">${ex.topo}`:""}<div class="lt-list">${grupos.length?grupos.map(g=>`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>${g.its.map(m=>{const j=idx++;return imv&&LTI.item[e]?LTI.item[e](m,j,ctx):itemPadrao(m,e)+(imv&&LTI.apos[e]?LTI.apos[e](m,j,ctx):"")}).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>${imv?`${ex.fim}</div>${ex.lado?`<aside class="ii-lado">${ex.lado}</aside>`:""}</div>`:""}
+   <div class="lt-body">${imv?"":`<div class="lt-barra">`}<div class="lt-chips">${cats.map(c=>`<button class="${c===ST.cat?"on":""}" data-c="${escapeHtml(c)}">${c==="Todas"?`Tudo de ${escapeHtml(yLab(k))}`:icon(CAT_IC[c]||"video")+escapeHtml(c)} <small>${c==="Todas"?L.length:L.filter(m=>temCat(m,c)).length}</small></button>`).join("")}${fmts.length?`<span class="lt-sep" aria-hidden="true"></span>`+fmts.map(([f,l,ic,n])=>`<button class="lt-fmt ${ST.fmt===f?"on":""}" data-fmt="${f}" aria-pressed="${ST.fmt===f}">${icon(ic)}${l} <small>${n}</small></button>`).join(""):""}</div>${imv?"":modoHTML()+"</div>"}
+    ${imv?`<div class="ii-cols${ex.lado?" tem-lado":""}${ex.esq?" esq":""}"><div class="ii-main">${ex.topo}`:""}<div class="lt-list${grade?" grade":""}">${grupos.length?grupos.map(g=>`${grade?"":`<div class="lt-mes"><span>${escapeHtml(g.g)}</span></div>`}${g.its.map(m=>{const j=idx++;return imv&&LTI.item[e]?LTI.item[e](m,j,ctx):itemPadrao(m,e)+(imv&&LTI.apos[e]?LTI.apos[e](m,j,ctx):"")}).join("")}`).join(""):`<div class="lt-vazio">Nada desse tipo em ${escapeHtml(yLab(k))} ainda. <a href="index.html#send">Envie um meme</a>!</div>`}</div>${imv?`${ex.fim}</div>${ex.lado?`<aside class="ii-lado">${ex.lado}</aside>`:""}</div>`:""}
     <div class="lt-mais">${p?`<button data-k="${escapeHtml(p)}" data-f="mprev">‹ ${escapeHtml(yLab(p))}</button>`:"<span></span>"}${n?`<button data-k="${escapeHtml(n)}" data-f="mnext">${escapeHtml(yLab(n))} ›</button>`:"<span></span>"}</div></div>`;
   st.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const f=b.dataset.f;ir(b.dataset.k,()=>st.querySelector(`[data-f="${f}"]:not([disabled])`)||st.querySelector(".nav:not([disabled])"));if(f&&f.startsWith("m"))$("yrs").scrollIntoView({behavior:rolar(),block:"start"})});
   st.querySelectorAll(".lt-fmt[data-fmt]").forEach(b=>b.onclick=()=>{ST.fmt=ST.fmt===b.dataset.fmt?"todos":b.dataset.fmt;palco();const nb=st.querySelector(`.lt-fmt[data-fmt="${b.dataset.fmt}"]`);nb&&nb.focus()});
+  st.querySelectorAll("[data-modo]").forEach(b=>b.onclick=()=>{const v=b.dataset.modo;if(v===MODO)return;MODO=v;try{localStorage.setItem("ns_lt_ver",v)}catch(e){}palco();const nb=st.querySelector(`[data-modo="${v}"]`);nb&&nb.focus({preventScroll:true});avisar(v==="grade"?"Memes em grade":"Memes em lista")});
   st.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{ST.cat=b.dataset.c;palco();const c=ST.cat;const nb=[...st.querySelectorAll("[data-c]")].find(x=>x.dataset.c===c);nb&&nb.focus();
     const n=doAno(ST.ano).filter(m=>c==="Todas"||temCat(m,c)).length;avisar(`${c==="Todas"?"Tudo de "+yLab(ST.ano):c+" em "+yLab(ST.ano)}: ${n} ${n===1?"viral":"virais"}`)});
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
