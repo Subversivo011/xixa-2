@@ -1063,6 +1063,7 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ft-inferno.perto .fogo{background:url(/tema/fogo-anim.webp) 100% 100%/100% auto no-repeat}
 .brasa{position:absolute;width:5px;height:8px;border-radius:60% 40% 60% 40%;background:linear-gradient(#ffe08a,#ff7a1f);box-shadow:0 0 7px 2px #ff6a1a99;opacity:0;animation:brasaSobe var(--t) linear infinite var(--d)}
 @keyframes brasaSobe{0%{transform:scale(var(--s)) rotate(10deg);opacity:0}12%{opacity:1}70%{opacity:.8}100%{transform:translate(var(--x),-190px) scale(calc(var(--s)*.4)) rotate(80deg);opacity:0}}
+.ft-inferno.fora::before,.ft-inferno.fora .brasa{animation-play-state:paused}
 /* ala LGBTQIAPN+: listra da bandeira em cima e as chamas nas cores dela */
 .ala .nsft2 .ft-band{border-top:0}
 .ala .ft-inferno::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}

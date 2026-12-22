@@ -126,6 +126,19 @@ for (const w of [390, 820, 1280]) test(`textos sobre as rochas ${w}px: contraste
   }
 });
 
+test("bateria: a fumaça só é desenhada quando está na tela, em poucas vezes por segundo e em telas pequenas", opts, async () => {
+  const { page, fechar } = await abrir({ w: 390 });
+  await page.evaluate(() => { window.__n = 0; const o = CanvasRenderingContext2D.prototype.clearRect; CanvasRenderingContext2D.prototype.clearRect = function (...a) { if (this.canvas.matches(".fumaca")) window.__n++; return o.apply(this, a); }; });
+  const conta = async (ms) => { await page.evaluate(() => { window.__n = 0; }); await page.waitForTimeout(ms); return page.evaluate(() => window.__n / 2); }; // 2 telas por quadro
+  assert.strictEqual(await conta(600), 0, "no topo da página fica parada");
+  await page.evaluate(() => document.querySelector(".facts").scrollIntoView()); await page.waitForTimeout(400);
+  const n = await conta(1000); assert.ok(n >= 3 && n <= 17, "quadros por segundo: " + n);
+  const area = await page.evaluate(() => [...document.querySelectorAll(".fumaca")].reduce((t, c) => t + c.width * c.height, 0)); assert.ok(area < 200000, "área desenhada " + area);
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+  assert.strictEqual(await conta(600), 0, "voltou ao topo: para de novo");
+  await fechar();
+});
+
 test("trocar o tema redesenha o céu (estrelas só no noturno), sem duplicar nada", opts, async () => {
   const { page, fechar } = await abrir();
   const ver = () => page.evaluate(() => ({ est: document.querySelectorAll(".est").length, pisca: document.querySelectorAll(".pisca").length, n: document.querySelectorAll(".ceu,.meio,.limiar,.rays-wrap").length }));

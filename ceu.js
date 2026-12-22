@@ -58,7 +58,7 @@ function brasas(){
 
 /* ---- monta tudo (de novo quando muda o tema ou a largura da tela) ---- */
 let ceu,meio,limiar,larg=0;
-const obs=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle("fora",!e.isIntersecting)),{rootMargin:"200px"});
+const obs=new IntersectionObserver(l=>l.forEach(e=>{e.target.classList.toggle("fora",!e.isIntersecting);e.target.ligarFumaca?.(e.isIntersecting)}),{rootMargin:"200px"});
 function montar(){
   const N=raiz.dataset.theme==="dark",C=CORES[N?"escuro":"claro"],ala=typeof ALA!=="undefined"&&!!ALA,W=raiz.clientWidth;
   larg=W;document.body.prepend(rays);[ceu,meio,limiar].forEach(e=>{if(e){obs.unobserve(e);e.remove()}});
@@ -67,7 +67,7 @@ function montar(){
   ceu=novo("ceu",(N?estrelas():"")+faixa(FUNDO,C.luzF,C.corF,640,420)+faixa(FRENTE,C.luzP,C.corP,760,300,true));
   const cc=ala?C.cantoAla:C.canto;
   meio=novo("meio",canto(cc,"e")+canto(cc,"d")+(N?noite():""));
-  limiar=novo("limiar",`<canvas class="fumaca"></canvas><i class="rochas e"></i><i class="rochas d"></i>${brasas()}`);
+  limiar=novo("limiar",`<canvas class="fumaca e"></canvas><canvas class="fumaca d"></canvas><i class="rochas e"></i><i class="rochas d"></i>${brasas()}`);
   document.body.prepend(ceu,meio,limiar);
   ceu.insertBefore(rays,ceu.querySelector(".cm"));
   posicionar();[ceu,limiar].forEach(e=>obs.observe(e));fumaca(limiar);
@@ -90,19 +90,21 @@ const RAIO=[11,25,35,42,46,47,41,31,18,3],QTD=17,CICLO=34;
 const entre=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const curva=(L,p)=>{const x=p*(L.length-1),i=Math.min(L.length-2,x|0),t=x-i,em=j=>L[Math.max(0,Math.min(L.length-1,j))];const h=(a,b,c,d)=>b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)));const q=[em(i-1),em(i),em(i+1),em(i+2)];return Array.isArray(L[0])?[h(...q.map(v=>v[0])),h(...q.map(v=>v[1]))]:h(...q)};
 const TONS=y=>{const u=Math.max(0,Math.min(1,(y-110)/300)),s=u*u*(3-2*u);return[entre([116,88,80],[186,98,66],s),entre([99,75,69],[158,80,56],s),entre([82,59,56],[128,62,48],s)]};
-let quadroFum=0;
+let relogioFum=0;
 function fumaca(caixa){
-  cancelAnimationFrame(quadroFum);
-  const cv=caixa.querySelector("canvas"),c=cv.getContext("2d"),R=sorteio(7);
+  clearTimeout(relogioFum);
+  const telas=[...caixa.querySelectorAll("canvas")],ctx=telas.map(t=>t.getContext("2d")),R=sorteio(7);
+  // cada lado tem a sua tela, só do tamanho da fumaça (LARG x altura em coordenadas da arte): desenhar a faixa inteira pesava no celular
+  const LARG=330;let tons=[],corte=null;
   const bolas=[0,1].map(()=>Array.from({length:QTD*2},(_,i)=>({f:(i%QTD+R()*.5)/QTD,tras:i>=QTD,k:.82+R()*.4,ox:R()-.5,oy:R()-.5,w:R()*6.28,meiaLua:i%3!==1})));
   let W=0,H=0,E=1,dpr=1,ult=0,alto=40;
   const desenhar=t=>{
     ult=t;if(!W||!H)return;
-    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.clearRect(0,0,cv.width,cv.height);
-        const tom=[0,1,2].map(i=>{const g=c.createLinearGradient(0,60,0,450);for(let j=0;j<=6;j++)g.addColorStop(j/6,`rgb(${TONS(60+65*j)[i].map(Math.round)})`);return g});
-    const bola=(x,y,r,cor)=>{c.fillStyle=cor;c.beginPath();c.arc(x,y,Math.max(0,r),0,6.2832);c.fill()};
+    const tom=tons;
     for(const l of [0,1]){
-      const d=l?1:-1;c.setTransform(E*dpr,0,0,E*dpr,(l?W-2214*E:0)*dpr,(H-513*E)*dpr);
+      const d=l?1:-1,c=ctx[l],cv=telas[l],bola=(x,y,r,cor)=>{c.fillStyle=cor;c.beginPath();c.arc(x,y,Math.max(0,r),0,6.2832);c.fill()};
+      c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="source-over";c.clearRect(0,0,cv.width,cv.height);
+      c.setTransform(E*dpr,0,0,E*dpr,(l?-(2214-LARG)*E:0)*dpr,cv.height-513*E*dpr);
       const L=bolas[l].map(p=>{const f=(p.f+t/CICLO)%1,[x,y0]=curva(CAMINHO[l],f),y=y0<330?330-(330-y0)*(330-alto)/290:y0,e=Math.max(0,curva(RAIO,f)),solta=1+Math.max(0,f-.6)*3.2,b=Math.sin(t*.55+p.w);return{f,p,r:e*p.k*(1+.035*b)*(p.tras?.95:1),x:x+p.ox*(e*.8+(solta-1)*30)+(p.tras?d*e*1.05:0)+b*e*.05,y:y+p.oy*e*.5+(p.tras?e*.35:0)}}).sort((a,b)=>b.f-a.f);
       const tras=L.filter(o=>o.p.tras),frente=L.filter(o=>!o.p.tras);
       tras.forEach(o=>bola(o.x,o.y,o.r,tom[2]));
@@ -114,21 +116,30 @@ function fumaca(caixa){
         bola(o.x+X*o.r*.2,o.y+Y*o.r*.2,o.r*.76,tom[1]);bola(o.x-X*o.r*.06,o.y-Y*o.r*.06,o.r*.66,tom[0]);
       });
       frente.forEach(o=>o.p.meiaLua||bola(o.x+d*o.r*.34,o.y+o.r*.3,o.r*.5,tom[1]));
+      // a ponta vai ficando transparente; como ela já afinou, não aparece linha
+      c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="destination-in";c.fillStyle=corte;c.fillRect(0,0,cv.width,cv.height);
     }
-    // a ponta vai ficando transparente; como ela já afinou, não aparece linha
-    c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation="destination-in";
-    const y=v=>(H-(513-v)*E)*dpr,g=c.createLinearGradient(0,y(alto-15),0,y(alto+170));g.addColorStop(0,"#0000");g.addColorStop(.35,"#0006");g.addColorStop(.7,"#000d");g.addColorStop(1,"#000");c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height);
   };
-  const medir=()=>{const w=caixa.clientWidth,h=caixa.clientHeight;if(w===W&&h===H)return;W=w;H=h;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;E=Math.max(W/2214,Math.min((H-60)/513,W<=760?.3:W<1100?.42:9));alto=Math.max(30,513-H/E+30);caixa.style.setProperty("--rw",2214*E+"px");desenhar(ult)};
+  const medir=()=>{
+    const w=caixa.clientWidth,h=caixa.clientHeight;if(w===W&&h===H)return;W=w;H=h;if(!w||!h)return; // escondida
+    dpr=Math.min(W<=760?1.5:2,devicePixelRatio||1);
+    E=Math.max(W/2214,Math.min((H-60)/513,W<=760?.3:W<1100?.42:9));alto=Math.max(30,513-H/E+30);caixa.style.setProperty("--rw",2214*E+"px");
+    const lw=Math.ceil(LARG*E),lh=Math.ceil(Math.min(H,(513-alto+45)*E));
+    telas.forEach(t=>{t.width=lw*dpr;t.height=lh*dpr;t.style.width=lw+"px";t.style.height=lh+"px"});
+    const c=ctx[0],y=v=>(lh-(513-v)*E)*dpr;
+    tons=[0,1,2].map(i=>{const g=c.createLinearGradient(0,60,0,450);for(let j=0;j<=6;j++)g.addColorStop(j/6,`rgb(${TONS(60+65*j)[i].map(Math.round)})`);return g});
+    corte=c.createLinearGradient(0,y(alto-15),0,y(alto+170));[[0,"#0000"],[.35,"#0006"],[.7,"#000d"],[1,"#000"]].forEach(p=>corte.addColorStop(...p));
+    desenhar(ult)};
   caixa.medirFumaca=medir;medir();
   if(parado.matches)return;
-  let ant=0;
-  const passo=m=>{if(!caixa.isConnected)return;quadroFum=requestAnimationFrame(passo);if(m-ant<32||caixa.classList.contains("fora"))return;ant=m;desenhar(m/1000)};
-  quadroFum=requestAnimationFrame(passo);
-}
+  // a fumaça é lenta: 20 quadros por segundo bastam (15 no celular). Fora da tela ou com a aba escondida, o relógio para
+  const passo=()=>{clearTimeout(relogioFum);if(!caixa.isConnected||document.hidden)return;desenhar(performance.now()/1000);relogioFum=setTimeout(passo,W<=760?66:50)};
+  caixa.ligarFumaca=v=>{clearTimeout(relogioFum);if(v)passo()};
+  }
 
 montar();
 new ResizeObserver(()=>{if(Math.abs(raiz.clientWidth-larg)>1)montar();else{posicionar();limiar.medirFumaca()}}).observe(document.body);
 new MutationObserver(montar).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
 addEventListener("load",posicionar);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!limiar.classList.contains("fora"))limiar.ligarFumaca?.(true)});
 })();

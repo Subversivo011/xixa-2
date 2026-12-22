@@ -1222,7 +1222,9 @@ function renderFooter(){
   document.body.appendChild(f);
   // caverna e fogo (~200 KB) só carregam quando o rodapé está chegando na tela
   const inf=f.querySelector(".ft-inferno"),ver=()=>inf.classList.add("perto");
-  if("IntersectionObserver" in window){const o=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){o.disconnect();ver()}},{rootMargin:"500px"});o.observe(f)}else ver();
+  // e, fora da tela, as brasas e o clarão param (bateria)
+  if("IntersectionObserver" in window){const o=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){o.disconnect();ver()}},{rootMargin:"500px"});o.observe(f);
+    new IntersectionObserver(l=>inf.classList.toggle("fora",!l[l.length-1].isIntersecting)).observe(f)}else ver();
   mostrarVersao();
 }
 // Tarja sutil com a versão publicada: "dev · PR #63 · 1540939 · 25/11/2026 12:27" (o deployer grava /versao.json a cada merge).
