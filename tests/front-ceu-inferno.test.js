@@ -193,12 +193,12 @@ test("ala LGBTQIAPN+: nuvens com arco-íris e fogo nas cores da bandeira; fora d
 
 // as nuvens andam por trás dos textos do topo: mede em várias posições delas. Letra grande precisa de 3:1; o resto, 4,5:1
 for (const w of [390, 1280, 1900]) test(`textos sobre as nuvens ${w}px: contraste bom com as nuvens em qualquer posição`, opts, async () => {
-  for (const tema of ["light", "dark"]) {
-    const { page, fechar } = await abrir({ w, tema, mov: "reduce" });
+  for (const [tema, url] of [["light", "index.html"], ["dark", "index.html"], ["light", "index.html?ala=lgbt"], ["dark", "index.html?ala=lgbt"]]) {
+    const { page, fechar } = await abrir({ w, tema, url, mov: "reduce", dia: "2026-12-22" }); // dia sem meme: aparece também o aviso
     await page.setViewportSize({ width: w, height: 1000 }); await page.waitForTimeout(200);
     await page.evaluate(() => document.querySelectorAll("body *").forEach((e) => { if (getComputedStyle(e).position === "fixed") e.style.display = "none"; })); // avisos flutuantes (sem servidor no teste)
-    await page.addStyleTag({ content: ".ceu .cm{background-position-x:var(--teste,0)!important}" });
-    const L = await page.evaluate(() => [...document.querySelectorAll(".hero h1,.hero h1 em,.hero-sub,#today h3,#today .hj-corpo p,#today .lnk")].flatMap((e) => { const g = document.createRange(), s = getComputedStyle(e), px = parseFloat(s.fontSize), min = px >= 24 || (px >= 18.6 && +s.fontWeight >= 700) ? 3 : 4.5; return [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => { g.selectNodeContents(n); return [...g.getClientRects()].filter((r) => r.width > 4).map((r) => ({ t: e.textContent.slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height, min, cor: s.color })); }); }));
+    await page.addStyleTag({ content: ".ceu .cm{--x:var(--teste,0px)!important}" });
+    const L = await page.evaluate(() => [...document.querySelectorAll(".hero h1,.hero h1 em,.hero-sub,#today .hj-nota,#today h3,#today .hj-corpo p,#today .lnk")].flatMap((e) => { const g = document.createRange(), s = getComputedStyle(e), px = parseFloat(s.fontSize), min = px >= 24 || (px >= 18.6 && +s.fontWeight >= 700) ? 3 : 4.5; return [...e.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => { g.selectNodeContents(n); return [...g.getClientRects()].filter((r) => r.width > 4).map((r) => ({ t: e.textContent.slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height, min, cor: s.color })); }); }));
     await page.addStyleTag({ content: ".top *{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}" });
     for (const pos of [0, -273, -547, -820, -1093, -1367]) {
       await page.evaluate((v) => { document.documentElement.style.setProperty("--teste", v + "px"); return new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))); }, pos);
@@ -210,8 +210,17 @@ for (const w of [390, 1280, 1900]) test(`textos sobre as nuvens ${w}px: contrast
           const cor = lum(r.cor.match(/[\d.]+/g).slice(0, 3).map(Number)), pior = Math.min(cr(cor, l[Math.floor(l.length * .02)]), cr(cor, l[Math.floor(l.length * .98)])); if (pior < r.min) out.push(`${r.t} ${pior.toFixed(2)} (mínimo ${r.min})`); }
         return out;
       }, [img, L]);
-      assert.ok(L.length >= 4); assert.deepStrictEqual(ruins, [], `${tema}, nuvens em ${pos}px`);
+      assert.ok(L.length >= 4); assert.deepStrictEqual(ruins, [], `${tema} ${url}, nuvens em ${pos}px`);
     }
+    await fechar();
+  }
+});
+
+test("textos de apoio do topo: mesma cor, peso normal e menores que os títulos", opts, async () => {
+  for (const w of [390, 1280]) for (const tema of ["light", "dark"]) {
+    const { page, fechar } = await abrir({ w, tema, dia: "2026-12-22" });
+    const [a, b, t] = await page.evaluate(() => [".hero-sub", ".hj-nota", ".hoje-top .sec-title"].map((s) => { const c = getComputedStyle(document.querySelector(s)); return { cor: c.color, peso: c.fontWeight, px: parseFloat(c.fontSize) }; }));
+    assert.strictEqual(a.cor, b.cor); assert.notStrictEqual(a.cor, t.cor); assert.deepStrictEqual([a.peso, b.peso], ["500", "500"]); assert.ok(a.px < t.px && b.px < t.px && b.px >= 14);
     await fechar();
   }
 });
