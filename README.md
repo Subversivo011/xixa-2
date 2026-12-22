@@ -158,10 +158,11 @@ O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da pate
 - **Como ganhar XP:** visita diária +10, abrir pacote +5, carta nova (2 a 60 conforme a raridade), envio aprovado +50, link antigo salvo +10, coleção completa +100, jujuba do dia +15, troca concluída +5 e cada moderação +15 (paga quando o envio é decidido e o seu voto foi o vencedor, tanto para aprovar quanto para recusar).
 
 ### 🎖️ 5.2. Conquistas
-**89 conquistas** (e 7 do Pixel Meme, em breve), cada uma com o nome de um meme do acervo e um emblema próprio, da Comum à Mítica. O servidor confere tudo (`api/conquistas/`); elas não dão moedas nem XP. As mais novas:
+**98 conquistas** (e 7 do Pixel Meme, em breve), cada uma com o nome de um meme do acervo e um emblema próprio, da Comum à Mítica. O servidor confere tudo (`api/conquistas/`); elas não dão moedas nem XP. As mais novas:
 
 - **Jogos** (10): primeiro veredito, campanha completa e 30 acertos no Juízo Final; primeira partida, 10 e 25 acertos em *Que ano foi isso?*; primeiro voto, as três fases e o meme campeão na Copa; e jogar os três.
 - **Patentes e moderação** (8): chegar a Colaborador, Moderador, Tio do Zap, Viral nacional e Lenda da internet; acertar 1, 25 e 100 decisões na moderação.
+- **Memes aprovados** (11, em aba própria): 1, 3, 5, 10, 25, 50 e 100 memes aprovados; 3 no mesmo mês; em 3 e em 12 meses diferentes; e de 3 décadas diferentes.
 - **Todos os anos juntos** (4): abrir a lista completa, assistir memes de 15 anos diferentes, assistir um meme de cada ano e uma secreta.
 
 ### ☁️ 6. Envio de Vídeos, Anti-Duplicação e Moderação

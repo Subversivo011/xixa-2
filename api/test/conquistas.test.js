@@ -252,3 +252,14 @@ test('todos os anos: abrir a lista, chegar ao fim (secreta) e assistir um meme d
   await POST('/api/conquistas/evento', { tipo: 'meme', ref: porAno[0].id }, u);
   g = ganhas(await GET('/api/conquistas', u)); assert.ok(g.includes('memes-anos-todos')); assert.equal(g.includes('memes-anos-15'), porAno.length >= 15);
 });
+
+test('memes aprovados: degraus, 3 no mês, meses e décadas diferentes; recusado e pendente não contam', { skip }, async () => {
+  const { u, id } = await novo(); let k = 0;
+  const env = (em, ano, st = 'aprovado') => q("INSERT INTO envios (usuario_id, url, titulo, ano, categoria, status, decidido_em) VALUES ($1, $2, $3, $4, 'TV', $5, $6)", [id, 'https://exemplo.com/' + u + ++k, 'Meme ' + k, ano, st, em]);
+  await env('2025-01-31T23:30:00-03:00', 1999); await env('2025-02-01T12:00:00Z', 2005); await env('2025-02-10T12:00:00Z', 2006, 'rejeitado'); await env(null, 2015, 'aberto');
+  let r = await GET('/api/conquistas', u); assert.ok(ganhas(r).includes('envio-aprovado'));
+  assert.deepEqual(['envios-3', 'envios-mes-3', 'envios-meses-3', 'envios-decadas-3'].map((x) => item(r, x).progresso.atual), [2, 1, 2, 2], 'mês pelo horário de Brasília');
+  await env('2025-02-11T12:00:00Z', 2006); await env('2025-02-12T12:00:00Z', 2015); await env('2025-03-12T12:00:00Z', 2015);
+  r = await GET('/api/conquistas', u); for (const x of ['envios-3', 'envios-5', 'envios-mes-3', 'envios-meses-3', 'envios-decadas-3']) assert.ok(ganhas(r).includes(x), x);
+  assert.ok(!ganhas(r).includes('envios-10')); assert.equal(item(r, 'envios-meses-12').progresso.atual, 3); assert.equal(item(r, 'envios-100').grupo, 'envios');
+});

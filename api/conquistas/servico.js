@@ -15,7 +15,7 @@ export async function metricas(pool, usuario) {
   const regras = await carregarRegras(pool).catch(() => null);
   const fuso = (regras && regras.limites && regras.limites.fuso) || FUSO_PADRAO;
   const um = async (sql, v = [id]) => (await pool.query(sql, v)).rows[0] || {};
-  const [inv, pac, col, moe, tro, env, lnk, mp, rec, pub, com, vot, u, xp, ev, seq, jz, an, cp] = await Promise.all([
+  const [inv, pac, col, moe, tro, env, lnk, mp, rec, pub, com, vot, u, xp, ev, seq, jz, an, cp, em] = await Promise.all([
     um(`SELECT count(*)::int AS distintas, count(DISTINCT c.raridade)::int AS raridades,
                bool_or(c.raridade = 'Lendário') AS lendaria, bool_or(c.raridade = 'Mítico') AS mitica
           FROM inventario_cartas i JOIN cartas c ON c.id = i.carta_id WHERE i.usuario_id = $1 AND i.quantidade > 0`),
@@ -70,7 +70,13 @@ export async function metricas(pool, usuario) {
     um('SELECT count(*)::int AS partidas, coalesce(max(acertos), 0)::int AS acertos FROM ano_partidas WHERE usuario_id = $1'),
     um(`SELECT coalesce(sum(n), 0)::int AS votos, coalesce(max(fases), 0)::int AS fases, coalesce(bool_or(campeao), false) AS campeao FROM (
           SELECT v.copa_id, count(*) AS n, count(DISTINCT v.fase) AS fases, bool_or(v.fase = 3 AND v.meme_id = c.campeao) AS campeao
-            FROM copa_votos v JOIN copas c ON c.id = v.copa_id WHERE v.usuario_id = $1 GROUP BY v.copa_id) k`)
+            FROM copa_votos v JOIN copas c ON c.id = v.copa_id WHERE v.usuario_id = $1 GROUP BY v.copa_id) k`),
+    // memes aprovados (enviados ou postos direto no acervo): maior número num mês só, meses diferentes e décadas diferentes
+    um(`WITH a AS (SELECT decidido_em AS em, ano FROM envios WHERE usuario_id = $1 AND status = 'aprovado'
+          UNION ALL SELECT min(l.criado_em), m.ano FROM log_auditoria l JOIN memes m ON 'memes:' || m.id = l.alvo AND m.status = 'publicado'
+                     WHERE l.usuario_id = $1 AND l.acao = 'meme.criar' GROUP BY m.id, m.ano),
+        mes AS (SELECT date_trunc('month', em AT TIME ZONE $2) AS m, count(*) AS n FROM a WHERE em IS NOT NULL GROUP BY 1)
+        SELECT (SELECT coalesce(max(n), 0) FROM mes)::int AS mes, (SELECT count(*) FROM mes)::int AS meses, (SELECT count(DISTINCT ano / 10) FROM a)::int AS decadas`, [id, fuso])
   ]);
   const m = {
     pacotes: pac.n || 0, distintas: inv.distintas || 0, raridades: inv.raridades || 0,
@@ -89,6 +95,7 @@ export async function metricas(pool, usuario) {
     ano_partidas: an.partidas || 0, ano_acertos: an.acertos || 0,
     copa_votos: cp.votos || 0, copa_fases: cp.fases || 0, copa_campeao: cp.campeao ? 1 : 0,
     jogos_jogados: (jz.votos ? 1 : 0) + (an.partidas ? 1 : 0) + (cp.votos ? 1 : 0),
+    envios_mes: em.mes || 0, envios_meses: em.meses || 0, envios_decadas: em.decadas || 0,
     xp: xp.total || 0, mod_certas: xp.mod_certas || 0,
     linha: ev.eras > 0 && ev.anos >= ev.eras ? 1 : 0, anos: ev.anos || 0, anos_total: ev.eras || 0
   };

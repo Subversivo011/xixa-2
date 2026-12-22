@@ -10,8 +10,8 @@
   "use strict";
   const RAR=["comum","rara","epica","lendaria","mitica"];
   const NOME_RAR={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
-  const GRUPO={album:"Álbum e pacotes",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",jogos:"Jogos",patentes:"Patentes e moderação",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
-  const ORDEM_GRUPO=["especial","album","trocas","comunidade","exploracao","frequencia","jogos","patentes","pixelmeme","secretas"];
+  const GRUPO={album:"Álbum e pacotes",envios:"Memes aprovados",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",jogos:"Jogos",patentes:"Patentes e moderação",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
+  const ORDEM_GRUPO=["especial","envios","album","trocas","comunidade","exploracao","frequencia","jogos","patentes","pixelmeme","secretas"];
   // moldura (3 tons), miolo (2 tons) e brilho de cada raridade
   const COR={
     comum:{f:["#f4f7fb","#aeb9c7","#5d6878"],m:["#5f708a","#27303f"],g:"#9fb0c8"},
@@ -127,6 +127,15 @@
     carimbo:p("M18 6H30L28 14V22H20V14Z")+f("M11 22H37V31H11Z")+p("M8 36H40M8 42H40"),
     mao:p("M14 27V13A3 3 0 0 1 20 13V9A3 3 0 0 1 26 9V11A3 3 0 0 1 32 11V16A3 3 0 0 1 38 16V30C38 39 32 44 25 44C18 44 15 40 11 34L6 26C8 22 12 23 14 27Z")+p("M20 13V23M26 11V23M32 16V24"),
     jornal:p("M6 9H36V41H10A4 4 0 0 1 6 37Z")+p("M36 17H42V37A4 4 0 0 1 38 41")+f("M11 14H31V20H11Z")+f("M11 25H20V35H11Z")+p("M24 26H31M24 31H31M24 35H31"),
+    chuteira:p("M5 12L14 9L22 21L38 27C43 29 44 32 43 36H7C5 28 4 20 5 12Z")+p("M17 20L22 16M21 24L26 19M26 26L30 22")+f("M9 36H13V42H9Z")+f("M20 36H24V42H20Z")+f("M34 36H38V42H34Z"),
+    projetil:f("M24 4C30 10 32 16 32 22H16C16 16 18 10 24 4Z")+p("M16 22H32V38H16Z")+f("M14 38H34V43H14Z")+p("M7 14L4 11M7 24H3M41 14L44 11M41 24H45"),
+    caminhao:p("M3 13H28V34H3Z")+p("M28 20H37L44 27V34H28Z")+cf(12,36,4.5)+cf(35,36,4.5)+est(15.5,23,6,2.6)+f("M34 23H37L40 27H34Z"),
+    cachorro:p("M13 14C17 10 31 10 35 14L38 28C38 37 31 42 24 42C17 42 10 37 10 28Z")+f("M13 13L4 19L8 31L12 26Z")+f("M35 13L44 19L40 31L36 26Z")+cf(19,23,2)+cf(29,23,2)+f("M20 29H28L24 33Z")+p("M24 33V36M19 36Q24 40 29 36"),
+    piramide:p("M24 6L45 40H3Z")+p("M24 6L31 40")+p("M12.5 25H28.500M7.5 33H30")+cf(39,10,3.5)+p("M39 3V4.500M46 10H44.500M44 5L43 6"),
+    danca:cf(27,8,4.5)+p("M26 14L22 27L31 33L28 44M22 27L14 34L8 41M25 17L36 20L42 12M25 17L15 20L9 13")+p("M38 34L42 32M39 40L44 41"),
+    despertador:c(24,27,14)+p("M24 18V27L30 30")+f("M5 15A8 8 0 0 1 16 7Z")+f("M43 15A8 8 0 0 0 32 7Z")+p("M14 38L10 43M34 38L38 43"),
+    rebobina:f("M23 12V36L6 24Z")+f("M42 12V36L25 24Z")+p("M4 12V36"),
+    alianca:c(18,29,12)+c(31,29,12)+f("M13 9L18 15L23 9L20.5 5H15.500Z"),
     loja:p("M7 20V42H41V20")+p("M5 20L9 7H39L43 20A5 5 0 0 1 33.5 20A5 5 0 0 1 24 20A5 5 0 0 1 14.5 20A5 5 0 0 1 5 20Z")+f("M19 29H29V42H19Z")+p("M12 27H14M34 27H36"),
     // Pixel Meme (em breve): quadradinhos, tela, lupa, mira, gráfico, alvo de pixels e pódio
     pixel:f("M8 8H18V18H8ZM30 8H40V18H30ZM19 19H29V29H19ZM8 30H18V40H8ZM30 30H40V40H30Z")+p("M8 8H40V40H8Z"),
@@ -146,7 +155,7 @@
     "moedas-1000":"saco","moedas-5000":"moedas",mesa:"sofa","troca-1":"troca","trocas-10":"caixa","trocas-50":"oculos","trocas-100":"bola",publicou:"camera",
     "publicou-10":"labios",visual:"tesoura","perfis-10":"olho","perfis-50":"porta","recados-10":"megafone","recados-50":"cadeira","comentarios-10":"balao",
     "comentarios-50":"baloes","votos-20":"estrela","votos-100":"coracao","link-aprovado":"tv","links-5":"caneta","memepedia-1":"livro","memepedia-25":"capelo",
-    "envio-aprovado":"vhs","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
+    "envio-aprovado":"vhs","envios-3":"chuteira","envios-10":"projetil","envios-25":"caminhao","envios-50":"cachorro","envios-100":"piramide","envios-mes-3":"danca","envios-meses-3":"despertador","envios-decadas-3":"rebobina","envios-meses-12":"alianca","envios-5":"coroa","memes-25":"pipoca","memes-100":"carrinho","memes-300":"bandeira","verbetes-10":"livros","verbetes-50":"coruja",
     "verbetes-200":"lampada","linha-completa":"mapa","anos-10":"pegadas",decadas:"relogio","aleatorio-20":"dado",sobre:"pergaminho","sequencia-3":"caneca",
     "sequencia-7":"calendario","dias-50":"sol","sequencia-30":"raio","dias-100":"ampulheta","sequencia-100":"bola_cristal","dias-365":"guitarra",
     "pagina-404":"chinelo","pixel-1":"pixel","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"placa",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata","todos-anos":"microfone","memes-anos-15":"balao_ar","memes-anos-todos":"disco","todos-anos-fim":"loja",
@@ -374,7 +383,7 @@
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO_N={especial:"coroa",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",jogos:"tridente",patentes:"escudo",pixelmeme:"pixel",secretas:"interroga"};
+  const IC_GRUPO_N={especial:"coroa",envios:"vhs",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",jogos:"tridente",patentes:"escudo",pixelmeme:"pixel",secretas:"interroga"};
   const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,
