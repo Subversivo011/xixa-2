@@ -669,6 +669,12 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .env-seg span{display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:9px;cursor:pointer;font-weight:700}
 .env-seg input:checked+span{background:var(--panel);box-shadow:0 1px 3px #0002,0 0 0 1px var(--line);color:var(--brand-text)}
 .env-seg input:focus-visible+span{outline:3px solid #ffbf00;outline-offset:1px}
+/* Começar em: minutos e segundos */
+.env-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.env-ms span{position:relative;display:block}
+.f .env-ms input{min-height:44px;margin:0;padding-right:46px}
+.env-ms small{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:600 13px Inter,sans-serif;color:var(--mut-strong);pointer-events:none}
+.env-ms[aria-invalid=true] input{border-color:var(--bad)}
 .env-dm{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) auto;gap:6px;align-items:center}
 .env-ano{font-weight:800;font-size:13px;white-space:nowrap;color:var(--txt)}
 .env-cats{display:flex;flex-wrap:wrap;gap:8px}
