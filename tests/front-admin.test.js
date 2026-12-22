@@ -229,6 +229,7 @@ test("moderação: voto manda CSRF e mostra o resultado; remoção atrasada em d
   assert.strictEqual(await page.$$eval("#p-moderacao .item.atrasada", (n) => n.length), 1);
   assert.match(await page.textContent("#p-moderacao .item.atrasada"), /Velho/);
   // voto
+  await page.click("#p-moderacao .mod-motivo summary");
   await page.fill("#p-moderacao textarea", "ok");
   await page.click('#p-moderacao button:has-text("Aprovar")');
   await page.waitForSelector("#av-ok .aviso");
@@ -638,7 +639,7 @@ test("shell: selo da fila de moderação mostra a contagem da API e some se a ro
   const a = await abrir({}, { hash: "#visao" });
   await a.page.waitForFunction(() => { const s = document.querySelector("#t-moderacao + .nav-selo"); return s && !s.hidden && s.textContent === "1"; });
   assert.strictEqual(await a.page.getAttribute("#t-moderacao", "aria-describedby"), "bd-moderacao");
-  assert.strictEqual(await a.page.textContent("#bd-moderacao"), "1 envio na fila");
+  assert.strictEqual(await a.page.textContent("#bd-moderacao"), "1 envio esperando o seu voto");
   assert.strictEqual(await a.page.textContent("#t-moderacao"), "Moderação", "o selo não entra no nome da aba");
   await a.ctx.close();
   const b = await abrir({ modAusente: true }, { hash: "#visao" });

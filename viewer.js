@@ -116,38 +116,34 @@ const xAjuste=m=>{if(!xRecortado(m)||typeof SESSAO==="undefined"||!SESSAO)return
   const adm=SESSAO.papel==="admin",eq=adm||SESSAO.papel==="moderador"||linkEquipe();if(!eq)return"";
   return`<div class="lbx xaj-b"><b>Vídeo do X ${m.xcorte?"com recorte ajustado":"com recorte automático"}.</b>
   <p class="xaj-ex">Desde dezembro de 2026 o X não entrega mais o arquivo do vídeo para outros sites, só o post completo. Os memes do X adicionados antes disso continuam com o vídeo direto; os novos mostram o post oficial recortado só na área do vídeo. O recorte automático supõe um vídeo deitado (16:9) logo acima do rodapé do post, então pode errar em vídeo em pé ou em post que cita outro post.</p>
-  ${adm?`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, ajuste a área abaixo: o ajuste vale para todo mundo.</p><div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div>`
+  ${adm?`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, ajuste o recorte: ele vale para todo mundo.</p><div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div>`
     :`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, avise um admin: só o admin ajusta o recorte. Outra saída é achar o mesmo vídeo no YouTube e trocar o link.</p>`}</div>`};
-function abrirAjusteX(m,depois){
-  const r=m.rede&&/\/status\/(\d+)/.exec(m.rede.url);if(!r)return;
+// o recortador (recorte-x.js) só é baixado quando alguém vai usar; mesma versão (?v=) deste arquivo
+let recorteXPronto=null;
+function carregarRecorteX(){if(window.RecorteX)return Promise.resolve();
+  return recorteXPronto=recorteXPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"";
+    const l=document.createElement("link");l.rel="stylesheet";l.href="/recorte-x.css"+q;document.head.append(l);
+    const s=document.createElement("script");s.src="/recorte-x.js"+q;s.onload=ok;s.onerror=()=>{recorteXPronto=null;s.remove();erro(new Error("não carregou"))};document.head.append(s)})}
+async function abrirAjusteX(m,depois){
+  if(!m.rede||!/\/status\/(\d+)/.test(m.rede.url))return;
+  try{await carregarRecorteX()}catch(e){return toast("Sem conexão: tente de novo.")}
   document.getElementById("xajPop")?.remove();
   const o=document.createElement("div");o.id="xajPop";o.className="xaj-ov";
   o.innerHTML=`<div class="xaj" role="dialog" aria-modal="true" aria-labelledby="xajT"><div class="xaj-h"><h2 id="xajT">Ajustar recorte do vídeo do X</h2><button type="button" class="xaj-x" data-x aria-label="Fechar">×</button></div>
-    <p class="xaj-d">Mova a faixa azul até ela cobrir só o vídeo do post. O que ficar fora dela some atrás do player.</p>
-    <div class="xaj-c"><div class="xaj-pv"><div class="xaj-esc"><iframe title="Post do X" src="${escapeHtml(redeEmbed(m.rede))}"></iframe><i class="xaj-r"></i></div><span class="xaj-sp">Carregando o post…</span></div>
-    <div class="xaj-f"><label>Topo do vídeo <output data-o="y"></output><input type="range" data-k="y" min="0" max="1000" step="1"></label>
-      <label>Altura do vídeo <output data-o="h"></output><input type="range" data-k="h" min="40" max="1000" step="1"></label>
-      <div class="xaj-pr"><span>Formato:</span><button type="button" data-p="281">16:9</button><button type="button" data-p="374">4:3</button><button type="button" data-p="499">Quadrado / vertical</button></div>
-      <div class="xaj-bts"><button type="button" class="btn" data-salvar disabled>Salvar recorte</button><button type="button" class="btn ghost" data-auto>Voltar ao automático</button></div><div class="xaj-m" aria-live="polite"></div></div></div></div>`;
+    <p class="xaj-d">Escolha o formato e arraste o post até o vídeo ficar centralizado na caixa. O que ficar fora dela some do player.</p>
+    <div data-rx></div>
+    <div class="xaj-bts"><button type="button" class="btn" data-salvar>Salvar recorte</button><button type="button" class="btn ghost" data-auto>Voltar ao automático</button></div><div class="xaj-m" aria-live="polite"></div></div>`;
   document.body.appendChild(o);
-  const f=o.querySelector("iframe"),esc=o.querySelector(".xaj-esc"),pv=o.querySelector(".xaj-pv"),ret=o.querySelector(".xaj-r"),iy=o.querySelector('[data-k="y"]'),ih=o.querySelector('[data-k="h"]'),msg=o.querySelector(".xaj-m");
-  let H=0;
-  const desenhar=()=>{if(!H)return;const k=Math.min(1,(pv.clientWidth||550)/550,(innerHeight*.62)/H);esc.style.cssText=`width:${550*k}px;height:${H*k}px`;f.style.cssText=`width:550px;height:${H}px;transform:scale(${k})`;
-    const y=+iy.value,h=+ih.value;ret.style.cssText=`top:${y*k}px;height:${h*k}px;left:${18*k}px;width:${499*k}px`;o.querySelector('[data-o="y"]').textContent=y+"px";o.querySelector('[data-o="h"]').textContent=h+"px"};
-  const onMsg=ev=>{if(ev.source!==f.contentWindow)return;const h=alturaPostX(ev.data);if(!h)return;H=h;iy.max=H-40;ih.max=Math.min(1200,H);
-    const g=corteX(m.xcorte,H);iy.value=g.y;ih.value=g.vh;o.querySelector(".xaj-sp").remove();o.querySelector("[data-salvar]").disabled=false;desenhar()};
-  addEventListener("message",onMsg);addEventListener("resize",desenhar);
-  const fechar=()=>{removeEventListener("message",onMsg);removeEventListener("resize",desenhar);o.remove()};
+  const msg=o.querySelector(".xaj-m"),rx=RecorteX.montar(o.querySelector("[data-rx]"),{url:m.rede.url,valor:m.xcorte||null,explicar:false,aoMudar:()=>{msg.textContent=""}});
+  const fechar=()=>{rx&&rx.destruir();o.remove()};
   const salvar=async corte=>{msg.textContent="Salvando…";
     try{const rq=await fetch("/api/admin/memes/"+encodeURIComponent(m.id),{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json","X-CSRF":(SESSAO&&SESSAO.csrf)||""},body:JSON.stringify({video_corte:corte})});
       if(!rq.ok){const j=await rq.json().catch(()=>null);throw new Error(j&&j.erro?(typeof j.erro==="string"?j.erro:"dados inválidos"):"HTTP "+rq.status)}
       if(corte)m.xcorte=corte;else delete m.xcorte;fechar();toast(corte?"Recorte salvo: já vale para todo mundo.":"Voltou ao recorte automático.",3600);depois&&depois()}
     catch(e){msg.textContent="Não salvou: "+e.message}};
-  o.addEventListener("input",desenhar);
   o.addEventListener("click",e=>{const t=e.target;
     if(t===o||t.closest("[data-x]"))return fechar();
-    if(t.closest("[data-p]")){const h=Math.min(+t.closest("[data-p]").dataset.p,+ih.max);const base=(+iy.value)+(+ih.value);ih.value=h;iy.value=Math.max(0,base-h);desenhar()}
-    if(t.closest("[data-salvar]")&&H)salvar({y:+iy.value,h:+ih.value,H});
+    if(t.closest("[data-salvar]")){const c=rx&&rx.ler();if(!c){msg.textContent="Mova o post ou escolha um formato antes de salvar.";return}salvar(c)}
     if(t.closest("[data-auto]"))salvar(null)});
   o.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
   o.querySelector("[data-x]").focus();
@@ -435,7 +431,7 @@ function memeDoServidor(m,s){
     capa=typeof s.video_capa==="string"&&/^https:\/\/pbs\.twimg\.com\//.test(s.video_capa)?s.video_capa:"";
   if(!yt&&arq&&m.rede&&m.rede.tipo==="x"){m.mp4={src:arq,capa,larg:+s.video_largura||0,alt:+s.video_altura||0};if(!m.img&&capa)m.img=capa}else delete m.mp4;
   // post do X sem arquivo (o X parou de entregar em 12/2026): o player recorta o vídeo do post oficial; video_corte = ajuste do admin
-  const vc=s.video_corte;if(vc&&typeof vc==="object"&&[vc.y,vc.h,vc.H].every(Number.isFinite))m.xcorte={y:vc.y,h:vc.h,H:vc.H};else delete m.xcorte;
+  const vc=s.video_corte;if(vc&&typeof vc==="object"&&[vc.y,vc.h,vc.H].every(Number.isFinite))m.xcorte={y:vc.y,h:vc.h,H:vc.H,...(Number.isFinite(vc.x)&&Number.isFinite(vc.w)?{x:vc.x,w:vc.w}:{})};else delete m.xcorte;
   // TikTok, Instagram e X sem capa guardada: a capa vem da própria rede, pela API (as capas delas vencem em poucos dias)
   if(!m.img&&m.rede&&!yt)m.img="/api/capa?u="+encodeURIComponent(m.rede.url);
   if(m.views==null)m.views=0;if(m.saves==null)m.saves=0;
