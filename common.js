@@ -1314,13 +1314,13 @@ function avisoLegal(f){
   if(g&&Date.now()-g.em<3e5){por(g.t);return}
   fetch("/api/textos/aviso-legal",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;por(d.texto);try{sessionStorage.setItem(K,JSON.stringify({t:d.texto,em:Date.now()}))}catch(e){}}).catch(()=>{});
 }
-// botão de voltar ao topo: aparece depois de descer uma tela e meia
+// botão de voltar ao topo: aparece depois de descer uma tela e meia (na linha do tempo, meia tela) ou, em página curta, da metade para baixo
 function botaoTopo(){
   if(document.getElementById("nsTopo")||document.documentElement.classList.contains("so-envio"))return;
   const b=document.createElement("button");b.type="button";b.id="nsTopo";b.className="ns-topo";b.hidden=true;b.setAttribute("aria-label","Voltar ao topo");b.title="Voltar ao topo";
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
   document.body.appendChild(b);let q=0;
-  const ver=()=>{q=0;b.hidden=scrollY<innerHeight*1.5};
+  const ver=()=>{q=0;const sobra=document.documentElement.scrollHeight-innerHeight;b.hidden=sobra<240||scrollY<Math.min(innerHeight*(document.querySelector(".lt-stage")?.5:1.5),sobra*.5)};
   addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
   b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
 }

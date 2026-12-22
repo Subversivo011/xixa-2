@@ -19,6 +19,7 @@ const meme=x=>byId(x.id)||{id:x.id,t:x.titulo||"Meme"};
 // foto inteira por cima dela mesma borrada (nada cortado); "cheia" só nas miniaturas
 const foto=(a,cheia)=>{const u=E(capa(a));return u?`<div class="jg-img${cheia?"":" solta"}">${cheia?"":`<img src="${u}" alt="" aria-hidden="true" loading="lazy" decoding="async" width="320" height="180">`}<img src="${u}" alt="" loading="lazy" decoding="async" width="320" height="180">`:`<div class="jg-img">`};
 const falta=quando=>{const m=Math.max(1,Math.round((new Date(quando)-Date.now())/6e4));return m<60?`${m} min`:m<2880?`${Math.round(m/60)} h`:`${Math.round(m/1440)} dias`};
+const conquista=()=>{if(window.Conquistas)Conquistas.agendar(1500)}; // jogar pode dar conquista
 async function pegar(u){const r=await fetch(u,{credentials:"same-origin"});if(!r.ok)throw Object.assign(new Error("http"),{status:r.status});return r.json()}
 const erroMsg=e=>toast(e&&e.erro||"Não deu certo agora. Tente de novo.");
 const semRede=(el,f)=>{el.innerHTML=`<div class="jg-carga"><p>Não deu para carregar este jogo agora.</p><button type="button" class="jg-azul">Tentar de novo</button></div>`;el.querySelector("button").onclick=f};
@@ -50,7 +51,7 @@ const Juizo={el:null,d:null,
     if(foco!=null){const f=this.el.querySelector(x?`[data-v="${foco}"]`:".jg-fimj");f&&f.focus({preventScroll:true})}},
   async votar(x,salvo){const bs=[...this.el.querySelectorAll("[data-v]")];if(bs[0].disabled)return;pararVideo();
     bs.forEach(b=>{b.disabled=true;b.classList.add((b.dataset.v==="1")===salvo?"sim":"nao")});
-    try{const r=await postComSessao("/api/jogos/juizo/voto",{meme_id:x.id,salvo});x.voto=r.voto;
+    try{const r=await postComSessao("/api/jogos/juizo/voto",{meme_id:x.id,salvo});x.voto=r.voto;conquista();
       this.el.querySelector(".jg-carta").classList.add(salvo?"sobe":"desce");setTimeout(()=>this.pintar(salvo?1:0),reduz()?0:380)}
     catch(e){if(e.status===409)return this.abrir();bs.forEach(b=>{b.disabled=false;b.classList.remove("sim","nao")});erroMsg(e)}},
   sair(){pararVideo()}};
@@ -86,7 +87,7 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
   // quem não tem conta: o placar fica só neste navegador
   guardarAqui(p){const hoje=hojeBR(),d=memo.ler("ns_ano_jogo",{recorde:0,dias:[]}),antes=d.recorde||0,x=d.dias.find(k=>k.dia===hoje);if(x)x.pontos=Math.max(x.pontos,p);else d.dias.unshift({dia:hoje,pontos:p});d.dias=d.dias.slice(0,7);d.recorde=Math.max(antes,p);memo.por("ns_ano_jogo",d);return{...d,hoje,recorde_anterior:antes,novo_recorde:p>antes}},
   async acabar(){let r=null;const p=this.pontos;this.el.querySelector(".jg-ouro").disabled=true;
-    if(logado())try{r=await postComSessao("/api/jogos/ano",{pontos:p,acertos:this.acertos})}catch(e){erroMsg(e)}
+    if(logado())try{r=await postComSessao("/api/jogos/ano",{pontos:p,acertos:this.acertos});conquista()}catch(e){erroMsg(e)}
     const conta=!!r;r=r||this.guardarAqui(p);const ontem=new Date(Date.parse(r.hoje+"T12:00:00Z")-864e5).toISOString().slice(0,10),MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
     const nome=d=>d===r.hoje?"Hoje":d===ontem?"Ontem":`${+d.slice(8)} de ${MES[d.slice(5,7)-1]}`,n=v=>v.toLocaleString("pt-BR"),rec=r.dias.find(d=>d.pontos===r.recorde);
     this.el.className="jg-s jg-ano fim";
@@ -183,7 +184,7 @@ const Copa={el:null,d:null,sel:null,
   ver(j,l){const palco=this.el.querySelector(".jg-palco"),c=t=>t.length>26?t.slice(0,24).trim()+"…":t;palco.innerHTML=`<div class="jg-gde"><button type="button" class="jg-x" aria-label="Fechar o vídeo">✕</button></div><div class="jg-dois">${["a","b"].map(k=>this.bt(j,k,`Votar em ${E(c(meme(j[k]).t))}`)).join("")}</div>`;
     this.ligar(j);const x=palco.querySelector(".jg-x");x.onclick=()=>this.pintar();x.focus({preventScroll:true});tocarEm(palco.querySelector(".jg-gde"),meme(j[l]))},
   async votar(j,l){if(!logado())return openLogin("Entre para votar na Copa dos Memes.");this.el.querySelectorAll("[data-voto]").forEach(b=>b.disabled=true);
-    try{const r=await postComSessao("/api/jogos/copa/voto",{fase:j.fase,ordem:j.ordem,meme_id:j[l].id});j.meu=r.meu;toast("Voto dado!");const prox=this.d.jogos.findIndex(x=>!x.vencedor&&!x.meu);if(prox>=0)this.sel=prox;this.pintar()}
+    try{const r=await postComSessao("/api/jogos/copa/voto",{fase:j.fase,ordem:j.ordem,meme_id:j[l].id});j.meu=r.meu;conquista();toast("Voto dado!");const prox=this.d.jogos.findIndex(x=>!x.vencedor&&!x.meu);if(prox>=0)this.sel=prox;this.pintar()}
     catch(e){if(e.status===409)return this.abrir();if(e.status===401)openLogin("Entre para votar na Copa dos Memes.");else erroMsg(e);this.pintar()}},
   sair(){if(tocando)this.pintar()}};
 

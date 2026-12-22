@@ -157,6 +157,13 @@ O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da pate
 - **Freio:** em *Usuários*, um admin pode **pausar a moderação** de alguém que chegou lá por XP. A pessoa continua com o XP e a patente; fica tudo no log.
 - **Como ganhar XP:** visita diária +10, abrir pacote +5, carta nova (2 a 60 conforme a raridade), envio aprovado +50, link antigo salvo +10, coleção completa +100, jujuba do dia +15, troca concluída +5 e cada moderação +15 (paga quando o envio é decidido e o seu voto foi o vencedor, tanto para aprovar quanto para recusar).
 
+### 🎖️ 5.2. Conquistas
+**89 conquistas** (e 7 do Pixel Meme, em breve), cada uma com o nome de um meme do acervo e um emblema próprio, da Comum à Mítica. O servidor confere tudo (`api/conquistas/`); elas não dão moedas nem XP. As mais novas:
+
+- **Jogos** (10): primeiro veredito, campanha completa e 30 acertos no Juízo Final; primeira partida, 10 e 25 acertos em *Que ano foi isso?*; primeiro voto, as três fases e o meme campeão na Copa; e jogar os três.
+- **Patentes e moderação** (8): chegar a Colaborador, Moderador, Tio do Zap, Viral nacional e Lenda da internet; acertar 1, 25 e 100 decisões na moderação.
+- **Todos os anos juntos** (4): abrir a lista completa, assistir memes de 15 anos diferentes, assistir um meme de cada ano e uma secreta.
+
 ### ☁️ 6. Envio de Vídeos, Anti-Duplicação e Moderação
 Os envios e a fila têm backend real (`api/routes/envios.js`): `POST /api/envios`, `GET /api/envios/meus`, fila em `/api/mod/fila` (quem modera também pode **ajustar o envio** com `PATCH /api/mod/fila/:id`: o envio continua na fila, os votos de "ajuste" caem e o autor é avisado; título em CAIXA ALTA é corrigido sozinho) e pedidos de remoção em `/api/remocoes`, com prazo de 72 h. **Dois votos iguais fecham o envio**; votos divididos esperam o desempate de um **Dono de comunidade** (ou patente maior) ou de um admin; as recompensas entram no razão de moedas e XP.
 - **Enviar vídeo** (exige conta e patente Banda larga): link original (YouTube, TikTok, X, Instagram), nome, ano, categoria e contexto ("Conta pra quem não viveu"). Quem ainda não tem a patente vê uma tela explicando como ganhar XP.

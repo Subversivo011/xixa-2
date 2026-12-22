@@ -429,6 +429,14 @@ function abrirLista(o,aplicar){
   if(!TEM_LISTA){location.href=urlLista(o);return}
   aplicar();renderNav();if(LISTA)history.pushState(null,"",urlAtual());renderGrid();
   if(LISTA)scrollTo(0,0);else $("browse").scrollIntoView({behavior:"smooth"})}
+// conquistas da lista com todos os anos juntos: abriu a lista completa e rolou até o último meme (sem nenhum filtro)
+let FIM_OBS=null;
+function marcaTodosAnos(on){
+  if(FIM_OBS){FIM_OBS.disconnect();FIM_OBS=null}if(!on||!window.Conquistas)return;
+  Conquistas.evento("todosanos");
+  setTimeout(()=>{const u=$("grid").lastElementChild;if(!u||!window.IntersectionObserver||FIM_OBS)return;
+    FIM_OBS=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||scrollY<innerHeight)return;Conquistas.evento("todosfim");FIM_OBS.disconnect()});FIM_OBS.observe(u)},300);
+}
 const conquistaCat=c=>{if(c!=="Todas"&&window.Conquistas)Conquistas.evento("categoria",slugCat(c))}; // conquista: categorias abertas
 function pickCat(c,f){
   if(TEM_LISTA)conquistaCat(c);
@@ -617,6 +625,7 @@ function renderGrid(doEndereco){
   if(formato!=="todos"&&view!=="pessoa")title+=formato==="video"?" · só vídeos":" · só imagens";
   $("browseTitle").textContent=title;
   if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
+  marcaTodosAnos(!ALA&&LISTA&&view==="todos"&&cat==="Todas"&&formato==="todos"&&!query&&!DEC_F&&list.length>0);
   const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
   $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   // escolheu uma categoria (ou já filtrou o formato): aparece o seletor de formato, se a lista tiver os dois
