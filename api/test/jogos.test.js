@@ -14,8 +14,8 @@ before(async () => { if (skip) return; db = await bancoDeTeste({ seed: true }); 
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 const eu = (u, agora) => ({ quem: 'u:' + U[u], usuarioId: U[u], agora });
 
-test('Juízo: 10 memes sem selo por dia, voto único, parcial escondida, visitante conta e o XP sai quando o dia fecha', { skip }, async () => {
-  const j = await verJuizo(db.pool, eu('ana', D0)); assert.equal(j.dia, '2027-03-01'); assert.equal(j.memes.length, 10); assert.equal(new Date(j.fecha_em).toISOString(), '2027-03-02T03:00:00.000Z');
+test('Juízo: 10 memes sem selo por semana, voto único, parcial escondida, visitante conta e o XP sai quando a semana fecha', { skip }, async () => {
+  const j = await verJuizo(db.pool, eu('ana', D0)); assert.equal(j.inicio, '2027-03-01'); assert.equal(j.memes.length, 10); assert.equal(new Date(j.fecha_em).toISOString(), '2027-03-08T03:00:00.000Z');
   assert.equal((await q('SELECT count(*)::int AS n FROM juizo_memes j JOIN memes m ON m.id = j.meme_id WHERE m.cuidado_tipo IS NOT NULL'))[0].n, 0);
   const [a, b, c] = j.memes.map((m) => m.id), votar = (u, memeId, salvo) => votarJuizo(db.pool, { ...eu(u, D0), memeId, salvo });
   await votar('ana', a, true); await votar('bia', a, true); await votar('caio', a, false);          // a: salvo 2 x 1
@@ -25,29 +25,33 @@ test('Juízo: 10 memes sem selo por dia, voto único, parcial escondida, visitan
   const meio = await verJuizo(db.pool, eu('ana', D0)); assert.equal(meio.memes[0].voto, true); assert.ok(!JSON.stringify(meio).includes('pct_salvo'), 'sem parcial antes de fechar');
   await assert.rejects(votarJuizo(db.pool, { ...eu('ana', D0), memeId: 'nao-esta', salvo: true }), /julgamento/);
   assert.equal(await xp('ana', 'juizo'), 0);
-  const d1 = await verJuizo(db.pool, eu('ana', mais(1))); await virarDia(db.pool, mais(1));
+  const d6 = await verJuizo(db.pool, eu('ana', mais(6))); assert.equal(d6.inicio, '2027-03-01', 'a mesma campanha a semana toda'); assert.equal(await xp('ana', 'juizo'), 0);
+  const d1 = await verJuizo(db.pool, eu('ana', mais(7))); await virarDia(db.pool, mais(7)); assert.equal(d1.inicio, '2027-03-08');
   assert.deepEqual([await xp('ana', 'juizo'), await xp('bia', 'juizo'), await xp('caio', 'juizo')], [10, 10, 0]);
-  assert.deepEqual(d1.ultimo, { dia: '2027-03-01', ontem: true, votos: 2, acertos: 2, xp: 10 });
+  assert.deepEqual(d1.ultimo, { inicio: '2027-03-01', votos: 2, acertos: 2, xp: 10 });
   assert.deepEqual(d1.julgados.find((x) => x.id === a), { id: a, titulo: d1.julgados.find((x) => x.id === a).titulo, pct_salvo: 67, voto: true });
-  assert.ok(d1.memes.every((m) => !j.memes.some((x) => x.id === m.id)), 'não repete no dia seguinte'); assert.equal((await q("SELECT count(*)::int AS n FROM juizo_votos WHERE usuario_id IS NULL"))[0].n, 0, 'apaga o rastro do visitante');
+  assert.ok(d1.memes.every((m) => !j.memes.some((x) => x.id === m.id)), 'não repete na semana seguinte'); assert.equal((await q("SELECT count(*)::int AS n FROM juizo_votos WHERE usuario_id IS NULL"))[0].n, 0, 'apaga o rastro do visitante');
+  const lista = (await s.get('/api/memes?limite=500')).json.itens; const e = (id) => lista.find((m) => m.id === id).etiquetas;
+  assert.deepEqual(e(a), ['juizo:2027']); assert.deepEqual(e(b), [], 'empate não ganha etiqueta'); assert.deepEqual(e(c), ['juizo:2027']);
 });
 
 test('Copa: quartas, semifinal e final fecham sozinhas; quem acertou ganha 10 e 25 XP; começa outra depois', { skip }, async () => {
-  const ini = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(1) }), dia = (await q("SELECT to_char(inicio, 'YYYY-MM-DD') AS d FROM copas ORDER BY id LIMIT 1"))[0].d; assert.equal(dia, '2027-03-01');
+  await q('DELETE FROM copas'); // a do teste anterior já andou
+  const ini = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20) }), dia = (await q("SELECT to_char(inicio, 'YYYY-MM-DD') AS d FROM copas ORDER BY id LIMIT 1"))[0].d; assert.equal(dia, '2027-03-21');
   assert.deepEqual([ini.fase, ini.fase_nome, ini.jogos.length], [1, 'quartas', 4]); assert.equal(new Set(ini.jogos.flatMap((g) => [g.a.id, g.b.id])).size, 8); assert.ok(!('pct_a' in ini.jogos[0]));
-  const votar = (u, g, memeId, n) => votarCopa(db.pool, { usuarioId: U[u], fase: g.fase, ordem: g.ordem, memeId, agora: mais(n) });
+  const votar = (u, g, memeId, n) => votarCopa(db.pool, { usuarioId: U[u], fase: g.fase, ordem: g.ordem, memeId, agora: mais(20 + n) });
   const g1 = ini.jogos[0]; await votar('ana', g1, g1.b.id, 1); await votar('bia', g1, g1.b.id, 1); await votar('caio', g1, g1.a.id, 1);
   assert.equal((await votar('ana', g1, g1.a.id, 1)).meu, g1.b.id); await assert.rejects(votar('ana', g1, 'outro', 1), /fechou/);
-  const semi = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(2) }); assert.equal(semi.fase, 2); assert.equal(semi.jogos.length, 6);
+  const semi = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 5) }); assert.equal(semi.fase, 2); assert.equal(semi.jogos.length, 6);
   assert.deepEqual([semi.jogos[0].vencedor, semi.jogos[0].pct_a, semi.jogos[0].acertou], [g1.b.id, 33, true]); assert.equal(semi.jogos[4].a.id, g1.b.id);
   assert.deepEqual([await xp('ana', 'copa'), await xp('bia', 'copa'), await xp('caio', 'copa')], [10, 10, 0]);
-  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [semi.jogos[4].b.id]); await votar('caio', semi.jogos[4], semi.jogos[4].b.id, 2); // saiu do site: perde mesmo com voto
-  const fin = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(4) }), gf = fin.jogos.find((g) => g.fase === 3); assert.equal(fin.fase, 3); assert.equal(gf.a.id, g1.b.id);
-  await votar('ana', gf, gf.a.id, 5);
-  const nova = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(7) }); assert.equal(nova.fase, 1); assert.notEqual(nova.copa, fin.copa); assert.equal(nova.campeao.id, g1.b.id);
-  assert.equal(await xp('ana', 'copa'), 35); assert.ok(!nova.jogos.some((g) => [g.a.id, g.b.id].includes(g1.b.id)), 'quem jogou descansa');
+  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [semi.jogos[4].b.id]); await votar('caio', semi.jogos[4], semi.jogos[4].b.id, 6); // saiu do site: perde mesmo com voto
+  const fin = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 9) }), gf = fin.jogos.find((g) => g.fase === 3); assert.equal(fin.fase, 3); assert.equal(gf.a.id, g1.b.id);
+  await votar('ana', gf, gf.a.id, 10);
+  const nova = await verCopa(db.pool, { usuarioId: U.ana, agora: mais(20 + 14) }); assert.equal(nova.fase, 1); assert.notEqual(nova.copa, fin.copa); assert.equal(nova.campeao.id, g1.b.id);
+  assert.equal(await xp('ana', 'copa'), 35); assert.ok(!nova.jogos.some((g) => [g.a.id, g.b.id].includes(g1.b.id)), 'quem jogou descansa'); assert.deepEqual((await s.get('/api/memes?limite=500')).json.itens.find((m) => m.id === g1.b.id).etiquetas.filter((x) => x.startsWith('copa')), ['copa:2027']);
   // site parado por semanas: fecha tudo de uma vez, sem repetir prêmio
-  const tarde = await verCopa(db.pool, { usuarioId: null, agora: mais(40) }); assert.equal(tarde.fase, 1); assert.equal(await xp('ana', 'copa'), 35); assert.equal((await q('SELECT count(*)::int AS n FROM copas WHERE fechada_em IS NULL'))[0].n, 1);
+  const tarde = await verCopa(db.pool, { usuarioId: null, agora: mais(20 + 90) }); assert.equal(tarde.fase, 1); assert.equal(await xp('ana', 'copa'), 35); assert.equal((await q('SELECT count(*)::int AS n FROM copas WHERE fechada_em IS NULL'))[0].n, 1);
   assert.equal(somaDias('2027-02-28', 1), '2027-03-01');
 });
 

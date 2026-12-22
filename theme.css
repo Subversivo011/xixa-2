@@ -1106,3 +1106,9 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ns-topo:hover{filter:brightness(1.1)}.ns-topo:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
 .vw-open .ns-topo{display:none}
 @media print{.ns-topo{display:none}}
+
+/* etiquetas ganhas nos jogos (Copa dos Memes e Juízo Final): nos cartões e numa faixa em cima do meme aberto */
+.etq{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin:4px 0;padding:5px 10px;border-radius:9px;font:800 12px/1.25 Inter,sans-serif;letter-spacing:0;text-transform:none;text-align:left}.etq .ico{flex:none;width:16px;height:16px;margin:0;color:inherit}
+.etq-copa{background:linear-gradient(#ffe48a,#ffc53d);color:#3d2600;box-shadow:inset 0 0 0 1px #b9790066}.etq-juizo{background:linear-gradient(#fff,#d5effd);color:#0a4a70;box-shadow:inset 0 0 0 1px #2a93c966}
+.vw-etq{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;padding:6px 60px;background:#0b2233}.vw-etq .etq{margin:0}
+@media(max-width:600px){.vw-etq{padding:6px 8px}}

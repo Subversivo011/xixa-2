@@ -2,8 +2,8 @@
 // dispara o fechamento (com trava no banco) e o server.js confere a cada 10 minutos, para o XP sair mesmo sem visita.
 import { ErroNegocio, transacao, travarUsuario, criarRazao, diaNoFuso } from '../economia/servico.js';
 
-export const FUSO = 'America/Sao_Paulo', JUIZO_POR_DIA = 10, XP = { juizo: 5, copa: 10, campeao: 25 };
-export const FASES = [null, { nome: 'quartas', ate: 2 }, { nome: 'semifinal', ate: 4 }, { nome: 'final', ate: 7 }];
+export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
+export const FASES = [null, { nome: 'quartas', ate: 5 }, { nome: 'semifinal', ate: 9 }, { nome: 'final', ate: 14 }];
 const TRAVA = 760_001;
 export const somaDias = (dia, n) => new Date(Date.parse(dia + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 export const inicioDoDia = (dia) => new Date(dia + 'T00:00:00-03:00'); // Brasília não tem horário de verão desde 2019
@@ -21,9 +21,9 @@ async function pagar(cli, usuarioId, valor, motivo, ref) {
   const razao = criarRazao(cli, usuarioId); await razao.xp(valor, motivo, ref); await razao.aplicar();
 }
 
-// ---------- Juízo Final ----------
+// ---------- Juízo Final: campanhas de 7 dias (a coluna "dia" é o dia em que a campanha começou) ----------
 async function fecharJuizos(cli, hoje) {
-  const { rows: dias } = await cli.query("SELECT DISTINCT to_char(dia, 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL AND dia < $1 ORDER BY 1", [hoje]);
+  const { rows: dias } = await cli.query("SELECT DISTINCT to_char(dia, 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL AND dia <= $1 ORDER BY 1", [somaDias(hoje, -JUIZO_DIAS)]);
   for (const { dia } of dias) {
     await cli.query(
       `UPDATE juizo_memes j SET salvo = v.s, nao_salvo = v.n, fechado_em = now()
@@ -38,14 +38,15 @@ async function fecharJuizos(cli, hoje) {
     await cli.query('DELETE FROM juizo_votos WHERE dia = $1 AND usuario_id IS NULL', [dia]); // o total já está gravado
   }
 }
+const juizoAberto = async (db) => (await db.query("SELECT to_char(max(dia), 'YYYY-MM-DD') AS dia FROM juizo_memes WHERE fechado_em IS NULL")).rows[0].dia;
 async function abrirJuizo(cli, hoje) {
-  if ((await cli.query('SELECT 1 FROM juizo_memes WHERE dia = $1 LIMIT 1', [hoje])).rowCount) return;
-  // sorteio do dia: primeiro quem está há mais tempo sem ser julgado (quem nunca foi vem antes)
+  if (await juizoAberto(cli)) return;
+  // sorteio da semana: primeiro quem está há mais tempo sem ser julgado (quem nunca foi vem antes)
   await cli.query(
     `INSERT INTO juizo_memes (dia, ordem, meme_id)
      SELECT $1, row_number() OVER (), id FROM (
        SELECT m.id FROM memes m LEFT JOIN (SELECT meme_id, max(dia) AS ult FROM juizo_memes GROUP BY 1) u ON u.meme_id = m.id
-        WHERE ${BOM} ORDER BY u.ult NULLS FIRST, random() LIMIT $2) s`, [hoje, JUIZO_POR_DIA]);
+        WHERE ${BOM} ORDER BY u.ult NULLS FIRST, random() LIMIT $2) s`, [hoje, JUIZO_MEMES]);
 }
 
 // ---------- Copa dos Memes ----------
@@ -96,26 +97,28 @@ export async function virarDia(pool, agora = new Date()) {
 const pct = (a, b) => (a + b ? Math.round(a / (a + b) * 100) : 50);
 
 export async function verJuizo(pool, { quem, usuarioId = null, agora = new Date() }) {
-  const hoje = await virarDia(pool, agora);
+  await virarDia(pool, agora); const dia = await juizoAberto(pool);
+  if (typeof quem === 'function') quem = quem(dia);
   const [{ rows: memes }, { rows: ult }, { rows: [on] }] = await Promise.all([
     pool.query(`SELECT j.meme_id AS id, m.titulo, m.ano, v.salvo AS voto FROM juizo_memes j JOIN memes m ON m.id = j.meme_id AND m.status = 'publicado' AND m.cuidado_tipo IS NULL
-                  LEFT JOIN juizo_votos v ON v.dia = j.dia AND v.meme_id = j.meme_id AND v.quem = $2 WHERE j.dia = $1 ORDER BY j.ordem`, [hoje, quem]),
+                  LEFT JOIN juizo_votos v ON v.dia = j.dia AND v.meme_id = j.meme_id AND v.quem = $2 WHERE j.dia = $1 ORDER BY j.ordem`, [dia, quem]),
     pool.query(`SELECT j.meme_id AS id, m.titulo, j.salvo, j.nao_salvo, v.salvo AS voto FROM juizo_memes j JOIN memes m ON m.id = j.meme_id AND m.status = 'publicado' AND m.cuidado_tipo IS NULL
                   LEFT JOIN juizo_votos v ON v.dia = j.dia AND v.meme_id = j.meme_id AND v.usuario_id = $1
                  WHERE j.fechado_em IS NOT NULL AND j.salvo + j.nao_salvo > 0 ORDER BY j.dia DESC, j.salvo + j.nao_salvo DESC, j.ordem LIMIT 4`, [usuarioId]),
     usuarioId ? pool.query(`SELECT to_char(v.dia, 'YYYY-MM-DD') AS dia, count(*)::int AS votos, coalesce((SELECT valor FROM eventos_xp e WHERE e.usuario_id = $1 AND e.motivo = 'juizo' AND e.ref = to_char(v.dia, 'YYYY-MM-DD')), 0)::int AS xp
-                              FROM juizo_votos v WHERE v.usuario_id = $1 AND v.dia < $2 GROUP BY v.dia ORDER BY v.dia DESC LIMIT 1`, [usuarioId, hoje]) : { rows: [] }
+                              FROM juizo_votos v WHERE v.usuario_id = $1 AND v.dia < $2 GROUP BY v.dia ORDER BY v.dia DESC LIMIT 1`, [usuarioId, dia]) : { rows: [] }
   ]);
-  return { dia: hoje, fecha_em: inicioDoDia(somaDias(hoje, 1)), xp_por_acerto: XP.juizo, memes,
-    ultimo: on ? { dia: on.dia, ontem: on.dia === somaDias(hoje, -1), votos: on.votos, acertos: Math.round(on.xp / XP.juizo), xp: on.xp } : null,
+  return { inicio: dia, fecha_em: dia ? inicioDoDia(somaDias(dia, JUIZO_DIAS)) : null, xp_por_acerto: XP.juizo, memes,
+    ultimo: on ? { inicio: on.dia, votos: on.votos, acertos: Math.round(on.xp / XP.juizo), xp: on.xp } : null,
     julgados: ult.map((x) => ({ id: x.id, titulo: x.titulo, pct_salvo: pct(x.salvo, x.nao_salvo), voto: x.voto })) };
 }
 export async function votarJuizo(pool, { quem, usuarioId = null, memeId, salvo, agora = new Date() }) {
-  const hoje = await virarDia(pool, agora);
-  const { rows: [j] } = await pool.query('SELECT 1 FROM juizo_memes WHERE dia = $1 AND meme_id = $2 AND fechado_em IS NULL', [hoje, memeId]);
+  await virarDia(pool, agora); const dia = await juizoAberto(pool);
+  if (typeof quem === 'function') quem = quem(dia);
+  const { rows: [j] } = await pool.query('SELECT 1 FROM juizo_memes WHERE dia = $1 AND meme_id = $2 AND fechado_em IS NULL', [dia, memeId]);
   if (!j) throw new ErroNegocio(409, 'esse meme não está mais em julgamento');
-  await pool.query('INSERT INTO juizo_votos (dia, meme_id, quem, usuario_id, salvo) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [hoje, memeId, quem, usuarioId, salvo]);
-  const { rows: [v] } = await pool.query('SELECT salvo FROM juizo_votos WHERE dia = $1 AND meme_id = $2 AND quem = $3', [hoje, memeId, quem]);
+  await pool.query('INSERT INTO juizo_votos (dia, meme_id, quem, usuario_id, salvo) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING', [dia, memeId, quem, usuarioId, salvo]);
+  const { rows: [v] } = await pool.query('SELECT salvo FROM juizo_votos WHERE dia = $1 AND meme_id = $2 AND quem = $3', [dia, memeId, quem]);
   return { ok: true, voto: v.salvo }; // o primeiro voto é o que vale
 }
 

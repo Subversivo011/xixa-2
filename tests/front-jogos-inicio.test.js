@@ -15,7 +15,7 @@ async function abrir(url,{logado=true,w=1280,h=1000,fase=1}={}){
     const j=(x,st=200)=>rt.fulfill({status:st,contentType:'application/json',body:JSON.stringify(x)});let d={};try{d=q.postDataJSON()||{}}catch(e){}if(q.method()==='POST'&&v.pathname.startsWith('/api/jogos'))env.push([v.pathname,d]);
     if(v.pathname==='/api/eu')return logado?j({usuario:U,csrf:'x'}):j({erro:'x'},401);
     const M=await p.evaluate(()=>MEMES.filter(m=>!m.cuidado&&(m.img||m.yt)).slice(0,10).map(m=>({id:m.id,titulo:m.t,ano:String(m.y)}))).catch(()=>[]);
-    if(v.pathname==='/api/jogos/juizo')return j({dia:'2026-12-22',fecha_em:new Date(Date.now()+72e5).toISOString(),xp_por_acerto:5,memes:M.map(m=>({...m,voto:s.juizoFeito[m.id]??null})),ultimo:logado?{dia:'2026-12-21',ontem:true,votos:10,acertos:7,xp:35}:null,julgados:M.slice(0,2).map(m=>({...m,pct_salvo:97}))});
+    if(v.pathname==='/api/jogos/juizo')return j({inicio:'2026-12-22',fecha_em:new Date(Date.now()+72e5).toISOString(),xp_por_acerto:5,memes:M.map(m=>({...m,voto:s.juizoFeito[m.id]??null})),ultimo:logado?{inicio:'2026-12-14',votos:10,acertos:7,xp:35}:null,julgados:M.slice(0,2).map(m=>({...m,pct_salvo:97}))});
     if(v.pathname==='/api/jogos/juizo/voto'){s.juizoFeito[d.meme_id]=d.salvo;return j({ok:true,voto:d.salvo})}
     if(v.pathname==='/api/jogos/copa'){const g=(f,o,a,b,x={})=>({fase:f,ordem:o,a:M[a],b:M[b],meu:null,...x}),q4=[0,1,2,3].map(i=>g(1,i+1,i*2,i*2+1,s.fase>1?{vencedor:M[i*2].id,pct_a:72,meu:M[i*2].id,acertou:i<2}:{}));
       return j({copa:3,fase:s.fase,fase_nome:[,'quartas','semifinal','final'][s.fase],fecha_em:new Date(Date.now()+72e5).toISOString(),xp:{fase:10,campeao:25},campeao:null,jogos:q4.concat(s.fase>1?[g(2,1,0,2,s.fase>2?{vencedor:M[0].id,pct_a:60}:{}),g(2,2,4,6,s.fase>2?{vencedor:M[4].id,pct_a:60}:{})]:[],s.fase>2?[g(3,1,0,4)]:[])})}
@@ -30,15 +30,15 @@ test('início: os quatro jogos no lugar dos registros do ano; abas e setas troca
     assert.deepEqual(await p.locator('.jg-abas button').allTextContents(),['Juízo Final','Que ano foi isso?','Zapeando','Copa dos Memes']);
     for(const [i,k] of ['juizo','ano','zap','copa'].entries()){await p.locator('.jg-abas button').nth(i).click();await p.waitForTimeout(250);assert.equal(await p.evaluate(()=>Jogos.ativo),k);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert).filter(x=>!x).length),1);
       assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('.jg-trilho').getBoundingClientRect(),s=document.querySelector('.jg-s:not([inert])');return [...s.querySelectorAll('button,h2,.jg-img')].filter(e=>e.offsetParent&&!e.closest('.jg-carta')).map(e=>[e.className,e.getBoundingClientRect()]).filter(([,r])=>r.left<c.left-1||r.right>c.right+1||r.bottom>c.bottom+1).map(x=>x[0])}),[],`${w} ${k}: nada cortado`)}
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(w>800){await p.locator('.jg-seta.p').click();await p.waitForTimeout(250);assert.equal(await p.evaluate(()=>Jogos.ativo),'juizo')}
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.jg-seta,.jg-pontos').count(),0,'só o menu de cima troca');await p.waitForTimeout(700);assert.equal(await p.evaluate(()=>Jogos.ativo),'copa','não troca sozinho');
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
 test('Juízo Final: votar passa para o próximo, vídeo toca dentro da carta e no fim avisa quando sai o veredicto',async()=>{
-  const p=await jogo({},0);const t=await p.locator('.jg-juizo').innerText();assert.match(t,/Ontem você acertou 7 de 10 veredictos/);assert.match(t,/\+35 XP/);assert.match(t,/meme 1 de 10/);assert.doesNotMatch(t,/vai pro/i);
+  const p=await jogo({},0);const t=await p.locator('.jg-juizo').innerText();assert.match(t,/No último Juízo você acertou 7 de 10 veredictos/);assert.match(t,/\+35 XP/);assert.match(t,/meme 1 de 10/);assert.doesNotMatch(t,/vai pro/i);
   if(await p.locator('.jg-carta .jg-play').count()){await p.locator('.jg-carta .jg-play').click();await p.waitForSelector('.jg-carta .jg-video iframe')}
   await p.locator('[data-v="1"]').click();await p.waitForFunction(()=>/meme 2 de 10/.test(document.querySelector('.jg-juizo').textContent));assert.equal(p.env[0][1].salvo,true);assert.equal(await p.locator('.jg-video').count(),0,'o vídeo para ao votar');
   for(let i=2;i<=10;i++){await p.locator('[data-v="0"]').click();await p.waitForFunction(n=>n>10?document.querySelector('.jg-fimj'):new RegExp(`meme ${n} de 10`).test(document.querySelector('.jg-juizo').textContent),i+1)}
-  assert.match(await p.locator('.jg-fimj').innerText(),/meia-noite, daqui a 2 h/);assert.deepEqual(p.er,[]);await p.context().close();
+  assert.match(await p.locator('.jg-fimj').innerText(),/O veredicto sai em 2 h/);assert.deepEqual(p.er,[]);await p.context().close();
   const v=await jogo({logado:false},0);await v.locator('[data-v="1"]').click();await v.waitForFunction(()=>/meme 2 de 10/.test(document.querySelector('.jg-juizo').textContent));await v.context().close()
 });
 test('Que ano foi isso?: régua por arrastar e teclado, 3 vidas, e o fim mostra só o recorde e os dias da própria pessoa',async()=>{
@@ -55,7 +55,7 @@ test('Zapeando: começa desligada, só vídeos, botões e controle funcionam, em
   const p=await jogo({},2);assert.equal(await p.locator('.jg-tela iframe').count(),0,'nada toca antes de ligar');await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
   const yt=()=>p.frames().find(f=>f.url().includes('youtube-nocookie')),cmd=()=>yt().evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
   const kn=async(k,lado)=>{const c=await p.locator(`[data-kn=${k}]`).boundingBox();await p.mouse.click(c.x+c.width*(lado>0?.8:.2),c.y+c.height/2)};
-  await kn('canal',1);assert.notEqual(await id(),a);assert.match((await cmd()).join(),/loadVideoById/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
+  await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
   await kn('vol',1);assert.equal(await p.evaluate(()=>Jogos.TV.vol),70);await p.locator('[data-r="v-"]').click();await p.waitForFunction(()=>/VOL \|{6}·{4}$/.test(document.querySelector('.jg-osd.vol').textContent));assert.match((await cmd()).join(),/setVolume:\[70\]/);await p.locator('[data-r=mudo]').click();assert.equal(await p.locator('.jg-osd.vol').textContent(),'MUDO');
   await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await yt().evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
   await p.evaluate(()=>Jogos.ir(3,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/pauseVideo/);await p.evaluate(()=>Jogos.ir(2,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/playVideo/);
@@ -84,4 +84,9 @@ test('página da categoria: abre pelo menu, tem endereço próprio, filtros e o 
 test('linha do tempo completa: o botão "Ver memes de todos os anos" leva à página com todos os memes do site',async()=>{
   for(const w of [1280,390]){const p=await abrir('/linha-do-tempo.html#2016',{w});const bt=p.locator('.lt-todos');assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.ok((await bt.boundingBox()).height>=44);assert.equal(await bt.locator('svg').count(),1);assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await Promise.all([p.waitForURL(/\?ver=todos$/),bt.click()]);await p.waitForSelector('#grid .card');assert.ok(await p.evaluate(()=>document.querySelectorAll('#grid .card').length===ALL.length&&ALL.length>50));assert.deepEqual(p.er,[]);await p.context().close()}
+});
+test('etiquetas dos jogos: aparecem no cartão e em cima do meme aberto, sem estourar no celular',async()=>{
+  for(const w of [1280,390]){const p=await abrir('/?ver=todos',{w});await p.waitForSelector('#grid .card');const id=await p.evaluate(()=>{ALL.find(a=>a.yt).etq=['copa:2026','juizo:2026'];renderGrid();return ALL.find(a=>a.yt).id});
+    assert.deepEqual(await p.locator('#grid .etq').allInnerTexts(),['Campeão da Copa dos Memes 2026','Sobreviveu ao Juízo Final 2026']);await p.evaluate(i=>openM(i),id);await p.waitForSelector('.vw-etq');assert.equal(await p.locator('.vw-etq .etq').count(),2);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(p.er,[]);await p.context().close()}
 });

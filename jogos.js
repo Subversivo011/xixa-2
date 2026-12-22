@@ -6,6 +6,9 @@ const sec=document.getElementById("jogos");if(!sec||sec.firstChild)return;
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>',
   PW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 4v8M7 7a7 7 0 1 0 10 0"/></svg>',
   MU='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l4 6M21 9l-4 6"/></svg>',
+  // cenário do Juízo Final: raios e nuvens do topo do site no céu; caverna e o fogo do rodapé no inferno
+  NUVEM=(c)=>`<svg class="jg-nv ${c}" viewBox="0 0 200 90"><path fill="url(#jgNv)" d="M38 84a26 26 0 0 1-4-52 34 34 0 0 1 60-16 30 30 0 0 1 48 14 27 27 0 0 1 22 54z"/></svg>`,
+  CENARIO=`<div class="jg-cena" aria-hidden="true"><svg width="0" height="0" style="position:absolute"><defs><linearGradient id="jgNv" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#d8eefb"/></linearGradient></defs></svg><i class="jg-azul-ceu"></i><i class="jg-raios"></i>${NUVEM("n1")}${NUVEM("n2")}${NUVEM("n3")}<div class="jg-nuvens">${window.NuvensCeu?NuvensCeu():""}</div><i class="jg-caverna"></i><i class="jg-chamas"></i></div>`,
   FOGO='<svg class="jg-fogo" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c2 5 8 8 8 16a8 8 0 0 1-16 0c0-4 2-6 4-9 0 3 1 4 2 5 2-3 3-7 2-12z" fill="#ff9d2e"/><path d="M12 13c1 3 4 4 4 8a4 4 0 0 1-8 0c0-3 3-4 4-8z" fill="#ffe27a"/></svg>',
   VIDA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z" fill="currentColor"/></svg>';
 const E=escapeHtml,reduz=()=>matchMedia("(prefers-reduced-motion:reduce)").matches,logado=()=>!!(typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario);
@@ -30,12 +33,13 @@ function tocarEm(caixa,a,fim){pararVideo();TV.pausar();const el=document.createE
 const Juizo={el:null,d:null,
   async abrir(){try{this.d=await pegar("/api/jogos/juizo");this.pintar()}catch(e){semRede(this.el,()=>this.abrir())}},
   pintar(foco){pararVideo();const d=this.d,L=d.memes.filter(x=>byId(x.id)),i=L.findIndex(x=>x.voto==null),x=L[i],a=x&&meme(x),u=d.ultimo;
-    const dia=u&&(u.ontem?"Ontem":`Em ${u.dia.slice(8)}/${u.dia.slice(5,7)}`);
-    this.el.innerHTML=`<div class="jg-cab"><h2>Juízo Final</h2><p>Esse meme merece ser salvo? Você decide.</p></div>
-    ${u?`<div class="jg-ontem">${dia} você acertou ${u.acertos} de ${u.votos} ${u.votos===1?"veredicto":"veredictos"}${u.xp?`<span class="jg-xp">+${u.xp} XP</span>`:""}</div>`:""}
+    // o cenário fica (senão as chamas recomeçariam a cada voto); só o jogo é refeito
+    if(!this.el.querySelector(".jg-cena"))this.el.innerHTML=CENARIO+`<div class="jg-jz"></div>`;
+    this.el.lastElementChild.innerHTML=`<div class="jg-cab"><h2>Juízo Final</h2><p>Esse meme merece ser salvo? Você decide.</p>${d.fecha_em?`<small>10 memes por semana · veredicto em ${falta(d.fecha_em)}</small>`:""}</div>
+    ${u?`<div class="jg-ontem">No último Juízo você acertou ${u.acertos} de ${u.votos} ${u.votos===1?"veredicto":"veredictos"}${u.xp?`<span class="jg-xp">+${u.xp} XP</span>`:""}</div>`:""}
     <div class="jg-arena"><div class="jg-lado"><span class="jg-halo"></span><button type="button" class="jg-bt jg-ceu" data-v="1"${x?"":" disabled hidden"}>SALVO</button></div>
-    ${x?`<div class="jg-carta" aria-live="polite">${foto(a)}${temVideo(a)?`<button type="button" class="jg-play" aria-label="Assistir: ${E(a.t)}"><span>${PLAY}</span></button>`:""}</div><b>${E(a.t)}</b><small>${E(String(x.ano||a.y||""))} · meme ${i+1} de ${L.length} de hoje</small></div>`
-      :`<div class="jg-fimj" tabindex="-1"><b>${L.length?"Você já julgou os memes de hoje!":"Nenhum meme para julgar agora"}</b><p>O veredicto sai à meia-noite, daqui a ${falta(d.fecha_em)}, e chegam outros 10 memes.${logado()?` Cada voto igual ao da maioria vale ${d.xp_por_acerto} XP.`:""}</p>${logado()?"":`<p>Com uma conta, cada voto igual ao da maioria vale ${d.xp_por_acerto} XP.</p><button type="button" class="jg-azul" data-login>Entrar</button>`}</div>`}
+    ${x?`<div class="jg-carta" aria-live="polite">${foto(a)}${temVideo(a)?`<button type="button" class="jg-play" aria-label="Assistir: ${E(a.t)}"><span>${PLAY}</span></button>`:""}</div><b>${E(a.t)}</b><small>${E(String(x.ano||a.y||""))} · meme ${i+1} de ${L.length} da semana</small></div>`
+      :`<div class="jg-fimj" tabindex="-1"><b>${L.length?"Você já julgou os memes da semana!":"Nenhum meme para julgar agora"}</b><p>O veredicto sai em ${falta(d.fecha_em)}, e aí chegam outros 10 memes. Quem for salvo ganha a etiqueta de sobrevivente.${logado()?` Cada voto igual ao da maioria vale ${d.xp_por_acerto} XP.`:""}</p>${logado()?"":`<p>Com uma conta, cada voto igual ao da maioria vale ${d.xp_por_acerto} XP.</p><button type="button" class="jg-azul" data-login>Entrar</button>`}</div>`}
     <div class="jg-lado">${FOGO}<button type="button" class="jg-bt jg-inf" data-v="0"${x?"":" disabled hidden"}>NÃO SALVO</button></div></div>
     ${d.julgados.length?`<div class="jg-ult"><strong>Últimos julgados</strong><div>${d.julgados.map(j=>{const m=meme(j);return `<button type="button" class="jg-u" data-abre="${E(j.id)}">${foto(m,1)}</div><span><b>${E(m.t)}</b><span class="jg-bar" title="Salvo ${j.pct_salvo}% · Não salvo ${100-j.pct_salvo}%">${j.pct_salvo?`<i style="width:${j.pct_salvo}%">${j.pct_salvo>=20?j.pct_salvo+"%":""}</i>`:""}<u>${j.pct_salvo<=80?100-j.pct_salvo+"%":""}</u></span></span></button>`}).join("")}</div></div>`:""}`;
     const c=this.el.querySelector(".jg-carta"),pl=c&&c.querySelector(".jg-play");
@@ -166,7 +170,7 @@ const Copa={el:null,d:null,sel:null,
     const j=J[this.sel],nome=d.fase===3?"Quem leva a taça?":d.fase===2?"Quem passa pra final?":"Quem passa pra semifinal?",pos=ab.indexOf(this.sel)+1,xp=d.fase===3?d.xp.campeao:d.xp.fase;
     const ganho=J.filter(x=>x.acertou&&x.fase===d.fase-1).length*d.xp.fase;
     const lt=l=>{const x=j[l],m=meme(x),meu=j.meu===x.id;return `<div class="jg-m">${foto(m)}${temVideo(m)?`<button type="button" class="jg-play" data-p="${l}" aria-label="Assistir: ${E(m.t)}"><span>${PLAY}</span></button>`:""}</div><b>${E(m.t)}</b>${this.bt(j,l,meu?"Seu voto":j.meu?"—":"Votar")}</div>`};
-    this.el.innerHTML=`<header><div><h2>Copa dos Memes</h2><p>Oito memes por semana. Seu voto decide quem levanta a taça.</p></div><div class="jg-chips">${ganho?`<span class="jg-xp">Você acertou +${ganho} XP</span>`:""}${d.campeao?`<span>Último campeão: ${E(d.campeao.titulo)}</span>`:""}<span>${{quartas:"Quartas de final",semifinal:"Semifinal",final:"Final"}[d.fase_nome]} · acaba em ${falta(d.fecha_em)}</span></div></header>
+    this.el.innerHTML=`<header><div><h2>Copa dos Memes</h2><p>Oito memes, duas semanas. Seu voto decide quem levanta a taça.</p></div><div class="jg-chips">${ganho?`<span class="jg-xp">Você acertou +${ganho} XP</span>`:""}${d.campeao?`<span>Último campeão: ${E(d.campeao.titulo)}</span>`:""}<span>${{quartas:"Quartas de final",semifinal:"Semifinal",final:"Final"}[d.fase_nome]} · acaba em ${falta(d.fecha_em)}</span></div></header>
     <div class="jg-chave"><div class="jg-col">${lado.slice(0,meio).map(i=>this.q(J[i],i)).join("")}</div>
     <div class="jg-jogo"><b>${nome}${ab.length>1?` <span>(${pos} de ${ab.length})</span>`:""}</b><div class="jg-palco"><div class="jg-vs">${lt("a")}<span>X</span>${lt("b")}</div></div>
     <p class="jg-aviso">${j.meu?`Voto dado! Se ele ${d.fase===3?"for campeão":"passar"}, você ganha ${xp} XP. O resultado sai quando a fase acabar.`:`Acertar quem ${d.fase===3?"é o campeão":"passa"} vale ${xp} XP.${logado()?"":" Precisa entrar para votar."}`}</p>${d.fase===2?`<div class="jg-dois">${ab.map((i,k)=>`<button type="button" class="jg-votar${i===this.sel?"":" nao"}" data-j="${i}">${k+1}ª semifinal${J[i].meu?" ✓":""}</button>`).join("")}</div>`:""}</div>
@@ -183,32 +187,28 @@ const Copa={el:null,d:null,sel:null,
     catch(e){if(e.status===409)return this.abrir();if(e.status===401)openLogin("Entre para votar na Copa dos Memes.");else erroMsg(e);this.pintar()}},
   sair(){if(tocando)this.pintar()}};
 
-// ---------- carrossel ----------
+// ---------- menu dos jogos ----------
 const S=[["juizo","Juízo Final",Juizo,"jg-juizo"],["ano","Que ano foi isso?",Ano,"jg-ano"],["zap","Zapeando",TV,"jg-tv"],["copa","Copa dos Memes",Copa,"jg-copa"]];
 sec.innerHTML=`<div class="jg-abas" role="tablist" aria-label="Escolha o jogo">${S.map((s,i)=>`<button type="button" role="tab" id="jgt-${s[0]}" aria-controls="jgs-${s[0]}" data-i="${i}">${s[1]}</button>`).join("")}</div>
-<div class="jg-moldura"><button type="button" class="jg-seta a" aria-label="Jogo anterior">‹</button><div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div><button type="button" class="jg-seta p" aria-label="Próximo jogo">›</button></div>
-<div class="jg-pontos">${S.map((s,i)=>`<button type="button" tabindex="-1" data-i="${i}" aria-label="${s[1]}"><i></i></button>`).join("")}</div>`;
+<div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div>`;
 const tr=sec.querySelector(".jg-trilho"),paineis=[...tr.children];S.forEach((s,i)=>s[2].el=paineis[i]);
 let at=-1,naTela=true;const abertos=new Set();
 const visivel=i=>i===at&&naTela&&!document.hidden;
 function ativar(i){if(i===at)return;if(at>=0)S[at][2].sair();at=i;
   sec.querySelectorAll("[role=tab]").forEach((b,k)=>{b.setAttribute("aria-selected",k===i);b.tabIndex=k===i?0:-1;if(k===i){const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:reduz()?"auto":"smooth"})}});
-  sec.querySelectorAll(".jg-pontos button").forEach((b,k)=>b.classList.toggle("on",k===i));paineis.forEach((p,k)=>{p.inert=k!==i});
+  paineis.forEach((p,k)=>{p.inert=k!==i});
   if(!abertos.has(i)){abertos.add(i);S[i][2].abrir()}else if(S[i][2].entrar)S[i][2].entrar()}
 function ir(i,seco){i=(i+S.length)%S.length;tr.scrollTo({left:i*tr.clientWidth,behavior:seco||reduz()?"instant":"smooth"});ativar(i)}
-let ts=0;tr.addEventListener("scroll",()=>{clearTimeout(ts);ts=setTimeout(()=>{if(tr.clientWidth)ativar(Math.max(0,Math.min(S.length-1,Math.round(tr.scrollLeft/tr.clientWidth))))},90)},{passive:true});
 let lg=0;new ResizeObserver(()=>{if(tr.clientWidth===lg)return;lg=tr.clientWidth;if(at>=0)tr.scrollTo({left:at*lg,behavior:"instant"})}).observe(tr);
-sec.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>ir(+b.dataset.i));sec.querySelector(".jg-seta.a").onclick=()=>ir(at-1);sec.querySelector(".jg-seta.p").onclick=()=>ir(at+1);
+sec.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>ir(+b.dataset.i));
 sec.querySelector(".jg-abas").addEventListener("keydown",e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();ir(at+s);sec.querySelectorAll("[role=tab]")[at].focus()}});
 // saiu da tela, trocou de aba ou abriu um meme: tudo que toca para
 const calar=()=>{if(at>=0)S[at][2].sair()},voltar=()=>{if(at>=0&&visivel(at)&&S[at][2].entrar)S[at][2].entrar()};
 new IntersectionObserver(x=>{const v=x[x.length-1].isIntersecting;if(v===naTela)return;naTela=v;v?voltar():calar()},{rootMargin:"-90px 0px -90px 0px"}).observe(tr);
 document.addEventListener("visibilitychange",()=>document.hidden?calar():voltar());
 if(typeof openViewer==="function"){const orig=openViewer;window.openViewer=function(){calar();return orig.apply(this,arguments)}}
-// abre num jogo diferente a cada dia; na final da copa, abre nela
-const dia=Math.floor(Date.parse(hojeBR()+"T12:00:00Z")/864e5);ir(dia%S.length,true);
-pegar("/api/jogos/copa").then(d=>{if(d.fase===3&&at===dia%S.length&&!mexeu)ir(3,true)}).catch(()=>{});
-let mexeu=false;sec.addEventListener("pointerdown",()=>{mexeu=true},{once:true});sec.addEventListener("keydown",()=>{mexeu=true},{once:true});
+// abre num jogo diferente a cada dia; depois disso, só o menu de cima troca de jogo
+ir(Math.floor(Date.parse(hojeBR()+"T12:00:00Z")/864e5)%S.length,true);
 // o acervo do servidor chegou depois: refaz o que depende dele, sem atrapalhar partida ou vídeo em andamento
 // (e a sessão também pode chegar depois: troca o "entre para…" pelo texto de quem tem conta)
 for(const ev of ["ns:acervo","ns:prefs"])document.addEventListener(ev,()=>{for(const g of [Juizo,Copa])if(g.d&&!tocando&&!g.el.querySelector(".sim"))g.pintar()});

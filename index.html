@@ -305,7 +305,7 @@ let CUR_SORTEADO=true;
 const $=id=>document.getElementById(id);
 const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')">
   <div class="thumb" style="background:${grad(a.t)}"><i>${a.y}</i>${art(a)}${PLAY}</div>
-  <div class="meta"><h3>${escapeHtml(a.t)}</h3>${big?`<small>${a.c}${a.mine?" · enviado por você":""}</small><br>`:""}${big?"":`<span class="tag cat">${escapeHtml(a.c)}</span>`}</div></button>`;
+  <div class="meta"><h3>${escapeHtml(a.t)}</h3>${etiquetasHTML(a)}${big?`<small>${a.c}${a.mine?" · enviado por você":""}</small><br>`:""}${big?"":`<span class="tag cat">${escapeHtml(a.c)}</span>`}</div></button>`;
 const addCard=y=>`<button class="card add" data-gate="logado" onclick="openSubmit('${y}')"><div class="thumb"><span>＋</span></div><div class="meta"><h3>Salvar um viral de ${y}</h3><small>enviar para a moderação</small></div></button>`;
 
 const SUB_ITEMS=[

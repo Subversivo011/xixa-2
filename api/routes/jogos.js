@@ -1,18 +1,18 @@
 // Jogos da página inicial (ver jogos/servico.js). Ver é livre; no Juízo Final quem não tem conta também vota (sem XP).
 import { createHmac } from 'node:crypto';
 import { send, lerJson, limited } from '../lib/http.js';
-import { ErroNegocio, diaNoFuso } from '../economia/servico.js';
+import { ErroNegocio } from '../economia/servico.js';
 import { verificarCsrf } from '../lib/csrf.js';
-import { verJuizo, votarJuizo, verCopa, votarCopa, verAno, gravarAno, FUSO } from '../jogos/servico.js';
+import { verJuizo, votarJuizo, verCopa, votarCopa, verAno, gravarAno } from '../jogos/servico.js';
 
 const A = { autenticada: true }, ID = /^[A-Za-z0-9_.:-]{1,120}$/, inteiro = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
 const ouErro = async (res, f) => { try { return await f(); } catch (e) { if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message }); throw e; } };
 const corpo = async (req, res) => { const b = await lerJson(req); if (b && typeof b === 'object' && !Array.isArray(b)) return b; send(res, 400, { erro: 'json inválido' }); return null; };
 
 export default function registrar(r) {
-  // conta: o id; sem conta: hash do endereço que muda todo dia (não dá para seguir ninguém de um dia para o outro)
+  // conta: o id; sem conta: hash do endereço que muda a cada campanha (não dá para seguir ninguém de uma para a outra)
   const quemE = async (ctx) => { const u = await ctx.usuarioOpcional(); if (u && !u.banido) return { u, quem: 'u:' + u.id, usuarioId: u.id };
-    return { u: null, usuarioId: null, quem: 'v:' + createHmac('sha256', ctx.chaveHmac || 'naosalvo').update(`juizo|${diaNoFuso(new Date(), FUSO)}|${ctx.ip}`).digest('hex').slice(0, 32) }; };
+    return { u: null, usuarioId: null, quem: (dia) => 'v:' + createHmac('sha256', ctx.chaveHmac || 'naosalvo').update(`juizo|${dia}|${ctx.ip}`).digest('hex').slice(0, 32) }; };
 
   r.get('/api/jogos/juizo', async (ctx) => send(ctx.res, 200, await verJuizo(ctx.pool, await quemE(ctx))));
   r.post('/api/jogos/juizo/voto', (ctx) => ouErro(ctx.res, async () => {
