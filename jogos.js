@@ -135,7 +135,7 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
 
 // ---------- Zapeando ----------
 const CURTO={"LGBTQIAPN+":"LGBT+"};
-const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",vistos:new Set(),n:0,ifr:null,erros:0,
+const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",vistos:new Set(),n:0,f:null,r:null,erros:0,errosR:0,
   videos(c){return ALL.filter(a=>a.yt&&!a.cuidado&&(c==="Todos"||temCat(a,c)))},
   abrir(){const v=memo.ler("ns_tv_vol",60);this.vol=v>=0&&v<=100?v:60;
     const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&this.videos(c).length>2).sort((a,b)=>this.videos(b).length-this.videos(a).length).slice(0,7);
@@ -156,32 +156,49 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
       b.onclick=e=>{if(andou){andou=0;return}const c=b.getBoundingClientRect();dar(e.detail&&e.clientX<c.left+c.width/2?-1:1)};
       b.onkeydown=e=>{const s={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();dar(s)}}});
     addEventListener("message",e=>this.ouvir(e));this.pinta()},
-  envia(func,args=[]){try{this.ifr&&this.ifr.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")}catch(e){}},
+  // dois quadros do YouTube: f é o que aparece; r é a reserva, com o próximo canal já carregado, mudo e pausado. Trocar de canal só inverte os dois.
+  envia(func,args=[],q=this.f){try{q&&q.el.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")}catch(e){}},
+  quadro(a,res){const el=document.createElement("iframe"),o=/^https?:/.test(location.origin)?"&origin="+encodeURIComponent(location.origin):"",q={el,a,ouviu:false,pronto:false};
+    el.src=`https://www.youtube-nocookie.com/embed/${a.yt}?enablejsapi=1&autoplay=1${res?"&mute=1":""}${a.ini?"&start="+a.ini:""}&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${o}`;
+    el.allow="autoplay; encrypted-media";el.title="TV: vídeos de memes";el.tabIndex=-1;el.referrerPolicy="strict-origin-when-cross-origin";el.classList.toggle("res",!!res);this.$(".jg-tela").prepend(el);
+    el.onload=()=>{let n=0;clearInterval(q.oi);q.oi=setInterval(()=>{if(q.ouviu||++n>30)return clearInterval(q.oi);try{el.contentWindow.postMessage(JSON.stringify({event:"listening",id:"tv",channel:"widget"}),"*")}catch(e){}},250)};return q},
+  tirar(q){if(q){clearInterval(q.oi);q.el.remove()}},
+  // um vídeo que ainda não passou (quando acabam, recomeça)
+  sortear(L){let N=L.filter(x=>!this.vistos.has(x.id));if(!N.length){L.forEach(x=>this.vistos.delete(x.id));N=L.filter(x=>x!==this.a);if(!N.length)N=L}return N[Math.floor(Math.random()*N.length)]},
+  reservado(L){const a=this.r&&this.r.a;return a&&L.includes(a)&&!this.vistos.has(a.id)?a:null},
+  // com o canal no ar, carrega o próximo (menos em internet lenta ou economia de dados)
+  preparar(){const c=navigator.connection,L=this.videos(this.cat);if(!this.ligada||c&&(c.saveData||/2g/.test(c.effectiveType||""))||L.length<2||this.reservado(L))return;
+    if(this.r&&!this.r.ouviu){this.tirar(this.r);this.r=null}const a=this.sortear(L);if(!a||a===this.a)return;
+    if(!this.r){this.r=this.quadro(a,true);return}
+    Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}],this.r)},
   liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
-  desliga(){if(this.ligada)som("desliga");this.ligada=false;this.ouviu=false;clearTimeout(this.tm);clearInterval(this.oi);if(this.ifr){this.ifr.remove();this.ifr=null}this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
+  desliga(){if(this.ligada)som("desliga");this.ligada=false;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
   // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior
   hist:[],pos:-1,
   canal(s,quieto){const L=this.videos(this.cat);if(!L.length)return;let a;
     if(s<0&&this.pos>0)a=byId(this.hist[--this.pos]);
     else if(s>0&&this.pos<this.hist.length-1&&L.some(x=>x.id===this.hist[this.pos+1]))a=byId(this.hist[++this.pos]);
-    else{let N=L.filter(x=>!this.vistos.has(x.id));if(!N.length){L.forEach(x=>this.vistos.delete(x.id));N=L}a=N[Math.floor(Math.random()*N.length)];this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
+    else{a=this.reservado(L)||this.sortear(L);this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
     if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?98:0))%99+1;if(s<0)this.n=Math.max(1,this.n);this.giro=(this.giro||0)+s*30;this.pausada=false;
     this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
-  passar(a){clearTimeout(this.tm);this.toca=false;
-    if(this.ifr&&this.ouviu){this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}]);this.som(true)}
-    else{if(this.ifr)this.ifr.remove();clearInterval(this.oi);const f=this.ifr=document.createElement("iframe"),o=/^https?:/.test(location.origin)?"&origin="+encodeURIComponent(location.origin):"";this.ouviu=false;
-      f.src=`https://www.youtube-nocookie.com/embed/${a.yt}?enablejsapi=1&autoplay=1${a.ini?"&start="+a.ini:""}&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${o}`;
-      f.allow="autoplay; encrypted-media";f.title="TV: vídeos de memes";f.tabIndex=-1;f.referrerPolicy="strict-origin-when-cross-origin";this.$(".jg-tela").prepend(f);
-      f.onload=()=>{let n=0;clearInterval(this.oi);this.oi=setInterval(()=>{if(this.ouviu||++n>30)return clearInterval(this.oi);try{f.contentWindow.postMessage(JSON.stringify({event:"listening",id:"tv",channel:"widget"}),"*")}catch(e){}},250)}}
+  passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
+    if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
+    else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}]);this.som(true)}
+    else{this.tirar(v);this.f=this.quadro(a)}
     // o navegador segurou o som: começa mudo e oferece ligar o som com um toque
-    this.tm=setTimeout(()=>{if(!this.ligada||this.toca||this.pausada)return;if(!this.ouviu)return this.falhou();this.envia("mute");this.envia("playVideo");this.pedirSom()},4500)},
+    this.tm=setTimeout(()=>{if(!this.ligada||this.toca||this.pausada)return;if(!this.f||!this.f.ouviu)return this.falhou();this.envia("mute");this.envia("playVideo");this.pedirSom()},4500)},
   pedirSom(){if(this.$(".jg-som"))return;const b=document.createElement("button");b.type="button";b.className="jg-som";b.textContent="Ligar o som";b.onclick=()=>{b.remove();this.mudo=false;this.som();this.envia("playVideo")};this.$(".jg-tela").append(b)},
   falhou(){if(++this.erros>5){this.desliga();toast("A TV está sem sinal agora. Tente de novo daqui a pouco.");return}this.canal(1,true)},
-  ouvir(e){if(!this.ifr||e.source!==this.ifr.contentWindow)return;let d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(x){return}if(!d||!d.event)return;
-    if(!this.ouviu){this.ouviu=true;clearInterval(this.oi);this.envia("addEventListener",["onStateChange"]);this.envia("addEventListener",["onError"]);this.som(true)}
-    if(d.event==="onError"){avisarBloqueio(this.a,d.info);return this.falhou()}
-    const st=d.info&&typeof d.info.playerState==="number"?d.info.playerState:d.event==="onStateChange"?d.info:undefined;if(st===this.st&&st!==1)return;this.st=st===undefined?this.st:st;
-    if(st===1){this.toca=true;this.erros=0;this.$(".jg-chuva").classList.remove("on");this.chiar();if(this.pausada||!visivel(2))this.pausar()}
+  ouvir(e){const q=[this.f,this.r].find(x=>x&&e.source===x.el.contentWindow);if(!q)return;let d;try{d=typeof e.data==="string"?JSON.parse(e.data):e.data}catch(x){return}if(!d||!d.event)return;const res=q===this.r;
+    if(!q.ouviu){q.ouviu=true;clearInterval(q.oi);this.envia("addEventListener",["onStateChange"],q);this.envia("addEventListener",["onError"],q);if(res)this.envia("mute",[],q);else this.som(true)}
+    if(d.event==="onError"){if(q.a)avisarBloqueio(q.a,d.info);if(!res)return this.falhou();if(q.a)this.vistos.add(q.a.id);q.a=null;if(++this.errosR<4)this.preparar();return}
+    const ct=d.info&&d.info.currentTime,anda=typeof ct==="number"&&typeof q.ct==="number"&&ct>q.ct;if(typeof ct==="number")q.ct=ct;
+    let st=d.info&&typeof d.info.playerState==="number"?d.info.playerState:d.event==="onStateChange"?d.info:undefined;
+    if(st===undefined&&anda&&!res&&!this.toca)st=1; // já está andando e o aviso de "tocando" não veio
+    if(st===q.st&&st!==1)return;if(st!==undefined)q.st=st;
+    if(res){if(st===1){q.pronto=true;this.errosR=0;this.envia("pauseVideo",[],q)}return} // reserva: carregou o começo, fica pausada esperando a vez
+    if(st===1){this.erros=0;if(!this.toca){this.toca=true;clearTimeout(this.tc);this.tc=setTimeout(()=>{this.$(".jg-chuva").classList.remove("on");this.chiar()},Math.max(0,220-(performance.now()-this.t0)));this.preparar()}
+      if(this.pausada||!visivel(2))this.pausar()}
     else if(st===0&&this.toca){this.toca=false;this.canal(1,true)}},
   // o chiado acompanha a tela chiando: liga e para junto com ela, no volume da TV, e respeita o mudo e o botão de efeitos
   chiar(){const v=this.ligada&&!this.pausada&&!this.mudo&&this.$(".jg-chuva").classList.contains("on")&&window.SOM&&SOM.kit&&SOM.ligado()?this.vol/100*.4:0;

@@ -53,11 +53,11 @@ test('Que ano foi isso?: régua por arrastar e teclado, 3 vidas, e o fim mostra 
 });
 test('Zapeando: começa desligada, só vídeos, botões e controle funcionam, emenda no próximo e para ao trocar de slide',async()=>{
   const p=await jogo({},2);assert.equal(await p.locator('.jg-tela iframe').count(),0,'nada toca antes de ligar');await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
-  const yt=()=>p.frames().find(f=>f.url().includes('youtube-nocookie')),cmd=()=>yt().evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
+  const yt=async()=>(await p.locator('.jg-tela iframe:not(.res)').elementHandle()).contentFrame(),cmd=async()=>(await yt()).evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
   const kn=async(k,lado)=>{const c=await p.locator(`[data-kn=${k}]`).boundingBox();await p.mouse.click(c.x+c.width*(lado>0?.8:.2),c.y+c.height/2)};
-  await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
+  await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById|playVideo/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById|playVideo/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
   await kn('vol',1);assert.equal(await p.evaluate(()=>Jogos.TV.vol),70);await p.locator('[data-r="v-"]').click();await p.waitForFunction(()=>/VOL \|{6}·{4}$/.test(document.querySelector('.jg-osd.vol').textContent));assert.match((await cmd()).join(),/setVolume:\[70\]/);await p.locator('[data-r=mudo]').click();assert.equal(await p.locator('.jg-osd.vol').textContent(),'MUDO');
-  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await yt().evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
+  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await (await yt()).evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
   await p.evaluate(()=>Jogos.ir(3,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/pauseVideo/);await p.evaluate(()=>Jogos.ir(2,true));await p.waitForTimeout(200);assert.match((await cmd()).at(-1),/playVideo/);
   await p.locator('.jg-pw').click();assert.equal(await p.locator('.jg-tela iframe').count(),0);assert.deepEqual(p.er,[]);await p.context().close();
   // celular: sem os botões da TV, e o controle menor que a TV
@@ -157,10 +157,23 @@ test('Zapeando: o chiado toca só enquanto a tela chia e respeita volume, mudo, 
   const p=await jogo({},2);await p.evaluate(()=>{window.CH={vivos:0,max:0,v:0};SOM.kit.chiado=v=>{CH.vivos++;CH.max=Math.max(CH.max,CH.vivos);CH.v=v;return {vol(x){CH.v=x},fim(){CH.vivos--}}}});
   const n=()=>p.evaluate(()=>CH.vivos),chia=on=>p.evaluate(on=>{const T=Jogos.TV;T.$('.jg-chuva').classList.toggle('on',on);T.chiar()},on);
   assert.equal(await n(),0);await p.evaluate(()=>document.querySelector('.jg-liga').click());assert.equal(await n(),1,'ligou: chia até o vídeo chegar');
-  await p.waitForFunction(()=>Jogos.TV.toca);assert.equal(await n(),0,'vídeo tocando: silêncio');
+  await p.waitForFunction(()=>Jogos.TV.toca);await p.waitForFunction(()=>CH.vivos===0,null,{timeout:3000});
   await chia(true);assert.equal(await n(),1);const v=await p.evaluate(()=>CH.v);await p.locator('[data-r="v-"]').click();assert.ok(await p.evaluate(()=>CH.v)<v,'segue o volume da TV');
   await p.locator('[data-r="mudo"]').click();assert.equal(await n(),0,'mudo');await p.locator('[data-r="mudo"]').click();assert.equal(await n(),1);
   await p.locator('[data-som]').click();assert.equal(await n(),0,'efeitos desligados');await p.locator('[data-som]').click();assert.equal(await n(),1);
   await p.locator('.jg-abas button').nth(0).click();assert.equal(await n(),0,'trocou de jogo');await p.locator('.jg-abas button').nth(2).click();await p.waitForTimeout(300);await chia(true);assert.equal(await n(),1);
   await p.locator('[data-r="liga"]').click();assert.equal(await n(),0,'desligou');assert.equal(await p.evaluate(()=>CH.max),1,'nunca dois juntos');assert.deepEqual(p.er,[]);await p.context().close()
+});
+test('Zapeando: o próximo canal já fica carregado e entra na hora; troca de categoria descarta a reserva',async()=>{
+  const p=await jogo({},2);
+  // YouTube com demora de verdade: 900 ms para carregar um vídeo, 40 ms para voltar de uma pausa
+  await p.route(/youtube-nocookie/,rt=>rt.fulfill({contentType:'text/html',body:`<script>window.C=[];let t;const P=s=>parent.postMessage(JSON.stringify(s),"*"),S=(n,ms)=>{clearTimeout(t);t=setTimeout(()=>P({event:"onStateChange",info:n}),ms)};let ok=0;addEventListener("message",e=>{const d=JSON.parse(e.data);if(d.event==="listening"){if(ok++)return;P({event:"initialDelivery",info:{playerState:-1}});S(1,900)}else{C.push(d.func);if(d.func==="loadVideoById")S(1,900);if(d.func==="playVideo")S(1,40);if(d.func==="pauseVideo")S(2,5)}})</script>`}));
+  const troca=()=>p.evaluate(async()=>{const T=Jogos.TV,a=T.a,t=performance.now();document.querySelector('[data-r="c+"]').click();while(!T.toca)await new Promise(r=>setTimeout(r,5));return {ms:performance.now()-t,mudou:T.a!==a}});
+  await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
+  for(let i=0;i<4;i++){await p.waitForFunction(()=>Jogos.TV.r&&Jogos.TV.r.pronto);assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.jg-tela iframe.res')).opacity),'0');const x=await troca();assert.ok(x.mudou);assert.ok(x.ms<350,`troca ${i}: ${Math.round(x.ms)} ms`);assert.equal(await p.locator('.jg-tela iframe').count(),2,'sempre os mesmos dois quadros')}
+  const cmd=async s=>(await (await p.locator('.jg-tela iframe'+s).elementHandle()).contentFrame()).evaluate(()=>C.join());
+  await p.waitForFunction(()=>Jogos.TV.r.pronto);assert.match(await cmd('.res'),/mute.*pauseVideo$/,'a reserva fica muda e pausada');
+  await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.r.pronto&&temCat(Jogos.TV.r.a,Jogos.TV.cat));
+  assert.equal(await p.evaluate(()=>new Set(Jogos.TV.hist).size===Jogos.TV.hist.length),true,'não repete');
+  await p.locator('[data-r="liga"]').click();assert.equal(await p.locator('.jg-tela iframe').count(),0);assert.deepEqual(p.er,[]);await p.context().close()
 });
