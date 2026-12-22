@@ -299,7 +299,7 @@ function campoMulti(inicial, c, id, desc) {
   const opcao = (nome, marcar) => {
     const k = uid(id + "-o");
     const cb = h("input", { id: k, type: "checkbox", value: nome }); cb.checked = marcar || marcados.has(nome);
-    caixas.append(h("label", { class: "multi-op", for: k }, cb, h("span", null, nome)));
+    caixas.append(h("label", { class: "multi-op", for: k }, cb, ICONES_CAT[nome] ? icone(nome) : null, h("span", null, nome)));
     return cb;
   };
   (c.ops || []).forEach((o) => opcao(o));
@@ -520,11 +520,23 @@ const ICONES = {
   log: "M6 3h12v18H6zM9 8h6M9 12h6M9 16h4",
   mcp: "M8 15a4 4 0 1 1 3.9-5H22v4h-3v3h-3v-3h-4.1A4 4 0 0 1 8 15z"
 };
+// ícones das categorias (os mesmos do site: CAT_IC e ICONS em common.js)
+const ICONES_CAT = {
+  "Vídeos": "M5.5 5.5h13a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2ZM3.5 9h17M3.5 15h17M8 5.5v3.5M8 15v3.5M16 5.5v3.5M16 15v3.5",
+  "TV": "M5.5 6.5h13a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-13a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2ZM8.5 3 12 6.5 15.5 3M8 21h8",
+  "Música": "M9 18V5.5l11-2V16M4 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M15 16a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0",
+  "Cultura": "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5Z",
+  "Zoeira": "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M8 14.5a4.5 4.5 0 0 0 8 0ZM8.5 9.5l1.5 1M15.5 9.5l-1.5 1",
+  "Imagens": "M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4zM8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
+  "Esportes": "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 7.5l3.5 2.6-1.3 4.1H9.8L8.5 10.1 12 7.5ZM12 3.5v4M15.5 10.1l4.5-1.4M14.2 14.2l2.6 3.8M9.8 14.2l-2.6 3.8M8.5 10.1 4 8.7",
+  "LGBTQIAPN+": "M5 21.5v-18M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0",
+  "Política": "M10.2 19.5V3.5M13.8 19.5V3.5M1.9 19.5a3.1 3.1 0 0 1 6.2 0M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0ZM1.5 19.5h21"
+};
 function icone(nome) {
   const NS = "http://www.w3.org/2000/svg";
   const s = document.createElementNS(NS, "svg");
   s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.setAttribute("class", "ico");
-  const p = document.createElementNS(NS, "path"); p.setAttribute("d", ICONES[nome] || ""); s.append(p); return s;
+  const p = document.createElementNS(NS, "path"); p.setAttribute("d", ICONES[nome] || ICONES_CAT[nome] || ""); s.append(p); return s;
 }
 
 function painel() {
