@@ -119,3 +119,14 @@ test("só na página inicial: ala, envio em janela, listas, outras páginas e ro
     assert.strictEqual(await page.evaluate(() => !!document.getElementById("abre")), false, url); await ctx.close();
   }
 });
+
+test("scripts adiados pela Cloudflare (Rocket Loader): só sai com o acervo do servidor, e sem ir até o limite de 4 s", opts, async () => {
+  const { ctx, page, erros } = await nova({ acervo: 300 });
+  // imita o Rocket Loader: nenhum script da página roda na hora; todos rodam em ordem depois que ela termina de montar
+  const adiar = "<script>addEventListener('DOMContentLoaded',()=>setTimeout(async()=>{for(const v of document.querySelectorAll('script[type=adiado]')){const n=document.createElement('script');if(v.dataset.src){n.src=v.dataset.src;n.async=false;await new Promise(r=>{n.onload=n.onerror=r;v.replaceWith(n)})}else{n.textContent=v.textContent;v.replaceWith(n)}}},200))</script>";
+  await ctx.route((u) => u.pathname === "/index.html", async (r) => { const x = await r.fetch(); const [cabeca, corpo] = (await x.text()).split('<body class="home">');
+    await r.fulfill({ response: x, body: cabeca + '<body class="home">' + corpo.replace(/<script src=/g, '<script type="adiado" data-src=').replace(/<script>/g, '<script type="adiado">') + adiar }); });
+  await ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#abre.sai")) { o.disconnect(); window.__naSaida = [MEMES.length === 6 && MEMES.every((m) => m.id.startsWith("srv-")), Math.round(performance.now())]; } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
+  const t0 = Date.now(); await page.goto(base + "/index.html"); await page.waitForFunction(() => window.__naSaida); const [doBanco, ms] = await page.evaluate(() => window.__naSaida);
+  assert.strictEqual(doBanco, true); assert.ok(ms < 4000, "saiu em " + ms + " ms (" + (Date.now() - t0) + ")"); assert.deepStrictEqual(erros, []); await ctx.close();
+});
