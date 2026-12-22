@@ -130,7 +130,7 @@ function pintar(){
     if(PINTADO==="vazio")return;PINTADO="vazio";meta('meta[name="robots"]',"content","noindex");document.title="Meme não encontrado · NÃO SALVO";
     el.innerHTML=`<div class="mm-vazio"><h1>Meme não encontrado</h1><p>Esse endereço não leva a nenhum meme do acervo. Ele pode ter mudado de nome ou saído do museu.</p>
       <div class="mm-acoes" style="justify-content:center"><a class="btn" href="index.html">${icon("home")}Ir para o início</a><a class="btn ghost" href="linha-do-tempo.html">${icon("timeline")}Explorar por ano</a></div></div>`;return}
-  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado]);if(PINTADO===chave)return;PINTADO=chave;
+  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq]);if(PINTADO===chave)return;PINTADO=chave;
   seo(m);
   const foto=ehFoto(m),c=capaGrande(m),rc=RAR[m.r]||RAR.Comum,tipo=foto?"Imagem":m.vert?"Vídeo vertical":"Vídeo";
   const ficha=[["Ano",anoTxt(m.y)],["Categoria",m.c],m.date&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&+m.date.slice(0,4)===+m.y?["Data",new Date(m.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})]:null,
@@ -146,6 +146,7 @@ function pintar(){
       <div class="mm-info">
         <p class="mm-k">${escapeHtml(tipo)} · ${escapeHtml(m.c||"Meme")}</p>
         <h1>${escapeHtml(m.t)}</h1>
+        ${m.etq?`<p class="mm-etq">${etiquetasHTML(m)}</p>`:""}
         ${m.r?`<p class="mm-rar" style="--rar-bg:${rc[0]};--rar-tx:${rc[1]}">${escapeHtml(m.r)}</p>`:""}
         ${m.d?`<p class="mm-d">${escapeHtml(m.d)}</p>`:""}
         <dl class="mm-meta">${ficha.map(([k,v])=>`<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>

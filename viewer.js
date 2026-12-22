@@ -567,7 +567,7 @@ function openViewer(m,opt={}){
   const isPhoto=m.tipo==="foto",rel=(opt.related||[]).filter(r=>r.id!==m.id);
   const cls=isPhoto?"vw-photo":m.vert?"vw-short vw-e5":`vw-e${vEra(m.y)}`;
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
-  el.innerHTML=`<div class="vw-win ${cls}">${m.etq?`<div class="vw-etq">${etiquetasHTML(m)}</div>`:""}${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
+  el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
