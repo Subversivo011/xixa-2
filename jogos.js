@@ -99,16 +99,21 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
     this.a=L[Math.floor(Math.random()*L.length)];this.vistos.add(this.a.id);this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.pintar()},
   px(y){return ((4+(y-this.de)/(this.ate-this.de)*92)).toFixed(2)+"%"},
   flip(y){return [...String(y)].map(c=>`<i>${c}</i>`).join("")},
-  pintar(foco){const a=this.a,r=this.fase==="resposta",e=Math.abs(this.chute-a.y),g=PONTOS[e]||0;let tr="",nu="";
+  // enquanto a pessoa ainda vai chutar, o vídeo não pode entregar o ano: player sempre o de hoje (os do site imitam a época do meme)
+  // e só arquivo, YouTube ou Facebook (o post das outras redes mostra a data). Depois da resposta vale qualquer um, na época certa.
+  podeVer(a,r){return r?temVideo(a):!!(a.yt||a.fb||a.mp4)},
+  ver(a,r){const p=this.el.querySelector(".jg-pol"),im=p.querySelector(".jg-img");p.classList.add("tocando");tocarEm(im,r?a:{...a,y:new Date().getFullYear()},()=>p.classList.remove("tocando"));
+    if(!r&&a.yt){const s=document.createElement("span");s.className="jg-seg";s.textContent="Sem espiar o título!";s.setAttribute("aria-hidden","true");im.querySelector(".jg-video").append(s)}},
+  pintar(foco){pararVideo();const a=this.a,r=this.fase==="resposta",e=Math.abs(this.chute-a.y),g=PONTOS[e]||0;let tr="",nu="";
     for(let y=this.de;y<=this.ate;y++){const x=this.px(y),c=y%5===0;tr+=`<line x1="${x}" x2="${x}" y1="9%" y2="${c?"32%":"22%"}" stroke="#4a2c0d" stroke-width="${c?3:1.500}"/>`;if(y%5===0)nu+=`<u style="left:${x}">${innerWidth<760&&y%10?"":y}</u>`}
     const txt=!r?"":e===0?`Na mosca! +${g} pontos`:g?`${e===1?"Quase! Errou por 1 ano":`Passou raspando: errou por ${e} anos`}! +${g} pontos`:`Errou feio: ${e} anos de diferença. Perdeu uma vida`;
     this.el.className="jg-s jg-ano";
-    this.el.innerHTML=`<div class="jg-pol">${foto(a)}</div><b>${E(a.t)}</b>${r?`<div class="jg-carimbo">${a.y}</div>`:""}</div>
+    this.el.innerHTML=`<div class="jg-pol">${foto(a)}${this.podeVer(a,r)?`<button type="button" class="jg-play" aria-label="Assistir: ${E(a.t)}"><span>${PLAY}</span></button>`:""}</div><b>${E(a.t)}</b>${r?`<div class="jg-carimbo">${a.y}</div>`:""}</div>
     <div class="jg-dir"><h2>Que ano foi isso?</h2><div class="jg-placar"><span class="jg-vidas" role="img" aria-label="${this.vidas} ${this.vidas===1?"vida":"vidas"}">${[0,1,2].map(i=>VIDA.replace("<svg",`<svg class="${i<this.vidas?"":"foi"}"`)).join("")}</span><span>${this.pontos.toLocaleString("pt-BR")} pontos</span></div>
     <p>${r?`Você chutou ${this.chute}`:"Gire até o ano em que esse meme bombou"}</p><div class="jg-flip" aria-hidden="true">${this.flip(r?a.y:this.chute)}</div>
     <div class="jg-regua" role="slider" tabindex="0" aria-label="Ano" aria-valuemin="${this.de}" aria-valuemax="${this.ate}" aria-valuenow="${this.chute}"${r?' aria-disabled="true"':""}><svg aria-hidden="true">${tr}</svg>${nu}<span class="jg-ag" style="left:${this.px(this.chute)}"></span>${r&&e?`<span class="jg-ag certo" style="left:${this.px(a.y)}"></span>`:""}</div>
     ${r?`<p class="jg-res" role="status">${txt}</p>`:""}<button type="button" class="jg-ouro">${!r?"É esse!":this.vidas?"Próximo meme":"Ver resultado"}</button></div>`;
-    const b=this.el.querySelector(".jg-ouro"),rg=this.el.querySelector(".jg-regua");
+    const b=this.el.querySelector(".jg-ouro"),rg=this.el.querySelector(".jg-regua"),pl=this.el.querySelector(".jg-pol .jg-play");if(pl)pl.onclick=()=>this.ver(a,r);
     b.onclick=()=>{if(!r)this.responder();else if(this.vidas){som("proximo");this.proximo();this.el.querySelector(".jg-regua").focus({preventScroll:true})}else this.acabar()};if(foco)b.focus({preventScroll:true});
     if(r)return;
     const por=y=>{y=Math.max(this.de,Math.min(this.ate,y));if(y===this.chute)return;this.chute=y;const ag=performance.now();if(ag-(this.tq||0)>32){this.tq=ag;som("catraca",(y-this.de)/(this.ate-this.de))}rg.setAttribute("aria-valuenow",y);rg.querySelector(".jg-ag").style.left=this.px(y);this.el.querySelector(".jg-flip").innerHTML=this.flip(y)};
@@ -126,7 +131,7 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
     this.el.innerHTML=`<div class="jg-dir"><h2 tabindex="-1">Fim da partida!</h2><div class="jg-total">${n(p)}</div>${r.novo_recorde?`<span class="jg-rec">Novo recorde!${r.recorde_anterior?` Antes era ${n(r.recorde_anterior)}`:""}</span>`:`<span class="jg-rec">Seu recorde: ${n(r.recorde)}</span>`}<p>${this.acertos?`Você chegou perto do ano de ${this.acertos} ${this.acertos===1?"meme":"memes"}.`:"Dessa vez não deu. A próxima é sua!"}</p><button type="button" class="jg-ouro">Jogar de novo</button></div>
     <div class="jg-dias"><h3>Seus pontos por dia</h3><ul>${r.dias.map(d=>`<li class="${d===rec&&d.pontos?"rec":""}"><span>${nome(d.dia)}${d===rec&&d.pontos?"<small>recorde</small>":""}</span><b>${n(d.pontos)}</b></li>`).join("")}</ul>${conta?"":"<p>Seu recorde está guardado só neste aparelho. Entre na sua conta para guardar os próximos nela.</p>"}</div>`;
     this.el.querySelector(".jg-ouro").onclick=()=>{som("proximo");this.novo()};this.el.querySelector("h2").focus({preventScroll:true})},
-  sair(){}};
+  sair(){pararVideo()}};
 
 // ---------- Zapeando ----------
 const CURTO={"LGBTQIAPN+":"LGBT+"};

@@ -121,3 +121,18 @@ test('efeitos sonoros: cada jogada tem som, nada toca antes de um toque e o bot�
   await p.reload();await p.locator('#jogos').scrollIntoViewIfNeeded();await p.waitForSelector('[data-som]');assert.equal(await p.locator('[data-som]').getAttribute('aria-label'),'Ligar os efeitos sonoros');
   assert.deepEqual(p.er,[]);await p.context().close()
 });
+test('Que ano foi isso?: dá para ver o vídeo dentro da foto sem entregar o ano; responder e trocar de jogo param o vídeo',async()=>{
+  for(const w of [1280,390]){const p=await jogo({w},1);
+    await p.evaluate(()=>{const A=Jogos.Ano;A.a=A.lista().find(a=>a.yt&&+a.y<2009);A.fase='joga';A.pintar()});
+    await p.locator('.jg-pol .jg-play').click();await p.waitForSelector('.jg-pol .jg-video iframe');
+    assert.ok(await p.locator('.jg-pol .vp.vp-e5').count()===1,'player de hoje, não o da época');assert.equal(await p.locator('.jg-seg').count(),1);
+    assert.ok(!(await p.locator('.jg-ano').innerText()).includes(await p.evaluate(()=>'Era '+Jogos.Ano.a.y)));
+    await p.locator('.jg-regua').press('ArrowRight');assert.equal(await p.locator('.jg-pol .jg-video').count(),1,'mexer na régua não para o vídeo');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await p.locator('.jg-ouro').click();assert.equal(await p.locator('.jg-video').count(),0);assert.equal(await p.locator('.jg-carimbo').count(),1);
+    await p.locator('.jg-pol .jg-play').click();await p.waitForSelector('.jg-pol .jg-video iframe');assert.equal(await p.locator('.jg-seg').count(),0,'já respondeu: sem faixa');assert.equal(await p.locator('.jg-pol .vp.vp-e5').count(),0,'player da época');
+    await p.locator('.jg-abas button').nth(0).click();await p.waitForTimeout(200);assert.equal(await p.locator('.jg-video').count(),0,'trocou de jogo');
+    // post de rede social mostra a data: só depois da resposta; foto não tem botão
+    await p.locator('.jg-abas button').nth(1).click();const t=await p.evaluate(()=>{const A=Jogos.Ano,b={...A.a,yt:null,fb:null,mp4:null};return [A.podeVer({...b,rede:{tipo:'x',url:'x'}},false),A.podeVer({...b,rede:{tipo:'x',url:'x'}},true),A.podeVer({...b,rede:null},true)]});assert.deepEqual(t,[false,true,false]);
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});
