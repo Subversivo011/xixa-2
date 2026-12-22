@@ -257,6 +257,7 @@
     let host=document.getElementById("cqAvisos");if(!host){host=document.createElement("div");host.id="cqAvisos";host.className="cq-avisos";host.setAttribute("aria-live","polite");document.body.appendChild(host)}
     const a=document.createElement("a");a.className="cq-aviso cq-av-"+r;a.href="perfil.html#conquista-"+encodeURIComponent(x.id);
     a.innerHTML=`<span class="cq-av-e">${emblema(x,{tam:58})}</span><span class="cq-av-t"><small>Conquista desbloqueada · ${esc(NOME_RAR[r])}</small><b>${esc(x.nome)}</b><span>${esc(x.desc)}</span></span>`;
+    a.addEventListener("click",e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();clearTimeout(t);sai();abrirMinha(x.id).then(ok=>{if(!ok)location.href=a.href})});
     host.appendChild(a);requestAnimationFrame(()=>a.classList.add("on"));som("conquista",r);
     const dur=r==="rara"?5600:4600;
     const sai=()=>{a.classList.add("sai");setTimeout(()=>a.remove(),reduz()?0:420)};
@@ -341,7 +342,7 @@
     for(let i=0;i<n;i++){const a=(i*137.5)%360,dist=38+((i*29)%48),tam=r==="mitica"?3+(i%4)*1.6:2.5+(i%3)*1.5;
       h+=`<i style="--a:${a.toFixed(1)}deg;--d:${dist}%;--t:${tam.toFixed(1)}px;--atraso:${((i*.37)%3).toFixed(2)}s;--dur:${(2.6+(i%5)*.55).toFixed(2)}s"></i>`}
     return `<span class="cq-zoom-fx" aria-hidden="true">${r==="lendaria"||r==="mitica"?'<span class="cq-zoom-aura"></span>':""}${r==="mitica"?'<span class="cq-zoom-aurora"></span>':""}<span class="cq-zoom-pts">${h}</span></span>`}
-  function detalhe(x,origem){if(!x)return;const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
+  function detalhe(x,origem,dono){if(!x)return;const de=()=>dono||donoConquistas();const r=rarOk(x.raridade),g=!!x.ganha_em,pg=x.progresso;
     document.querySelector("dialog.cq-zoom")?.remove();
     const d=document.createElement("dialog");d.className="cq-zoom cq-zoom-"+r+(g?"":" bloq");d.setAttribute("aria-labelledby","cqZT");
     d.innerHTML=`<div class="cq-zoom-in">${g?efeitos(r):""}<button type="button" class="cq-x" data-x aria-label="Fechar">✕</button>
@@ -350,7 +351,7 @@
       <h2 id="cqZT">${esc(x.nome)}</h2><p class="cq-zoom-d">${esc(x.desc)}</p>
       ${!g&&pg?`<div class="cq-zoom-pg"><span class="cq-barra" role="progressbar" aria-label="Progresso" aria-valuenow="${pg.atual}" aria-valuemin="0" aria-valuemax="${pg.meta}"><i style="width:${Math.max(2,Math.round(pg.atual/pg.meta*100))}%"></i></span><small>${pg.atual.toLocaleString("pt-BR")} de ${pg.meta.toLocaleString("pt-BR")}</small></div>`:""}
       <p class="cq-zoom-q">${g?`✓ Desbloqueada em ${esc(dataBR(x.ganha_em))}`:x.em_breve?`${ico("cadeado",15)} Em breve: chega com o jogo Pixel Meme, na Memepédia`:`${ico("cadeado",15)} Ainda bloqueada`}${!x.em_breve&&typeof x.pct==="number"?(x.pct>0?` · ${String(x.pct).replace(".",",")}% dos colecionadores têm`:" · ninguém tem ainda"):""}</p>
-      ${g&&donoConquistas().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
+      ${g&&de().eu?`<div class="cq-shr">${logado()&&window.Api&&Api.publicar?`<button type="button" class="shrbtn" data-pub><span class="ci">${typeof icon==="function"?icon("share"):ico("camera",18)}</span><span class="tx">Compartilhar no seu perfil<small>Vira um post no seu perfil</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}
         ${typeof carregarCompartilhar==="function"?`<button type="button" class="shrbtn shr-discord" data-shr><span class="ci">${typeof ICO_DISCORD==="string"?ICO_DISCORD:""}</span><span class="tx">Compartilhar no Discord<small>Imagem ou GIF da conquista</small></span><span class="chev" aria-hidden="true">›</span></button>`:""}</div>`:""}
       ${x.meme?`<a class="cq-bt" href="memepedia.html#${encodeURIComponent(x.meme)}">De onde vem o nome? Ver na Memepédia</a>`:""}</div>`;
     document.body.appendChild(d);d.showModal();som("conquistaPassa");
@@ -368,18 +369,31 @@
           <label for="cqPubL">Legenda (opcional)</label><textarea id="cqPubL" maxlength="140" rows="3" placeholder="Escreva algo sobre essa conquista…"></textarea><small id="cqPubN" aria-live="polite">140 caracteres restantes</small>
           <div class="cq-pubf-bt"><button type="button" class="cq-bt pri" data-pubok>Publicar no meu perfil</button><button type="button" class="cq-bt" data-pubx>Cancelar</button></div><p class="cq-pub-msg" role="status" aria-live="polite"></p></div>`;
         const t=caixa.querySelector("textarea");t.oninput=()=>{caixa.querySelector("#cqPubN").textContent=`${140-[...t.value].length} caracteres restantes`};t.focus();
-        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem)};
+        caixa.querySelector("[data-pubx]").onclick=()=>{d.close();detalhe(x,origem,dono)};
         caixa.querySelector("[data-pubok]").onclick=async ev=>{const b=ev.currentTarget,m=caixa.querySelector(".cq-pub-msg");b.disabled=true;m.textContent="Publicando…";
           try{await Api.publicar({conquista_id:x.id,legenda:t.value.trim()||null},{silencioso:true});som("conquistaPassa");
             try{document.dispatchEvent(new CustomEvent("ns:publicou",{detail:{tipo:"conquista",id:x.id}}))}catch(er){}
             m.textContent="Publicado no seu perfil!";if(typeof toast==="function")toast("Publicado no seu perfil!");
             caixa.querySelector(".cq-pubf-bt").innerHTML=`${u&&!/perfil\.html/.test(location.pathname)?`<a class="cq-bt pri" href="perfil.html?u=${encodeURIComponent(u.apelido)}">Ver no meu perfil</a>`:""}<button type="button" class="cq-bt" data-x>Fechar</button>`}
           catch(er){b.disabled=false;m.textContent=(er&&er.erro)||"Não consegui publicar agora."}};return}
-      const sb=e.target.closest("[data-shr]");if(sb){const dono=donoConquistas();if(!dono.eu)return;sb.disabled=true;
-        carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:dono.apelido,gato:dono.gato,eu:dono.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
+      const sb=e.target.closest("[data-shr]");if(sb){const q=de();if(!q.eu)return;sb.disabled=true;
+        carregarCompartilhar().then(C=>{d.close();C.conquista(x,{apelido:q.apelido,gato:q.gato,eu:q.eu,origem})}).catch(()=>{sb.disabled=false;if(typeof toast==="function")toast("Não consegui abrir agora. Tente de novo.")})}});
     d.addEventListener("cancel",e=>{e.preventDefault();fechar()});
     d.addEventListener("close",()=>{setTimeout(()=>d.remove(),30);if(origem&&origem.isConnected&&origem.focus)try{origem.focus({preventScroll:true})}catch(e){}});
     d.querySelector("[data-x]").focus({preventScroll:true})}
+
+  // clique no aviso ou no sininho: abre a conquista de quem está logado aqui mesmo, sem passar pelo perfil.
+  // devolve false se não achar (aí quem chamou segue o link)
+  async function abrirMinha(id,nome){
+    const acha=r=>r&&r.itens&&r.itens.find(x=>x.ganha_em&&(id?x.id===id:x.nome===nome));
+    let r=ULTIMO,x=acha(r);
+    if(!x){if(!window.Api||!Api.conquistas||!logado())return false;
+      try{r=await Api.conquistas({silencioso:true})}catch(e){return false}ULTIMO=r;x=acha(r)}
+    if(!x)return false;
+    // já está vendo: não comemora de novo depois
+    const i=FILA.findIndex(f=>f.id===x.id);if(i>=0)FILA.splice(i,1);
+    if((r.nao_vistas||[]).includes(x.id)&&!VISTAS.has(x.id))marcar(x.id);
+    const u=SESSAO.usuario;detalhe(x,null,{apelido:u.apelido,gato:u.avatar_gato,eu:true});return true}
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
@@ -477,5 +491,5 @@
   // a visita do dia pode ter saído antes deste arquivo carregar: confere uma vez quando a sessão estiver pronta
   (()=>{let n=0;const t=setInterval(()=>{if(logado()){clearInterval(t);agendar(1800)}else if(++n>40)clearInterval(t)},500)})();
 
-  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,ultimo:()=>ULTIMO};
+  window.Conquistas={emblema,evento,verificar,agendar,vitrineHTML,abrirLista,detalhe,abrirMinha,ultimo:()=>ULTIMO};
 })();
