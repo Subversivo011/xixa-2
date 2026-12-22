@@ -7,6 +7,7 @@ import {
 } from '../lib/acervo-validacao.js';
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
+import { esquecerNomes } from '../conquistas/nomes.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
 
 
@@ -162,6 +163,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
     const mudou = diff(resultado.antes, lido.dados);
     if (Object.keys(mudou).length) {
       await auditar({ ...ctx, pool }, 'meme.editar', 'memes:' + id, { campos: mudou });
+      esquecerNomes(pool); // conquista com o nome deste meme acompanha o título
     }
     await completarVideoX(pool, id, { forcar: 'video_url' in lido.dados });
 

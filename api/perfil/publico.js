@@ -8,6 +8,7 @@ import { notificar } from '../lib/notificacoes.js';
 import { visitar, resumo as resumoInteracoes } from './interacoes.js';
 import { listarDe as conquistasDe, publica as conquistaPublica } from '../conquistas/servico.js';
 import { POR_ID as CONQUISTA_POR_ID } from '../conquistas/catalogo.js';
+import { titulosTrocados, comNome } from '../conquistas/nomes.js';
 
 export const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/;
 export const LIMITE_RECADOS = 50;     // quantos recados o perfil mostra (os mais recentes)
@@ -141,19 +142,20 @@ export async function listarPublicacoes(pool, usuarioId, ehMeu) {
          FROM publicacoes_memes p JOIN memes m ON m.id = p.meme_id AND m.status = 'publicado'
         WHERE p.usuario_id = $1 ORDER BY p.criado_em DESC, p.id DESC LIMIT $2`, [usuarioId, LIMITE_PUBLICACOES])
   ]);
+  const trocados = cqs.length ? await titulosTrocados(pool) : new Map();
   const l = [
     ...figs.map((r) => ({ id: 'f' + r.id, tipo: 'figurinha', em: r.criado_em, legenda: r.legenda || null, carta: cartaDe(r), pode_apagar: !!ehMeu })),
     ...envs.map((r) => ({ id: 'm' + r.id, tipo: 'meme', em: r.em, legenda: null, pode_apagar: false,
       meme: { id: r.meme_id || null, titulo: r.meme_titulo || r.titulo, ano: r.meme_ano || r.ano || null, youtube_id: r.youtube_id || null, imagem: r.meme_imagem || null, emoji: r.emoji || null } })),
-    ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu)),
+    ...cqs.filter((r) => CONQUISTA_POR_ID.has(r.conquista_id)).map((r) => pubConquista(r, ehMeu, trocados)),
     ...mms.map((r) => pubMeme(r, ehMeu))
   ];
   l.sort((a, b) => new Date(b.em) - new Date(a.em));
   return l.slice(0, LIMITE_PUBLICACOES);
 }
 
-const pubConquista = (r, ehMeu) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.criado_em, legenda: r.legenda || null,
-  conquista: conquistaPublica(CONQUISTA_POR_ID.get(r.conquista_id), { ganha_em: r.ganha_em }), pode_apagar: !!ehMeu });
+const pubConquista = (r, ehMeu, trocados) => ({ id: 'c' + r.id, tipo: 'conquista', em: r.criado_em, legenda: r.legenda || null,
+  conquista: conquistaPublica(comNome(CONQUISTA_POR_ID.get(r.conquista_id), trocados), { ganha_em: r.ganha_em }), pode_apagar: !!ehMeu });
 
 const pubMeme = (r, ehMeu) => ({ id: 's' + r.id, tipo: 'meme', compartilhado: true, em: r.criado_em, legenda: r.legenda || null, pode_apagar: !!ehMeu,
   meme: { id: r.meme_id, titulo: r.titulo, ano: r.ano || null, youtube_id: r.cuidado_tipo ? null : r.youtube_id || null, imagem: r.cuidado_tipo ? null : r.meme_imagem || null, emoji: r.cuidado_tipo ? (r.cuidado_tipo === 'adulto' ? '🔞' : '⚠️') : r.emoji || null, adulto: r.cuidado_tipo === 'adulto' } });
@@ -195,7 +197,7 @@ export async function publicarConquista(pool, usuario, conquistaId, legenda) {
     `INSERT INTO publicacoes_conquistas (usuario_id, conquista_id, legenda) VALUES ($1, $2, $3)
      ON CONFLICT (usuario_id, conquista_id) DO UPDATE SET criado_em = now(), legenda = EXCLUDED.legenda
      RETURNING id, conquista_id, legenda, criado_em`, [usuario.id, conquistaId, leg]);
-  return pubConquista({ ...r, ganha_em: g.ganha_em }, true);
+  return pubConquista({ ...r, ganha_em: g.ganha_em }, true, await titulosTrocados(pool));
 }
 
 /** Compartilhar um meme do acervo no próprio perfil (botão Compartilhar do player). Só meme publicado;
