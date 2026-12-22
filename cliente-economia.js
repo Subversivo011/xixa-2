@@ -109,6 +109,8 @@
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)
     enviar: function (p, o) { return pedir('POST', '/api/envios', p, o); },
+    discordCanais: function (o) { return pedir('GET', '/api/discord/canais', undefined, o); },
+    discordEnviar: function (blob, canal, texto, o) { return pedir('POST', '/api/discord/compartilhar?canal=' + encodeURIComponent(canal) + '&texto=' + encodeURIComponent(texto || ''), blob, o); },
     enviarImagem: function (blob, o) { return pedir('POST', '/api/envios/imagem', blob, o); },
     enviarImagemLink: function (url, o) { return pedir('POST', '/api/envios/imagem-link', { url: url }, o); },
     // conferência do formulário: os memes publicados mais parecidos com o envio (porcentagem) -> { nivel, maior_pct, semelhantes, na_fila }
