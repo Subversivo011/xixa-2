@@ -32,7 +32,7 @@ export const abaixoDoTeto = (alias, n) => `($${n}::int IS NULL OR (${alias}.pape
    AND NOT EXISTS (SELECT 1 FROM contas_oauth co JOIN equipe eq ON eq.discord_id = co.provedor_id JOIN patentes pf ON pf.id = eq.patente_fixa
                     WHERE co.provedor = 'discord' AND co.usuario_id = ${alias}.id AND pf.xp_minimo >= $${n}::int)))`;
 
-/** Lança 403 se quem modera não pode mexer no que esse autor mandou. Autor sem conta (null) conta como a menor patente. */
+/** Lança 403 se quem modera não pode mexer no que esse autor mandou. Autor sem conta (null) passa aqui: na Memepédia, quem chama barra antes (admin-memepedia.js). */
 export async function conferirAutor(db, mod, autorId) {
   if (mod.teto == null || autorId == null) return;
   const { rows: [r] } = await db.query(`SELECT ${abaixoDoTeto('u', 2)} AS ok FROM usuarios u WHERE u.id = $1`, [autorId, mod.teto]);

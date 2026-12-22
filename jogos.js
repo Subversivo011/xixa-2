@@ -182,7 +182,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?98:0))%99+1;if(s<0)this.n=Math.max(1,this.n);this.giro=(this.giro||0)+s*30;this.pausada=false;
     this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
-    if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
+    if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
     else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}]);this.som(true)}
     else{this.tirar(v);this.f=this.quadro(a)}
     // o navegador segurou o som: começa mudo e oferece ligar o som com um toque

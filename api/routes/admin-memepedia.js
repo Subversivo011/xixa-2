@@ -144,21 +144,22 @@ export default function registrar(r) {
     try {
       const out = await decidirEdicao(ctx, params[0], st, { somentePendente: true, conferir: async (ed) => {
         if (ctx.mod.tipo !== 'patente') return;
-        if (ed.usuario_id != null && Number(ed.usuario_id) === Number(ctx.usuario.id)) throw new ErroNegocio(403, 'você não decide a própria edição');
+        if (ed.usuario_id == null) throw new ErroNegocio(403, 'edição enviada sem conta: só a equipe decide'); // pode ser da própria pessoa, deslogada
+        if (Number(ed.usuario_id) === Number(ctx.usuario.id)) throw new ErroNegocio(403, 'você não decide a própria edição');
         await conferirAutor(ctx.pool, ctx.mod, ed.usuario_id);
       } });
       return send(res, out.status, out.corpo);
     } catch (e) { if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message }); throw e; }
   }, { moderacao: true });
 
-  // fila de edições esperando decisão, com o texto que está no ar para comparar. Por patente: só de quem tem patente menor e nunca as próprias.
+  // fila de edições esperando decisão, com o texto que está no ar para comparar. Por patente: só de quem tem conta e patente menor, nunca as próprias (edição sem conta fica para a equipe).
   r.get('/api/mod/memepedia/pendentes', async ({ res, pool, usuario, mod }) => {
     const { rows } = await pool.query(
       `SELECT ed.id, ed.meme_id, m.titulo, m.ano, ed.campo, ed.texto, ed.fonte, ed.autor, ed.criado_em,
               (SELECT a.texto FROM memepedia_edicoes a WHERE a.meme_id = ed.meme_id AND a.campo = ed.campo AND a.status = 'aprovado' ORDER BY a.revisado_em DESC, a.id DESC LIMIT 1) AS texto_atual
          FROM memepedia_edicoes ed JOIN memes m ON m.id = ed.meme_id AND m.status = 'publicado' LEFT JOIN usuarios u ON u.id = ed.usuario_id
-        WHERE ed.status = 'pendente' AND ed.campo IN (${CAMPOS_SQL}) AND ($2::int IS NULL OR ed.usuario_id IS DISTINCT FROM $1)
-          AND (ed.usuario_id IS NULL OR ${abaixoDoTeto('u', 2)}) ORDER BY ed.criado_em, ed.id LIMIT 200`, [usuario.id, mod.teto]);
+        WHERE ed.status = 'pendente' AND ed.campo IN (${CAMPOS_SQL}) AND ($2::int IS NULL OR ed.usuario_id <> $1)
+          AND ${abaixoDoTeto('u', 2)} ORDER BY ed.criado_em, ed.id LIMIT 200`, [usuario.id, mod.teto]);
     return send(res, 200, { itens: rows.map((x) => ({ ...x, id: Number(x.id) })) });
   }, { moderacao: true });
 
