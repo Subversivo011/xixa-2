@@ -466,9 +466,9 @@ function renderCur(){
   const fill=items.map(a=>card(a));while(fill.length<3)fill.push(addCard(parseInt(cur)));
   const exp=`location.href='linha-do-tempo.html#'+encodeURIComponent('${cur}')`;
   el.innerHTML=`<div class="cur-t"><div class="cur-h"><button class="mnav" ${p?`onclick="go('${p}')"`:"disabled"} aria-label="Ano anterior">‹</button><div><h2 class="disp">${yLab(cur)}</h2><div class="lema">${d.lema}</div></div><button class="mnav" ${n?`onclick="go('${n}')"`:"disabled"} aria-label="Próximo ano">›</button></div>
-    <p>${d.txt}</p><button class="btn dexp" onclick="${exp}">Explorar ${yLab(cur)} →</button></div>
+    <p>${d.txt}</p><button class="btn dexp" onclick="${exp}">Todos memes ${/^Anos/.test(yLab(cur))?"dos":"de"} ${yLab(cur)} →</button></div>
     <div class="mini">${fill.join("")}</div>
-    <div class="mfoot"><span class="mdots">${anosDaDecada(decada(cur)).map(k=>`<i class="${k===cur?"on":""}"></i>`).join("")}</span><button class="btn mexp" onclick="${exp}">Ver tudo de ${yLab(cur)} →</button></div>`;
+    <div class="mfoot"><span class="mdots">${anosDaDecada(decada(cur)).map(k=>`<i class="${k===cur?"on":""}"></i>`).join("")}</span><button class="btn mexp" onclick="${exp}">Todos memes ${/^Anos/.test(yLab(cur))?"dos":"de"} ${yLab(cur)} →</button></div>`;
 }
 function renderGrid(){
   let list=ALL,title="Todos os registros";
