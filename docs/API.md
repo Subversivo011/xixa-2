@@ -108,6 +108,12 @@ Primeiro login cria o usuário com apelido único derivado do nome no Discord (a
 
 **Configuração (nunca no repositório, nunca em log).** Segredos só por arquivo (Docker secrets): `DISCORD_CLIENT_ID_FILE`, `DISCORD_CLIENT_SECRET_FILE` e, opcional, `DISCORD_GUILD_ID_FILE`. **O client secret por variável (`DISCORD_CLIENT_SECRET`) só vale em dev/test** (mesma allowlist do stub: `DB_NAME` com token `test`/`dev` e `NODE_ENV` diferente de `production`); em produção a variável é ignorada, com um aviso no log que não mostra o valor. `DISCORD_REDIRECT_URI` por variável (https obrigatório fora de localhost) e precisa ser **exatamente** a URL cadastrada no portal do Discord. Sem client id/secret/redirect a API sobe normalmente e as rotas de login respondem `503`. Opcionais: `DISCORD_EXIGIR_MEMBRO=1` (só entra quem está no servidor do `DISCORD_GUILD_ID`; pede também o scope `guilds`; ver **Decisões de produto**), `SITE_ORIGIN` (origem do site para o CSRF; padrão = origem do redirect) e `COOKIE_SECURE=0` (só para teste local sem HTTPS). Nas stacks: `docker-stack.dev.yml` e `deploy/auto/stack.dev.yml` usam `naosalvo_dev_discord_client_id`, `naosalvo_dev_discord_client_secret` e `naosalvo_discord_guild_id`; `docker-stack.yml` e `deploy/auto/stack.main.yml` usam `naosalvo_discord_client_id`, `naosalvo_discord_client_secret` e `naosalvo_discord_guild_id`. A access token do Discord é usada só durante o callback e descartada (não é gravada).
 
+## Compartilhar no Discord (bot)
+
+`GET /api/discord/canais` 🔒 lista os canais de texto do servidor da comunidade (`537014316713639946`) onde **a pessoa e o bot** podem ver, escrever e anexar. `POST /api/discord/compartilhar?canal=<id>&texto=<legenda>` 🔒 recebe o PNG ou GIF (até 8 MB) e o bot publica no canal, citando quem mandou (sem notificar ninguém). O servidor confere de novo a permissão da pessoa no envio.
+
+**Para ligar:** no [portal do Discord](https://discord.com/developers/applications), no mesmo aplicativo do login: Bot → Reset Token; Installation/OAuth2 → escopo `bot` com as permissões Ver canais, Enviar mensagens e Anexar arquivos (`permissions=35840`); convide o bot para o servidor. Guarde o token como Docker secret, monte na API e aponte `DISCORD_BOT_TOKEN_FILE` para ele. O token nunca vai para o repositório nem para variável de ambiente. Sem o bot nada quebra: `GET` responde `{ ativo: false }` e o site copia a imagem e abre o servidor no Discord da pessoa. `DISCORD_SHARE_GUILD_ID` troca o servidor (opcional, para dev).
+
 ## Perfil e cadastro
 
 Estado do perfil (todos em `usuario` de `GET /api/eu`):
@@ -209,6 +215,20 @@ O texto do recado é guardado como texto puro: **o front sempre escapa** antes d
 - Cada rede mostra só as suas: Orkut (notas + virar fã), MSN (chamar a atenção; a tela de quem recebe treme), Facebook (cutucar), ICQ (uh-oh!),
   Bate-papo (sorrir), Twitter/Vine/Instagram/Tumblr/Pinterest/Blog (seguir), MySpace/ICQ/MSN/Facebook (amigo), Ask/Winamp (curtir),
   Home page/Fotolog/Flogão/Kazaa (favoritos). Exclusão de conta apaga as visitas, notas, marcas e toques dados e recebidos.
+
+## Jogos da página inicial
+
+O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga o XP) roda na primeira visita depois da virada e, sem visita, a cada 10 minutos (`jogos/servico.js`, com trava no banco). Parciais nunca saem antes de fechar, e o primeiro voto é o que vale.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/jogos/juizo` | Juízo Final, campanhas de 7 dias: os 10 memes da vez (sem selo de cuidado), o voto de quem pede, o resultado da última campanha em que a pessoa votou e os últimos julgados com a porcentagem. |
+| `POST /api/jogos/juizo/voto` | `{ meme_id, salvo }`. Vale sem conta (guarda só um hash do endereço que muda a cada campanha e é apagado no fechamento). Com conta exige `X-CSRF` e paga 5 XP por voto igual ao da maioria; empate vale para os dois lados. |
+| `GET /api/jogos/copa` | Copa dos Memes: 8 memes em 14 dias (quartas 5 dias, semifinal 4, final 5). Fases fechadas trazem `vencedor`, `pct_a` e `acertou`. |
+| `POST /api/jogos/copa/voto` 🔒 (`X-CSRF`) | `{ fase, ordem, meme_id }`. Acertar quem passa vale 10 XP; o campeão, 25 XP. Empate: passa o mais visitado. |
+| `GET /api/memes` (campo `etiquetas`) | `copa:2026` = campeão da Copa dos Memes 2026; `juizo:2026` = sobreviveu ao Juízo Final 2026 (mais votos SALVO). |
+| `GET /api/jogos/ano` 🔒 | Que ano foi isso?: só o recorde e o melhor de cada dia da própria pessoa. |
+| `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Não paga XP. |
 
 ## Página de cada meme e mapa do site
 

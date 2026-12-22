@@ -93,6 +93,8 @@ function criarApi(over = {}) {
       }
       if (p === "/api/publicacoes" && m === "POST") { st.corpoPublicar = JSON.parse(req.postData() || "{}"); return json(route, 201, { id: "f1", tipo: "figurinha", em: "2026-11-25T10:00:00Z", legenda: st.corpoPublicar.legenda || null, carta: { id: st.corpoPublicar.carta_id }, pode_apagar: true }); }
       if (p === "/api/eventos") return json(route, 202, { ok: true });
+      if (p === "/api/envios/conferir") { st.conferencias = (st.conferencias || 0) + 1; return json(route, 200, st.conferir || { nivel: "ok", maior_pct: 0, semelhantes: [], na_fila: false }); }
+      if (p === "/api/envios" && m === "POST") { st.corpoEnvio = JSON.parse(req.postData() || "{}"); return json(route, 201, { ok: true, envio: { id: 1, status: "aberto" } }); }
       return json(route, 404, { erro: "não mockado" });
     });
   }
@@ -233,14 +235,14 @@ test("repetida mostra “Trocar” no lugar de converter, avisa carta única e r
   const id0 = livres[0], id1 = livres[1];
   const { ctx, page, erros } = await abrirPagina("/album.html", { pacotes: [], qtd: { [id0]: 3, [id1]: 1 } });
   await esperarEconomia(page);
-  assert.strictEqual(await page.$("#convBtn"), null, "o botão de converter não existe mais");
+  assert.strictEqual(!!(await page.$("#convBtn")), false, "o botão de converter não existe mais");
   assert.ok(await page.evaluate(() => typeof convertAll === "undefined" && typeof convertOne === "undefined"), "convertAll/convertOne removidos");
   await page.waitForSelector(".trk .trbtn");
   assert.match(await page.$eval(".trk", (e) => e.textContent), /dá pra trocar: 2/);
   assert.match(await page.$eval(".trk .trbtn", (e) => e.textContent), /Trocar 1 repetida/);
   await page.evaluate((id) => pick(id), id1);
   assert.match(await page.$eval(".trk", (e) => e.textContent), /Carta única/);
-  assert.strictEqual(await page.$(".trk .trbtn"), null, "carta única não tem botão");
+  assert.strictEqual(!!(await page.$(".trk .trbtn")), false, "carta única não tem botão");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -326,6 +328,84 @@ test("Salvar viral antes da economia carregar não mostra \"precisa de XP\" erra
   await ctx.close();
 });
 
+test("enviar meme: conferência mostra os parecidos com %, exige a resposta e manda junto com o envio", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html", {
+    conferir: { nivel: "duplicado", maior_pct: 97, na_fila: false, semelhantes: [
+      { tipo: "meme", id: "para-nossa-alegria", titulo: "Para nossa alegria", ano: 2012, pct: 97, nivel: "duplicado", motivos: ["título igual", "mesmo ano"] },
+      { tipo: "meme", id: "nossa", titulo: "Nossa senhora", ano: 2011, pct: 41, nivel: "baixo", motivos: [] }] }
+  });
+  await esperarEconomia(page);
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA1");
+  await page.fill("#sN", "Para nossa alegria");
+  await page.selectOption("#sY", "2012");
+  await page.waitForSelector("#conf .conf-l li");
+  assert.match(await page.textContent("#conf"), /parece já estar no acervo.*97%.*Para nossa alegria.*2012/s);
+  assert.strictEqual(await page.$eval("#conf a", (a) => a.getAttribute("href")), "/meme/para-nossa-alegria");
+  // sem responder, não envia
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Responda se é outro meme/.test(document.getElementById("dup").textContent));
+  assert.strictEqual(api.st.corpoEnvio, undefined);
+  // "é o mesmo": bloqueia o botão
+  await page.check("#conf input[value=mesmo]");
+  assert.strictEqual(await page.$eval("#sGo", (b) => b.disabled), true);
+  // "é outro meme" + nota: vai junto
+  await page.check("#conf input[value=outro_meme]");
+  assert.strictEqual(await page.$eval("#sGo", (b) => b.disabled), false);
+  await page.fill("#sCfn", "é a versão remix");
+  for (const sel of ["#conf input[value=outro_meme]", "#conf input[value=mesmo]"]) assert.ok((await page.$eval(sel, (i) => i.closest("label").getBoundingClientRect().height)) >= 44, sel + " >= 44px");
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.deepStrictEqual(api.st.corpoEnvio.conferencia, { resposta: "outro_meme", nota: "é a versão remix" });
+  assert.strictEqual(api.st.corpoEnvio.titulo, "Para nossa alegria");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("enviar meme: sem parecido no acervo, avisa que está tudo certo e envia sem conferência", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html");
+  await esperarEconomia(page);
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA2");
+  await page.fill("#sN", "Meme totalmente novo aqui");
+  await page.selectOption("#sY", "2015");
+  await page.waitForFunction(() => /Nenhum meme parecido no acervo/.test(document.getElementById("conf").textContent));
+  await page.click("#sGo");
+  await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.strictEqual(api.st.corpoEnvio.conferencia, undefined);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("enviar meme: mesmo link de um meme do acervo mostra só o bloqueio, sem a pergunta da conferência", opts, async () => {
+  const { ctx, page, api, erros } = await abrirPagina("/index.html", {
+    conferir: { nivel: "duplicado", maior_pct: 100, na_fila: false, semelhantes: [
+      { tipo: "meme", id: "x", titulo: "Algum meme", ano: 2012, pct: 100, nivel: "duplicado", motivos: ["mesmo vídeo do YouTube"] }] }
+  });
+  await esperarEconomia(page);
+  const alvo = await page.evaluate(() => { const a = ALL.find((m) => m.url && /youtu/.test(m.url)); return a && { url: a.url, t: a.t }; });
+  assert.ok(alvo, "acervo de teste tem meme com link do YouTube");
+  await page.evaluate(() => openSubmit());
+  await page.waitForSelector("#envF");
+  await page.fill("#sU", alvo.url);
+  await page.fill("#sN", alvo.t);
+  await page.selectOption("#sY", "2012");
+  await page.waitForFunction(() => /mesmo link/.test(document.getElementById("dup").textContent));
+  await page.waitForTimeout(1200); // a conferência volta e não pode desenhar a pergunta por cima do bloqueio
+  assert.strictEqual(await page.textContent("#conf"), "");
+  assert.strictEqual(await page.$$eval("#conf input[name=sCf]", (n) => n.length), 0);
+  await page.click("#sGo");
+  await page.waitForTimeout(300);
+  assert.strictEqual(api.st.corpoEnvio, undefined, "link repetido não envia");
+  // trocando o link, a conferência volta
+  await page.fill("#sU", "https://www.youtube.com/watch?v=AAAAAAAAAA9");
+  await page.waitForSelector("#conf .conf-l li");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
 test("402 ao abrir pacote não dispara toast genérico por cima", opts, async () => {
   const { ctx, page } = await abrirPagina("/album.html", { abrir402: true });
   await esperarEconomia(page);
@@ -360,7 +440,7 @@ test("jujuba já achada hoje (em outro aparelho ou outro navegador) não aparece
   // a jujuba de hoje é desta página e este navegador nunca a pegou: mesmo assim a carteira diz que já foi achada
   await page.evaluate(() => { NS.jujuba = null; nsSave(); jujubaDeHoje = () => ({ pagina: paginaDaJujuba(), lugar: ".side .tot", canto: ["right", "top"], todos: [".side .tot"] }); esconderJujuba(); });
   await page.waitForTimeout(500);
-  assert.strictEqual(await page.$(".jjb"), null, "jujuba apareceu de novo");
+  assert.strictEqual(!!(await page.$(".jjb")), false, "jujuba apareceu de novo");
   assert.strictEqual(await page.evaluate(() => NS.jujuba === diaJujuba()), true, "o navegador guarda que já foi achada");
   // e se ela já estava na tela quando a carteira chega, some
   await page.evaluate(() => { NS.jujuba = null; ECO.jujuba_hoje = false; esconderJujuba(); });

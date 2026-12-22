@@ -334,8 +334,37 @@ async function iniciarEconomia(){
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
-  }finally{economiaEmCurso=false}
+  }finally{economiaEmCurso=false;novidadesAuto()}
 }
+
+// ---- "Boas novas!": pop-up que mostra o que mudou e onde fica (boas-novas.js + .css, carregados só na hora) ----
+// Para anunciar algo novo: ponha a chave nova aqui e a tela dela em boas-novas.js. Cada pessoa vê só as que ainda não viu.
+const NOVIDADES=[["envios",1],["progresso",1],["sininho",1],["jogos",0]]; // [chave, só para quem tem conta]
+const NOV_CHAVE="ns_novidades";
+const novidadesVistas=()=>{let l=[];try{l=JSON.parse(localStorage.getItem(NOV_CHAVE))||[]}catch(e){}return new Set([...(Array.isArray(l)?l:[]),...((SESSAO&&SESSAO.usuario&&SESSAO.usuario.novidades_vistas)||[])])};
+const novidadesDaPessoa=()=>NOVIDADES.filter(([,conta])=>!conta||SESSAO&&SESSAO.usuario).map(([k])=>k);
+function marcarNovidades(ks){const t=novidadesVistas(),u=SESSAO&&SESSAO.usuario,novas=ks.filter(k=>!((u&&u.novidades_vistas)||[]).includes(k));ks.forEach(k=>t.add(k));
+  try{localStorage.setItem(NOV_CHAVE,JSON.stringify([...t]))}catch(e){}
+  if(u&&novas.length){u.novidades_vistas=[...t];Api.perfil({novidades_vistas:novas},{silencioso:true}).catch(()=>{})}}
+let NOV_PRONTO=null;
+function carregarBoasNovas(){if(window.BoasNovas)return Promise.resolve(window.BoasNovas);if(NOV_PRONTO)return NOV_PRONTO;
+  const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+  return NOV_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{NOV_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/boas-novas.css?v="+v;l.onerror=falhou;
+    l.onload=()=>{const s=document.createElement("script");s.src="/boas-novas.js?v="+v;s.onload=()=>ok(window.BoasNovas);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
+// link "Novidades" do rodapé: mostra todas de novo
+function abrirNovidades(){carregarBoasNovas().then(b=>b.abrir(novidadesDaPessoa())).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
+// sozinho: só na página inicial, uma vez por pessoa, e nunca por cima de outra janela, de um vídeo ou de quem está digitando
+let novEspera=0;
+function novidadesAuto(){
+  if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
+  if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
+  const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
+    [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+  let livre=0,vezes=0;
+  novEspera=setInterval(()=>{const vistas=novidadesVistas(),L=novidadesDaPessoa().filter(k=>!vistas.has(k));
+    if(!L.length||++vezes>240)return clearInterval(novEspera);
+    livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
+    clearInterval(novEspera);carregarBoasNovas().then(b=>{if(!ocupado())b.abrir(L)}).catch(()=>{})},750)}
 
 
 // ---- UI compartilhada ----
@@ -367,10 +396,10 @@ function renderWallet(){
   if(walletHold)return;
   const el=document.getElementById("wallet");if(!el)return;
   if(ECO.convidado){
-    el.innerHTML=`<button class="wl" onclick="avisoLogin('ver as suas moedas e a sua patente')" title="Entre para guardar moedas e XP" aria-label="Convidado: entre para ver moedas e patente">
+    el.innerHTML=`<span class="wl-g"><button class="wl" onclick="avisoLogin('ver as suas moedas e a sua patente')" title="Entre para guardar moedas e XP" aria-label="Convidado: entre para ver moedas e patente">
     <span class="wl-c">${icon("coin")}<b>0</b></span>
-    <span class="wl-r"><em style="color:#9aa3b2">Convidado</em><i><s style="width:0%;background:#9aa3b2"></s></i><small>Entre para guardar moedas e XP</small></span></button>`;
-    updateAccount();
+    <span class="wl-r"><em style="color:#9aa3b2">Convidado</em><i><s style="width:0%;background:#9aa3b2"></s></i><small>Entre para guardar moedas e XP</small></span></button>${infoEcoBotao()}</span>`;
+    ligarInfoEco(el);updateAccount();
     if(typeof onWalletRendered==="function")onWalletRendered();
     return;
   }
@@ -380,11 +409,68 @@ function renderWallet(){
   const balance=fmt(ECO.moedas);
   const progress=`${fmt(ECO.xp)} XP${nx?` · ${fmt(nx.faltam)} p/ ${escapeHtml(nx.nome)}`:""}`;
   const description=`${balance} moedas · ${nome} · ${progress}`;
-  el.innerHTML=`<button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir perfil: ${description}">
+  el.innerHTML=`<span class="wl-g"><button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir seu progresso: ${description}">
     <span class="wl-c">${icon("coin")}<b>${ECO.moedas>=10000?compactCoins.format(ECO.moedas):balance}</b></span>
-    <span class="wl-r"><em style="color:${cor}">${escapeHtml(nome)}</em><i><s style="width:${pct}%;background:${cor}"></s></i><small>${progress}</small></span></button>`;
-  updateAccount();
+    <span class="wl-r"><em style="color:${cor}">${escapeHtml(nome)}</em><i><s style="width:${pct}%;background:${cor}"></s></i><small>${progress}</small></span></button>${infoEcoBotao()}</span>`;
+  ligarInfoEco(el);updateAccount();
   if(typeof onWalletRendered==="function")onWalletRendered();
+}
+
+// ---- "Entendi, não mostrar novamente" dos botões "i" (Imersão, Expandir álbum, moedas e XP) ----
+// Quem clica nunca mais vê aquele "i" nem a explicação dele neste navegador (lista em localStorage "ns_info_ok").
+// O <html> ganha a classe info-off-<chave> e o CSS (theme.css) some com o "i" e a dica.
+const INFO_OK_CHAVE="ns_info_ok";
+function infoOcultas(){try{const l=JSON.parse(localStorage.getItem(INFO_OK_CHAVE)||"[]");return Array.isArray(l)?l.filter(k=>/^[a-z0-9-]{1,30}$/.test(k)):[]}catch(e){return[]}}
+infoOcultas().forEach(k=>document.documentElement.classList.add("info-off-"+k));
+const infoOkBotao=k=>`<button type="button" class="info-ok" data-info-ok="${k}">Entendi, não mostrar novamente</button>`;
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-info-ok]");if(!b)return;
+  e.preventDefault();e.stopPropagation(); // não fecha o menu do celular nem conta como clique no botão de baixo
+  const k=b.dataset.infoOk;if(!/^[a-z0-9-]{1,30}$/.test(k))return;const l=infoOcultas();
+  if(!l.includes(k)){l.push(k);try{localStorage.setItem(INFO_OK_CHAVE,JSON.stringify(l))}catch(x){}}
+  document.documentElement.classList.add("info-off-"+k);
+  if(typeof toast==="function")toast("Pronto: essa explicação não aparece mais.",2600)},true);
+
+// ---- "i" das moedas e do XP (no topo, junto da carteira): como ganhar cada um ----
+// Mesmo jeito do "i" da Imersão e do Expandir álbum: passar o mouse ou focar mostra; tocar abre e fecha; Esc fecha.
+// Valores das regras da economia (regras_economia); se o admin mudar lá, atualizar aqui.
+const INFO_ECO=()=>`<b class="wl-tt">Como ganhar moedas e XP</b>
+  <div class="wl-col"><b>${icon("coin")}Moedas</b><ul>
+    <li>Entrar no site: <b>5</b> por dia (+15 a cada 7 dias seguidos e +50 a cada 30)</li>
+    <li>Votar em um meme: <b>1</b> (até 5 por dia)</li>
+    <li>Comentar num meme (20 letras ou mais): <b>2</b> (até 3 por dia; caem 12 h depois)</li>
+    <li>Meme enviado e aprovado: <b>25</b></li>
+    <li>Link antigo sugerido e aprovado: <b>5</b></li>
+    <li>Completar uma coleção do álbum: <b>100</b></li>
+    <li>Assistir até o fim um vídeo de 2021 (Kwai) na linha do tempo: <b>5</b> cada</li></ul></div>
+  <div class="wl-col"><b>${icon("star")}XP</b><ul>
+    <li>Visitar o site: <b>10</b> por dia</li>
+    <li>Achar a jujuba escondida: <b>15</b> por dia</li>
+    <li>Abrir um pacote: <b>5</b>; figurinha nova: <b>2 a 60</b> (pela raridade)</li>
+    <li>Completar uma troca: <b>5</b></li>
+    <li>Completar uma coleção: <b>100</b></li>
+    <li>Meme enviado e aprovado: <b>50</b>; link antigo aprovado: <b>10</b></li></ul></div>
+  <small class="wl-rod">Moedas compram pacotes de figurinhas no álbum. XP sobe a sua patente.</small>${infoOkBotao("moedas")}`;
+const infoEcoBotao=()=>`<button type="button" class="wl-i" aria-label="Como ganhar moedas e XP" aria-expanded="false" aria-controls="wlTip">i</button><div class="wl-tip" id="wlTip" role="tooltip">${INFO_ECO()}</div>`;
+let _infoEcoDoc=false;
+function ligarInfoEco(el){const g=el.querySelector(".wl-g"),b=g&&g.querySelector(".wl-i"),t=g&&g.querySelector(".wl-tip");if(!b||!t)return;
+  // a dica fica presa à tela (o topo do site corta o que passa dele): posição calculada a partir do "i"
+  const encaixar=()=>{const r=b.getBoundingClientRect(),w=Math.min(380,innerWidth-20),m=10;let x=r.left+r.width/2-w/2;x=Math.max(m,Math.min(innerWidth-m-w,x));
+    t.style.cssText=`top:0;left:${Math.round(x)}px;width:${w}px;--ax:${Math.round(r.left+r.width/2-x-7)}px`;
+    // embaixo do "i" se couber; senão em cima (celular: o "i" fica no fim do menu); senão rola dentro da dica
+    const h=t.offsetHeight,baixo=r.bottom+12,cima=r.top-12-h;t.classList.remove("cima","rola");
+    if(baixo+h<=innerHeight-m)t.style.top=Math.round(baixo)+"px";
+    else if(cima>=m){t.style.top=Math.round(cima)+"px";t.classList.add("cima")}
+    else{t.style.top=m+"px";t.style.maxHeight=(innerHeight-2*m)+"px";t.classList.add("rola")}};
+  const por=on=>{b.setAttribute("aria-expanded",String(on));g.classList.toggle("on",on);g.classList.toggle("x",!on);if(on)encaixar()};
+  const solta=()=>g.classList.remove("x");
+  b.addEventListener("blur",solta);g.addEventListener("mouseleave",solta);
+  b.onclick=e=>{e.stopPropagation();por(b.getAttribute("aria-expanded")!=="true")};
+  b.addEventListener("mouseenter",encaixar);b.addEventListener("focus",encaixar);
+  if(!_infoEcoDoc){_infoEcoDoc=true;
+    document.addEventListener("click",e=>{const gg=document.querySelector(".wl-g.on");if(gg&&!e.target.closest(".wl-g")){gg.classList.remove("on");gg.classList.add("x");gg.querySelector(".wl-i").setAttribute("aria-expanded","false")}});
+    document.addEventListener("keydown",e=>{const gg=document.querySelector(".wl-g.on");if(e.key==="Escape"&&gg){gg.classList.remove("on");gg.classList.add("x");const bb=gg.querySelector(".wl-i");bb.setAttribute("aria-expanded","false");bb.focus()}});
+    addEventListener("resize",()=>{const gg=document.querySelector(".wl-g.on");if(gg)gg.querySelector(".wl-i").dispatchEvent(new Event("mouseenter"))});
+    addEventListener("scroll",()=>{const gg=document.querySelector(".wl-g.on");if(gg)gg.querySelector(".wl-i").dispatchEvent(new Event("mouseenter"))},{passive:true})}
 }
 
 // ---- Perfil e criador de gato: edita o perfil do servidor (PATCH /api/eu) ----
@@ -690,7 +776,7 @@ if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContent
 let SESSAO=null;
 async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();prefsPlayerDaConta();avisoCargoAuto();
+  updateAccount();prefsPlayerDaConta();avisoCargoAuto();meusEnviosPeloLink();
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
@@ -742,6 +828,8 @@ function contaSessaoHTML(){
     <a role="menuitem" href="perfil.html">${icon("user")}Ver o meu perfil</a>
     <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar o meu perfil</a>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openSignup()">${icon("cat")}Editar gatinho e apelido</button>
+    <button type="button" role="menuitem" onclick="fecharMenuConta();openTestPanel()">${icon("star")}Seu progresso</button>
+    <button type="button" role="menuitem" onclick="fecharMenuConta();abrirMeusEnvios()">${icon("send")}Meus envios</button>
     ${/* um botão só, conforme a função: admin (que também modera) vê a Área Admin; moderador vê a Moderação */""}
     ${SESSAO.papel==="admin"?`<a role="menuitem" href="/seppzone/">${icon("moderation")}Área Admin</a>`:nsEhModerador()?`<a role="menuitem" href="/seppzone/#moderacao">${icon("moderation")}Moderação</a>`:""}
     <button type="button" role="menuitem" class="acct-sair" onclick="sairDaConta()">${icon("logout")}Sair</button>
@@ -806,14 +894,14 @@ const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-
 function abrirRanking(metrica,o){
   if(barrarSemPapel("ver o ranking"))return;
   o=o||{};
-  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking da galera"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
     `<div class="nsp-bd"><div id="rkBox"></div></div>`);
   carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
 }
 // nas páginas que não têm o próprio openRank (o início e o álbum têm), o mesmo nome abre o pop-up
 if(typeof window.openRank!=="function")window.openRank=m=>abrirRanking(m);
 
-// "Seu perfil" (clique na patente/moedas do topo): gatinho, números, barra até a próxima patente e a trilha das patentes
+// "Seu progresso" (clique na patente/moedas do topo ou no menu do gatinho): gatinho, números, barra até a próxima patente e a trilha das patentes
 function openTestPanel(){
   const u=SESSAO&&SESSAO.usuario,p=ECO.patente||{nome:"…",cor:"#9aa3b2",xp_minimo:0},nx=ECO.proxima_patente,xp=ECO.xp||0;
   const cor=escapeHtml(p.cor||"#9aa3b2");
@@ -824,21 +912,74 @@ function openTestPanel(){
   const card=(ic,rot,val,extra)=>`<div class="tp-card${extra?" "+extra:""}"><span aria-hidden="true">${icon(ic)}</span><b>${val}</b><small>${rot}</small></div>`;
   const m=nspAbrir("tp","tp-box",`<div class="tp-hero" style="--rk:${cor}"><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button>
      <span class="tp-av" aria-hidden="true">${u?avatarSessaoHTML(u):icon("user")}</span>
-     <div class="tp-id"><small>Seu perfil</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
+     <div class="tp-id"><small>Seu progresso</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
    <div class="tp-bd">
    <div class="tp-prog" style="--rk:${cor}"><div class="tp-pl"><b>${fmt(xp)} XP</b><span>${nx?`faltam ${fmt(nx.faltam)} XP para <b>${escapeHtml(nx.nome)}</b>`:"Patente máxima! Respeito."}</span></div>
      <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
-   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}${card("send","Envios aprovados",fmt(NS.approvedCount||0))}</div>
+   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}<button type="button" class="tp-card tp-env" data-tp-env><span aria-hidden="true">${icon("send")}</span><b data-tp-envn>…</b><small>Envios</small><i aria-hidden="true">ver todos →</i></button></div>
    <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
    <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
    <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
+  m.querySelector("[data-tp-env]").onclick=()=>{nspFechar("tp");abrirMeusEnvios()};
+  // o número vem do servidor (todos os envios da conta)
+  const en=m.querySelector("[data-tp-envn]");if(!u)en.textContent="0";else carregarMeusEnvios().then(d=>{en.textContent=fmt(Object.values(d.totais).reduce((a,n)=>a+n,0))}).catch(()=>{en.textContent="–"});
   m.querySelector("[data-tp-rk]").onclick=()=>{nspFechar("tp");abrirRanking()};
   const r=m.querySelector("[data-tp-reset]");r.onclick=()=>{if(r.dataset.ok!=="1"){r.dataset.ok="1";r.textContent="Clique de novo para confirmar";return}localStorage.removeItem(NS_KEY);location.reload()};
 }
 
 
+// ---- "Meus envios": os memes que a pessoa mandou e a situação de cada um (GET /api/envios/meus) ----
+// Abre pelo "Seu progresso", pelo menu do gatinho e pelas notificações de envio (link /#envios/<id>, que já vai no envio certo).
+const ENV_ST={aberto:["Na fila","clock","fila"],aprovado:["Aprovado","check","ok"],ajuste:["Precisa de ajuste","edit","ajuste"],rejeitado:["Recusado","xmark","nao"],duplicado:["Já existia","xmark","nao"]};
+const ENV_FILTROS=[["todos","Todos",()=>true],["fila","Na fila",s=>s==="aberto"],["ok","Aprovados",s=>s==="aprovado"],["ajuste","Para ajustar",s=>s==="ajuste"],["nao","Recusados",s=>s==="rejeitado"||s==="duplicado"]];
+async function carregarMeusEnvios(){
+  const r=await fetch("/api/envios/meus",{credentials:"same-origin",cache:"no-store",headers:{accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json(),itens=Array.isArray(d&&d.itens)?d.itens:[];
+  return{itens,totais:d&&d.totais||itens.reduce((t,x)=>(t[x.status]=(t[x.status]||0)+1,t),{})}}
+const envData=iso=>iso?new Date(iso).toLocaleDateString("pt-BR"):"";
+function envCapa(x){const yt=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(x.url||"");
+  const src=x.tipo==="imagem"&&x.imagem?"/"+x.imagem:yt?`https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg`:"";
+  return `<span class="me-capa" aria-hidden="true">${icon(x.tipo==="imagem"?"photo":"video")}${src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
+function envItem(x){
+  const [rot,ic,cls]=ENV_ST[x.status]||ENV_ST.aberto,mot=String(x.motivo||"").trim();
+  const razao=x.status==="aberto"?`<p class="me-inf">${x.editado_em?"A moderação ajustou o seu envio. ":""}Esperando os votos da moderação.</p>`
+    :x.status==="aprovado"?`<p class="me-inf">Já está no acervo. Valeu!</p>`
+    :`<div class="me-mot"><b>${x.status==="ajuste"?"O que ajustar":"Por que não entrou"}</b><p>${mot?escapeHtml(mot):x.status==="duplicado"?"A moderação marcou como repetido: esse meme já está no acervo ou já tinha sido enviado.":"A moderação não escreveu o motivo."}</p></div>`;
+  const bt=x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
+    :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
+  return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
+    <small>${[x.ano,x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+async function abrirMeusEnvios(id){
+  if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
+  const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");
+  let d;try{d=await carregarMeusEnvios()}catch(e){if(!bd.isConnected)return;bd.innerHTML=`<div class="me-vazio" role="alert"><p>Não deu para carregar os seus envios agora.</p><button type="button" class="tp-bt" data-me-de-novo>Tentar de novo</button></div>`;bd.querySelector("button").onclick=()=>abrirMeusEnvios(id);return}
+  if(!bd.isConnected)return;
+  const novo=()=>{nspFechar("envPop");if(typeof openSubmit==="function")openSubmit();else location.href="/index.html#send"};
+  if(!d.itens.length){bd.innerHTML=`<div class="me-vazio">${icon("send")}<p><b>Você ainda não mandou nenhum meme.</b></p><p>Quando mandar, dá para acompanhar tudo por aqui.</p><button type="button" class="tp-bt pri" data-me-novo>${icon("send")}Enviar meme</button></div>`;bd.querySelector("button").onclick=novo;return}
+  const soma=f=>Object.entries(d.totais).reduce((a,[s,n])=>a+(f(s)?n:0),0);
+  let filtro="todos";
+  const pintar=()=>{const f=ENV_FILTROS.find(x=>x[0]===filtro)[2],l=d.itens.filter(x=>f(x.status));
+    bd.innerHTML=`<div class="me-fs" role="group" aria-label="Mostrar">${ENV_FILTROS.map(([k,rot,fn])=>`<button type="button" class="me-f${k===filtro?" on":""}" aria-pressed="${k===filtro}" data-f="${k}">${rot} <b>${fmt(soma(fn))}</b></button>`).join("")}</div>
+      ${l.length?`<ul class="me-l">${l.map(envItem).join("")}</ul>`:`<p class="me-vazio" role="status">Nenhum envio aqui.</p>`}`;
+    bd.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;pintar();const n=bd.querySelector(`[data-f="${filtro}"]`);n&&n.focus({preventScroll:true})});
+    bd.querySelectorAll("[data-me-novo]").forEach(b=>b.onclick=novo)};
+  pintar();
+  // veio da notificação: vai direto no envio e destaca
+  const li=id&&document.getElementById("me-"+id);if(li){li.classList.add("me-alvo");li.scrollIntoView({block:"center"});li.focus({preventScroll:true})}}
+// link /#envios ou /#envios/12 (notificação aberta em outra aba, ou página recém-carregada)
+function meusEnviosPeloLink(){const h=/^#envios(?:\/(\d{1,18}))?$/.exec(location.hash);if(!h||!SESSAO||!SESSAO.usuario)return;
+  history.replaceState(null,"",location.pathname+location.search);abrirMeusEnvios(h[1])}
+window.addEventListener("hashchange",meusEnviosPeloLink);
+
+// ícone de cada categoria (chips, busca, envio de meme, linha do tempo). Categoria nova: ponha o ícone aqui e em seppzone/admin.js
+// etiquetas que o meme ganha nos jogos (campeão da Copa dos Memes e sobrevivente do Juízo Final): aparecem na página dele (/meme/...)
+const HALO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3"/><path d="M6 17l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("ranking"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
+const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
+ orgulho:'<path d="M5 21.5v-18"/><path d="M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0"/><path d="M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0"/>',
+ politica:'<path d="M10.2 19.5V3.5M13.8 19.5V3.5"/><path d="M1.9 19.5a3.1 3.1 0 0 1 6.2 0"/><path d="M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0Z"/><path d="M1.5 19.5h21"/>',
  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.9 2.2 5.1 2.2 7 0M9 9.5h.01M15 9.5h.01"/>',
  clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',
  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/>',
@@ -991,7 +1132,7 @@ function renderHeader(page,opt={}){
   document.addEventListener("pointerdown",dismissOutside);
   document.addEventListener("focusin",dismissOutside);
   panel.addEventListener("click",event=>{
-    if(event.target.closest("button,a") && !event.target.closest(".dd,.sg-acct")){ // o avatar abre o menu da conta: o painel fica aberto
+    if(event.target.closest("button,a") && !event.target.closest(".dd,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
       if(menu.getAttribute("aria-expanded")==="true")menu.focus();
       closeMenu();
     }
@@ -1017,7 +1158,7 @@ let SUB=[],subOn=null;
 function menuSite(extra){return[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
+  {k:"cat",ic:"categories",label:"Categorias",href:"/?ver=todos"},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
@@ -1141,23 +1282,52 @@ function ftGo(k){
   if(onIdx&&k==="top")return window.scrollTo({top:0,behavior:"smooth"});
   location.href=k==="album"?"album.html":"index.html#"+k;
 }
+// o inferno atrás do rodapé: caverna, fogo e brasas subindo (sempre no mesmo lugar)
+function infernoHTML(){
+  let q=4,s="";const R=()=>(q=q*16807%2147483647)/2147483647;
+  for(let i=0;i<16;i++)s+=`<b class="brasa" style="right:${(R()*38).toFixed(1)}%;bottom:${(8+R()*22).toFixed()}%;--t:${(5+R()*6).toFixed(1)}s;--d:-${(R()*11).toFixed(1)}s;--x:${((R()-.5)*60).toFixed()}px;--s:${(.5+R()*.8).toFixed(2)}"></b>`;
+  return `<div class="ft-inferno" aria-hidden="true"><i class="cav"></i><i class="fogo"></i>${s}</div>`;
+}
+// aviso legal editado no painel (Admin → Sobre e Aviso legal); sem edição ou sem servidor, fica o texto da página
+function avisoLegal(f){
+  const por=t=>{const p=f.querySelector(".ft-aviso");if(!p||typeof t!=="string"||t.trim().length<10)return;
+    f.querySelectorAll(".ft-aviso~.ft-aviso").forEach(x=>x.remove());const ps=t.trim().split(/\n\s*\n/);p.textContent=ps[0];
+    let u=p;ps.slice(1,12).forEach(x=>{const n=document.createElement("p");n.className="ft-aviso";n.textContent=x;u.after(n);u=n})};
+  const K="ns_aviso_legal";let g=null;try{g=JSON.parse(sessionStorage.getItem(K)||"null")}catch(e){}
+  if(g&&Date.now()-g.em<3e5){por(g.t);return}
+  fetch("/api/textos/aviso-legal",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;por(d.texto);try{sessionStorage.setItem(K,JSON.stringify({t:d.texto,em:Date.now()}))}catch(e){}}).catch(()=>{});
+}
+// botão de voltar ao topo: aparece depois de descer uma tela e meia
+function botaoTopo(){
+  if(document.getElementById("nsTopo")||document.documentElement.classList.contains("so-envio"))return;
+  const b=document.createElement("button");b.type="button";b.id="nsTopo";b.className="ns-topo";b.hidden=true;b.setAttribute("aria-label","Voltar ao topo");b.title="Voltar ao topo";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  document.body.appendChild(b);let q=0;
+  const ver=()=>{q=0;b.hidden=scrollY<innerHeight*1.5};
+  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
+  b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
+}
 function renderFooter(){
   if(document.getElementById("nsft"))return;
   const f=document.createElement("footer");f.id="nsft";f.className="nsft nsft2";
-  f.innerHTML=`  <div class="ft-band"><div class="ft-band-in">
+  f.innerHTML=`  <div class="ft-band">${infernoHTML()}<div class="ft-band-in">
     <div class="ft-legal">${socialHTML(`<a class="ft-arte" href="enviar-arte.html">${icon("photo")}Enviar arte de carta</a>`)}<b>Aviso legal</b>
-      <p>O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
+      <p class="ft-aviso">O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
       <p>É dono de algum conteúdo e quer que ele saia daqui? <button onclick="openFeedback('remocao')">Peça a remoção</button> e a gente tira.</p>
-      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
+      <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <button type="button" class="ft-nov" onclick="abrirNovidades()">Novidades</button> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
     <div class="fq fq-in">
       <span class="fq-art" onclick="openFeedback()" aria-hidden="true">${PHONE_SVG}</span>
       <span class="fq-txt"><span class="fq-logo">fala<i>.</i>que<i>.</i>eu<i>.</i>te<i>.</i>escut<span class="fq-o">o</span></span>
         <span class="fq-l1">Tem ideia, bug ou crítica?</span><span class="fq-l2">Ajoelha e envia: a gente lê tudo.</span></span>
       <span class="fq-acts"><button class="fq-go" onclick="openFeedback()">${icon("send")}Mandar feedback</button></span>
     </div>
-    <img class="ft-boneco" src="boneco.png?v=2" alt="" width="478" height="600" loading="lazy" decoding="async">
   </div></div>`;
-  document.body.appendChild(f);
+  document.body.appendChild(f);avisoLegal(f);botaoTopo();
+  // caverna e fogo (~200 KB) só carregam quando o rodapé está chegando na tela
+  const inf=f.querySelector(".ft-inferno"),ver=()=>inf.classList.add("perto");
+  // e, fora da tela, as brasas e o clarão param (bateria)
+  if("IntersectionObserver" in window){const o=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){o.disconnect();ver()}},{rootMargin:"500px"});o.observe(f);
+    new IntersectionObserver(l=>inf.classList.toggle("fora",!l[l.length-1].isIntersecting)).observe(f)}else ver();
   mostrarVersao();
 }
 // Tarja sutil com a versão publicada: "dev · PR #63 · 1540939 · 25/11/2026 12:27" (o deployer grava /versao.json a cada merge).
@@ -1193,7 +1363,9 @@ function openFeedback(tipo){
   const r=m.querySelector(`input[value="${tipo||"ideia"}"]`);if(r)r.checked=true;
   const ajustaRemocao=()=>{const rem=m.querySelector('input[name="tipo"]:checked');const eh=!!rem&&rem.value==="remocao";const s=m.querySelector("#fbSol"),msg=m.querySelector("#fbMsg");s.hidden=!eh;s.required=eh;msg.placeholder=eh?"Qual é o conteúdo (cole o link) e por que quer a remoção? Respondemos em até 72 horas.":"Escreve aqui, sem vergonha…"};
   m.querySelectorAll('input[name="tipo"]').forEach(i=>i.onchange=ajustaRemocao);ajustaRemocao();
-  m.querySelector("#fbErr").textContent="";m.classList.add("open");setTimeout(()=>m.querySelector("#fbMsg").focus(),60);
+  m.querySelector("#fbErr").textContent="";m.classList.add("open");
+  // cursor no primeiro campo a preencher (na remoção, o nome); se a pessoa já entrou num campo, não puxa o cursor dela
+  setTimeout(()=>{const a=document.activeElement;if(!m.classList.contains("open")||a&&m.contains(a)&&a.matches('textarea,input:not([type="radio"])'))return;const s=m.querySelector("#fbSol");(s.hidden?m.querySelector("#fbMsg"):s).focus()},60);
 }
 async function sendFeedback(e){
   e.preventDefault();const f=e.target,msg=f.msg.value.trim(),er=document.getElementById("fbErr");
@@ -1332,13 +1504,13 @@ const Notif=(()=>{
       b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
       document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
       document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
-      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a)marcar([a.dataset.nt]);if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
     contador();if(!timer)iniciar()}
   function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
     el.hidden=!n;el.textContent=n>9?"9+":String(n);
     b.setAttribute("aria-label",n?`Notificações: ${n} nova${n>1?"s":""}`:"Notificações");b.title=b.getAttribute("aria-label")}
   function lista(){const p=document.getElementById("ntP");if(!p)return;
-    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),href=x.link?escapeHtml(x.link):"";
+    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),envio=/^envio_/.test(x.tipo)&&!/^\/#envios/.test(x.link||""),href=envio?"/#envios":x.link?escapeHtml(x.link):"";
       const corpo=`<span class="nt-i nt-${escapeHtml(x.tipo)}" aria-hidden="true">${ic(ICO[x.tipo]||"bell")}</span><span class="nt-tx"><span>${t}</span><time datetime="${escapeHtml(x.criada_em)}">${quando(x.criada_em)}</time></span>${x.lida?"":`<span class="nt-dot"><span class="sr-only">nova</span></span>`}`;
       return `<li>${href?`<a class="nt-it${x.lida?"":" nova"}" href="${href}" data-nt="${escapeHtml(x.id)}">${corpo}</a>`:`<div class="nt-it${x.lida?"":" nova"}">${corpo}</div>`}</li>`}).join("");
     p.innerHTML=`<div class="nt-h"><h2>Notificações</h2>${D.itens.some(x=>!x.lida)?`<button type="button" class="nt-todas" data-nt-todas>Marcar todas como lidas</button>`:""}</div>
@@ -1398,7 +1570,7 @@ function abrirAvisoCargo(papelForcado){
         <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
           <div class="cg-demo cg-acct" aria-hidden="true"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido||"")}${pat?`<b>${escapeHtml(pat)}</b>`:""}</span><i class="cg-cur"></i></div></div></li>
         <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
-          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
+          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span>${icon("star")}Seu progresso</span><span>${icon("send")}Meus envios</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
       </ol></div>
     <div class="cg-bts"><a class="btn cg-ir" href="${dest}" data-cg-ir>${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
   </div>`;
