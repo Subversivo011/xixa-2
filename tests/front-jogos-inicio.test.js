@@ -153,3 +153,14 @@ test('Zapeando: no computador a TV é mais alta e tem Bombril na antena; no celu
     if(bom){assert.ok(r.la.t>=r.caixa.t&&r.la.b<=r.cx.t+10,'inteiro entre o topo e a TV');assert.ok(r.cx.t>r.tit.b,'TV abaixo do título');assert.ok(r.ant.l>r.tit.r||r.ant.t>r.tit.b,'antena longe do título')}
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
+test('Zapeando: o chiado toca só enquanto a tela chia e respeita volume, mudo, botão de efeitos, sair da tela e desligar',async()=>{
+  const p=await jogo({},2);await p.evaluate(()=>{window.CH={vivos:0,max:0,v:0};SOM.kit.chiado=v=>{CH.vivos++;CH.max=Math.max(CH.max,CH.vivos);CH.v=v;return {vol(x){CH.v=x},fim(){CH.vivos--}}}});
+  const n=()=>p.evaluate(()=>CH.vivos),chia=on=>p.evaluate(on=>{const T=Jogos.TV;T.$('.jg-chuva').classList.toggle('on',on);T.chiar()},on);
+  assert.equal(await n(),0);await p.evaluate(()=>document.querySelector('.jg-liga').click());assert.equal(await n(),1,'ligou: chia até o vídeo chegar');
+  await p.waitForFunction(()=>Jogos.TV.toca);assert.equal(await n(),0,'vídeo tocando: silêncio');
+  await chia(true);assert.equal(await n(),1);const v=await p.evaluate(()=>CH.v);await p.locator('[data-r="v-"]').click();assert.ok(await p.evaluate(()=>CH.v)<v,'segue o volume da TV');
+  await p.locator('[data-r="mudo"]').click();assert.equal(await n(),0,'mudo');await p.locator('[data-r="mudo"]').click();assert.equal(await n(),1);
+  await p.locator('[data-som]').click();assert.equal(await n(),0,'efeitos desligados');await p.locator('[data-som]').click();assert.equal(await n(),1);
+  await p.locator('.jg-abas button').nth(0).click();assert.equal(await n(),0,'trocou de jogo');await p.locator('.jg-abas button').nth(2).click();await p.waitForTimeout(300);await chia(true);assert.equal(await n(),1);
+  await p.locator('[data-r="liga"]').click();assert.equal(await n(),0,'desligou');assert.equal(await p.evaluate(()=>CH.max),1,'nunca dois juntos');assert.deepEqual(p.er,[]);await p.context().close()
+});

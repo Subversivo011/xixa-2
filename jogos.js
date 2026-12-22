@@ -181,17 +181,20 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     if(!this.ouviu){this.ouviu=true;clearInterval(this.oi);this.envia("addEventListener",["onStateChange"]);this.envia("addEventListener",["onError"]);this.som(true)}
     if(d.event==="onError"){avisarBloqueio(this.a,d.info);return this.falhou()}
     const st=d.info&&typeof d.info.playerState==="number"?d.info.playerState:d.event==="onStateChange"?d.info:undefined;if(st===this.st&&st!==1)return;this.st=st===undefined?this.st:st;
-    if(st===1){this.toca=true;this.erros=0;this.$(".jg-chuva").classList.remove("on");if(this.pausada||!visivel(2))this.pausar()}
+    if(st===1){this.toca=true;this.erros=0;this.$(".jg-chuva").classList.remove("on");this.chiar();if(this.pausada||!visivel(2))this.pausar()}
     else if(st===0&&this.toca){this.toca=false;this.canal(1,true)}},
+  // o chiado acompanha a tela chiando: liga e para junto com ela, no volume da TV, e respeita o mudo e o botão de efeitos
+  chiar(){const v=this.ligada&&!this.pausada&&!this.mudo&&this.$(".jg-chuva").classList.contains("on")&&window.SOM&&SOM.kit&&SOM.ligado()?this.vol/100*.4:0;
+    try{if(!v){if(this.chi){this.chi.fim();this.chi=null}}else if(this.chi)this.chi.vol(v);else this.chi=SOM.kit.chiado(v)}catch(e){this.chi=null}},
   volume(v){this.vol=Math.max(0,Math.min(100,v));this.mudo=false;memo.por("ns_tv_vol",this.vol);som("volume",this.vol);this.som()},
   som(quieto){this.envia("setVolume",[this.vol]);this.envia(this.mudo||!this.vol?"mute":"unMute");if(!quieto){this.$(".jg-som")?.remove();const o=this.$(".jg-osd.vol");o.classList.remove("some");clearTimeout(this.to);this.to=setTimeout(()=>o.classList.add("some"),2200)}this.pinta()},
   pinta(){const $=this.$,on=this.ligada,n=Math.round(this.vol/10);this.el.classList.toggle("on",on);$(".jg-liga").hidden=on;$(".jg-liga").style.display=on?"none":"";
     $(".jg-osd.nm").innerHTML=on&&this.a?`${E(this.a.t)}<br>${E(String(this.a.y||""))}`:"";$(".jg-osd.ch").textContent=on?"CH "+String(this.n).padStart(2,"0"):"";$(".jg-osd.vol").textContent=this.mudo?"MUDO":"VOL "+"|".repeat(n)+"·".repeat(10-n);
     this.el.querySelectorAll("[data-c]").forEach(b=>{const s=on&&b.dataset.c===this.cat;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});
     const m=$(".jg-mu");m.setAttribute("aria-pressed",this.mudo);$(".jg-pw").setAttribute("aria-label",on?"Desligar a TV":"Ligar a TV");
-    $('[data-kn="canal"]').style.setProperty("--g",(this.giro||0)+"deg");const k=$('[data-kn="vol"]');k.style.setProperty("--g",(this.vol*2.6-130)+"deg");k.setAttribute("aria-valuenow",this.vol)},
-  pausar(){if(!this.ligada)return;this.pausada=true;this.envia("pauseVideo")},
-  entrar(){if(this.ligada&&this.pausada){this.pausada=false;this.envia("playVideo")}},
+    $('[data-kn="canal"]').style.setProperty("--g",(this.giro||0)+"deg");const k=$('[data-kn="vol"]');k.style.setProperty("--g",(this.vol*2.6-130)+"deg");k.setAttribute("aria-valuenow",this.vol);this.chiar()},
+  pausar(){if(!this.ligada)return;this.pausada=true;this.envia("pauseVideo");this.chiar()},
+  entrar(){if(this.ligada&&this.pausada){this.pausada=false;this.envia("playVideo");this.chiar()}},
   sair(){this.pausar()}};
 
 // ---------- Copa dos Memes ----------
@@ -252,7 +255,7 @@ let lg=0;new ResizeObserver(()=>{if(tr.clientWidth===lg)return;lg=tr.clientWidth
 sec.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{if(+b.dataset.i!==at)som("aba");ir(+b.dataset.i)});
 // liga e desliga os efeitos (a mesma escolha dos sons dos pacotes, guardada no navegador); o volume da TV é à parte
 const bSom=sec.querySelector("[data-som]"),pintaSom=()=>{const on=!!window.SOM&&SOM.ligado(),t=on?"Desligar os efeitos sonoros":"Ligar os efeitos sonoros";bSom.innerHTML=icon(on?"volume":"mute");bSom.setAttribute("aria-label",t);bSom.title=t;bSom.classList.toggle("off",!on)};
-if(window.SOM&&SOM.kit){pintaSom();bSom.onclick=()=>{SOM.alternar();pintaSom();som("toque")}}else bSom.remove();
+if(window.SOM&&SOM.kit){pintaSom();bSom.onclick=()=>{SOM.alternar();pintaSom();som("toque");if(TV.ligada)TV.chiar()}}else bSom.remove();
 sec.querySelector(".jg-abas").addEventListener("keydown",e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();ir(at+s);sec.querySelectorAll("[role=tab]")[at].focus()}});
 // saiu da tela, trocou de aba ou abriu um meme: tudo que toca para
 const calar=()=>{if(at>=0)S[at][2].sair()},voltar=()=>{if(at>=0&&visivel(at)&&abertos.has(at))mostrar()};
