@@ -83,8 +83,11 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, decidido_em = now() WHERE id = $1',
     [envio.id, resultado, motivo, memeId]);
   const tit = String(envio.titulo || '').slice(0, 80);
-  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, `/meme/${encodeURIComponent(memeId)}`);
-  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${motivo ? ': ' + String(motivo).slice(0, 90) : '.'}`, null);
+  // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
+  const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
+  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
+  else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
+  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
   if (resultado === 'aprovado') {
     const regras = await carregarRegras(cli);
@@ -249,8 +252,13 @@ export default function registrar(r) {
 
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
-      'SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100', [usuario.id]);
-    return send(res, 200, { itens: rows });
+      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em
+         FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
+    // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
+    const { rows: cont } = await pool.query('SELECT status, count(*)::int AS n FROM envios WHERE usuario_id = $1 GROUP BY status', [usuario.id]);
+    const totais = { aberto: 0, aprovado: 0, rejeitado: 0, ajuste: 0, duplicado: 0 };
+    for (const c of cont) totais[c.status] = c.n;
+    return send(res, 200, { itens: rows, totais });
   }, { autenticada: true });
 
   // ---------- moderação ----------
@@ -361,7 +369,7 @@ export default function registrar(r) {
         const { rowCount: ajustes } = await cli.query("DELETE FROM votos_moderacao WHERE envio_id = $1 AND voto = 'ajuste'", [e.id]);
         const mudou = EDITAVEIS.filter((k) => b[k] !== undefined && JSON.stringify(b[k]) !== JSON.stringify(atual[k] ?? null));
         await auditar({ ...ctx, pool: cli }, 'envio.editar', 'envios:' + e.id, { campos: mudou, votos_ajuste_removidos: ajustes });
-        await notificar(cli, e.usuario_id, 'envio_editado', `A moderação ajustou o seu envio “${String(x.titulo).slice(0, 80)}”. Ele continua na fila.`, null, usuario.id);
+        await notificar(cli, e.usuario_id, 'envio_editado', `A moderação ajustou o seu envio “${String(x.titulo).slice(0, 80)}”. Ele continua na fila.`, `/#envios/${e.id}`, usuario.id);
         return { envio: x, votos_ajuste_removidos: ajustes };
       });
       return send(res, 200, { ok: true, ...out });
