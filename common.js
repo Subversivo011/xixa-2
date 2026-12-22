@@ -1522,7 +1522,10 @@ const Notif=(()=>{
       b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
       document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
       document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
-      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}
+        // conquista: abre o pop-up dela na página em que a pessoa está (as antigas só têm o nome no texto)
+        const c=/^\/?perfil\.html#conquista(?:s|-([a-z0-9-]{1,60}))$/.exec(a.getAttribute("href")),nm=c&&!c[1]&&/^Conquista desbloqueada: (.+)$/.exec((D.itens.find(x=>String(x.id)===a.dataset.nt)||{}).texto||"");
+        if(c&&(c[1]||nm)&&window.Conquistas&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);Conquistas.abrirMinha(c[1],nm&&nm[1]).then(ok=>{if(!ok)location.href=a.href})}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
     contador();if(!timer)iniciar()}
   function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
     el.hidden=!n;el.textContent=n>9?"9+":String(n);

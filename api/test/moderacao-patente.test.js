@@ -48,11 +48,11 @@ test('voto de minerva: empate só fecha com Dono de comunidade (ou admin); outro
 test('Memepédia: decide só edições de quem tem patente menor, nunca a própria; o resto do painel continua fechado', { skip }, async () => {
   const doNovato = await edicao('novato'), semConta = await edicao(null, 'hoje'), daDona = await edicao('dona', 'porque'), propria = await edicao('mod_a', 'curiosidades');
   assert.equal((await s.get('/api/mod/memepedia/pendentes', H('quase'))).status, 403);
-  assert.deepEqual((await s.get('/api/mod/memepedia/pendentes', H('mod_a'))).json.itens.map((x) => x.id), [doNovato, semConta]);
+  assert.deepEqual((await s.get('/api/mod/memepedia/pendentes', H('mod_a'))).json.itens.map((x) => x.id), [doNovato], 'edição sem conta não aparece: pode ser da própria pessoa, deslogada');
   assert.equal((await s.get('/api/mod/memepedia/pendentes', H('chefe'))).json.itens.length, 4);
   const dec = (u, id, status = 'aprovado') => s.post(`/api/mod/memepedia/edicoes/${id}/decidir`, { status }, H(u));
   assert.equal((await dec('mod_a', daDona)).status, 403); assert.equal((await dec('mod_a', propria)).status, 403); await q("UPDATE usuarios SET apelido = 'outro_nome' WHERE id = $1", [U.mod_a]); assert.equal((await dec('outro_nome', propria)).status, 403, 'trocar o apelido não engana'); await q("UPDATE usuarios SET apelido = 'mod_a' WHERE id = $1", [U.mod_a]);
-  assert.equal((await dec('mod_a', doNovato)).status, 200); assert.equal((await dec('mod_a', semConta, 'recusado')).status, 200);
+  assert.equal((await dec('mod_a', doNovato)).status, 200); for (const u of ['mod_a', 'dona', 'lendaria']) assert.equal((await dec(u, semConta)).status, 403, `${u} não decide edição sem conta`); assert.equal((await dec('equipe', semConta, 'recusado')).status, 200);
   for (const u of ['mod_a', 'dona', 'lendaria']) {
     for (const p of ['/api/mod/remocoes', '/api/mod/memepedia/memes', '/api/mod/memepedia/memes/dorgas-mano', '/api/mod/arte/envios']) assert.equal((await s.get(p, H(u))).status, 403, `${u} ${p}`);
     for (const p of ['/api/admin/usuarios', '/api/admin/log', '/api/admin/feedback']) assert.equal((await s.get(p, H(u))).status, 401, `${u} ${p}`);

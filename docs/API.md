@@ -108,7 +108,7 @@ Primeiro login cria o usuário com apelido único derivado do nome no Discord (a
 
 **Lista de memes do painel.** `GET /api/admin/memes?link=`: `youtube` (do cadastro ou sugerido e aprovado), `x`, `instagram`, `tiktok` ou `sem` (vídeo sem nada para tocar); soma com `busca`, `ano`, `categoria`, `status`, `cuidado` e `ordem`. Cada item traz `yt_aprovado` quando há link aprovado.
 
-**Moderação por patente.** `lib/moderacao.js`: a opção de rota `{ moderacao: true }` aceita a equipe (papel `moderador`/`admin`) **ou** quem chegou à patente Moderador pelo XP (`403` para os demais). `ctx.mod = { tipo: 'equipe' | 'patente', papel, desempata, teto, patente }`. Por patente, só alcança autores com menos XP que o piso da patente de quem modera, nunca a si mesmo nem alguém da equipe. Desempatam: patente Dono de comunidade ou maior e admin. `usuarios.moderacao_bloqueada` desliga o acesso por patente.
+**Moderação por patente.** `lib/moderacao.js`: a opção de rota `{ moderacao: true }` aceita a equipe (papel `moderador`/`admin`) **ou** quem chegou à patente Moderador pelo XP (`403` para os demais). `ctx.mod = { tipo: 'equipe' | 'patente', papel, desempata, teto, patente }`. Por patente, só alcança autores com menos XP que o piso da patente de quem modera, nunca a si mesmo nem alguém da equipe. Edição da Memepédia enviada sem conta fica só para a equipe (poderia ser da própria pessoa, deslogada). Desempatam: patente Dono de comunidade ou maior e admin. `usuarios.moderacao_bloqueada` desliga o acesso por patente.
 
 | Rota | Quem |
 |---|---|
