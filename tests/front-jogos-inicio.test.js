@@ -180,7 +180,7 @@ test('Zapeando: o próximo canal já fica carregado e entra na hora; troca de ca
 test('Juízo Final: depois de julgar tudo somem a auréola e o fogo dos botões; caverna em vetor e fogo em alta',async()=>{
   const p=await jogo({},0);const n=()=>p.evaluate(()=>[...document.querySelectorAll('.jg-halo,.jg-fogo,.jg-bt')].filter(e=>e.getClientRects().length).length);assert.equal(await n(),4);
   await p.evaluate(()=>{const J=Jogos.Juizo;J.d.memes.forEach(x=>x.voto=true);J.pintar()});assert.equal(await n(),0);assert.match(await p.locator('.jg-fimj').innerText(),/já julgou/);
-  const im=await p.evaluate(()=>[getComputedStyle(document.querySelector('.jg-caverna')).backgroundImage,getComputedStyle(document.querySelector('.jg-chamas')).backgroundImage]);assert.match(im[0],/caverna\.svg/);assert.match(im[1],/fogo-juizo-parado\.webp/,'movimento reduzido: fogo parado');
-  for(const f of ['caverna.svg','fogo-juizo.webp','fogo-juizo-cel.webp','fogo-juizo-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
+  const im=await p.evaluate(()=>[getComputedStyle(document.querySelector('.jg-caverna')).backgroundImage,getComputedStyle(document.querySelector('.jg-chamas')).backgroundImage]);assert.match(im[0],/caverna\.svg/);assert.match(im[1],/fogo-hd-parado\.webp/,'movimento reduzido: fogo parado');
+  for(const f of ['caverna.svg','fogo-hd.webp','fogo-hd-cel.webp','fogo-hd-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
   assert.deepEqual(p.er,[]);await p.context().close()
 });
