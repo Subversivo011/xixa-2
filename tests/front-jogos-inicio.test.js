@@ -136,3 +136,13 @@ test('Que ano foi isso?: dá para ver o vídeo dentro da foto sem entregar o ano
     await p.locator('.jg-abas button').nth(1).click();const t=await p.evaluate(()=>{const A=Jogos.Ano,b={...A.a,yt:null,fb:null,mp4:null};return [A.podeVer({...b,rede:{tipo:'x',url:'x'}},false),A.podeVer({...b,rede:{tipo:'x',url:'x'}},true),A.podeVer({...b,rede:null},true)]});assert.deepEqual(t,[false,true,false]);
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
+test('início: "Ver memes de todos os anos" é botão com ícone e segue a década quando a Imersão está ligada',async()=>{
+  const lum=([r,g,b])=>[r,g,b].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((t,v,i)=>t+v*[.2126,.7152,.0722][i],0),rgb=s=>s.match(/\d+/g).slice(0,3).map(Number);
+  for(const w of [1280,390]){const p=await abrir('/',{w,logado:false});await p.waitForSelector('#tl .y.on');await p.evaluate(()=>{if(!imersiva())alternarImersiva()});const bt=p.locator(w>760?'#tl .sec-title>.tl-todos':'#tl .vt-bottom'),vistos=new Set();
+    assert.equal((await bt.innerText()).trim(),'Ver memes de todos os anos');assert.equal(await p.locator('#tl .tl-todos:visible').count(),1,'só um por tela');
+    for(const y of ['19','2005','2014','2022',null]){await p.evaluate(y=>{if(y)go(KEYS.find(k=>String(k).startsWith(y)));else alternarImersiva()},y);await p.waitForTimeout(500);
+      const e=await bt.evaluate(b=>{const c=getComputedStyle(b),r=b.getBoundingClientRect(),i=getComputedStyle(b.querySelector('svg'));return {f:c.fontFamily,bg:c.backgroundColor,im:c.backgroundImage,cor:c.color,ic:i.color,h:r.height}});
+      vistos.add(e.f+e.bg+e.im+e.cor);assert.ok(e.h>=44);const fundo=e.im==='none'?rgb(e.bg):rgb(e.im);for(const x of [e.cor,e.ic]){const a=lum(rgb(x)),b=lum(fundo);assert.ok((Math.max(a,b)+.05)/(Math.min(a,b)+.05)>=4.5,`${w} ${y}: ${x} em ${fundo}`)}
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
+    assert.equal(vistos.size,5,'um visual por década e o normal');assert.deepEqual(p.er,[]);await p.context().close()}
+});
