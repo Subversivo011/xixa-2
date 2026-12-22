@@ -747,7 +747,7 @@ if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContent
 let SESSAO=null;
 async function carregarSessao(){
   try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();prefsPlayerDaConta();avisoCargoAuto();
+  updateAccount();prefsPlayerDaConta();avisoCargoAuto();meusEnviosPeloLink();
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
@@ -799,6 +799,8 @@ function contaSessaoHTML(){
     <a role="menuitem" href="perfil.html">${icon("user")}Ver o meu perfil</a>
     <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar o meu perfil</a>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openSignup()">${icon("cat")}Editar gatinho e apelido</button>
+    <button type="button" role="menuitem" onclick="fecharMenuConta();openTestPanel()">${icon("star")}Seu progresso</button>
+    <button type="button" role="menuitem" onclick="fecharMenuConta();abrirMeusEnvios()">${icon("send")}Meus envios</button>
     ${/* um botão só, conforme a função: admin (que também modera) vê a Área Admin; moderador vê a Moderação */""}
     ${SESSAO.papel==="admin"?`<a role="menuitem" href="/seppzone/">${icon("moderation")}Área Admin</a>`:nsEhModerador()?`<a role="menuitem" href="/seppzone/#moderacao">${icon("moderation")}Moderação</a>`:""}
     <button type="button" role="menuitem" class="acct-sair" onclick="sairDaConta()">${icon("logout")}Sair</button>
@@ -870,7 +872,7 @@ function abrirRanking(metrica,o){
 // nas páginas que não têm o próprio openRank (o início e o álbum têm), o mesmo nome abre o pop-up
 if(typeof window.openRank!=="function")window.openRank=m=>abrirRanking(m);
 
-// "Seu perfil" (clique na patente/moedas do topo): gatinho, números, barra até a próxima patente e a trilha das patentes
+// "Seu progresso" (clique na patente/moedas do topo ou no menu do gatinho): gatinho, números, barra até a próxima patente e a trilha das patentes
 function openTestPanel(){
   const u=SESSAO&&SESSAO.usuario,p=ECO.patente||{nome:"…",cor:"#9aa3b2",xp_minimo:0},nx=ECO.proxima_patente,xp=ECO.xp||0;
   const cor=escapeHtml(p.cor||"#9aa3b2");
@@ -881,18 +883,64 @@ function openTestPanel(){
   const card=(ic,rot,val,extra)=>`<div class="tp-card${extra?" "+extra:""}"><span aria-hidden="true">${icon(ic)}</span><b>${val}</b><small>${rot}</small></div>`;
   const m=nspAbrir("tp","tp-box",`<div class="tp-hero" style="--rk:${cor}"><button type="button" class="nsp-x sg-x" data-nsp-x aria-label="Fechar">×</button>
      <span class="tp-av" aria-hidden="true">${u?avatarSessaoHTML(u):icon("user")}</span>
-     <div class="tp-id"><small>Seu perfil</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
+     <div class="tp-id"><small>Seu progresso</small><h2 id="tp-t">${u?escapeHtml(u.apelido):"Você"}</h2><span class="tp-pat">${escapeHtml(p.nome)}</span></div></div>
    <div class="tp-bd">
    <div class="tp-prog" style="--rk:${cor}"><div class="tp-pl"><b>${fmt(xp)} XP</b><span>${nx?`faltam ${fmt(nx.faltam)} XP para <b>${escapeHtml(nx.nome)}</b>`:"Patente máxima! Respeito."}</span></div>
      <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
-   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}${card("send","Envios aprovados",fmt(NS.approvedCount||0))}</div>
+   <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}<button type="button" class="tp-card tp-env" data-tp-env><span aria-hidden="true">${icon("send")}</span><b data-tp-envn>…</b><small>Envios</small><i aria-hidden="true">ver todos →</i></button></div>
    <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
    <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
    <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
+  m.querySelector("[data-tp-env]").onclick=()=>{nspFechar("tp");abrirMeusEnvios()};
+  // o número vem do servidor (todos os envios da conta)
+  const en=m.querySelector("[data-tp-envn]");if(!u)en.textContent="0";else carregarMeusEnvios().then(d=>{en.textContent=fmt(Object.values(d.totais).reduce((a,n)=>a+n,0))}).catch(()=>{en.textContent="–"});
   m.querySelector("[data-tp-rk]").onclick=()=>{nspFechar("tp");abrirRanking()};
   const r=m.querySelector("[data-tp-reset]");r.onclick=()=>{if(r.dataset.ok!=="1"){r.dataset.ok="1";r.textContent="Clique de novo para confirmar";return}localStorage.removeItem(NS_KEY);location.reload()};
 }
 
+
+// ---- "Meus envios": os memes que a pessoa mandou e a situação de cada um (GET /api/envios/meus) ----
+// Abre pelo "Seu progresso", pelo menu do gatinho e pelas notificações de envio (link /#envios/<id>, que já vai no envio certo).
+const ENV_ST={aberto:["Na fila","clock","fila"],aprovado:["Aprovado","check","ok"],ajuste:["Precisa de ajuste","edit","ajuste"],rejeitado:["Recusado","xmark","nao"],duplicado:["Já existia","xmark","nao"]};
+const ENV_FILTROS=[["todos","Todos",()=>true],["fila","Na fila",s=>s==="aberto"],["ok","Aprovados",s=>s==="aprovado"],["ajuste","Para ajustar",s=>s==="ajuste"],["nao","Recusados",s=>s==="rejeitado"||s==="duplicado"]];
+async function carregarMeusEnvios(){
+  const r=await fetch("/api/envios/meus",{credentials:"same-origin",cache:"no-store",headers:{accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json(),itens=Array.isArray(d&&d.itens)?d.itens:[];
+  return{itens,totais:d&&d.totais||itens.reduce((t,x)=>(t[x.status]=(t[x.status]||0)+1,t),{})}}
+const envData=iso=>iso?new Date(iso).toLocaleDateString("pt-BR"):"";
+function envCapa(x){const yt=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(x.url||"");
+  const src=x.tipo==="imagem"&&x.imagem?"/"+x.imagem:yt?`https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg`:"";
+  return `<span class="me-capa" aria-hidden="true">${icon(x.tipo==="imagem"?"photo":"video")}${src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
+function envItem(x){
+  const [rot,ic,cls]=ENV_ST[x.status]||ENV_ST.aberto,mot=String(x.motivo||"").trim();
+  const razao=x.status==="aberto"?`<p class="me-inf">${x.editado_em?"A moderação ajustou o seu envio. ":""}Esperando os votos da moderação.</p>`
+    :x.status==="aprovado"?`<p class="me-inf">Já está no acervo. Valeu!</p>`
+    :`<div class="me-mot"><b>${x.status==="ajuste"?"O que ajustar":"Por que não entrou"}</b><p>${mot?escapeHtml(mot):x.status==="duplicado"?"A moderação marcou como repetido: esse meme já está no acervo ou já tinha sido enviado.":"A moderação não escreveu o motivo."}</p></div>`;
+  const bt=x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
+    :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
+  return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
+    <small>${[x.ano,x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+async function abrirMeusEnvios(id){
+  if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
+  const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");
+  let d;try{d=await carregarMeusEnvios()}catch(e){if(!bd.isConnected)return;bd.innerHTML=`<div class="me-vazio" role="alert"><p>Não deu para carregar os seus envios agora.</p><button type="button" class="tp-bt" data-me-de-novo>Tentar de novo</button></div>`;bd.querySelector("button").onclick=()=>abrirMeusEnvios(id);return}
+  if(!bd.isConnected)return;
+  const novo=()=>{nspFechar("envPop");if(typeof openSubmit==="function")openSubmit();else location.href="/index.html#send"};
+  if(!d.itens.length){bd.innerHTML=`<div class="me-vazio">${icon("send")}<p><b>Você ainda não mandou nenhum meme.</b></p><p>Quando mandar, dá para acompanhar tudo por aqui.</p><button type="button" class="tp-bt pri" data-me-novo>${icon("send")}Enviar meme</button></div>`;bd.querySelector("button").onclick=novo;return}
+  const soma=f=>Object.entries(d.totais).reduce((a,[s,n])=>a+(f(s)?n:0),0);
+  let filtro="todos";
+  const pintar=()=>{const f=ENV_FILTROS.find(x=>x[0]===filtro)[2],l=d.itens.filter(x=>f(x.status));
+    bd.innerHTML=`<div class="me-fs" role="group" aria-label="Mostrar">${ENV_FILTROS.map(([k,rot,fn])=>`<button type="button" class="me-f${k===filtro?" on":""}" aria-pressed="${k===filtro}" data-f="${k}">${rot} <b>${fmt(soma(fn))}</b></button>`).join("")}</div>
+      ${l.length?`<ul class="me-l">${l.map(envItem).join("")}</ul>`:`<p class="me-vazio" role="status">Nenhum envio aqui.</p>`}`;
+    bd.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filtro=b.dataset.f;pintar();const n=bd.querySelector(`[data-f="${filtro}"]`);n&&n.focus({preventScroll:true})});
+    bd.querySelectorAll("[data-me-novo]").forEach(b=>b.onclick=novo)};
+  pintar();
+  // veio da notificação: vai direto no envio e destaca
+  const li=id&&document.getElementById("me-"+id);if(li){li.classList.add("me-alvo");li.scrollIntoView({block:"center"});li.focus({preventScroll:true})}}
+// link /#envios ou /#envios/12 (notificação aberta em outra aba, ou página recém-carregada)
+function meusEnviosPeloLink(){const h=/^#envios(?:\/(\d{1,18}))?$/.exec(location.hash);if(!h||!SESSAO||!SESSAO.usuario)return;
+  history.replaceState(null,"",location.pathname+location.search);abrirMeusEnvios(h[1])}
+window.addEventListener("hashchange",meusEnviosPeloLink);
 
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
@@ -1399,13 +1447,13 @@ const Notif=(()=>{
       b=botao();b.onclick=e=>{e.stopPropagation();aberto?fechar(true):abrir()};
       document.addEventListener("pointerdown",e=>{if(aberto&&!e.target.closest(".nt-wrap"))fechar()});
       document.addEventListener("keydown",e=>{if(aberto&&e.key==="Escape")fechar(true)});
-      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a)marcar([a.dataset.nt]);if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
+      document.getElementById("ntP").addEventListener("click",e=>{const a=e.target.closest("a[data-nt]");if(a){marcar([a.dataset.nt]);const h=/^\/#envios(?:\/(\d+))?$/.exec(a.getAttribute("href"));if(h&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();fechar(true);abrirMeusEnvios(h[1])}}if(e.target.closest("[data-nt-todas]"))marcar([],true)})}
     contador();if(!timer)iniciar()}
   function contador(){const b=botao();if(!b)return;const n=D.nao_lidas,el=document.getElementById("ntN");
     el.hidden=!n;el.textContent=n>9?"9+":String(n);
     b.setAttribute("aria-label",n?`Notificações: ${n} nova${n>1?"s":""}`:"Notificações");b.title=b.getAttribute("aria-label")}
   function lista(){const p=document.getElementById("ntP");if(!p)return;
-    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),href=x.link?escapeHtml(x.link):"";
+    const itens=D.itens.map(x=>{const t=escapeHtml(x.texto),envio=/^envio_/.test(x.tipo)&&!/^\/#envios/.test(x.link||""),href=envio?"/#envios":x.link?escapeHtml(x.link):"";
       const corpo=`<span class="nt-i nt-${escapeHtml(x.tipo)}" aria-hidden="true">${ic(ICO[x.tipo]||"bell")}</span><span class="nt-tx"><span>${t}</span><time datetime="${escapeHtml(x.criada_em)}">${quando(x.criada_em)}</time></span>${x.lida?"":`<span class="nt-dot"><span class="sr-only">nova</span></span>`}`;
       return `<li>${href?`<a class="nt-it${x.lida?"":" nova"}" href="${href}" data-nt="${escapeHtml(x.id)}">${corpo}</a>`:`<div class="nt-it${x.lida?"":" nova"}">${corpo}</div>`}</li>`}).join("");
     p.innerHTML=`<div class="nt-h"><h2>Notificações</h2>${D.itens.some(x=>!x.lida)?`<button type="button" class="nt-todas" data-nt-todas>Marcar todas como lidas</button>`:""}</div>
@@ -1465,7 +1513,7 @@ function abrirAvisoCargo(papelForcado){
         <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
           <div class="cg-demo cg-acct" aria-hidden="true"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido||"")}${pat?`<b>${escapeHtml(pat)}</b>`:""}</span><i class="cg-cur"></i></div></div></li>
         <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
-          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
+          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span>${icon("star")}Seu progresso</span><span>${icon("send")}Meus envios</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
       </ol></div>
     <div class="cg-bts"><a class="btn cg-ir" href="${dest}" data-cg-ir>${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
   </div>`;
