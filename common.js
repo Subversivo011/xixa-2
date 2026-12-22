@@ -995,6 +995,7 @@ function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split("
 const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
+  chegou:'<path d="M7 19.5h10.2a4.3 4.3 0 0 0 .6-8.56 6 6 0 0 0-11.5-1.2A4.9 4.9 0 0 0 7 19.5z"/><path d="M12 10.8v5.4M9.3 13.5h5.4"/>', // nuvem com +: acabou de chegar ao céu
  orgulho:'<path d="M5 21.5v-18"/><path d="M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0"/><path d="M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0"/>',
  politica:'<path d="M10.2 19.5V3.5M13.8 19.5V3.5"/><path d="M1.9 19.5a3.1 3.1 0 0 1 6.2 0"/><path d="M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0Z"/><path d="M1.5 19.5h21"/>',
  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.9 2.2 5.1 2.2 7 0M9 9.5h.01M15 9.5h.01"/>',
