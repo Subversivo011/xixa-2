@@ -68,9 +68,10 @@ test("site rápido: a animação toca inteira, abre com o acervo do servidor e n
 });
 
 test("acervo demora: a abertura espera e, quando some, as imagens já são as do servidor", opts, async () => {
-  const { ctx, page, erros } = await nova({ acervo: 2600 }); await abrir(page); await aparece(page); await page.waitForTimeout(2300);
-  assert.strictEqual(await page.evaluate(() => !!document.querySelector("#abre:not(.sai)")), true, "ainda na tela");
-  await page.waitForSelector("#abre.sai", { state: "attached" }); assert.strictEqual(await doServidor(page), true);
+  const { ctx, page, erros } = await nova({ acervo: 2600 });
+  // anota, no instante em que a abertura sai, se o acervo do servidor já estava na página (não depende da pressa da máquina)
+  await ctx.addInitScript(() => new MutationObserver((_, o) => { if (document.querySelector("#abre.sai")) { o.disconnect(); window.__naSaida = MEMES.length === 6 && MEMES.every((m) => m.id.startsWith("srv-")); } }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] }));
+  await abrir(page); await page.waitForFunction(() => window.__naSaida !== undefined); assert.strictEqual(await page.evaluate(() => window.__naSaida), true, "só sai com o acervo do servidor");
   const fotos = () => page.evaluate(() => [...document.images].filter((i) => i.getBoundingClientRect().top < innerHeight).map((i) => i.src).join());
   const antes = await fotos(); await some(page); await page.waitForTimeout(300); assert.strictEqual(await fotos(), antes, "nada troca depois");
   assert.deepStrictEqual(erros, []); await ctx.close();
