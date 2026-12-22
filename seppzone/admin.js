@@ -202,12 +202,14 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
       if (c.slug && entrada.tagName === "INPUT") ligarSlug(entrada);
-      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
-      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
+      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), entrada, dicaEl, erro);
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -265,6 +267,30 @@ function campoRecorteX(inicial, refLink, refVertical, direto) {
   return { el, ligar, ler: () => (ctl ? ctl.ler() : null) };
 }
 const mesmoCorte = (a, b) => ["y", "h", "H", "x", "w"].every((k) => ((a || {})[k] ?? null) === ((b || {})[k] ?? null));
+
+/** De quem é o meme: personalidades e programas (personalidades.js). valor = { ids, novo }; ler() devolve o mesmo formato. */
+function campoDonos(v0, id, desc) {
+  const v = v0 || {}, pe = h("div"), pr = h("div");
+  const a = Pers.campo(pe, { valor: v.ids || [], rotulo: "Personalidades" });
+  const b = Pers.campo(pr, { programa: true, valor: v.ids || [], novo: v.novo || "", rotulo: "Programas" });
+  return { el: h("div", { class: "donos", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, pe, pr), ler: () => ({ ids: [...a.ler(), ...b.ler()], novo: b.novo() }) };
+}
+/** Foto da personalidade ou logo do programa: arquivo do computador ou link. ler() = caminho (midias/…) ou null. */
+function campoFoto(v0, id, desc) {
+  let atual = v0 || null; const k = uid("ft");
+  const prev = h("div", { class: "foto-prev" }), estado = h("p", { class: "mini", role: "status" });
+  const pinta = () => trocar(prev, atual ? h("img", { src: "/" + atual, alt: "Imagem atual", loading: "lazy" }) : h("span", { class: "mini" }, "Sem imagem ainda."),
+    atual ? h("button", { class: "b bad peq", type: "button", on: { click: () => { atual = null; pinta(); } } }, "Remover imagem") : null);
+  const pronto = (d) => { atual = d.caminho; pinta(); estado.textContent = "Imagem pronta. Falta salvar."; };
+  const link = h("input", { id: k, type: "url", inputmode: "url", maxLength: 1000, placeholder: "https://…/imagem.jpg" });
+  const usar = h("button", { class: "b peq", type: "button", on: { click: async () => {
+    const u = link.value.trim(); if (!/^https?:\/\/\S+$/i.test(u)) { estado.textContent = "Cole o link completo da imagem (começa com http)."; return; }
+    usar.disabled = true; estado.textContent = "Baixando e otimizando…"; const r = await api("POST", "/api/admin/uploads/imagem-link?perfil=meme", { url: u }); usar.disabled = false;
+    if (!r.ok) { estado.textContent = msgErro(r); return; } pronto(r.data); } } }, "Usar este link");
+  pinta();
+  return { el: h("div", { class: "campo img-meme", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, prev, botaoEnviarImagem({ perfil: "meme", rotulo: "Enviar do computador", aoEnviar: pronto }).el,
+    h("div", { class: "campo" }, h("label", { for: k }, "Ou o link da imagem"), h("div", { class: "linha-link" }, link, usar)), estado), ler: () => atual };
+}
 
 /** Várias escolhas (caixas de marcar), com botão opcional para criar uma opção nova (c.criar: async () => nome | null). */
 function campoMulti(inicial, c, id, desc) {
@@ -465,6 +491,7 @@ const ABAS = [
   { id: "visao", nome: "Visão geral", grupo: null, papeis: ["admin"], montar: abaVisao, sempre: true },
   { id: "moderacao", nome: "Moderação", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaMod, sempre: true },
   { id: "memepedia", nome: "Memepédia", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaMemepedia },
+  { id: "personalidades", nome: "Pessoas e programas", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaPersonalidades },
   { id: "memes", nome: "Memes", grupo: "Acervo", papeis: ["admin"], montar: abaMemes },
   { id: "cartas", nome: "Cartas e coleções", grupo: "Acervo", papeis: ["admin"], montar: abaCartas },
   { id: "eras", nome: "Eras", grupo: "Acervo", papeis: ["admin"], montar: abaEras },
@@ -481,6 +508,7 @@ const ICONES = {
   visao: "M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z",
   moderacao: "M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0zM8 21h8",
   memepedia: "M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 8h6",
+  personalidades: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 12-5M14 12h8v7h-8zM16 9l2 3 2-3",
   memes: "M3 6h18v13H3zM3 6l3-3h12l3 3M8 12l3 2-3 2z",
   cartas: "M7 4h9a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 13h6",
   eras: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
@@ -788,7 +816,7 @@ async function carregarMeusEnvios(box) {
 
 async function carregarFila(box) {
   trocar(box, carregando("Carregando a fila…")); contaMod(box, 0);
-  const r = await api("GET", "/api/mod/fila");
+  const [r] = await Promise.all([api("GET", "/api/mod/fila"), Pers.carregar()]);
   if (r.status === 404) return trocar(box, vazio("A fila de envios ainda não está disponível neste servidor."));
   if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarFila(box)));
   // quem já votou não vê mais o envio: a fila mostra só o que falta (o envio continua aberto para os outros votos)
@@ -859,7 +887,7 @@ function cartaoEnvio(i, box, saiu) {
     h("h3", { title: i.titulo }, i.titulo),
     h("p", { class: "mod-dados" }, [i.ano, i.categoria, ...(i.categorias || [])].filter(Boolean).join(" · ")),
     h("p", { class: "mini mod-quem" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · " + (i.votos || 0) + (i.votos === 1 ? " voto" : " votos")),
-    h("div", { class: "mod-selos" }, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
+    h("div", { class: "mod-selos" }, ...(i.personalidades || []).map((x) => { const p = Pers.achar(x); return chip(p ? (Pers.ehPrograma(p) ? "Programa: " : "De: ") + p.nome : x, "info"); }), i.programa_novo ? chip("Programa novo: " + i.programa_novo, "warn") : null, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
       i.conferencia && i.conferencia.resposta === "sem_resposta" ? chip("Não respondeu se é outro meme", "warn") : null,
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação"), "warn") : null),
     h("p", { class: "txt mod-desc" + (i.descricao ? "" : " vazio"), title: i.descricao || null }, i.descricao || "Sem descrição."),
@@ -926,7 +954,8 @@ async function editarEnvio(i) {
   const img = i.tipo === "imagem", cats = await carregaCategorias();
   const temCat = (c) => c && !cats.includes(c) ? [c] : [];
   const ops = [...new Set([...cats, ...temCat(i.categoria), ...(i.categorias || [])])];
-  const orig = { titulo: i.titulo, ano: i.ano, categoria: i.categoria || "", data: i.data || null, categorias: i.categorias || [], descricao: i.descricao || null,
+  await Pers.carregar();
+  const orig = { titulo: i.titulo, donos: { ids: i.personalidades || [], novo: i.programa_novo || "" }, ano: i.ano, categoria: i.categoria || "", data: i.data || null, categorias: i.categorias || [], descricao: i.descricao || null,
     cuidado_tipo: i.cuidado_tipo || "",
     ...(img ? { origem_url: /^https?:\/\//.test(i.url || "") ? i.url : null, credito_por: i.credito_por || null, credito_url: i.credito_url || null }
       : { url: i.url, inicio: i.inicio ? tempoTexto(Number(i.inicio)) : null, vertical: i.vertical == null ? "" : String(i.vertical), video_corte: i.video_corte || null }) };
@@ -936,6 +965,7 @@ async function editarEnvio(i) {
     { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", ops: [["", img ? "Imagens (padrão)" : "Vídeos (padrão)"], ...ops], meia: true },
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops },
+    { n: "donos", r: "De quem é o meme (opcional)", t: "donos", dica: "O meme entra na página da pessoa ou do programa na Memepédia. Programa novo ganha a página quando o meme for aprovado." },
     ...(img ? [
       { t: "secao", r: "A imagem" },
       { n: "origem_url", r: "Link de onde a imagem veio (opcional)", t: "texto", nulo: true, max: 500 },
@@ -958,6 +988,7 @@ async function editarEnvio(i) {
     salvar: async (v) => {
       const corpo = {};
       for (const k of Object.keys(orig)) {
+        if (k === "donos") { if (v.donos.ids.join() !== orig.donos.ids.join()) corpo.personalidades = v.donos.ids; if (v.donos.novo !== orig.donos.novo) corpo.programa_novo = v.donos.novo || null; continue; }
         let x = v[k];
         if (k === "video_corte") { if (!mesmoCorte(x, orig[k])) corpo[k] = x; continue; }
         if (k === "vertical") x = x === "" ? null : x === "true";
@@ -1358,6 +1389,7 @@ function camposMeme(criando, tipo) {
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",
       dica: "O meme aparece também nestas categorias, além da principal." },
+    { n: "donos", r: "De quem é o meme (opcional)", t: "donos", dica: "Meme de personalidade ou de programa não tem verbete próprio: entra na página dela na Memepédia. Quem tem o nome no título já vem escolhido ao salvar." },
     ...(video ? [
       { n: "_s2", t: "secao", r: "2. O vídeo" },
       { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali.", meia: true },
@@ -1408,12 +1440,12 @@ const simNao = (v) => (v === "true" ? true : v === "false" ? false : null);
 
 async function abrirMeme(m, aoSalvar) {
   const criando = !m;
-  const cats = await carregaCategorias();
+  const [cats] = await Promise.all([carregaCategorias(), Pers.carregar()]);
   let orig = null;
   if (!criando) {
     const r = await api("GET", "/api/admin/memes/" + encodeURIComponent(m.id));
     if (!r.ok) { aviso(msgErro(r), "erro"); return; }
-    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "" };
+    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "", donos: { ids: r.data.personalidades || [], novo: "" } };
   }
   const lista = (v) => { const s = [...cats]; if (v && !s.includes(v)) s.unshift(v); return s; };
   const tipo = criando ? await escolherTipoMeme() : orig.tipo === "foto" ? "foto" : "video";
@@ -1440,13 +1472,21 @@ async function abrirMeme(m, aoSalvar) {
         if (orig) orig._semSelo = true;
       }
       const extras = v.categorias.filter((c) => c !== v.categoria);
+      // programa escrito na hora: a página é criada antes de salvar o meme
+      if (v.donos.novo) {
+        const n = await api("POST", "/api/admin/personalidades", { nome: v.donos.novo, tipo: "programa" });
+        if (!n.ok) return { ok: false, status: n.status, data: { erro: "Corrija os campos marcados.", campos: { donos: msgErro(n) } } };
+        await Pers.carregar(true); v.donos.ids.push(n.data.personalidade.id);
+      }
+      const nomeNoTitulo = Pers.itens.filter((p) => p.memes && (p.termos || []).some((t) => (" " + Pers.dobra(v.titulo).replace(/[^a-z0-9]+/g, " ") + " ").includes(" " + t.replace(/[^a-z0-9]+/g, " ").trim() + " "))).map((p) => p.id);
       if (criando) { const corpo = { id: v.id }; for (const k of CAMPOS_SIMPLES) if (v[k] !== undefined && v[k] !== null && v[k] !== "") corpo[k] = v[k]; if (v.midias.length) corpo.midias = v.midias;
-        if (v.vertical) corpo.vertical = simNao(v.vertical); if (v.video_corte) corpo.video_corte = v.video_corte; if (extras.length) corpo.categorias = extras; return api("POST", "/api/admin/memes", corpo); }
+        if (v.vertical) corpo.vertical = simNao(v.vertical); if (v.video_corte) corpo.video_corte = v.video_corte; if (extras.length) corpo.categorias = extras; if (v.donos.ids.length) corpo.personalidades = [...new Set([...v.donos.ids, ...nomeNoTitulo])].slice(0, 6); return api("POST", "/api/admin/memes", corpo); }
       const corpo = {}; for (const k of CAMPOS_SIMPLES) if (norm(v[k]) !== norm(orig[k])) corpo[k] = v[k] === undefined ? null : v[k];
       if (v.vertical !== orig.vertical) corpo.vertical = simNao(v.vertical);
       if (tipo !== "foto" && !mesmoCorte(v.video_corte, orig.video_corte)) corpo.video_corte = v.video_corte;
       if ([...extras].sort().join("|") !== [...orig.categorias].sort().join("|")) corpo.categorias = extras;
       if (v.midias && JSON.stringify(v.midias) !== JSON.stringify(orig.midias.map(({ id, ...x }) => x))) corpo.midias = v.midias;
+      if ([...v.donos.ids].sort().join() !== [...orig.donos.ids].sort().join()) corpo.personalidades = v.donos.ids;
       if (!Object.keys(corpo).length) return { ok: true, data: { semMudanca: true } };
       return api("PATCH", "/api/admin/memes/" + encodeURIComponent(m.id), corpo);
     }
@@ -1502,6 +1542,96 @@ function abaMemes(p) {
     h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
   filtrar();
+}
+
+// ---------- Pessoas e programas ----------
+// Página única na Memepédia para quem é "meme ambulante" e para programas de humor. Moderador revisa os textos; o cadastro é do admin.
+const TIPOS_PERS = [["pessoa", "Pessoa"], ["personagem", "Personagem"], ["programa", "Programa"]];
+const CAMPO_PERS = { origem: "Quem é / o que é", porque: "Por que virou meme", hoje: "Onde está hoje", curiosidades: "Curiosidades" };
+function abaPersonalidades(p) {
+  const textos = h("div"), lista = h("div"), ehAdmin = eu.papel === "admin";
+  let itens = [];
+  async function carregarTextos() {
+    const r = await api("GET", "/api/mod/personalidades/textos");
+    if (!r.ok) return trocar(textos, erroEstado(msgErro(r), carregarTextos));
+    const t = r.data.itens || [];
+    trocar(textos, h("h2", { class: "ps-h" }, "Textos para revisar"), t.length ? h("ul", { class: "lista" }, t.map(cartaoTexto)) : vazio("Nenhum texto esperando revisão."));
+  }
+  function cartaoTexto(t) {
+    const fonte = seguro(t.fonte);
+    const decide = (status) => async () => { const r = await api("POST", "/api/mod/personalidades/textos/" + encodeURIComponent(t.id), { status }); if (!r.ok) aviso(msgErro(r), "erro"); else aviso(status === "aprovado" ? "Texto publicado." : "Texto recusado.", "ok"); carregarTextos(); };
+    return h("li", { class: "item" }, h("div", { class: "item-h" }, h("h3", null, t.nome), chip(CAMPO_PERS[t.campo] || t.campo, "info")),
+      h("div", { class: "meta" }, h("span", null, "Por " + (t.autor || "—") + " · " + quando(t.criado_em))), h("p", { class: "txt" }, t.texto),
+      fonte ? h("p", null, "Fonte: ", h("a", { href: fonte, target: "_blank", rel: "noopener noreferrer" }, fonte)) : null,
+      t.atual ? h("details", null, h("summary", null, "Texto que está no ar agora"), h("p", { class: "txt" }, t.atual)) : null,
+      h("div", { class: "acts" }, h("button", { class: "b ok", type: "button", on: { click: decide("aprovado") } }, "Publicar"), h("button", { class: "b bad", type: "button", on: { click: decide("recusado") } }, "Recusar")));
+  }
+  const idB = uid("pb"), idT = uid("pt");
+  const busca = h("input", { id: idB, type: "search", maxLength: 60, autocomplete: "off", on: { input: () => desenhar() } });
+  const tipo = h("select", { id: idT, on: { change: () => desenhar() } }, h("option", { value: "" }, "Todos"), TIPOS_PERS.map(([v, r]) => h("option", { value: v }, r)));
+  const grade = h("div");
+  async function carregar() {
+    trocar(grade, carregando("Carregando…"));
+    const r = await api("GET", "/api/admin/personalidades");
+    if (!r.ok) return trocar(grade, erroEstado(msgErro(r), carregar));
+    itens = r.data.itens || []; Pers.carregar(true); desenhar();
+  }
+  const retrato = (x) => (x.foto ? h("img", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : ""), src: "/" + x.foto, alt: "", loading: "lazy" }) : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
+  function desenhar() {
+    const q = Pers.dobra(busca.value), l = itens.filter((x) => (!tipo.value || x.tipo === tipo.value) && (!q || Pers.casa(x, q)));
+    trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
+      l.length ? h("ul", { class: "lista ps-grade" }, l.map((x) => h("li", { class: "item ps-item" }, retrato(x),
+        h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto")),
+          h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => editar(x) } }, "Editar"), h("button", { class: "b", type: "button", on: { click: () => memes(x) } }, "Memes"),
+            h("a", { class: "b", href: "/memepedia.html#" + encodeURIComponent(x.id), target: "_blank", rel: "noopener" }, "Ver página"), h("button", { class: "b bad", type: "button", on: { click: () => excluir(x) } }, "Excluir")))))) : vazio("Ninguém com esse filtro."));
+  }
+  async function editar(x) {
+    const orig = x || { tipo: tipo.value || "pessoa", termos: [], excluir: [] };
+    const r = await formulario({ titulo: x ? "Editar: " + x.nome : "Adicionar pessoa ou programa", ok: x ? "Salvar" : "Adicionar", valores: orig, campos: [
+      { n: "nome", r: "Nome", t: "texto", req: true, max: 60 }, { n: "tipo", r: "Tipo", t: "sel", ops: TIPOS_PERS },
+      { n: "foto", r: "Foto da pessoa ou logo do programa", t: "foto" },
+      { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
+      { n: "descricao", r: "Resumo (opcional)", t: "area", nulo: true, max: 600, rows: 3, dica: "Aparece na página enquanto ninguém escreve a primeira seção." },
+      { n: "termos", r: "Nomes que entram sozinhos", t: "lista", dica: "Separados por vírgula. Todo meme com um deles no título entra na página. Vazio: usa o nome." },
+      { n: "excluir", r: "Nomes parecidos que não são (opcional)", t: "lista", dica: "Separados por vírgula. Ex.: para Silvio Santos, “silvio santos do ceará”." }],
+    salvar: (v) => {
+      if (!v.termos.length) v.termos = v.nome ? [v.nome] : [];
+      if (!x) return api("POST", "/api/admin/personalidades", v);
+      const corpo = {}; for (const k of Object.keys(v)) if (JSON.stringify(v[k] ?? null) !== JSON.stringify(orig[k] ?? null)) corpo[k] = v[k];
+      return Object.keys(corpo).length ? api("PATCH", "/api/admin/personalidades/" + encodeURIComponent(x.id), corpo) : { ok: true, data: {} };
+    } });
+    if (!r) return;
+    aviso(x ? "Salvo." : "Adicionado. A página já está na Memepédia.", "ok"); carregar();
+  }
+  async function excluir(x) {
+    const c = await confirmar({ titulo: "Excluir " + x.nome + "?", ok: "Excluir", perigo: true, texto: "A página, a foto e os textos dela saem da Memepédia. Os " + x.memes + " memes continuam no site e cada um volta a ter o próprio verbete. Não dá para desfazer." });
+    if (!c) return;
+    const r = await api("DELETE", "/api/admin/personalidades/" + encodeURIComponent(x.id));
+    if (!r.ok) return aviso(msgErro(r), "erro");
+    aviso(x.nome + " saiu da lista.", "ok"); carregar();
+  }
+  // quais memes estão na página: põe, tira e mostra sugestões
+  async function memes(x) {
+    const corpo = h("div", { class: "corpo" }), idH = uid("ph"), idM = uid("pm");
+    const escolha = campoMeme(null, "", idM, "");
+    const mudar = async (id, dentro) => { const r = await api("POST", "/api/admin/personalidades/" + encodeURIComponent(x.id) + "/memes", { meme_id: id, dentro }); if (!r.ok) return aviso(msgErro(r), "erro"); aviso(dentro ? "Meme colocado na página." : "Meme tirado da página.", "ok"); ler(); };
+    const linha = (m, dentro) => h("li", { class: "ps-m" }, h("a", { href: "/meme/" + encodeURIComponent(m.id), target: "_blank", rel: "noopener" }, m.titulo), h("span", { class: "mini" }, m.ano + (m.como === "mao" ? " · colocado à mão" : "")),
+      h("button", { class: "b peq" + (dentro ? "" : " bad"), type: "button", "aria-label": (dentro ? "Colocar " : "Tirar ") + m.titulo, on: { click: () => mudar(m.id, dentro) } }, dentro ? "Colocar" : "Tirar"));
+    const bloco = (t, l, dentro, nada) => (l.length || nada ? [h("h3", { class: "secao" }, t + " (" + l.length + ")"), l.length ? h("ul", { class: "ps-ms" }, l.map((m) => linha(m, dentro))) : h("p", { class: "mini" }, nada)] : null);
+    async function ler() {
+      const r = await api("GET", "/api/admin/personalidades/" + encodeURIComponent(x.id));
+      if (!r.ok) return trocar(corpo, erroEstado(msgErro(r), ler));
+      trocar(corpo, h("div", { class: "campo" }, h("label", { for: idM }, "Colocar um meme à mão"), escolha.el, h("button", { class: "b pri", type: "button", on: { click: () => { const id = escolha.ler(); if (id) mudar(id, true); else escolha.entrada.focus(); } } }, "Colocar na página")),
+        bloco("Na página", r.data.memes, false, "Nenhum meme ainda."), bloco("Sugestões: citam o nome só na descrição", r.data.sugestoes, true), bloco("Tirados à mão", r.data.fora, true));
+    }
+    trocar(corpo, carregando("Carregando…")); ler();
+    const dlg = h("dialog", { "aria-labelledby": idH }, h("div", { class: "dlg" }, h("header", null, h("h2", { id: idH }, "Memes: " + x.nome)), corpo, h("footer", null, h("button", { class: "b pri", type: "button", on: { click: () => dlg.close() } }, "Fechar"))));
+    dlg.addEventListener("close", carregar); abrirDialogo(dlg);
+  }
+  trocar(p, textos, ehAdmin ? [h("h2", { class: "ps-h" }, "Cadastro"), h("p", { class: "mini" }, "Cada pessoa ou programa tem uma página só na Memepédia, com todos os memes dentro."),
+    h("form", { class: "filtros", role: "search", on: { submit: (e) => e.preventDefault() } }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Procurar"), busca), h("div", { class: "campo" }, h("label", { for: idT }, "Tipo"), tipo),
+      h("button", { class: "b pri", type: "button", on: { click: () => editar(null) } }, "Adicionar")), grade] : null);
+  carregarTextos(); if (ehAdmin) carregar();
 }
 
 /** Memes cujo vídeo do YouTube não toca no site (avisos do player e, se pedir, conferência na API do YouTube). */

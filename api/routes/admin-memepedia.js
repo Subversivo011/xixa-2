@@ -7,6 +7,7 @@
 //  - POST /api/mod/memepedia/edicoes/:id/decidir            { status: 'aprovado' | 'recusado' } só em edição pendente
 //  - POST /api/mod/memepedia/edicoes/:id/restaurar          nova edição aprovada com o texto de uma versão anterior (nunca apaga histórico)
 // O texto publicado de um campo é a última edição aprovada (revisado_em DESC): publicar, aprovar e restaurar só criam/atualizam linhas.
+import { carregarPersonalidades } from '../lib/personalidades.js';
 import { send, lerJson, clean, cleanTexto, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { VOTE_ID } from './votos.js';
@@ -52,6 +53,8 @@ export default function registrar(r) {
     const limite = aInt(q.get('limite'), 30, 1, 100), pagina = aInt(q.get('pagina'), 1, 1, 10000);
     if (limite === null || pagina === null) return send(res, 400, { erro: 'limite (1 a 100) ou pagina inválidos' });
 
+    // memes que moram na página de uma personalidade ou programa não têm verbete próprio: ficam fora da cobertura
+    const naPagina = Object.keys((await carregarPersonalidades(pool)).verbetes).map((x) => `'${x.replace(/[^A-Za-z0-9_-]/g, '')}'`);
     const base = `WITH cov AS (
         SELECT meme_id, count(DISTINCT campo)::int AS n, array_agg(DISTINCT campo) AS campos
           FROM memepedia_edicoes WHERE status = 'aprovado' AND campo IN (${CAMPOS_SQL}) GROUP BY meme_id),
@@ -60,7 +63,7 @@ export default function registrar(r) {
         SELECT m.id, m.titulo, m.ano, m.categoria, m.status, COALESCE(cov.n, 0) AS preenchidos,
                COALESCE(cov.campos, ARRAY[]::text[]) AS campos, COALESCE(pend.n, 0) AS pendentes
           FROM memes m LEFT JOIN cov ON cov.meme_id = m.id LEFT JOIN pend ON pend.meme_id = m.id
-         WHERE m.status <> 'removido')`;
+         WHERE m.status <> 'removido'${naPagina.length ? ` AND (pend.n > 0 OR m.id NOT IN (${naPagina.join(', ')}))` : ''})`;
     const onde = [], val = [];
     if (busca) { val.push('%' + escaparLike(busca) + '%'); onde.push(`(lower(titulo) LIKE lower($${val.length}) ESCAPE '\\' OR id LIKE lower($${val.length}) ESCAPE '\\')`); }
     if (filtro === 'sem') onde.push('preenchidos = 0');

@@ -648,6 +648,9 @@ body:has(main .facts) .nsft2{margin-top:22px}
 /* ===== "Enviar meme": 3 blocos (vídeo, meme, selo), obrigatórios com *, rede reconhecida no link, data presa ao ano ===== */
 .box.form:has(.env){max-width:640px}
 .env .env-intro{margin:4px 0 6px;color:var(--mut);font-size:13.5px}
+.env .env-br{display:block;width:fit-content;margin-top:8px;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 18%,var(--panel));border:1px solid var(--gold);color:var(--txt);font-size:14px}
+.env-de{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--txt);font-size:14px}
+.bz-acts{display:flex;flex-wrap:wrap;gap:8px}.bz-memep{background:var(--brand-fill);border-color:var(--brand-fill);color:var(--on-brand);text-decoration:none}
 .env .env-req{color:#d0353e;margin-left:2px}
 .env-s{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin:14px 0 0;background:color-mix(in srgb,var(--sunk) 45%,transparent);min-width:0}
 .env-s legend{display:flex;align-items:center;gap:8px;padding:0 6px;font:800 14px Inter,sans-serif;color:var(--txt)}

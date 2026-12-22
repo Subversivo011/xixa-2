@@ -31,7 +31,8 @@ export async function metricas(pool, usuario) {
     um("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aprovado'"),
     um("SELECT count(*)::int AS n FROM links_sugeridos WHERE usuario_id = $1 AND status = 'aprovado'"),
     // memepedia_edicoes não tem usuario_id: casa pelo apelido (mesmo limite conhecido da exclusão de conta)
-    um("SELECT count(*)::int AS n FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($1)", [usuario.apelido || '']),
+    um(`SELECT ((SELECT count(*) FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($1))
+              + (SELECT count(*) FROM personalidade_textos WHERE status = 'aprovado' AND usuario_id = $2))::int AS n`, [usuario.apelido || '', usuario.id]),
     um('SELECT count(*)::int AS n FROM recados WHERE autor_id = $1'),
     um('SELECT count(*)::int AS n FROM publicacoes WHERE usuario_id = $1'),
     um('SELECT count(*)::int AS n FROM comentarios WHERE usuario_id = $1 AND NOT oculto'),
