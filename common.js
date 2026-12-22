@@ -1198,10 +1198,16 @@ function ftGo(k){
   if(onIdx&&k==="top")return window.scrollTo({top:0,behavior:"smooth"});
   location.href=k==="album"?"album.html":"index.html#"+k;
 }
+// o inferno atrás do rodapé: caverna, fogo e brasas subindo (sempre no mesmo lugar)
+function infernoHTML(){
+  let q=4,s="";const R=()=>(q=q*16807%2147483647)/2147483647;
+  for(let i=0;i<16;i++)s+=`<b class="brasa" style="right:${(R()*38).toFixed(1)}%;bottom:${(8+R()*22).toFixed()}%;--t:${(5+R()*6).toFixed(1)}s;--d:-${(R()*11).toFixed(1)}s;--x:${((R()-.5)*60).toFixed()}px;--s:${(.5+R()*.8).toFixed(2)}"></b>`;
+  return `<div class="ft-inferno" aria-hidden="true"><i class="cav"></i><i class="fogo"></i>${s}</div>`;
+}
 function renderFooter(){
   if(document.getElementById("nsft"))return;
   const f=document.createElement("footer");f.id="nsft";f.className="nsft nsft2";
-  f.innerHTML=`  <div class="ft-band"><div class="ft-band-in">
+  f.innerHTML=`  <div class="ft-band">${infernoHTML()}<div class="ft-band-in">
     <div class="ft-legal">${socialHTML(`<a class="ft-arte" href="enviar-arte.html">${icon("photo")}Enviar arte de carta</a>`)}<b>Aviso legal</b>
       <p>O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
       <p>É dono de algum conteúdo e quer que ele saia daqui? <button onclick="openFeedback('remocao')">Peça a remoção</button> e a gente tira.</p>
@@ -1212,9 +1218,11 @@ function renderFooter(){
         <span class="fq-l1">Tem ideia, bug ou crítica?</span><span class="fq-l2">Ajoelha e envia: a gente lê tudo.</span></span>
       <span class="fq-acts"><button class="fq-go" onclick="openFeedback()">${icon("send")}Mandar feedback</button></span>
     </div>
-    <img class="ft-boneco" src="boneco.png?v=2" alt="" width="478" height="600" loading="lazy" decoding="async">
   </div></div>`;
   document.body.appendChild(f);
+  // caverna e fogo (~200 KB) só carregam quando o rodapé está chegando na tela
+  const inf=f.querySelector(".ft-inferno"),ver=()=>inf.classList.add("perto");
+  if("IntersectionObserver" in window){const o=new IntersectionObserver(l=>{if(l.some(e=>e.isIntersecting)){o.disconnect();ver()}},{rootMargin:"500px"});o.observe(f)}else ver();
   mostrarVersao();
 }
 // Tarja sutil com a versão publicada: "dev · PR #63 · 1540939 · 25/11/2026 12:27" (o deployer grava /versao.json a cada merge).

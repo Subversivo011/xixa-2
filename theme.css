@@ -360,8 +360,6 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .ft-legal p button{color:#fff;text-decoration:underline;font-weight:700}
 .ft-legal small{display:block;font-size:12px;color:#c4bacd;margin-top:10px}
 .ft-legal small a{color:#fff;text-decoration:underline;font-weight:600}
-.ft-boneco{position:absolute;right:40px;bottom:0;height:270px;width:auto;filter:drop-shadow(-6px 0 16px #0006);pointer-events:none;transform-origin:50% 100%;animation:peek 5s ease-in-out infinite}
-@keyframes peek{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
 /* feedback modal */
 #fbm{position:fixed;inset:0;z-index:72;background:rgba(8,14,30,.62);display:none;place-items:center;padding:20px;overflow:auto}
 #fbm.open{display:grid}
@@ -386,7 +384,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
   .fq{grid-template-columns:96px 1fr;padding:18px;gap:16px}.fq-go{grid-column:1/-1;justify-content:center}
   .fq-logo{font-size:24px}.fq-l1{font-size:21px}.fq-l2,.fq-l3{font-size:13.5px}
   .ft-cols{grid-template-columns:1fr 1fr;gap:22px}.ft-brand{grid-column:1/-1}
-  .ft-band-in{grid-template-columns:1fr;padding-right:28px;padding-bottom:150px}.ft-boneco{height:150px;right:20px}
+  .ft-band-in{grid-template-columns:1fr}
   .ft-wrap{padding:0 14px 30px}
 }
 @media(max-width:420px){.fq-logo{font-size:20px}.fq{grid-template-columns:72px 1fr}}
@@ -548,7 +546,7 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 /* ---- rodapé: fala.que.eu.te.escuto dentro da faixa escura ---- */
 .nsft2{margin-top:56px}
 .nsft2 .ft-band{margin-top:0}
-.nsft2 .ft-band-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px) 130px;grid-template-areas:"legal fq boneco";gap:26px;align-items:center;padding:28px 28px 24px}
+.nsft2 .ft-band-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,350px) 130px;grid-template-areas:"legal fq .";gap:26px;align-items:center;padding:28px 28px 44px}
 .nsft2 .ft-legal{grid-area:legal;min-width:0}
 .nsft2 .ft-legal p{max-width:none}
 .nsft2 .soc{gap:12px;margin-bottom:20px}
@@ -562,10 +560,8 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .nsft2 .fq-in .fq-acts .fq-go{flex:1 1 130px;min-width:0}
 .nsft2 .fq-in .fq-l1 em{display:block;margin:2px 0 0;vertical-align:0}
 .nsft2 .fq-in .fq-logo{font-size:19px}
-.nsft2 .ft-boneco{grid-area:boneco;position:relative;right:auto;bottom:auto;height:190px;width:auto;max-width:100%;object-fit:contain;justify-self:center;align-self:end;margin-bottom:-24px}
 @media(max-width:1100px){
   .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 290px 100px;gap:20px;padding:26px 20px 22px}
-  .nsft2 .ft-boneco{height:150px}
 }
 @media(max-width:860px){
   .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 250px 76px;gap:16px;padding:24px 16px 20px}
@@ -574,20 +570,16 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
   .nsft2 .fq-in .fq-logo{font-size:16px}
   .nsft2 .fq-in .fq-acts{flex-direction:column}
   .nsft2 .fq-in .fq-acts .fq-go{flex:none;width:100%}
-  .nsft2 .ft-boneco{height:120px;margin-bottom:-20px}
 }
 @media(max-width:640px){
   .nsft2{margin-top:36px}
-  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 84px;grid-template-areas:"legal legal" "fq boneco";gap:18px 10px;padding:24px 14px 20px}
+  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr);grid-template-areas:"legal" "fq";gap:18px 10px;padding:24px 14px 20px}
   .nsft2 .soc{justify-content:flex-start}
   .nsft2 .ft-legal .soc .sb{width:56px;height:56px}
-  .nsft2 .ft-boneco{height:130px;margin-bottom:-20px}
 }
 @media(max-width:380px){
-  .nsft2 .ft-band-in{grid-template-columns:minmax(0,1fr) 68px}
   .nsft2 .ft-legal .soc .sb{width:52px;height:52px}
   .nsft2 .fq-in .fq-logo{font-size:15px}
-  .nsft2 .ft-boneco{height:110px}
 }
 
 /* Desktop: itens do menu distribuídos entre o logo e a área da conta */
@@ -669,12 +661,10 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 /* celular: o menu da conta abre dentro do painel do menu (em linha, sem ficar cortado) */
 @media(max-width:760px){.account-tools{flex-wrap:wrap}#acct{flex:1 1 auto}.account-actions{flex-wrap:wrap;justify-content:flex-end}.acct-wrap{display:contents}.acct-menu{position:static;order:9;flex:1 1 100%;margin-top:8px;min-width:0;box-shadow:0 0 0 1px var(--line)}}
 
-/* (boneco com top:-6px: o pé encosta no topo do cartão, sem ficar "flutuando") */
-/* rodapé no celular (<=760px): o cartão fala.que.eu.te.escuto vem ANTES do texto legal, coluna única e centrado; o boneco (96px)
-   senta em cima do cartão, sem cobrir o canto nem descer abaixo dele; telefone decorativo >= 44px; textos de 13,5px */
+/* rodapé no celular (<=760px): o cartão fala.que.eu.te.escuto vem ANTES do texto legal, coluna única e centrado; telefone decorativo >= 44px; textos de 13,5px */
 @media(max-width:760px){
   .nsft2{margin-top:36px}
-  .nsft2 .ft-band-in{position:relative;grid-template-columns:minmax(0,1fr);grid-template-areas:"fq" "legal";gap:22px;padding:90px 16px 22px;align-items:start}
+  .nsft2 .ft-band-in{position:relative;grid-template-columns:minmax(0,1fr);grid-template-areas:"fq" "legal";gap:22px;padding:26px 16px 96px;align-items:start}
   .nsft2 .fq-in{justify-self:center;width:100%;max-width:440px;grid-template-columns:56px minmax(0,1fr);gap:10px 14px;padding:14px 16px}
   .nsft2 .fq-in .fq-art{width:56px;min-width:44px;min-height:44px}
   .nsft2 .fq-in .fq-logo{font-size:clamp(15px,5vw,19px)}
@@ -683,7 +673,6 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
   .nsft2 .fq-in .fq-l2{font-size:13.5px;line-height:1.35}
   .nsft2 .fq-in .fq-acts{flex-direction:column}
   .nsft2 .fq-in .fq-acts .fq-go{flex:none;width:100%;min-height:44px;font-size:14px}
-  .nsft2 .ft-boneco{position:absolute;grid-area:auto;top:-6px;bottom:auto;right:calc((100% - min(100% - 32px,440px)) / 2 + 20px);height:96px;width:auto;margin:0;justify-self:auto;align-self:auto}
 }
 
 /* toque (inclui tablet/desktop touch, 761-1100px): botões do cartão com 44px e o texto de apoio com 13,5px */
@@ -1060,3 +1049,23 @@ body.cg-trava{overflow:hidden}
 :root[data-theme="dark"] .info-ok{background:#9be1fb;border-color:#9be1fb;color:#0b1626}
 html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-tip),html.info-off-moedas :is(.wl-i,.wl-tip){display:none!important}
 :is(.imv-tip,.exp-tip,.wl-tip):focus-within{opacity:1!important;visibility:visible!important;transform:none!important;pointer-events:auto!important}
+
+/* ===== Céu e inferno: fogo no rodapé (site todo; o céu da página inicial fica no ceu.css) ===== */
+.nsft2 .ft-band{position:relative;overflow:hidden;isolation:isolate;border-top:2px solid #c4502f;background:#240c0e linear-gradient(90deg,#1f0b0d 0,#240c0e 45%,#2c0e10 100%)}
+.ft-inferno{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.ft-inferno::before{content:"";position:absolute;inset:0;background:radial-gradient(56% 125% at 84% 108%,#a3301acc 0,#7a231acc 30%,#4a1513aa 60%,#0000 84%);animation:ftClarao 2.6s ease-in-out infinite alternate}
+@keyframes ftClarao{from{opacity:.78}}
+.ft-inferno i{position:absolute;right:0}
+/* as imagens só carregam perto da tela (classe "perto", posta pelo common.js) */
+.ft-inferno .cav{top:0;width:490px;height:100%}
+.ft-inferno .fogo{bottom:-2px;width:640px;height:225px}
+.ft-inferno.perto .cav{background:url(/tema/caverna.webp) 100% 0/100% auto no-repeat}
+.ft-inferno.perto .fogo{background:url(/tema/fogo-anim.webp) 100% 100%/100% auto no-repeat}
+.brasa{position:absolute;width:5px;height:8px;border-radius:60% 40% 60% 40%;background:linear-gradient(#ffe08a,#ff7a1f);box-shadow:0 0 7px 2px #ff6a1a99;opacity:0;animation:brasaSobe var(--t) linear infinite var(--d)}
+@keyframes brasaSobe{0%{transform:scale(var(--s)) rotate(10deg);opacity:0}12%{opacity:1}70%{opacity:.8}100%{transform:translate(var(--x),-190px) scale(calc(var(--s)*.4)) rotate(80deg);opacity:0}}
+/* ala LGBTQIAPN+: listra da bandeira em cima e as chamas nas cores dela */
+.ala .nsft2 .ft-band{border-top:0}
+.ala .ft-inferno::after{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--pp1) 0 16.66%,var(--pp2) 0 33.33%,var(--pp3) 0 50%,var(--pp4) 0 66.66%,var(--pp5) 0 83.33%,var(--pp6) 0)}
+.ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat}
+@media(max-width:760px){.ft-inferno .cav{width:300px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
+@media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo.webp)}}
