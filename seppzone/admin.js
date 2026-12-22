@@ -199,7 +199,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "meme") { const ed = campoMeme(v0, valores.meme_titulo, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "imagemCarta") { const ed = campoImagem(v0, "carta", id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "midias") { const ed = editorMidias(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
-      else if (c.t === "tempo") { entrada = h("input", { id, type: "text", inputmode: "numeric", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
+      else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
