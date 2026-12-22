@@ -134,28 +134,3 @@ test('conquistas da equipe: memes e links postos direto contam (também os de an
   assert.ok((await meu()).tem.includes('links-5'));
   assert.equal((await GET('/api/conquistas', 'chefe')).json.itens.find((i) => i.id === 'links-5').progresso.atual, 0, 'não conta para outra pessoa');
 });
-
-test('nome da conquista acompanha o título do meme trocado no painel, na lista, no perfil e no sininho', { skip }, async () => {
-  await pessoa('titu'); const [{ id }] = await q("SELECT id FROM usuarios WHERE apelido = 'titu'");
-  const nome = async (x, u = 'titu') => { const i = (await GET('/api/conquistas', u)).json.itens.find((y) => y.id === x); return i.nome === '???' ? i.spoiler.nome : i.nome; };
-  const [{ titulo: antes }] = await q("SELECT titulo FROM memes WHERE id = 'datena-me-da-imagens'");
-  const trocar = (m, titulo) => s.patch('/api/admin/memes/' + m, { titulo }, como('chefe'));
-  assert.equal(await nome('envios-5'), 'Me Dá Ibagens!', 'ninguém trocou: vale o apelido');
-  await s.patch('/api/admin/memes/datena-me-da-imagens', { descricao: 'Outra descrição.' }, como('chefe'));
-  assert.equal(await nome('envios-5'), 'Me Dá Ibagens!', 'mudar outro campo não mexe');
-  await trocar('datena-me-da-imagens', 'Datena Pedindo Ibagens'); assert.equal(await nome('envios-5'), 'Datena Pedindo Ibagens');
-  await trocar('datena-me-da-imagens', 'Datena de Novo'); assert.equal(await nome('envios-5'), 'Datena de Novo');
-  // título comprido (o log corta) e volta ao original
-  const longo = 'Um título bem comprido de meme que passa de oitenta caracteres para testar o corte do log, tá?';
-  await trocar('datena-me-da-imagens', longo); assert.equal(await nome('envios-5'), longo);
-  await trocar('datena-me-da-imagens', antes); assert.equal(await nome('envios-5'), 'Me Dá Ibagens!');
-  // secreta: muda o nome revelado, sem entregar a legenda; perfil e sininho com o nome novo
-  await trocar('yudi-playstation', 'Yudi do PlayStation'); assert.equal(await nome('konami'), 'Yudi do PlayStation');
-  await POST('/api/conquistas/evento', { tipo: 'sobre' }, 'titu'); await GET('/api/conquistas', 'titu');
-  await POST('/api/conquistas/evento', { tipo: 'konami' }, 'titu'); await GET('/api/conquistas', 'titu');
-  assert.match((await q("SELECT string_agg(texto, '|') AS t FROM notificacoes WHERE usuario_id = $1", [id]))[0].t, /Conquista desbloqueada: Yudi do PlayStation/);
-  assert.equal((await POST('/api/publicacoes', { conquista_id: 'konami' }, 'titu')).json.conquista.nome, 'Yudi do PlayStation');
-  const p = (await GET('/api/perfil/titu', 'chefe')).json;
-  assert.equal(p.conquistas.itens.find((x) => x.id === 'konami').nome, 'Yudi do PlayStation');
-  assert.equal(p.publicacoes.find((x) => x.tipo === 'conquista').conquista.nome, 'Yudi do PlayStation');
-});

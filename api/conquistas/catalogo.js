@@ -4,8 +4,7 @@
 // validadas no servidor; como não dão prêmio, não há o que ganhar trapaceando.
 //  raridade: comum < rara < épica < lendária < mítica (quanto mais rara, mais bonita e mais longa a animação)
 //  grupo: album | trocas | comunidade | exploracao | frequencia | secretas | especial
-//  meme: id do verbete da Memepédia que deu nome à conquista. Se o título desse meme mudar pelo painel, a conquista passa a
-//    usar o título novo sozinha (nomes.js); o nome daqui é o apelido de partida
+//  meme: id do verbete da Memepédia que deu nome à conquista
 //  secreta: até ganhar, aparece como "???"
 //  em_breve: aparece na lista, bloqueada para todos, e ninguém ganha ainda (a métrica não existe). Fica de fora da platina.
 //    Para lançar: tire o em_breve e passe a contar a métrica em servico.js.

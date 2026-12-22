@@ -3,7 +3,6 @@
 import { CONQUISTAS, POR_ID, RARIDADES, cumpre } from './catalogo.js';
 import { ErroNegocio, sequenciaDeLogin, carregarRegras } from '../economia/servico.js';
 import { notificar } from '../lib/notificacoes.js';
-import { titulosTrocados, comNome } from './nomes.js';
 const APELIDO_URL = /^[A-Za-z0-9_.\-]{3,20}$/; // igual ao de perfil/publico.js (sem importar: evita import circular)
 
 export const MAX_DESTAQUE = 3;
@@ -98,11 +97,10 @@ export async function verificar(pool, usuario) {
     `INSERT INTO conquistas_usuario (usuario_id, conquista_id) SELECT $1, unnest($2::text[])
      ON CONFLICT DO NOTHING RETURNING conquista_id`, [usuario.id, cumpridas]);
   // sininho: só para quem já tinha conquistas (a primeira verificação é retroativa e daria uma enxurrada) e no máximo 3 de uma vez
-  if (ja.length && rows.length) {
-    const trocados = await titulosTrocados(pool);
+  if (ja.length) {
     for (const r of rows.slice(0, 3)) {
       const x = POR_ID.get(r.conquista_id);
-      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${comNome(x, trocados).nome}`, '/perfil.html#conquista-' + encodeURIComponent(x.id));
+      if (x) await notificar(pool, usuario.id, 'conquista', `Conquista desbloqueada: ${x.nome}`, '/perfil.html#conquista-' + encodeURIComponent(x.id));
     }
   }
   return { novas: rows.map((r) => r.conquista_id), m };
@@ -131,15 +129,14 @@ const ordemRara = (id) => -RARIDADES.indexOf(POR_ID.get(id).raridade);
 
 /** Catálogo com o que a pessoa ganhou, a vitrine e a porcentagem de quem tem cada uma. Com `m`, inclui o progresso. */
 export async function listarDe(pool, usuarioId, m = null) {
-  const [{ rows: ganhas }, { rows: [u] }, rar, trocados] = await Promise.all([
+  const [{ rows: ganhas }, { rows: [u] }, rar] = await Promise.all([
     pool.query('SELECT conquista_id, ganha_em, vista_em FROM conquistas_usuario WHERE usuario_id = $1', [usuarioId]),
     pool.query('SELECT conquistas_destaque FROM usuarios WHERE id = $1', [usuarioId]),
-    quemTem(pool),
-    titulosTrocados(pool)
+    quemTem(pool)
   ]);
   const mapa = new Map(ganhas.filter((g) => POR_ID.has(g.conquista_id)).map((g) => [g.conquista_id, g]));
   const itens = CONQUISTAS.map((x) => {
-    const g = mapa.get(x.id), it = { ...publica(comNome(x, trocados), g), pct: rar.total ? Math.round(((rar.por[x.id] || 0) / rar.total) * 1000) / 10 : 0 };
+    const g = mapa.get(x.id), it = { ...publica(x, g), pct: rar.total ? Math.round(((rar.por[x.id] || 0) / rar.total) * 1000) / 10 : 0 };
     // progresso (só para o dono, só nas que têm contagem e não são secretas): "37 de 100"
     if (m && x.meta > 1 && !x.secreta && !x.em_breve) it.progresso = { atual: Math.min(Number(m[x.metrica] || 0), x.meta), meta: x.meta };
     return it;

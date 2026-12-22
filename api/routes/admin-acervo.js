@@ -14,7 +14,6 @@ import {
   ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras
 } from '../lib/acervo-validacao.js';
 import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/personalidades.js';
-import { esquecerNomes } from '../conquistas/nomes.js';
 import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
 
 async function emTransacao(pool, fn) {
@@ -167,7 +166,6 @@ export default function registrar(r) {
       if (resultado.donosAntes && [...resultado.donosAntes].sort().join() !== [...donos.lista].sort().join()) mudou.personalidades = { de: resultado.donosAntes, para: donos.lista };
       esquecerPersonalidades(pool);
       if (Object.keys(mudou).length || midias !== null) await auditar(ctx, 'meme.editar', 'memes:' + params[0], { campos: mudou, ...(midias !== null ? { midias: midias.length } : {}) });
-      esquecerNomes(pool); // conquista com o nome deste meme acompanha o título
       await completarVideoX(pool, params[0], { forcar: 'video_url' in lido.dados }); // trocou o link: lê o vídeo de novo
       return send(res, 200, { ok: true, meme: resultado.novo });
     } catch (e) { return erroDeBanco(res, e); }
