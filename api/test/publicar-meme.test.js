@@ -46,6 +46,11 @@ test('meme com selo de cuidado não pode ser compartilhado no perfil nem aparece
     assert.equal(r.status, 422, 'com selo, recusa');
     const pubs = (await s.get('/api/perfil/' + a.u, como(a.u))).json.publicacoes;
     assert.equal(pubs.filter((x) => x.id === ok.json.id).length, 0, 'publicação antiga some enquanto o meme tem selo');
+    // +18 é só faixa etária: pode compartilhar, mas o perfil não recebe a imagem
+    await db.pool.query("UPDATE memes SET cuidado_tipo = 'adulto' WHERE id = $1", [m.id]);
+    assert.equal((await s.post('/api/publicacoes', { meme_id: m.id }, como(a.u))).status, 201);
+    const p18 = (await s.get('/api/perfil/' + a.u, como(a.u))).json.publicacoes.find((x) => x.id === ok.json.id);
+    assert.deepEqual([p18.meme.adulto, p18.meme.imagem, p18.meme.youtube_id], [true, null, null]);
   } finally {
     await db.pool.query('UPDATE memes SET cuidado_tipo = NULL WHERE id = $1', [m.id]);
   }

@@ -380,7 +380,7 @@ function renderWallet(){
   const balance=fmt(ECO.moedas);
   const progress=`${fmt(ECO.xp)} XP${nx?` · ${fmt(nx.faltam)} p/ ${escapeHtml(nx.nome)}`:""}`;
   const description=`${balance} moedas · ${nome} · ${progress}`;
-  el.innerHTML=`<span class="wl-g"><button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir perfil: ${description}">
+  el.innerHTML=`<span class="wl-g"><button class="wl" onclick="openTestPanel()" title="${description}" aria-label="Abrir seu progresso: ${description}">
     <span class="wl-c">${icon("coin")}<b>${ECO.moedas>=10000?compactCoins.format(ECO.moedas):balance}</b></span>
     <span class="wl-r"><em style="color:${cor}">${escapeHtml(nome)}</em><i><s style="width:${pct}%;background:${cor}"></s></i><small>${progress}</small></span></button>${infoEcoBotao()}</span>`;
   ligarInfoEco(el);updateAccount();
@@ -1256,12 +1256,31 @@ function infernoHTML(){
   for(let i=0;i<16;i++)s+=`<b class="brasa" style="right:${(R()*38).toFixed(1)}%;bottom:${(8+R()*22).toFixed()}%;--t:${(5+R()*6).toFixed(1)}s;--d:-${(R()*11).toFixed(1)}s;--x:${((R()-.5)*60).toFixed()}px;--s:${(.5+R()*.8).toFixed(2)}"></b>`;
   return `<div class="ft-inferno" aria-hidden="true"><i class="cav"></i><i class="fogo"></i>${s}</div>`;
 }
+// aviso legal editado no painel (Admin → Sobre e Aviso legal); sem edição ou sem servidor, fica o texto da página
+function avisoLegal(f){
+  const por=t=>{const p=f.querySelector(".ft-aviso");if(!p||typeof t!=="string"||t.trim().length<10)return;
+    f.querySelectorAll(".ft-aviso~.ft-aviso").forEach(x=>x.remove());const ps=t.trim().split(/\n\s*\n/);p.textContent=ps[0];
+    let u=p;ps.slice(1,12).forEach(x=>{const n=document.createElement("p");n.className="ft-aviso";n.textContent=x;u.after(n);u=n})};
+  const K="ns_aviso_legal";let g=null;try{g=JSON.parse(sessionStorage.getItem(K)||"null")}catch(e){}
+  if(g&&Date.now()-g.em<3e5){por(g.t);return}
+  fetch("/api/textos/aviso-legal",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;por(d.texto);try{sessionStorage.setItem(K,JSON.stringify({t:d.texto,em:Date.now()}))}catch(e){}}).catch(()=>{});
+}
+// botão de voltar ao topo: aparece depois de descer uma tela e meia
+function botaoTopo(){
+  if(document.getElementById("nsTopo")||document.documentElement.classList.contains("so-envio"))return;
+  const b=document.createElement("button");b.type="button";b.id="nsTopo";b.className="ns-topo";b.hidden=true;b.setAttribute("aria-label","Voltar ao topo");b.title="Voltar ao topo";
+  b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
+  document.body.appendChild(b);let q=0;
+  const ver=()=>{q=0;b.hidden=scrollY<innerHeight*1.5};
+  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
+  b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
+}
 function renderFooter(){
   if(document.getElementById("nsft"))return;
   const f=document.createElement("footer");f.id="nsft";f.className="nsft nsft2";
   f.innerHTML=`  <div class="ft-band">${infernoHTML()}<div class="ft-band-in">
     <div class="ft-legal">${socialHTML(`<a class="ft-arte" href="enviar-arte.html">${icon("photo")}Enviar arte de carta</a>`)}<b>Aviso legal</b>
-      <p>O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
+      <p class="ft-aviso">O Não Salvo é apenas um compilado de vídeos e fotos que já estão publicados na internet. Não hospedamos nenhum vídeo: todos são exibidos direto do YouTube, pelo player oficial, e continuam pertencendo aos seus autores e canais de origem. As fotos e marcas citadas pertencem aos seus respectivos donos.</p>
       <p>É dono de algum conteúdo e quer que ele saia daqui? <button onclick="openFeedback('remocao')">Peça a remoção</button> e a gente tira.</p>
       <small>© ${new Date().getFullYear()} Não Salvo · projeto do Xet, sem fins lucrativos · <a href="sobre.html">Sobre</a> · <a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos de uso</a></small></div>
     <div class="fq fq-in">
@@ -1271,7 +1290,7 @@ function renderFooter(){
       <span class="fq-acts"><button class="fq-go" onclick="openFeedback()">${icon("send")}Mandar feedback</button></span>
     </div>
   </div></div>`;
-  document.body.appendChild(f);
+  document.body.appendChild(f);avisoLegal(f);botaoTopo();
   // caverna e fogo (~200 KB) só carregam quando o rodapé está chegando na tela
   const inf=f.querySelector(".ft-inferno"),ver=()=>inf.classList.add("perto");
   // e, fora da tela, as brasas e o clarão param (bateria)

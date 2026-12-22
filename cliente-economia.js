@@ -86,6 +86,7 @@
     eu: eu,
     carteira: function (o) { return pedir('GET', '/api/carteira', undefined, o); },
     album: function (o) { return pedir('GET', '/api/album', undefined, o); },
+    visitanteMilhao: function (o) { return pedir('POST', '/api/visitante-milhao', {}, o); },
     visita: function (o) { return pedir('POST', '/api/visita', {}, o); },
     jujuba: function (o) { return pedir('POST', '/api/jujuba', {}, o); },
     kwai: function (memeId, o) { return pedir('POST', '/api/kwai', { meme_id: memeId }, o); },
@@ -100,7 +101,8 @@
     trocas: function (vista, o) { return pedir('GET', '/api/trocas?vista=' + encodeURIComponent(vista || 'minhas'), undefined, o); },
     trocasLimites: function (o) { return pedir('GET', '/api/trocas/limites', undefined, o); },
     trocaCriar: function (p, o) { return pedir('POST', '/api/trocas', p, o); },
-    trocaAceitar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', {}, o); },
+    // carta: só na oferta "qualquer uma que eu não tenha" (id da repetida que você entrega)
+    trocaAceitar: function (id, o, carta) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', carta ? { carta_entregue: carta } : {}, o); },
     trocaRecusar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/recusar', {}, o); },
     trocaCancelar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/cancelar', {}, o); },
     // votos: um por pessoa e por meme (POST exige login); meusVotos marca o botão de curtir/as estrelas

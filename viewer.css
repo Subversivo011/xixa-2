@@ -1080,3 +1080,12 @@ body.vw-open{overflow:hidden}
 .xav summary{cursor:pointer;font-weight:bold;display:flex;align-items:center;gap:6px;list-style:none}.xav summary::-webkit-details-marker{display:none}
 .xav a{color:#1d9bf0}.xav summary svg{width:15px;height:15px;flex:none}.xav p{margin:8px 0 0;opacity:.9}
 .xaj-ex{margin:6px 0;font-size:13px;line-height:1.45;opacity:.9}
+
+/* enviar meme por cima do player, na mesma tela */
+.env-pop{position:fixed;inset:0;z-index:95;background:#050b16b8;display:grid;place-items:center}
+.env-pop iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;color-scheme:normal;background:transparent}
+.env-pop.ok iframe{opacity:1}.env-pop.ok p{display:none}
+.env-pop p{color:#fff;font:700 16px Inter,sans-serif}
+.env-popx{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1420;border:0;cursor:pointer;box-shadow:0 4px 14px #0006}
+.env-popx .ico{width:20px;height:20px}
+.igb i[data-act=coment],.ti i[data-act=coment]{cursor:pointer}

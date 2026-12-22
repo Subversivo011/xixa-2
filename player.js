@@ -114,7 +114,7 @@ function initPlayer(root,m,related,onPick,hooks){
   hooks=hooks||{};
   const e=eraOf(m.y),$q=s=>root.querySelector(s);
   const prog=$q(".vp-prog"),knob=$q(".vp-knob"),time=$q(".vp-time"),scr=$q(".vp-screen"),pp=$q(".vp-pp"),load=$q(".vp-load");
-  let t=0,dur=0,playing=false,started=false,muted=false;
+  let t=0,dur=0,playing=false,started=false,muted=false,arrastando=false;
   // volume (0–100) lembrado entre vídeos; 0 = mudo
   let vol=100;try{const v=parseInt(localStorage.getItem("ns_vol"),10);if(v>=0&&v<=100)vol=v}catch(x){}
   muted=vol===0;
@@ -203,7 +203,8 @@ function initPlayer(root,m,related,onPick,hooks){
   }
   else if(m.rede){
     // ---- X, Instagram e TikTok: o player da rede dentro da tela da época (os controles são os da própria rede) ----
-    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{},xSair=()=>{};
+    let ifr=null,timer=0,corte=null,ro=null,encaixar=()=>{},xSair=()=>{},tkOk=false,tkSeek=0;
+    const tk=(type,value)=>{if(m.rede.tipo==="tiktok"&&ifr)try{ifr.contentWindow.postMessage({type,value,"x-tiktok-player":true},"*")}catch(x){}};
     const fail=msg=>{scr.classList.remove("buffering");scr.classList.add("ytfail","ended");
       $q(".vp-end").innerHTML=`<div class="vp-fail">${msg}</div><a class="vp-again" href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">${VPI.play}Ver no ${REDE_NOME[m.rede.tipo]} ↗</a>`};
     const start=()=>{started=true;const src=redeEmbed(m.rede);if(!src)return fail("Não deu para abrir este vídeo aqui.");
@@ -237,10 +238,21 @@ function initPlayer(root,m,related,onPick,hooks){
           ifr.style.transform=`translate(${(W-c.w*k)/2}px,${(H-c.vh*k)/2-c.y*k}px) scale(${k})`};
         encaixar();try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}}
       else scr.prepend(ifr);
+      // TikTok: o player oficial avisa o tempo e aceita comandos, então a nossa barra avança e volta o vídeo
+      if(m.rede.tipo==="tiktok"){
+        const onTk=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;let d=ev.data;try{if(typeof d==="string")d=JSON.parse(d)}catch(x){return}
+          if(!d||!d["x-tiktok-player"])return;const v=d.value;
+          if(d.type==="onPlayerReady"){tkOk=true;tk(muted?"mute":"unMute")}
+          else if(d.type==="onCurrentTime"&&v){tkOk=true;const n=Number(v.currentTime),D=Number(v.duration);
+            if(D>0){dur=D;root.classList.remove("vp-semtempo");root.classList.add("vp-comtempo")}
+            if(Number.isFinite(n)&&!arrastando&&Date.now()-tkSeek>400){t=n;draw()}}
+          else if(d.type==="onStateChange"){tkOk=true;if(v===1){clearTimeout(timer);scr.classList.remove("buffering","ended");setPlaying(true)}else if(v===2)setPlaying(false)}};
+        addEventListener("message",onTk);xSair=()=>removeEventListener("message",onTk);
+      }
       timer=setTimeout(()=>{if(scr.classList.contains("buffering"))fail(`Não deu para carregar o vídeo do ${REDE_NOME[m.rede.tipo]} aqui.`)},12000);
     };
-    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}},
-      pause:()=>{},seek:()=>{},mute:()=>{},volume:()=>{},
+    api={play:()=>{if(!started){if(hooks.beforeStart&&!hooks._ok){started=true;hooks.beforeStart().then(()=>{hooks._ok=1;started=false;api.play()});return}return start()}if(tkOk)tk("play")},
+      pause:()=>{if(tkOk){tk("pause");setPlaying(false)}},seek:s=>{if(!tkOk)return;tkSeek=Date.now();t=s;draw();tk("seekTo",s)},mute:v=>tk(v?"mute":"unMute"),volume:()=>{},
       stop:()=>{clearTimeout(timer);xSair();if(ro){ro.disconnect();ro=null}if(ifr){ifr.src="about:blank";ifr.remove();ifr=null}if(corte){corte.remove();corte=null}}};
   }
   else if(m.fb){
@@ -307,7 +319,13 @@ function initPlayer(root,m,related,onPick,hooks){
   const toggle=()=>{if(scr.classList.contains("ended")&&!scr.classList.contains("ytfail")){scr.classList.remove("ended");api.seek(m.ini||0);api.play();return}playing?api.pause():api.play()};
   root.querySelectorAll(".vp-big,.vp-pp").forEach(b=>b.onclick=ev=>{ev.stopPropagation();toggle()});
   scr.onclick=()=>{if(scr.classList.contains("ended"))return;toggle()};
-  $q(".vp-track").onclick=ev=>{if(!dur)return;const r=ev.currentTarget.getBoundingClientRect();const s=Math.max(0,Math.min(dur,(ev.clientX-r.left)/r.width*dur));scr.classList.remove("ended");api.seek(s);if(!playing)api.play()};
+  // barra do tempo: clicar ou arrastar (mouse e dedo); setas do teclado andam 5 segundos
+  const trk=$q(".vp-track"),irPara=(s,toca)=>{scr.classList.remove("ended");api.seek(Math.max(0,Math.min(dur,s)));if(toca&&!playing)api.play()};
+  const noPonto=ev=>{const r=trk.getBoundingClientRect();return Math.max(0,Math.min(dur,(ev.clientX-r.left)/r.width*dur))};
+  trk.onclick=ev=>{ev.stopPropagation();if(dur&&!trk._arr)irPara(noPonto(ev),true);trk._arr=false};
+  trk.onpointerdown=ev=>{if(!dur)return;trk._arr=false;const x0=ev.clientX;try{trk.setPointerCapture(ev.pointerId)}catch(x){}
+    trk.onpointermove=e2=>{if(!arrastando&&Math.abs(e2.clientX-x0)<4)return;arrastando=true;t=noPonto(e2);draw()};
+    trk.onpointerup=trk.onpointercancel=e2=>{trk.onpointermove=trk.onpointerup=trk.onpointercancel=null;if(!arrastando)return;arrastando=false;trk._arr=e2.type==="pointerup";if(trk._arr)irPara(noPonto(e2),true);setTimeout(()=>{trk._arr=false},50)}};
   // som: o botão liga/desliga; a barrinha ajusta o volume (do jeito do player de cada época)
   const mb=$q(".vp-mute"),vs=$q(".vp-vs");
   const pintarVol=()=>{const v=muted?0:vol;if(mb){mb.innerHTML=v===0?VPI.mute:v<50?VPI.volLow:VPI.vol;mb.setAttribute("aria-label",muted?"Ligar o som":"Tirar o som")}
@@ -349,7 +367,11 @@ const PLAYER_CSS=`
 .vp-rcorte .vp-rede{inset:auto;left:0;top:0;transform-origin:0 0;max-width:none}
 .vp-xcorte{opacity:0;transition:opacity .25s}.vp-xcorte.ok{opacity:1}
 .vp-xcorte.inteiro{overflow:auto}.vp-xcorte.inteiro .vp-rede{position:absolute;inset:0;width:100%;height:100%}
+/* TikTok: a barra do tempo fica sempre à mostra e com área de toque maior */
+
+.vp-comtempo .vp-track{height:5px!important;touch-action:none}.vp-comtempo .vp-track::before{content:"";position:absolute;inset:-12px 0}
 .vp-screen.rdv~.vp-bar,.vp-stage:has(.rdv) .vp-bar{opacity:.55;pointer-events:none}
+.vp-comtempo .vp-stage .vp-bar{opacity:1!important;pointer-events:auto!important}
 .vp-fail-d{display:block;margin-top:8px;color:#ddd;font-size:12px;max-width:42ch;text-align:center}
 .vp-rel-t{color:#ddd;font-size:12px;align-self:flex-start}
 .vp-rel{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}

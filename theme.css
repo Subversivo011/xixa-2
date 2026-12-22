@@ -1099,3 +1099,10 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ala .ft-inferno.perto .fogo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#e4030300 6%,#e40303 20%,#ff8c00 28%,#ffed00 40%,#00a33a 56%,#2f62e0 75%,#a03ad0 92%);mix-blend-mode:hue;-webkit-mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat;mask:url(/tema/fogo.webp) 100% 100%/100% auto no-repeat}
 @media(max-width:760px){.ft-inferno .cav{width:300px}.ft-inferno .fogo{width:460px;max-width:118vw;height:162px}.ft-inferno .brasa:nth-of-type(n+8){display:none}}
 @media(prefers-reduced-motion:reduce){.ft-inferno::before,.brasa{animation:none}.ft-inferno.perto .fogo{background-image:url(/tema/fogo.webp)}}
+
+/* voltar ao topo */
+.ns-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);box-shadow:0 6px 18px #0005;cursor:pointer}
+.ns-topo[hidden]{display:none}.ns-topo svg{width:24px;height:24px}
+.ns-topo:hover{filter:brightness(1.1)}.ns-topo:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
+.vw-open .ns-topo{display:none}
+@media print{.ns-topo{display:none}}

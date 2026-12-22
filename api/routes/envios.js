@@ -278,14 +278,17 @@ export default function registrar(r) {
   }, { autenticada: true });
 
   // ---------- moderação ----------
-  // fila: só envios abertos de outras pessoas; mostra o meu voto e QUANTOS votos há, nunca os votos dos outros (voto cego)
+  // fila: só envios abertos de outras pessoas; mostra o meu voto, QUANTOS votos há e as mensagens de recusa que a equipe escreveu
+  // (o voto continua cego: aprovações, pedidos de ajuste e recusas sem mensagem não aparecem)
+  const RECUSAS = `(SELECT coalesce(json_agg(json_build_object('quem', mu.apelido, 'voto', v.voto, 'motivo', v.motivo, 'em', v.criado_em) ORDER BY v.criado_em), '[]'::json)
+                 FROM votos_moderacao v JOIN usuarios mu ON mu.id = v.moderador_id WHERE v.envio_id = e.id AND v.voto IN ('rejeitado','duplicado') AND v.motivo IS NOT NULL)`
   r.get('/api/mod/fila', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
               to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.video_corte, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
               e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
-              (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos
+              (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
         WHERE e.status = 'aberto' AND e.usuario_id <> $1 ORDER BY e.criado_em, e.id LIMIT 200`, [usuario.id]);
     // semelhantes: os 4 memes do acervo ou envios da fila mais parecidos, com a porcentagem (duplicado × parecido × outro meme)
@@ -294,6 +297,15 @@ export default function registrar(r) {
       const todos = acervo.concat(fila);
       for (const e of rows) e.semelhantes = maisParecidos(e, todos);
     }
+    return send(res, 200, { itens: rows });
+  }, { papel: 'moderador' });
+
+  // últimos envios recusados, com a mensagem de cada pessoa da equipe: todo moderador e admin lê
+  r.get('/api/mod/recusados', async ({ res, pool }) => {
+    const { rows } = await pool.query(
+      `SELECT e.id, e.titulo, e.ano, e.status, e.decidido_em, u.apelido AS autor, ${RECUSAS} AS recusas
+         FROM envios e JOIN usuarios u ON u.id = e.usuario_id
+        WHERE e.status IN ('rejeitado','duplicado') ORDER BY e.decidido_em DESC NULLS LAST, e.id DESC LIMIT 30`);
     return send(res, 200, { itens: rows });
   }, { papel: 'moderador' });
 

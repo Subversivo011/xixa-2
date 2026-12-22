@@ -295,3 +295,21 @@ test('envio completo: só links que tocam no site, data do mesmo ano, começar e
   assert.equal((await q('SELECT video_url FROM memes WHERE id = $1', [v2.json.meme_id]))[0].video_url, 'https://www.instagram.com/reel/ABCDE12345/');
   assert.equal((await POST('/api/envios', { url: 'https://instagram.com/reel/ABCDE12345', titulo: 'Repetido', ano: 2021 }, 'completo')).status, 409, 'mesmo post já no acervo');
 });
+
+test('mensagem de recusa aparece para toda a equipe: na fila (sem revelar os outros votos) e nos recusados', { skip }, async () => {
+  for (const [a, p] of [['recautor', 'usuario'], ['recmoda', 'moderador'], ['recmodb', 'moderador'], ['recchefe', 'admin']]) {
+    await s.get('/api/carteira', { headers: { 'X-Test-User': a } });
+    await db.pool.query("UPDATE usuarios SET papel = $2, cadastro_completo_em = now() WHERE apelido = $1", [a, p]);
+  }
+  const H = (a) => ({ headers: { 'X-Test-User': a } });
+  const { rows: [e] } = await db.pool.query(`INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada) SELECT id, 'Meme recusado', 2010, 'TV', 'https://youtu.be/RECUSADO001', 'yt:RECUSADO001' FROM usuarios WHERE apelido = 'recautor' RETURNING id`);
+  assert.equal((await s.post(`/api/mod/fila/${e.id}/voto`, { voto: 'rejeitado', motivo: 'Não é brasileiro' }, H('recmoda'))).status, 200);
+  for (const u of ['recmodb', 'recchefe']) {
+    const i = (await s.get('/api/mod/fila', H(u))).json.itens.find((x) => Number(x.id) === Number(e.id));
+    assert.deepEqual([i.recusas.length, i.recusas[0].quem, i.recusas[0].motivo, i.meu_voto], [1, 'recmoda', 'Não é brasileiro', null]);
+  }
+  await s.post(`/api/mod/fila/${e.id}/voto`, { voto: 'rejeitado', motivo: 'Já existe parecido' }, H('recmodb'));
+  const r = (await s.get('/api/mod/recusados', H('recchefe'))).json.itens.find((x) => Number(x.id) === Number(e.id));
+  assert.deepEqual(r.recusas.map((x) => x.motivo), ['Não é brasileiro', 'Já existe parecido']);
+  assert.equal((await s.get('/api/mod/recusados', H('recautor'))).status, 403);
+});
