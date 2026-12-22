@@ -1126,7 +1126,7 @@ let SUB=[],subOn=null;
 function menuSite(extra){return[
   {k:"inicio",ic:"home",label:"Início",href:"index.html"},
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
-  {k:"cat",ic:"categories",label:"Categorias",href:"index.html#todos"},
+  {k:"cat",ic:"categories",label:"Categorias",href:"/?ver=todos"},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
   {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},

@@ -109,7 +109,7 @@ test("busca: foto da pessoa, grupo Programa separado e botão para a Memepédia"
   await page.evaluate(() => pintarSugestoes("tevele"));
   assert.match(await page.textContent('#qSug [aria-label="Programa"]'), /Tevelê.*Programa · 1 meme/s);
   assert.strictEqual(await page.locator('#qSug [aria-label="Pessoas"]').count(), 0);
-  await page.evaluate(() => escolher(0));
+  await Promise.all([page.waitForURL(/\?pessoa=/), page.evaluate(() => escolher(0))]); // abre a página da lista
   assert.strictEqual(await page.getAttribute("#pessoaCard .bz-memep", "href"), "memepedia.html#tevele");
   assert.match(await page.textContent("#pessoaCard .bz-acts"), /Ver na Memepédia.*Ver todos os memes/s);
   assert.deepStrictEqual(erros, []);
