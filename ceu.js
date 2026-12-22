@@ -72,11 +72,19 @@ function montar(){
   ceu.insertBefore(rays,ceu.querySelector(".cm"));
   posicionar();[ceu,limiar].forEach(e=>obs.observe(e));fumaca(limiar);
 }
+// estrela que ficaria atrás de um texto do topo some (a frase de "Hoje na história da web" muda de tamanho conforme o dia)
+function livrarTextos(){
+  const E=[...ceu.querySelectorAll(".pisca")];if(!E.length)return;const R=[],g=document.createRange();
+  for(const a of [document.querySelector(".hero"),document.querySelector("#today")?.parentElement]){if(!a)continue;const w=document.createTreeWalker(a,NodeFilter.SHOW_TEXT);
+    while(w.nextNode()){if(!w.currentNode.data.trim())continue;g.selectNodeContents(w.currentNode);R.push(...g.getClientRects())}}
+  E.forEach(e=>{e.style.visibility="";const b=e.parentNode.getBoundingClientRect(),x=b.left+b.width*parseFloat(e.style.left)/100,y=b.top+parseFloat(e.style.top),d=parseFloat(e.style.getPropertyValue("--e"))*.5+2;
+    if(R.some(r=>r.width&&Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom))<d))e.style.visibility="hidden"})}
 function posicionar(){
   const fimCeu=Math.min(topo(".pulse")??9e9,topo("#tl")??9e9),ini=topo("#browse"),facts=topo(".facts"),rod=topo(".ft-band");
   if(fimCeu<9e9){ceu.style.height=fimCeu+260+"px";rays.style.height=fimCeu+"px"}
   const l=document.querySelector(".hero .sun img");
   if(l){const b=l.getBoundingClientRect();ceu.style.setProperty("--gx",b.left+b.width/2+"px");ceu.style.setProperty("--gy",b.top+scrollY+b.height*.45+"px")}
+  livrarTextos();
   const ok=ini!==null&&facts!==null&&rod!==null;meio.hidden=limiar.hidden=!ok;if(!ok)return;
   meio.style.top=ini-30+"px";meio.style.height=rod-ini+30+"px";
   limiar.style.top=facts-185+"px";limiar.style.height=rod-facts+185+"px";

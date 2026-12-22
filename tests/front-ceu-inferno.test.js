@@ -22,11 +22,12 @@ test.before(async () => {
   nav = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 });
 test.after(async () => { await nav?.close(); srv?.close(); });
-async function abrir({ w = 1280, tema = "light", url = "index.html", mov = "no-preference" } = {}) {
+async function abrir({ w = 1280, tema = "light", url = "index.html", mov = "no-preference", dia } = {}) {
   const ctx = await nav.newContext({ viewport: { width: w, height: 850 }, reducedMotion: mov });
   await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* sem storage */ } }, tema);
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   const page = await ctx.newPage(), erros = [];
+  if (dia) await page.clock.setFixedTime(new Date(dia + "T12:00:00")); // a página inicial muda com o dia (com ou sem meme na data)
   page.on("pageerror", (e) => erros.push(e.message));
   await page.goto(`${base}/${url}`); await page.waitForSelector("#today .folha"); await page.waitForTimeout(400);
   return { page, erros, fechar: () => ctx.close() };
@@ -111,7 +112,8 @@ for (const w of [390, 820, 1280]) test(`textos sobre as rochas ${w}px: contraste
     const { page, fechar } = await abrir({ w, tema, url, mov: "reduce" });
     await page.evaluate(() => { const b = document.querySelector(".facts").getBoundingClientRect(); scrollTo(0, b.top + scrollY - 120); }); await page.waitForTimeout(300);
     const L = await page.evaluate(() => [...document.querySelectorAll(".facts b,.facts span,.note")].flatMap((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter((r) => r.width > 4).map((r) => ({ t: e.textContent.slice(0, 20), x: r.x, y: r.y, w: r.width, h: r.height, cor: getComputedStyle(e).color })); }));
-    await page.addStyleTag({ content: ".facts *,.note{color:transparent!important;text-shadow:none!important}" });
+    await page.addStyleTag({ content: ".facts *,.note{transition:none!important;color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}" });
+    await page.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
     const img = (await page.screenshot()).toString("base64");
     const ruins = await page.evaluate(async ([img, L]) => {
       const i = new Image(); i.src = "data:image/png;base64," + img; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d"); x.drawImage(i, 0, 0);
@@ -151,15 +153,15 @@ test("trocar o tema redesenha o céu (estrelas só no noturno), sem duplicar nad
 });
 
 test("noite: sem lua nem constelações; as estrelas que brilham ficam fora dos textos e brilham só de vez em quando", opts, async () => {
-  for (const [w, url] of [[1280, "index.html"], [1280, "index.html?ala=lgbt"], [1500, "index.html"], [1900, "index.html"], [1000, "index.html"], [820, "index.html"], [390, "index.html"], [390, "index.html?ala=lgbt"], [320, "index.html"]]) {
-    const { page, fechar } = await abrir({ w, url, tema: "dark" });
+  for (const dia of ["2026-12-21", "2026-12-22"]) for (const [w, url] of [[1280, "index.html"], [1280, "index.html?ala=lgbt"], [1500, "index.html"], [1900, "index.html"], [1000, "index.html"], [820, "index.html"], [390, "index.html"], [390, "index.html?ala=lgbt"], [320, "index.html"]]) {
+    const { page, fechar } = await abrir({ w, url, tema: "dark", dia });
     const r = await page.evaluate(() => {
-      const E = [...document.querySelectorAll(".pisca")].filter((e) => getComputedStyle(e).display !== "none"), bate = [], it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      const E = [...document.querySelectorAll(".pisca")].filter((e) => getComputedStyle(e).display !== "none" && getComputedStyle(e).visibility !== "hidden"), bate = [], it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       const D = E.map((e) => { const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, parseFloat(getComputedStyle(e).width) * .3]; });
       while (it.nextNode()) { const n = it.currentNode; if (!n.data.trim() || n.parentElement.closest("script,style,.ceu,.ala-faixa") || !n.parentElement.offsetParent || getComputedStyle(n.parentElement).visibility === "hidden") continue; const g = document.createRange(); g.selectNodeContents(n); for (const b of g.getClientRects()) if (D.some(([x, y, d]) => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom)) < d)) bate.push(n.data.trim().slice(0, 30)); }
       return { bate, n: E.length, tempos: E.map((e) => parseFloat(getComputedStyle(e).animationDuration)), lua: document.querySelectorAll(".lua").length, linhas: document.querySelectorAll(".noite path").length };
     });
-    assert.deepStrictEqual(r.bate, [], `${w}px ${url}`); assert.ok(r.n >= 8); assert.ok(r.tempos.every((t) => t >= 9), "intervalo longo"); assert.ok(new Set(r.tempos).size >= r.n - 1, "cada uma no seu tempo");
+    assert.deepStrictEqual(r.bate, [], `${dia} ${w}px ${url}`); assert.ok(r.n >= 6, `${w}px: ${r.n} estrelas`); assert.ok(r.tempos.every((t) => t >= 9), "intervalo longo"); assert.ok(new Set(r.tempos).size >= r.n - 1, "cada uma no seu tempo");
     assert.strictEqual(r.lua, 0); assert.strictEqual(r.linhas, 1, "só a estrela cadente");
     await fechar();
   }
