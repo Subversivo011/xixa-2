@@ -1640,7 +1640,7 @@ async function abrirMeme(m, aoSalvar) {
 function abaMemes(p) {
   const idB = uid("mb"), idA = uid("ma"), idC = uid("mc"), idS = uid("ms"), idK = uid("mk");
   const idL = uid("ml"), idO = uid("mo");
-  const link = h("select", { id: idL }, h("option", { value: "" }, "Todos"), h("option", { value: "sem" }, "Só vídeos sem link"));
+  const link = h("select", { id: idL }, h("option", { value: "" }, "Todos"), [["youtube", "YouTube"], ["x", "X (Twitter)"], ["instagram", "Instagram"], ["tiktok", "TikTok"]].map(([v, t]) => h("option", { value: v }, t)), h("option", { value: "sem" }, "Só vídeos sem link"));
   const ordem = h("select", { id: idO }, h("option", { value: "" }, "Por ano"), h("option", { value: "recentes" }, "Últimos adicionados"));
   const selo = h("select", { id: idK }, h("option", { value: "" }, "Todos"), h("option", { value: "1" }, "Só com selo"));
   const busca = h("input", { id: idB, type: "search", maxLength: 60, autocomplete: "off" });
@@ -1660,10 +1660,17 @@ function abaMemes(p) {
       desenhar: linhaMeme, resumo: (r, n) => n + " de " + (r.total != null ? r.total : n) + " memes."
     });
   }
+  // de onde vem o vídeo, com atalho para abrir o original (o link aprovado vale mais que o do cadastro, como no site)
+  function linkDoMeme(m) {
+    const yt = m.yt_aprovado || m.youtube_id, url = yt ? "https://www.youtube.com/watch?v=" + encodeURIComponent(yt) : seguro(m.video_url);
+    if (!url) return null;
+    const rede = yt ? "YouTube" : /(^|\.)(x|twitter)\.com$/i.test(new URL(url).hostname) ? "X (Twitter)" : /(^|\.)instagram\.com$/i.test(new URL(url).hostname) ? "Instagram" : /(^|\.)tiktok\.com$/i.test(new URL(url).hostname) ? "TikTok" : /(^|\.)(facebook\.com|fb\.watch)$/i.test(new URL(url).hostname) ? "Facebook" : "Link";
+    return h("a", { class: "chip info mem-link", href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": "Abrir no " + rede + ": " + m.titulo }, rede + " ↗");
+  }
   function linhaMeme(m) {
     const li = h("li", { class: "item meme-lin st-" + m.status + (m.status !== "publicado" ? " feito" : "") },
       h("div", { class: "item-h" }, h("h3", null, m.titulo), chip(STATUS_MEME[m.status] || m.status, m.status === "publicado" ? "ok" : m.status === "oculto" ? "warn" : "bad")),
-      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, ordem.value && m.publicado_em ? h("span", { class: "mini" }, "Adicionado em " + quando(m.publicado_em)) : null, h("span", { class: "chip cod" }, m.id)),
+      h("div", { class: "meta" }, chip(m.ano), chip(m.categoria), linkDoMeme(m), m.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[m.cuidado_tipo] || m.cuidado_tipo), "warn") : null, ordem.value && m.publicado_em ? h("span", { class: "mini" }, "Adicionado em " + quando(m.publicado_em)) : null, h("span", { class: "chip cod" }, m.id)),
       autoria("memes:" + m.id, m.titulo),
       h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme(m, (novo) => troca(novo)) } }, "Editar"),
         m.status !== "publicado" ? h("button", { class: "b ok", type: "button", on: { click: () => mudar("publicado") } }, "Publicar") : null,
