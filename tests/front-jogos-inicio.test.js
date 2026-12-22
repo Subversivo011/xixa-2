@@ -181,6 +181,9 @@ test('Juízo Final: depois de julgar tudo somem a auréola e o fogo dos botões;
   const p=await jogo({},0);const n=()=>p.evaluate(()=>[...document.querySelectorAll('.jg-halo,.jg-fogo,.jg-bt')].filter(e=>e.getClientRects().length).length);assert.equal(await n(),4);
   await p.evaluate(()=>{const J=Jogos.Juizo;J.d.memes.forEach(x=>x.voto=true);J.pintar()});assert.equal(await n(),0);assert.match(await p.locator('.jg-fimj').innerText(),/já julgou/);
   const im=await p.evaluate(()=>[getComputedStyle(document.querySelector('.jg-caverna')).backgroundImage,getComputedStyle(document.querySelector('.jg-chamas')).backgroundImage]);assert.match(im[0],/caverna\.svg/);assert.match(im[1],/fogo-hd-parado\.webp/,'movimento reduzido: fogo parado');
-  for(const f of ['caverna.svg','fogo-hd.webp','fogo-hd-cel.webp','fogo-hd-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
+  // céu em camadas: todas desenhadas e, com menos movimento, paradas
+  const ceu=await p.evaluate(()=>[...document.querySelectorAll('.jg-pl i')].map(e=>[getComputedStyle(e).backgroundImage.replace(/.*tema\/|\.webp.*/g,''),getComputedStyle(e).animationName]));
+  assert.deepEqual(ceu.map(x=>x[0]),['juizo-longe','juizo-n3','juizo-n1','juizo-n2','juizo-meio','juizo-frente']);assert.ok(ceu.every(x=>x[1]==='none'));
+  for(const f of ['caverna.svg','juizo-longe.webp','juizo-n1.webp','juizo-n2.webp','juizo-n3.webp','juizo-meio.webp','juizo-frente.webp','fogo-hd.webp','fogo-hd-cel.webp','fogo-hd-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
   assert.deepEqual(p.er,[]);await p.context().close()
 });
