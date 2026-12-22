@@ -76,10 +76,12 @@ export default function registrar(r) {
       onde.push(`(m.categoria = ${n} OR EXISTS (SELECT 1 FROM meme_categorias x WHERE x.meme_id = m.id AND x.categoria = ${n}))`);
     }
     if (STATUS.includes(q.get('status'))) add('m.status = ?', q.get('status'));
+    if (q.get('link') === 'sem') onde.push("m.tipo = 'video' AND m.youtube_id IS NULL AND m.video_url IS NULL AND m.video_arquivo IS NULL"); // vídeo sem nada para tocar
+    const ordem = q.get('ordem') === 'recentes' ? 'COALESCE(m.publicado_em, m.adicionado_em::timestamptz) DESC NULLS LAST, m.id' : 'm.ano, m.data NULLS LAST, m.id';
     if (q.get('cuidado') === '1') onde.push('m.cuidado_tipo IS NOT NULL'); // só os com selo de cuidado
     const where = onde.length ? 'WHERE ' + onde.join(' AND ') : '';
     const [{ rows }, { rows: [{ total }] }] = await Promise.all([
-      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY m.ano, m.data NULLS LAST, m.id LIMIT ${limite} OFFSET ${offset}`, val),
+      pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, m.publicado_em, ${CATEGORIAS_EXTRAS} FROM memes m ${where} ORDER BY ${ordem} LIMIT ${limite} OFFSET ${offset}`, val),
       pool.query(`SELECT count(*)::int AS total FROM memes m ${where}`, val)
     ]);
     return send(res, 200, { total, itens: rows });
