@@ -41,10 +41,10 @@ body.home .hd{background:var(--bg)}
 .limiar .fumaca{position:absolute;bottom:0}
 .limiar .fumaca.e{left:0}
 .limiar .fumaca.d{right:0}
-.limiar .rochas{position:absolute;bottom:0;width:50%;height:calc(var(--rw)*.2317);max-height:100%;background:url(/tema/rochas.webp) 0 100%/var(--rw) auto no-repeat}
+.limiar .rochas{position:absolute;bottom:0;width:50%;height:calc(var(--rw)*.2317);max-height:100%;background:url(/tema/rochas.svg) 0 100%/var(--rw) auto no-repeat}
 .limiar .rochas.e{left:0}
 .limiar .rochas.d{right:0;background-position-x:100%}
-.limiar .rochas::after{content:"";position:absolute;inset:0;background-image:url(/tema/lava.webp);background-position:inherit;background-size:inherit;background-repeat:no-repeat;mix-blend-mode:screen;animation:ceuLava 3.4s ease-in-out infinite alternate}
+.limiar .rochas::after{content:"";position:absolute;inset:0;background-image:url(/tema/lava.svg);background-position:inherit;background-size:inherit;background-repeat:no-repeat;mix-blend-mode:screen;animation:ceuLava 3.4s ease-in-out infinite alternate}
 @keyframes ceuLava{0%{opacity:.05}55%{opacity:.55}100%{opacity:.95}}
 
 /* textos que ficam sobre as rochas (o fundo é escuro nos dois temas) */
