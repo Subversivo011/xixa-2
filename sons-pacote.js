@@ -88,5 +88,6 @@
       if(c){[[84,.7],[84,.82],[88,.94],[91,1.1]].forEach(([n,t],i)=>tom({f:nota(n),t,d:i===3?1:.12,tipo:"square",v:.07}));acorde([60,67,72,76,79],1.1,2,"sawtooth",.03);
         for(let i=0;i<8;i++){const t=1.2+i*.11+Math.random()*.03;tom({f:nota(98),t,d:.08,tipo:"square",v:.05});tom({f:nota(103),t:t+.05,d:.25,tipo:"square",v:.05})}}})
   };
+  SOM.kit={tom,sopro,brilho,acorde,nota,seguro}; // peças para os sons dos jogos (jogos.js)
   window.SOM=SOM;
 })();

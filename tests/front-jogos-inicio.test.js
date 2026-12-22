@@ -107,3 +107,17 @@ test('um jogo por vez: nada carrega antes de a rolagem chegar; cada aba carrega 
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert)),[true,true,false,true]);await p.locator('.jg-liga').click();await p.waitForSelector('.jg-tela iframe');
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
+test('efeitos sonoros: cada jogada tem som, nada toca antes de um toque e o botão desliga (e fica desligado ao voltar)',async()=>{
+  const p=await jogo({},0);const espiar=q=>q.evaluate(()=>{window.TS=0;for(const k of ['tom','sopro']){const f=SOM.kit[k];SOM.kit[k]=o=>{TS++;f(o)}}});await espiar(p);
+  const soou=async(f,q=p)=>{await q.evaluate(()=>{TS=0});await f();await q.waitForTimeout(150);return q.evaluate(()=>TS)};
+  assert.equal(await soou(()=>p.waitForTimeout(300)),0,'calado até alguém tocar');
+  assert.ok(await soou(()=>p.locator('[data-v="1"]').click())>0,'salvo');await p.waitForTimeout(500);assert.ok(await soou(()=>p.locator('[data-v="0"]').click())>0,'não salvo');
+  assert.ok(await soou(()=>p.locator('.jg-abas button').nth(1).click())>0,'trocar de jogo');await p.waitForSelector('.jg-regua');
+  assert.ok(await soou(()=>p.locator('.jg-regua').press('ArrowRight'))>0,'régua');assert.ok(await soou(()=>p.locator('.jg-ouro').click())>0,'resposta');
+  await p.locator('.jg-abas button').nth(2).click();await p.waitForSelector('.jg-liga');assert.ok(await soou(()=>p.locator('.jg-liga').click())>0,'ligar a TV');assert.ok(await soou(()=>p.locator('[data-r="c+"]').click())>0,'canal');
+  await p.locator('.jg-abas button').nth(3).click();await p.waitForSelector('[data-voto]:not([disabled])');assert.ok(await soou(()=>p.locator('[data-voto]:not([disabled])').first().click())>0,'voto da Copa');
+  const b=p.locator('[data-som]');assert.equal(await b.getAttribute('aria-label'),'Desligar os efeitos sonoros');await b.click();assert.equal(await b.getAttribute('aria-label'),'Ligar os efeitos sonoros');
+  assert.equal(await soou(async()=>{await p.locator('.jg-abas button').nth(1).click();await p.locator('.jg-abas button').nth(0).click()}),0,'desligado: silêncio');
+  await p.reload();await p.locator('#jogos').scrollIntoViewIfNeeded();await p.waitForSelector('[data-som]');assert.equal(await p.locator('[data-som]').getAttribute('aria-label'),'Ligar os efeitos sonoros');
+  assert.deepEqual(p.er,[]);await p.context().close()
+});
