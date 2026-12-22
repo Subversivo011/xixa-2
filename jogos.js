@@ -55,8 +55,8 @@ const Juizo={el:null,d:null,
 const PONTOS=[150,100,80,50];
 const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fase:"joga",
   abrir(){this.ate=new Date().getFullYear();const L=this.lista();this.de=Math.min(2000,...L.map(a=>+a.y));if(!L.length)return semRede(this.el,()=>this.abrir());this.novo()},
-  // nada com o ano escrito no título, senão entrega a resposta
-  lista(){return ALL.filter(a=>!a.cuidado&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b/.test(a.t))},
+  // nada com o ano (ou a edição do BBB) no título, senão entrega a resposta
+  lista(){return ALL.filter(a=>!a.cuidado&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
   novo(){this.vidas=3;this.pontos=0;this.acertos=0;this.proximo()},
   proximo(){let L=this.lista().filter(a=>!this.vistos.has(a.id));if(!L.length){this.vistos.clear();L=this.lista()}
     this.a=L[Math.floor(Math.random()*L.length)];this.vistos.add(this.a.id);this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.pintar()},

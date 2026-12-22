@@ -13,6 +13,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const servidor = () => new Promise((ok) => {
   const s = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    if (p === "/") p = "/index.html";
     if (/^\/meme\/[A-Za-z0-9_-]{1,100}\/?$/.test(p)) p = "/meme.html";
     const arq = path.join(RAIZ, p);
     if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
