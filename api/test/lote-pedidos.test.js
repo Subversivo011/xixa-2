@@ -106,3 +106,10 @@ test('memes: sem link, últimos adicionados, quem alterou, oculto fora da Memep�
   const pub = (await s.get('/api/memes?ano=2010&limite=500')).json.itens;
   assert.equal(pub.find((m) => m.id === 'lp-2').enviado_por, 'qaa');
 });
+
+test('selo de conteúdo sensível não recebe nota; o +18 recebe', { skip }, async () => {
+  for (const [id, t, st] of [['nota-sens', 'machismo', 422], ['nota-18', 'adulto', 200]]) {
+    await POST('/api/admin/memes', { id, titulo: 'Meme ' + id, ano: 2012, categoria: 'TV', cuidado_tipo: t }, 'chefe');
+    assert.deepEqual([(await POST('/api/votos', { id, v: 1 }, 'qaa')).status, (await POST('/api/votos', { id, s: 5 }, 'qaa')).status, (await POST('/api/votos', { id, v: 0 }, 'qaa')).status], [st, st, 200], t);
+  }
+});

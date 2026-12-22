@@ -468,11 +468,11 @@ const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(async ok=>{
   const n=aplicarLinks();if(ok||n)avisarAcervo();return ok;
 });
 
-// selo de cuidado: sem curtir, avaliar e compartilhar. O +18 é só faixa etária: curte e compartilha normalmente
+// selo de cuidado: compartilha, mas não curte, não avalia e não comenta. O +18 é só faixa etária: curte e compartilha normalmente
 const semVoto=m=>!!m.cuidado&&!ehMais18(m);
 // compartilhar: o endereço do meme no site (/meme/<id>), que abre a página dele e mostra título, ano e capa na prévia
 // do Discord, WhatsApp etc. Desligado em memes com selo de cuidado.
-async function compartilharMeme(m){if(semVoto(m)){avisoCuidadoOff();return}
+async function compartilharMeme(m){
   const url=location.origin+"/meme/"+encodeURIComponent(m.id);
   if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:m.t+" · NÃO SALVO",url});return}catch(e){if(e&&e.name==="AbortError")return}}
   try{await navigator.clipboard.writeText(url);toast("Link do meme copiado: "+url,3200)}catch(e){prompt("Copie o link do meme:",url)}
@@ -522,7 +522,7 @@ function mostrarBuscaPlayer(el,m,q){q=String(q||"").trim();const pg=el.querySele
 function linkDoMeme(m){return location.origin+"/meme/"+encodeURIComponent(m.id)}
 function fecharMenuCompartilhar(){const d=document.querySelector(".vsh");if(d){d.remove();document.removeEventListener("pointerdown",fecharMenuForaDoMenu,true)}}
 function fecharMenuForaDoMenu(e){if(!e.target.closest(".vsh,[data-act=share]"))fecharMenuCompartilhar()}
-function menuCompartilhar(btn,m,el){if(semVoto(m)){avisoCuidadoOff();return}
+function menuCompartilhar(btn,m,el){
   if(document.querySelector(".vsh")){fecharMenuCompartilhar();return}
   const tema=m.tipo==="foto"?"vsh-"+redeFoto(m):m.vert?"vsh-tk":"vsh-e"+vEra(m.y);
   const d=document.createElement("div");d.className="vsh "+tema;d.setAttribute("role","menu");d.setAttribute("aria-label","Compartilhar");
@@ -577,7 +577,7 @@ function openViewer(m,opt={}){
   // ações que são <span> (visual de cada época) também funcionam pelo teclado
   el.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches&&ev.target.matches("[role=button][data-act]")){ev.preventDefault();ev.target.click()}});
   el.addEventListener("click",ev=>{if(ev.target===el){closeViewer();return}const a=ev.target.closest("[data-act],[data-id],[data-like],[data-star]");if(!a)return;
-    if(semVoto(m)&&(a.dataset.like||a.dataset.star||a.dataset.act==="share")){ev.preventDefault();avisoCuidadoOff();return}
+    if(semVoto(m)&&(a.dataset.like||a.dataset.star)){ev.preventDefault();avisoCuidadoOff();return}
     if(a.dataset.id){ev.preventDefault();sndClick();opt.onPick&&opt.onPick(a.dataset.id);return}
     const act=a.dataset.act;if(a.tagName==="A"&&a.getAttribute("href")==="#")ev.preventDefault();
     if(act==="close")closeViewer();
@@ -608,7 +608,7 @@ function openViewer(m,opt={}){
       const l=el.querySelector("[data-likes]");if(l)l.textContent=`${fmt(n)} curtida${n===1?"":"s"}`;const no=el.querySelector("[data-notes]");if(no)no.textContent=`${fmt(n)} nota${n===1?"":"s"}`;return}
     const rt=el.querySelector("[data-rt]");if(rt)rt.innerHTML=m.vert?`<button class="tkl ${mine.v===1?"on":""}" data-like="1">${icon("heart")}<small>${short(tot.up)}</small></button>`:ratingHTML(e,tot,mine)};
   if(m.cuidado)el.classList.add("vw-cdo");
-  if(semVoto(m)){const p0=paint;paint=()=>{p0();travarCuidado(el)};const xb=el.querySelector(".xrt>b");if(xb)xb.textContent="Avaliação e compartilhamento desativados neste meme (selo de cuidado)."}
+  if(semVoto(m)){const p0=paint;paint=()=>{p0();travarCuidado(el)};const xb=el.querySelector(".xrt>b");if(xb)xb.textContent="Avaliação desativada neste meme (selo de cuidado)."}
   paint();
   loadVotes(m.id).then(d=>{if(d&&VW&&VW.m===m){tot=d;paint()}});
   loadMeuVoto(m.id).then(d=>{if(d&&VW&&VW.m===m)paint()});
@@ -715,11 +715,11 @@ function cuidadoHTML(m,curto){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo;
    ${c.apoio?`<p class="cdo-apoio"><b>Precisa conversar?</b> ${c.apoio}</p>`:""}
    <p class="cdo-lei"><b>${c.rotLei||"É crime."}</b> ${c.lei}</p>
    <div class="cdo-orgs"><small>${c.rotOrgs||"Quem luta contra isso:"}</small>${c.orgs.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${icon("extlink","in")}${n}</a>`).join("")}</div>`}`}
-// memes com selo de cuidado (menos o +18): sem nota, sem curtida, sem comentário e sem compartilhar
+// memes com selo de cuidado (menos o +18): sem nota, sem curtida e sem comentário (compartilhar pode)
 const CDO_OFF="Desativado: meme com selo de cuidado";
-function avisoCuidadoOff(){toast("Neste meme não dá para avaliar, curtir, comentar nem compartilhar (selo de cuidado).",3200)}
+function avisoCuidadoOff(){toast("Neste meme não dá para avaliar, curtir nem comentar (selo de cuidado).",3200)}
 function travarCuidado(el){
-  el.querySelectorAll("[data-rt] button,[data-like-photo] button,[data-act=share],.tkr .tki").forEach(b=>{b.setAttribute("aria-disabled","true");b.title=CDO_OFF;b.classList.add("cdo-off")});
+  el.querySelectorAll("[data-rt] button,[data-like-photo] button,.tkr .tki:not([data-act=share])").forEach(b=>{b.setAttribute("aria-disabled","true");b.title=CDO_OFF;b.classList.add("cdo-off")});
   el.querySelectorAll("[data-stars] small").forEach(x=>x.textContent="Avaliação desativada")}
 function montarCuidado(el,m){
   const w=el.querySelector(".vw-win");if(!w)return;

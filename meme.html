@@ -151,7 +151,7 @@ function pintar(){
         <dl class="mm-meta">${ficha.map(([k,v])=>`<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join("")}</dl>
         <div class="mm-acoes">
           <button type="button" class="btn" id="mmVer">${icon(foto?"photo":"video")}${foto?"Ver a imagem":"Assistir agora"}</button>
-          ${m.cuidado&&!ehMais18(m)?"":`<button type="button" class="btn ghost" id="mmLink">${icon("link")}${m.yt?"Copiar link do YouTube":"Copiar link"}</button>`}
+          <button type="button" class="btn ghost" id="mmLink">${icon("link")}${m.yt?"Copiar link do YouTube":"Copiar link"}</button>
           <a class="btn ghost" href="memepedia.html#${encodeURIComponent(m.id)}">${icon("book")}Na Memepédia</a>
         </div>
       </div>

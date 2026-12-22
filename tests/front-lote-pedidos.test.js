@@ -75,11 +75,13 @@ test("Instagram: tocar no balão leva para a caixa de comentário", opts, async 
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
-test("+18 curte e compartilha; o selo de preconceito continua travado", opts, async () => {
+test("+18 curte e compartilha; com selo de conteúdo sensível compartilha, mas não dá nota", opts, async () => {
   const { ctx, page } = await abrir("/linha-do-tempo.html#2012");
   await page.evaluate(() => ver("adulto")); await page.click(".vw [data-act=reveal]"); assert.strictEqual(await page.$$eval(".vw .cdo-off", (l) => l.length), 0);
   await page.click(".vw [data-act=share]"); assert.ok(await page.$(".vsh"));
-  await page.evaluate(() => { closeViewer(); ver("racista"); }); assert.ok(await page.$$eval(".vw .cdo-off", (l) => l.length) > 0); await ctx.close();
+  await page.evaluate(() => { closeViewer(); ver("racista"); }); assert.ok(await page.$$eval(".vw .cdo-off", (l) => l.length) > 0); await page.click(".vw [data-act=reveal]");
+  assert.strictEqual(await page.$(".vw [data-act=share].cdo-off"), null); await page.click(".vw [data-act=share]"); assert.ok(await page.$('.vsh [data-vsh="link"]')); await page.keyboard.press("Escape");
+  await page.click(".vw .cdo-off", { force: true }); assert.match(await page.textContent("#toast"), /não dá para avaliar/); await ctx.close();
 });
 
 for (const [onde, url, id] of [["linha do tempo", "/linha-do-tempo.html#2012", "adulto"], ["início", "/index.html", "adulto"]])
