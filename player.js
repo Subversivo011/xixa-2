@@ -79,8 +79,8 @@ function alturaPostX(dado){let d=dado;try{if(typeof d==="string")d=JSON.parse(d)
   const h=Number(e.params[0]&&e.params[0].height);return h>=100&&h<=5000?Math.round(h):0}
 /** Área do vídeo no post de altura H: ajuste salvo (ancorado no fim do post, para aguentar diferença de fonte) ou o padrão 16:9. */
 function corteX(aj,H){
-  if(aj&&Number.isFinite(aj.y)&&Number.isFinite(aj.h)&&Number.isFinite(aj.H)){const y=Math.max(0,Math.min(H-aj.h,aj.y+(H-aj.H)));return{y,vh:aj.h}}
-  const vh=X_CORTE.auto;return{y:Math.max(0,H-X_CORTE.rodape-vh),vh}}
+  if(aj&&Number.isFinite(aj.y)&&Number.isFinite(aj.h)&&Number.isFinite(aj.H)){const y=Math.max(0,Math.min(H-aj.h,aj.y+(H-aj.H))),lado=Number.isFinite(aj.x)&&Number.isFinite(aj.w);return{y,vh:aj.h,x:lado?aj.x:X_CORTE.x,vw:lado?aj.w:X_CORTE.vw}}
+  const vh=X_CORTE.auto;return{y:Math.max(0,H-X_CORTE.rodape-vh),vh,x:X_CORTE.x,vw:X_CORTE.vw}}
 // por que o YouTube não deixa tocar aqui (códigos do onError do player embutido)
 function motivoYT(c){c=Number(c);
   if(c===100)return"Este vídeo foi removido ou ficou privado no YouTube.";
@@ -220,12 +220,12 @@ function initPlayer(root,m,related,onPick,hooks){
         // vem do ajuste do admin (m.xcorte, ancorado no fim do post) ou, sem ajuste, de um vídeo 16:9 logo acima do rodapé.
         corte=document.createElement("div");corte.className="vp-yt vp-rcorte vp-xcorte";ifr.style.cssText=`width:${X_CORTE.w}px;height:1600px`;corte.append(ifr);scr.prepend(corte);
         let g=null;
-        encaixar=()=>{if(!g)return;const W=scr.clientWidth,H=scr.clientHeight;if(!W||!H)return;const k=Math.min(H/g.vh,W/X_CORTE.vw);
-          ifr.style.transform=`translate(${W/2-(X_CORTE.x+X_CORTE.vw/2)*k}px,${H/2-(g.y+g.vh/2)*k}px) scale(${k})`};
+        encaixar=()=>{if(!g)return;const W=scr.clientWidth,H=scr.clientHeight;if(!W||!H)return;const k=Math.min(H/g.vh,W/g.vw);
+          ifr.style.transform=`translate(${W/2-(g.x+g.vw/2)*k}px,${H/2-(g.y+g.vh/2)*k}px) scale(${k})`};
         const onX=ev=>{if(!ifr||ev.source!==ifr.contentWindow)return;const H=alturaPostX(ev.data);if(!H)return;
           g=corteX(m.xcorte,H);ifr.style.height=(H+40)+"px";
           // só a área do vídeo aparece: o resto do post (bordas, texto, rodapé) fica cortado, com fundo preto em volta
-          ifr.style.clipPath=`inset(${g.y}px ${X_CORTE.w-X_CORTE.x-X_CORTE.vw}px ${H+40-g.y-g.vh}px ${X_CORTE.x}px)`;encaixar();corte.classList.add("ok");clearTimeout(timer);scr.classList.remove("buffering")};
+          ifr.style.clipPath=`inset(${g.y}px ${X_CORTE.w-g.x-g.vw}px ${H+40-g.y-g.vh}px ${g.x}px)`;encaixar();corte.classList.add("ok");clearTimeout(timer);scr.classList.remove("buffering")};
         addEventListener("message",onX);
         try{ro=new ResizeObserver(encaixar);ro.observe(scr)}catch(x){}
         // sem a altura em 8 s: mostra o post inteiro (como antes), para o vídeo não ficar escondido

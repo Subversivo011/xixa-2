@@ -85,7 +85,7 @@ export default function registrar(r) {
   });
 
   r.get(/^\/api\/admin\/memes\/([a-z0-9-]{1,80})$/, async ({ res, pool, params }) => {
-    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
+    const { rows: [m] } = await pool.query(`SELECT ${COLUNAS_MEME.split(', ').map((c) => 'm.' + c).join(', ')}, (m.video_arquivo IS NOT NULL) AS video_direto, ${MIDIAS_DO_MEME}, ${CATEGORIAS_EXTRAS} FROM memes m WHERE m.id = $1`, [params[0]]);
     return m ? send(res, 200, m) : send(res, 404, { erro: 'meme não encontrado' });
   });
 

@@ -581,6 +581,7 @@ async function openSubmit(y){
     <label for="sU">Link do vídeo ${req}</label>
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
     <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
+    <div id="sXr"></div>
     <div class="two"><div><label for="sI">Começar em</label><input id="sI" inputmode="numeric" autocomplete="off" placeholder="ex.: 1:30" aria-describedby="sIh sIe" maxlength="8">
       <p class="env-hint" id="sIh">Opcional. Só para vídeo do YouTube.</p><p class="env-err" id="sIe"></p></div>
      <div><span class="env-lb" id="sVl">Vídeo vertical</span><div class="env-seg" role="radiogroup" aria-labelledby="sVl" aria-describedby="sVh">
@@ -613,7 +614,7 @@ async function openSubmit(y){
    <div id="dup" aria-live="polite"></div>
    <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="closeM()">Cancelar</button></div></form>`;
   envCats();envDias();
-  CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
+  ENV_RX=null;CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
   $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",confAgendar);
   $("sY").addEventListener("change",()=>{envDias();envErro("sY","");confAgendar()});$("sM").addEventListener("change",envDias);
@@ -672,7 +673,16 @@ function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr"),ini=$
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
   const yt=!u||(r&&r.rede==="youtube");ini.disabled=!yt;if(!yt){ini.value="";envErro("sI","")}
   else if(!ini.value){const t=tempoDoLink(u);if(t)ini.value=t}
+  envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
+// vídeo do X: explica por que ele aparece diferente e a pessoa centraliza o vídeo na caixa do formato (recorte-x.js)
+let ENV_RX=null;
+async function envRecorteX(u){const box=$("sXr");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;
+  if(ENV_RX&&ENV_RX.id===id)return;if(ENV_RX){ENV_RX.ctl&&ENV_RX.ctl.destruir();ENV_RX=null}
+  if(!id)return;const eu=ENV_RX={id,ctl:null};
+  try{await carregarRecorteX()}catch(e){if(ENV_RX===eu)ENV_RX=null;return}
+  if(ENV_RX!==eu||!$("sXr"))return;
+  eu.ctl=RecorteX.montar($("sXr"),{url:u,aoMudar:(v,f)=>{if(f){const r=$("envF")&&$("envF").querySelector(`input[name=sV][value="${f==="9:16"?"true":"false"}"]`);if(r)r.checked=true}}})}
 function envDias(){const a=$("sY").value,m=$("sM").value,d=$("sDd"),sel=d.value,n=m?new Date(+a||2000,+m,0).getDate():31;
   d.innerHTML=`<option value="">Dia</option>`+Array.from({length:n},(_,i)=>`<option value="${String(i+1).padStart(2,"0")}">${i+1}</option>`).join("");
   d.value=+sel<=n?sel:"";d.disabled=!m||!a;$("sM").disabled=!a;if(!a){$("sM").value="";d.value=""}
@@ -763,7 +773,7 @@ async function sendSub(){
   const base={titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
-    :{...base,url,inicio:ini||undefined,vertical:vert===""?undefined:vert==="true"};
+    :{...base,url,inicio:ini||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
@@ -771,7 +781,7 @@ async function sendSub(){
     closeM();toast("Envio recebido! Ele entra na fila da moderação ⏳",3600);
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",data:"sM",categorias:"sC",categoria:"sC",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
     const campos=e&&e.campos?Object.entries(e.campos):[];campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
     $("dup").innerHTML=`<div class="chk bad">${escapeHtml(msg)}</div>`;
