@@ -32,3 +32,7 @@ test('rodapé reabre; "Onde fica" muda no celular e leva até lá; cabe na tela,
     assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.bn button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility!=='hidden').map(b=>b.getBoundingClientRect().height).filter(x=>x<44)),[]);
     await p.keyboard.press('ArrowRight');assert.equal(await tit(p),'Veja o seu progresso');await p.keyboard.press('ArrowLeft');await p.locator('[data-bn-ir]').click();await p.waitForSelector('#envPop.open');assert.equal(await pop(p).count(),0);assert.deepEqual(p.er,[]);await p.context().close()}
 });
+test('não abre por baixo da abertura animada (auréola)',async()=>{
+  const p=await abrir();await p.evaluate(()=>{const d=document.createElement('div');d.id='abre';document.body.appendChild(d)});await p.waitForTimeout(5000);assert.equal(await pop(p).count(),0);
+  await p.evaluate(()=>document.querySelectorAll('#abre').forEach(e=>e.remove()));await pop(p).waitFor({timeout:12000});await p.context().close()
+});

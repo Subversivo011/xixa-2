@@ -371,7 +371,7 @@ let novEspera=0;
 function novidadesAuto(){
   if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
   if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
-  const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
+  const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
     [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
   let livre=0,vezes=0;
   novEspera=setInterval(()=>{const vistas=novidadesVistas(),L=novidadesDaPessoa().filter(k=>!vistas.has(k));

@@ -190,25 +190,38 @@ const Copa={el:null,d:null,sel:null,
 // ---------- menu dos jogos ----------
 const S=[["juizo","Juízo Final",Juizo,"jg-juizo"],["ano","Que ano foi isso?",Ano,"jg-ano"],["zap","Zapeando",TV,"jg-tv"],["copa","Copa dos Memes",Copa,"jg-copa"]];
 sec.innerHTML=`<div class="jg-abas" role="tablist" aria-label="Escolha o jogo">${S.map((s,i)=>`<button type="button" role="tab" id="jgt-${s[0]}" aria-controls="jgs-${s[0]}" data-i="${i}">${s[1]}</button>`).join("")}</div>
-<div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div>`;
-const tr=sec.querySelector(".jg-trilho"),paineis=[...tr.children];S.forEach((s,i)=>s[2].el=paineis[i]);
-let at=-1,naTela=true;const abertos=new Set();
+<div class="jg-caixa"><div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div></div>`;
+const caixa=sec.querySelector(".jg-caixa"),tr=sec.querySelector(".jg-trilho"),paineis=[...tr.children];S.forEach((s,i)=>s[2].el=paineis[i]);
+let at=-1,naTela=false,vez=0;const abertos=new Set();
 const visivel=i=>i===at&&naTela&&!document.hidden;
-function ativar(i){if(i===at)return;if(at>=0)S[at][2].sair();at=i;
+// "Carregando…": a auréola da abertura do site por cima do jogo, até os dados e as fotos dele chegarem (no máximo 6 s).
+// Navegador controlado por robô (testes) abre direto, como na abertura.
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const fotosDe=p=>Promise.all([...p.querySelectorAll("img")].filter(m=>!m.complete&&m.getClientRects().length).map(m=>new Promise(r=>{m.addEventListener("load",r);m.addEventListener("error",r)})));
+const tirarAureola=()=>{vez++;caixa.querySelectorAll(".jg-abre").forEach(e=>e.remove())};
+function carregar(i){tirarAureola();const id=vez,p=paineis[i],com=!navigator.webdriver&&window.AUREOLA;let a;
+  if(com){a=document.createElement("div");a.className="jg-abre";a.innerHTML=AUREOLA+'<p role="status">Carregando…</p>';caixa.append(a);p.inert=true;a.getAnimations({subtree:true}).forEach(x=>{x.playbackRate=1.5})}
+  const pronto=Promise.resolve(S[i][2].abrir());if(!com)return;
+  Promise.all([espera(reduz()?0:1350),Promise.race([pronto.then(()=>fotosDe(p)),espera(6000)])]).catch(()=>{}).then(()=>{if(id!==vez)return;p.inert=false;a.classList.add("sai");setTimeout(()=>a.remove(),360)})}
+// cada jogo só busca e monta o que é dele na primeira vez que aparece: ao rolar até ele ou ao abrir a aba
+function mostrar(){const j=S[at][2];if(!abertos.has(at)){abertos.add(at);carregar(at)}else if(j.entrar)j.entrar()}
+function ativar(i,quieto){if(i===at)return;tirarAureola();if(at>=0)S[at][2].sair();at=i;
   sec.querySelectorAll("[role=tab]").forEach((b,k)=>{b.setAttribute("aria-selected",k===i);b.tabIndex=k===i?0:-1;if(k===i){const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.offsetLeft-(p.clientWidth-b.offsetWidth)/2,behavior:reduz()?"auto":"smooth"})}});
   paineis.forEach((p,k)=>{p.inert=k!==i});
-  if(!abertos.has(i)){abertos.add(i);S[i][2].abrir()}else if(S[i][2].entrar)S[i][2].entrar()}
-function ir(i,seco){i=(i+S.length)%S.length;tr.scrollTo({left:i*tr.clientWidth,behavior:seco||reduz()?"instant":"smooth"});ativar(i)}
+  if(!quieto)mostrar()}
+function ir(i,seco,quieto){i=(i+S.length)%S.length;tr.scrollTo({left:i*tr.clientWidth,behavior:seco||reduz()?"instant":"smooth"});ativar(i,quieto)}
 let lg=0;new ResizeObserver(()=>{if(tr.clientWidth===lg)return;lg=tr.clientWidth;if(at>=0)tr.scrollTo({left:at*lg,behavior:"instant"})}).observe(tr);
 sec.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>ir(+b.dataset.i));
 sec.querySelector(".jg-abas").addEventListener("keydown",e=>{const s={ArrowRight:1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();ir(at+s);sec.querySelectorAll("[role=tab]")[at].focus()}});
 // saiu da tela, trocou de aba ou abriu um meme: tudo que toca para
-const calar=()=>{if(at>=0)S[at][2].sair()},voltar=()=>{if(at>=0&&visivel(at)&&S[at][2].entrar)S[at][2].entrar()};
+const calar=()=>{if(at>=0)S[at][2].sair()},voltar=()=>{if(at>=0&&visivel(at)&&abertos.has(at))mostrar()};
 new IntersectionObserver(x=>{const v=x[x.length-1].isIntersecting;if(v===naTela)return;naTela=v;v?voltar():calar()},{rootMargin:"-90px 0px -90px 0px"}).observe(tr);
 document.addEventListener("visibilitychange",()=>document.hidden?calar():voltar());
 if(typeof openViewer==="function"){const orig=openViewer;window.openViewer=function(){calar();return orig.apply(this,arguments)}}
 // abre num jogo diferente a cada dia; depois disso, só o menu de cima troca de jogo
-ir(Math.floor(Date.parse(hojeBR()+"T12:00:00Z")/864e5)%S.length,true);
+ir(Math.floor(Date.parse(hojeBR()+"T12:00:00Z")/864e5)%S.length,true,true);
+// a rolagem chegou no jogo (um terço dele na tela): agora sim carrega
+new IntersectionObserver((x,o)=>{if(x[x.length-1].intersectionRatio>=.3){o.disconnect();if(!abertos.has(at))mostrar()}},{threshold:.3}).observe(tr);
 // o acervo do servidor chegou depois: refaz o que depende dele, sem atrapalhar partida ou vídeo em andamento
 // (e a sessão também pode chegar depois: troca o "entre para…" pelo texto de quem tem conta)
 for(const ev of ["ns:acervo","ns:prefs"])document.addEventListener(ev,()=>{for(const g of [Juizo,Copa])if(g.d&&!tocando&&!g.el.querySelector(".sim"))g.pintar()});
