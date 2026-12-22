@@ -28,11 +28,22 @@ export async function metricas(pool, usuario) {
              GROUP BY c.colecao_id HAVING count(*) = count(i.carta_id)) k))::int AS n`),
     um('SELECT coalesce(sum(valor), 0)::bigint AS n FROM movimentos_moeda WHERE usuario_id = $1'),
     um("SELECT count(*)::int AS n FROM trocas WHERE status = 'aceita' AND (proponente_id = $1 OR aceito_por = $1)"),
-    // envios aprovados + memes que a pessoa (admin) pôs direto pelo painel e estão no ar
+    // envios aprovados + memes que a pessoa (admin) pôs direto no acervo, pelo painel ou pela chave MCP dela, e estão no ar
     um(`SELECT ((SELECT count(*) FROM envios WHERE usuario_id = $1 AND status = 'aprovado')
               + (SELECT count(DISTINCT l.alvo) FROM log_auditoria l JOIN memes m ON 'memes:' || m.id = l.alvo AND m.status = 'publicado'
-                  WHERE l.usuario_id = $1 AND l.acao = 'meme.criar' AND l.detalhe->>'via' = 'sessao'))::int AS n`),
-    um("SELECT count(*)::int AS n FROM links_sugeridos WHERE usuario_id = $1 AND status = 'aprovado'"),
+                  WHERE l.usuario_id = $1 AND l.acao = 'meme.criar'))::int AS n`),
+    // links aprovados que a pessoa sugeriu + os que ela (equipe) publicou direto no player + os que pôs editando o meme no painel.
+    // O mesmo link no mesmo meme conta uma vez só (UNION); link direto recusado depois deixa de contar.
+    um(`SELECT count(*)::int AS n FROM (
+          SELECT meme_id, yt AS link FROM links_sugeridos WHERE usuario_id = $1 AND status = 'aprovado'
+          UNION
+          SELECT s.meme_id, s.yt FROM log_auditoria l
+            JOIN links_sugeridos s ON 'memes:' || s.meme_id = l.alvo AND s.yt = l.detalhe->>'yt' AND s.status = 'aprovado'
+           WHERE l.usuario_id = $1 AND l.acao = 'link.direto'
+          UNION
+          SELECT m.id, v.link FROM log_auditoria l JOIN memes m ON 'memes:' || m.id = l.alvo
+           CROSS JOIN LATERAL (VALUES (l.detalhe #>> '{campos,youtube_id,para}'), (l.detalhe #>> '{campos,video_url,para}')) v(link)
+           WHERE l.usuario_id = $1 AND l.acao = 'meme.editar' AND v.link <> '') k`),
     // memepedia_edicoes não tem usuario_id: casa pelo apelido (mesmo limite conhecido da exclusão de conta)
     um(`SELECT ((SELECT count(*) FROM memepedia_edicoes WHERE status = 'aprovado' AND lower(autor) = lower($1))
               + (SELECT count(*) FROM personalidade_textos WHERE status = 'aprovado' AND usuario_id = $2))::int AS n`, [usuario.apelido || '', usuario.id]),
