@@ -1,7 +1,7 @@
--- Jogos da página inicial: Juízo Final (10 memes por dia), Que ano foi isso? (recorde de cada pessoa) e Copa dos Memes (8 por semana).
--- Os votos ficam escondidos até o dia (ou a fase) fechar; quem acertou ganha XP no fechamento (motivos 'juizo' e 'copa' no razão).
+-- Jogos da página inicial: Juízo Final (10 memes por semana), Que ano foi isso? (recorde de cada pessoa) e Copa dos Memes (8 a cada duas semanas).
+-- Os votos ficam escondidos até a campanha (ou a fase) fechar; quem acertou ganha XP no fechamento (motivos 'juizo' e 'copa' no razão).
 CREATE TABLE juizo_memes (
-  dia        DATE NOT NULL,
+  dia        DATE NOT NULL,           -- dia em que a campanha de 7 dias começou
   ordem      SMALLINT NOT NULL,
   meme_id    TEXT NOT NULL REFERENCES memes(id) ON DELETE CASCADE,
   salvo      INTEGER,                 -- totais gravados no fechamento
@@ -10,7 +10,7 @@ CREATE TABLE juizo_memes (
   PRIMARY KEY (dia, meme_id)
 );
 CREATE INDEX juizo_memes_abertos_idx ON juizo_memes (dia) WHERE fechado_em IS NULL;
--- quem = 'u:<id>' (conta) ou 'v:<hash>' (visitante sem login; o hash muda todo dia e é apagado quando o dia fecha)
+-- quem = 'u:<id>' (conta) ou 'v:<hash>' (visitante sem login; o hash muda a cada campanha e é apagado quando ela fecha)
 CREATE TABLE juizo_votos (
   dia        DATE NOT NULL,
   meme_id    TEXT NOT NULL,
@@ -35,7 +35,7 @@ CREATE INDEX ano_partidas_usuario_idx ON ano_partidas (usuario_id, dia DESC);
 
 CREATE TABLE copas (
   id         BIGSERIAL PRIMARY KEY,
-  inicio     DATE NOT NULL UNIQUE,    -- quartas: 2 dias; semifinal: 2 dias; final: 3 dias
+  inicio     DATE NOT NULL UNIQUE,    -- 14 dias: quartas 5, semifinal 4, final 5
   campeao    TEXT,
   fechada_em TIMESTAMPTZ
 );
@@ -63,3 +63,6 @@ CREATE TABLE copa_votos (
 CREATE INDEX copa_votos_usuario_idx ON copa_votos (usuario_id, copa_id);
 -- o prêmio de cada dia/jogo só entra uma vez, mesmo que o fechamento seja repetido
 CREATE UNIQUE INDEX eventos_xp_unico_jogos_idx ON eventos_xp (usuario_id, motivo, ref) WHERE motivo IN ('juizo', 'copa');
+-- etiquetas dos memes (campeão da Copa, sobreviveu ao Juízo Final) saem direto destas tabelas, na listagem do acervo
+CREATE INDEX juizo_memes_meme_idx ON juizo_memes (meme_id);
+CREATE INDEX copas_campeao_idx ON copas (campeao) WHERE campeao IS NOT NULL;

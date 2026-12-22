@@ -423,6 +423,7 @@ function memeDoServidor(m,s){
   // selo de cuidado: o banco manda (painel/MCP); resposta antiga, sem o campo, mantém o do data.js
   if("cuidado_tipo" in s){if(s.cuidado_tipo&&CUIDADO[s.cuidado_tipo])m.cuidado={tipo:s.cuidado_tipo,nota:s.cuidado_nota||""};else delete m.cuidado}
   if(Array.isArray(s.categorias)&&s.categorias.length)m.cs=s.categorias.filter(c=>typeof c==="string"&&c!==s.categoria).map(c=>c==="Fotos"?"Imagens":c);else delete m.cs;
+  const eq=Array.isArray(s.etiquetas)?s.etiquetas.filter(e=>/^(copa|juizo):\d{4}$/.test(e)):[];if(eq.length)m.etq=eq;else delete m.etq;
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;
@@ -566,7 +567,7 @@ function openViewer(m,opt={}){
   const isPhoto=m.tipo==="foto",rel=(opt.related||[]).filter(r=>r.id!==m.id);
   const cls=isPhoto?"vw-photo":m.vert?"vw-short vw-e5":`vw-e${vEra(m.y)}`;
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
-  el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
+  el.innerHTML=`<div class="vw-win ${cls}">${m.etq?`<div class="vw-etq">${etiquetasHTML(m)}</div>`:""}${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
