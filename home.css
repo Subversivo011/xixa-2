@@ -756,3 +756,9 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .hoje-top .hj-nota{font-size:16px;font-weight:600;line-height:1.45}
 .hoje-top .hj-corpo h3{font-size:22px}.hoje-top .hj-corpo p{font-size:15px;font-weight:500}
 @media(max-width:600px){.hoje-top .sec-title{font-size:18px}.hoje-top .hj-corpo h3{font-size:20px}}
+/* frase abaixo de "E no fim, o plano do Não Salvo era salvar.": mesmo cuidado de leitura */
+body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-weight:600;line-height:1.45;text-shadow:0 0 4px #ffffffd9,0 0 10px #ffffffd9}
+:root[data-theme="dark"] body.home .hero p.hero-sub{color:#f2f8fd;text-shadow:0 0 4px #061320e6,0 0 10px #061320e6}
+@media(max-width:600px){body.home .hero p.hero-sub{font-size:17px}}
+/* espaço dos jogos reservado antes de carregarem, para a página não pular */
+#jogos{min-height:782px}@media(max-width:760px){#jogos{min-height:860px}}
