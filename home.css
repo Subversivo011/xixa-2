@@ -741,15 +741,15 @@ body:has(main .facts) .nsft2{margin-top:22px}
 
 /* "Hoje na história da internet brasileira": o texto fica direto sobre o céu, então é maior, mais escuro (mais claro à noite) e com um halo da cor do fundo */
 .hoje-top{--hj-t:#062338;--hj-h:#ffffffd9}:root[data-theme="dark"] .hoje-top{--hj-t:#f2f8fd;--hj-h:#061320e6}
-.hoje-top :is(.sec-title,.hj-nota,.hj-corpo>:is(h3,p)){color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h)}
+.hoje-top :is(.sec-title,.hj-corpo>:is(h3,p)){color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h)}
 .hoje-top .sec-title{font-size:19px;letter-spacing:0;line-height:1.25}.hoje-top .sec-title .ico{width:21px;height:21px;flex:none;color:var(--hj-t)}
-.hoje-top .hj-nota{font-size:16px;font-weight:600;line-height:1.45}
 .hoje-top .hj-corpo h3{font-size:22px}.hoje-top .hj-corpo p{font-size:15px;font-weight:500}
 @media(max-width:600px){.hoje-top .sec-title{font-size:18px}.hoje-top .hj-corpo h3{font-size:20px}}
-/* frase abaixo de "E no fim, o plano do Não Salvo era salvar.": mesmo cuidado de leitura */
-body.home .hero p.hero-sub{max-width:460px;color:#062338;font-size:18px;font-weight:600;line-height:1.45;text-shadow:0 0 4px #ffffffd9,0 0 10px #ffffffd9}
-:root[data-theme="dark"] body.home .hero p.hero-sub{color:#f2f8fd;text-shadow:0 0 4px #061320e6,0 0 10px #061320e6}
-@media(max-width:600px){body.home .hero p.hero-sub{font-size:17px}}
+/* os dois textos de apoio do topo (frase abaixo do título e aviso de dia sem meme): cor e peso dos outros textos de apoio do site. Quase o --mut-strong, com um pouco mais de contraste porque as nuvens passam atrás */
+body.home{--apoio:#263f4c;--apoio-h:#ffffffd9}body.home.ala{--apoio:#1f3743}:root[data-theme="dark"] body.home{--apoio:#dbe6ef;--apoio-h:#061320e6}
+body.home .hero p.hero-sub,body.home .hoje-top .hj-nota{color:var(--apoio);font-weight:500;line-height:1.5;text-wrap:balance;text-shadow:0 0 4px var(--apoio-h),0 0 10px var(--apoio-h)}
+body.home .hero p.hero-sub{max-width:420px;font-size:16px}body.home .hoje-top .hj-nota{font-size:15px}
+@media(max-width:600px){body.home .hero p.hero-sub{max-width:400px;font-size:15px}body.home .hoje-top .hj-nota{font-size:14.5px}}
 /* espaço dos jogos reservado antes de carregarem, para a página não pular */
 #jogos{min-height:754px}@media(max-width:760px){#jogos{min-height:830px}}
 /* "Ver memes de todos os anos" na linha do tempo do início: o mesmo botão da linha do tempo completa (.lt-bus).
