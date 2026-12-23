@@ -130,7 +130,7 @@ async function abrirAjusteX(m,depois){
   document.getElementById("xajPop")?.remove();
   const o=document.createElement("div");o.id="xajPop";o.className="xaj-ov";
   o.innerHTML=`<div class="xaj" role="dialog" aria-modal="true" aria-labelledby="xajT"><div class="xaj-h"><h2 id="xajT">Ajustar recorte do vídeo do X</h2><button type="button" class="xaj-x" data-x aria-label="Fechar">×</button></div>
-    <p class="xaj-d">Escolha o formato e arraste o post até o vídeo ficar centralizado na caixa. O que ficar fora dela some do player.</p>
+    <p class="xaj-d">Escolha o formato e centralize o vídeo na caixa. O que ficar fora dela some do player.</p>
     <div data-rx></div>
     <div class="xaj-bts"><button type="button" class="btn" data-salvar>Salvar recorte</button><button type="button" class="btn ghost" data-auto>Voltar ao automático</button></div><div class="xaj-m" aria-live="polite"></div></div>`;
   document.body.appendChild(o);
