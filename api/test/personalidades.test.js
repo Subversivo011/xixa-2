@@ -55,6 +55,20 @@ const lista = async () => (await s.get('/api/personalidades')).json;
 const achar = async (id) => (await lista()).itens.find((p) => p.id === id);
 const admin = (m, c, corpo) => (m === 'get' ? s.get(c, como('chefe')) : m === 'del' ? s.del(c, como('chefe')) : s[m](c, corpo, como('chefe')));
 
+test('redes oficiais da 089: toda lista passa na mesma conferência do painel, só em pessoa, e não mexe no que a equipe já pôs', { skip }, async () => {
+  const sql = readFileSync(new URL('../migrations/089_redes_oficiais.sql', import.meta.url), 'utf8'), linhas = [...sql.matchAll(/^ {2}\('([a-z0-9-]+)', '(.*)'\),?$/gm)].map(([, id, j]) => [id, JSON.parse(j.replaceAll("''", "'"))]);
+  assert.ok(linhas.length >= 95); assert.equal(new Set(linhas.map(([id]) => id)).size, linhas.length, 'sem pessoa repetida');
+  const itens = new Map((await lista()).itens.map((p) => [p.id, p]));
+  for (const [id, redes] of linhas) {
+    assert.deepEqual(lerRedes(redes), { redes }, id);
+    if (itens.has(id)) assert.deepEqual(itens.get(id).redes, itens.get(id).tipo === 'pessoa' ? redes : [], id); // página virada pessoa no painel do site ainda é programa no banco novo
+  }
+  const daEquipe = [{ rede: 'kick', url: 'https://kick.com/equipe' }], [id, redes] = linhas[0];
+  await q('UPDATE personalidades SET redes = $2 WHERE id = $1', [id, JSON.stringify(daEquipe)]); await db.pool.query(sql);
+  assert.deepEqual((await q('SELECT redes FROM personalidades WHERE id = $1', [id]))[0].redes, daEquipe);
+  await q('UPDATE personalidades SET redes = $2 WHERE id = $1', [id, JSON.stringify(redes)]);
+});
+
 test('cadastro inicial: os nomes pedidos já vêm e os memes do acervo entram sozinhos', { skip }, async () => {
   const d = await lista();
   assert.ok(d.itens.length >= 138);
