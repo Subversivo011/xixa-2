@@ -67,7 +67,7 @@ test('Que ano foi isso?: uma partida por dia; recarregar no meio continua de ond
 test('Zapeando: começa desligada, só vídeos, botões e controle funcionam, emenda no próximo e para ao trocar de slide',async()=>{
   const p=await jogo({},2);assert.equal(await p.locator('.jg-tela iframe').count(),0,'nada toca antes de ligar');await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
   const yt=async()=>(await p.locator('.jg-tela iframe:not(.res)').elementHandle()).contentFrame(),cmd=async()=>(await yt()).evaluate(()=>C),id=()=>p.evaluate(()=>Jogos.TV.a.id);assert.ok(await p.evaluate(()=>!!Jogos.TV.a.yt));let a=await id();
-  const kn=async(k,lado)=>{const c=await p.locator(`[data-kn=${k}]`).boundingBox();await p.mouse.click(c.x+c.width*(lado>0?.8:.2),c.y+c.height/2)};
+  const kn=(k,lado)=>p.locator(`[data-tv="${k==='vol'?'v':'c'}${lado>0?'+':'-'}"]`).click(); // botões da própria TV
   await kn('canal',1);assert.notEqual(await id(),a);for(let i=0;i<20&&!/loadVideoById|playVideo/.test((await cmd()).join());i++)await p.waitForTimeout(50);assert.match((await cmd()).join(),/loadVideoById|playVideo/);await kn('canal',-1);assert.equal(await id(),a,'voltar volta para o canal anterior');
   await kn('vol',1);assert.equal(await p.evaluate(()=>Jogos.TV.vol),70);await p.locator('[data-r="v-"]').click();await p.waitForFunction(()=>/VOL \|{6}·{4}$/.test(document.querySelector('.jg-osd.vol').textContent));assert.match((await cmd()).join(),/setVolume:\[70\]/);await p.locator('[data-r=mudo]').click();assert.equal(await p.locator('.jg-osd.vol').textContent(),'MUDO');
   await p.locator('.jg-cs button').first().click();assert.ok(await p.evaluate(()=>Jogos.TV.a.yt&&temCat(Jogos.TV.a,Jogos.TV.cat)));await p.waitForFunction(()=>Jogos.TV.toca);a=await id();await (await yt()).evaluate(()=>fim());await p.waitForFunction(x=>Jogos.TV.a.id!==x,a);
@@ -186,12 +186,15 @@ test('início: "Ver memes de todos os anos" é botão com ícone e segue a déca
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
     assert.equal(vistos.size,5,'um visual por década e o normal');assert.deepEqual(p.er,[]);await p.context().close()}
 });
-test('Zapeando: no computador a TV é mais alta e tem Bombril na antena; no celular não muda, e nada encosta no título',async()=>{
-  for(const [w,alt,bom] of [[1280,436,true],[900,300,true],[390,null,false]]){const p=await jogo({w},2);
-    const r=await p.evaluate(()=>{const c=s=>{const x=document.querySelector(s).getBoundingClientRect();return {l:x.left,t:x.top,r:x.right,b:x.bottom,h:x.height}};return {tela:c('.jg-tela'),la:c('.jg-la'),ant:c('.jg-ant'),tit:c('.jg-tit'),cx:c('.jg-cx'),caixa:c('.jg-caixa'),lado:document.documentElement.scrollWidth<=innerWidth}});
-    if(alt)assert.equal(Math.round(r.tela.h),alt);assert.equal(r.la.h>0,bom,'Bombril '+w);assert.ok(r.lado);
-    if(bom){assert.ok(r.la.t>=r.caixa.t&&r.la.b<=r.cx.t+10,'inteiro entre o topo e a TV');assert.ok(r.cx.t>r.tit.b,'TV abaixo do título');assert.ok(r.ant.l>r.tit.r||r.ant.t>r.tit.b,'antena longe do título')}
-    assert.deepEqual(p.er,[]);await p.context().close()}
+test('Zapeando: TV prateada de tela abaulada; Bombril só no computador; o vídeo preenche a tela cortando pouco e nada encosta no título',async()=>{
+  for(const [w,bom] of [[1280,true],[1090,true],[900,true],[768,true],[390,false],[320,false]]){const p=await jogo({w},2);await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);
+    const r=await p.evaluate(()=>{const c=s=>{const x=document.querySelector(s).getBoundingClientRect();return {l:x.left,t:x.top,r:x.right,b:x.bottom,w:x.width,h:x.height}};const t=getComputedStyle(document.querySelector('.jg-tela')).clipPath,P=[...t.matchAll(/([\d.-]+)% ([\d.-]+)%/g)].map(m=>[+m[1],+m[2]]);
+      return {tela:c('.jg-tela'),fr:c('.jg-tela iframe'),la:c('.jg-la'),ant:c('.jg-ant'),tit:c('.jg-tit'),cx:c('.jg-cx'),pnl:c('.jg-pnl'),frente:c('.jg-frente'),caixa:c('.jg-caixa'),rc:c('.jg-rc'),lado:document.documentElement.scrollWidth<=innerWidth,topo:P.filter(p=>Math.abs(p[0]-50)<8).map(p=>p[1]).sort((a,b)=>a-b)[0],canto:P.filter(p=>p[0]<12).map(p=>p[1]).sort((a,b)=>a-b)[0],n:P.length}});
+    assert.ok(r.n>50&&r.canto-r.topo>1.5,`${w}: o meio da borda de cima fica acima dos cantos (${r.topo} e ${r.canto})`);
+    assert.ok(r.fr.w>=r.tela.w-1&&r.fr.h>=r.tela.h-1,`${w}: sem faixa preta`);assert.ok(Math.abs(r.fr.w/r.fr.h-16/9)<.02,`${w}: sem esticar`);assert.ok((r.fr.w-r.tela.w)/r.fr.w<.2,`${w}: corta pouco`);
+    assert.equal(r.la.h>0,bom,'Bombril '+w);assert.equal(r.pnl.h>0,bom,'botões da TV '+w);assert.ok(r.lado);assert.ok(r.cx.t>r.tit.b-(bom?0:1),'TV abaixo do título');
+    if(bom){assert.ok(r.la.t>=r.caixa.t&&r.la.b<=r.cx.t+10,'Bombril inteiro entre o topo e a TV');assert.ok(r.ant.l>r.tit.r||r.ant.t>r.tit.b,w+': antena longe do título');assert.ok(r.pnl.l>=r.frente.l&&r.pnl.r<=r.frente.r,w+': botões cabem na frente da TV');assert.ok(r.cx.r<r.rc.l,'controle ao lado')}else assert.ok(r.ant.t>=r.tit.b-2,w+': antena abaixo do título');
+    assert.doesNotMatch(await p.locator('.jg-tv').innerText(),/zapcolor/i);assert.deepEqual(p.er,[]);await p.context().close()}
 });
 test('Zapeando: o chiado toca só enquanto a tela chia e respeita volume, mudo, botão de efeitos, sair da tela e desligar',async()=>{
   const p=await jogo({},2);await p.evaluate(()=>{window.CH={vivos:0,max:0,v:0};SOM.kit.chiado=v=>{CH.vivos++;CH.max=Math.max(CH.max,CH.vivos);CH.v=v;return {vol(x){CH.v=x},fim(){CH.vivos--}}}});
