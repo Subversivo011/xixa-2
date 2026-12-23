@@ -106,6 +106,8 @@ test('textos iniciais (migração 078): páginas já vêm preenchidas, com fonte
   assert.ok(Object.keys(t).length > 130);
   for (const c of ['origem', 'porque', 'hoje', 'curiosidades']) assert.ok(t.gretchen[c].texto.length > 20, c);
   for (const [id, x] of Object.entries(t)) for (const [c, v] of Object.entries(x)) assert.ok(v.fonte === null || /^https:\/\/\S+$/.test(v.fonte), id + ' ' + c);
+  // migração 082: nenhum texto termina com a linha "Obs.: ..."
+  for (const [id, x] of Object.entries(t)) for (const [c, v] of Object.entries(x)) assert.ok(!/Obs\.:/.test(v.texto) && v.texto === v.texto.trim() && v.texto.length >= 10, id + ' ' + c);
 });
 
 test('textos: visitante com conta vai para a moderação; aprovado aparece com o autor', { skip }, async () => {
