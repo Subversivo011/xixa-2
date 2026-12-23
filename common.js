@@ -710,10 +710,19 @@ function rkAvatar(it){
   return gatoValido(it.avatar_gato)?catSVG(it.avatar_gato):ini;
 }
 const emblema=(quem,cls)=>window.emblemaPatente?emblemaPatente(quem,cls):""; // patentes.js
+// cargo dado (admin ou moderador escolhido): escudo ao lado do nome. O balão com o nome do cargo aparece com o mouse em cima ou, no celular, ao tocar
+const seloCargo=it=>{const c=it.admin?"Admin":it.moderador?"Moderador":"";return c?`<span class="cargo${it.admin?" adm":""}" role="img" aria-label="${c}" data-cargo="${c}"></span>`:""};
+(()=>{let d=null,t=0;const some=()=>{clearTimeout(t);if(d){d.remove();d=null}},mostra=e=>{some();d=document.createElement("div");d.className="cargo-dica";d.setAttribute("aria-hidden","true");d.textContent=e.dataset.cargo;(e.closest("dialog[open]")||document.body).append(d);
+    const b=e.getBoundingClientRect(),w=d.offsetWidth,h=d.offsetHeight,x=Math.max(6,Math.min(innerWidth-w-6,b.left+b.width/2-w/2)),y=b.top-h-8<6?b.bottom+8:b.top-h-8;d.style.transform=`translate(${x}px,${y}px)`};
+  const cargo=e=>e.target.closest&&e.target.closest(".cargo");
+  document.addEventListener("pointerover",e=>{const c=cargo(e);if(e.pointerType==="touch")return;c?mostra(c):some()});
+  // toque: mostra o balão em vez de abrir o perfil (a linha inteira é um link)
+  document.addEventListener("click",e=>{const c=cargo(e);if(!c||e.pointerType!=="touch")return;e.preventDefault();e.stopPropagation();mostra(c);t=setTimeout(some,2200)},true);
+  addEventListener("scroll",some,{capture:true,passive:true})})();
 function rkLinha(it,unid){
   const eu=meuApelido()&&String(it.apelido).toLowerCase()===meuApelido().toLowerCase();
   const pat=RANKS.find(k=>k.name===it.patente),cor=escapeHtml(pat?pat.color:"#9aa3b2");
-  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${it.admin?`<span class="mb adm" title="Admin do Não Salvo">${icon("moderation")}Admin</span> `:it.moderador?`<span class="mb" title="Moderador da comunidade">${icon("moderation")}Moderador</span> `:""}${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${emblema(it.patente)}${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
+  return `<div class="rkx${eu?" me":""}"><b>${escapeHtml(it.posicao)}</b><span class="av">${rkAvatar(it)}</span><span class="nm"><span class="nm-l"><a class="n" href="perfil.html?u=${encodeURIComponent(it.apelido)}">${escapeHtml(it.apelido)}${eu?" (você)":""}</a>${seloCargo(it)}</span>${it.patente?`<span class="pt selo-pat" style="${corSelo(pat?pat.color:"")}">${emblema(it.patente)}${escapeHtml(it.patente)}</span>`:""}</span><em>${fmt(it.valor)} ${unid}</em></div>`;
 }
 async function carregarRanking(el,metrica){
   if(!el)return;
@@ -965,7 +974,7 @@ function envItem(x){
   const bt=x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
     :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
   return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
-    <small>${[x.ano,x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+    ${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
 async function abrirMeusEnvios(id){
   if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
   const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");

@@ -282,3 +282,26 @@ dialog::backdrop{background:var(--overlay)}
 .mod-selos .mod-recusas{flex:1 1 100%}
 /* recorte do X: aviso de meme sem miniatura */
 .rx-capa{display:grid;gap:10px;justify-items:start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--sunk);box-shadow:inset 4px 0 0 #ffbf00,inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45}.rx-capa[hidden]{display:none}.rx-capa p{margin:0}.rx-capa .b{min-height:44px}
+
+/* pessoas: redes sociais oficiais (campoRedes) */
+.rd-lista{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}.rd-lista:empty{display:none}
+.rd-lista li{display:grid;grid-template-columns:32px minmax(120px,160px) minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.rd-lista .erro{grid-column:1/-1;margin:0}.rd-lista .erro:empty{display:none}
+.rd-ic{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;border:1px solid #ffffff33}.rd-ic svg{width:16px;height:16px}
+.rd-lista .b.peq{min-width:40px;min-height:40px;padding:0;justify-content:center;font-size:16px}
+.rd-mais{padding:12px;border:1px dashed var(--line2);border-radius:12px}.rd-mais label{display:block;margin-bottom:6px}.rd-mais .mini{margin:8px 0 6px}
+.rd-ops{display:flex;flex-wrap:wrap;gap:6px}
+.rd-op{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:3px 12px 3px 5px;border:1px solid var(--line2);border-radius:99px;background:none;color:var(--txt);font:600 12.5px Inter,sans-serif;cursor:pointer}
+.rd-op .rd-ic{width:26px;height:26px}.rd-op .rd-ic svg{width:13px;height:13px}
+.rd-op:hover{border-color:var(--brand-fill)}.rd-op:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+@media(max-width:600px){.rd-lista li{grid-template-columns:32px minmax(0,1fr) auto auto}.rd-lista li input{grid-column:1/-1;grid-row:2}}
+.campo[hidden]{display:none}.rd-mais .linha-link{display:flex;gap:8px}.rd-mais .linha-link input{flex:1;min-width:0}
+
+/* memes de imagem: outras versões (campoVersoes) e o cartão da versão na fila */
+.vz{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}.vz:empty{display:none}
+.vz li{display:grid;grid-template-columns:26px 104px minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line2);border-radius:12px}
+.vz img{width:104px;height:58px;object-fit:cover;border-radius:7px;display:block;background:var(--sunk)}.vz-n{text-align:center}.vz .b.peq{min-width:40px;min-height:40px;padding:0;justify-content:center;font-size:16px}
+.vz-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed var(--line2);border-radius:12px;font-size:13.5px}.vz-a.on{border-color:var(--brand);background:var(--brand-soft)}
+.mod-versao{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:8px;border:1px solid var(--line2);border-radius:10px;color:var(--txt);text-decoration:none}.mod-versao:hover{border-color:var(--brand-fill)}.mod-versao:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.mod-versao img{flex:none;width:86px;height:49px;object-fit:cover;border-radius:6px}.mod-versao b,.mod-versao small{display:block;overflow-wrap:anywhere}.mod-versao small{margin-top:2px;color:var(--mut-strong);font-size:12.5px}
+@media(max-width:640px){.vz li{grid-template-columns:22px 72px minmax(0,1fr) auto auto}.vz img{width:72px;height:44px}.vz li input:last-of-type{grid-column:1/-1;grid-row:2}}
