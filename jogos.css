@@ -21,9 +21,10 @@
 /* ---- Juízo Final ---- */
 .jg-juizo{display:grid;align-items:center;padding:26px 34px;background:#f0c58e}.jg-jz{display:grid;gap:18px}
 /* cenário: céu com raios e nuvens de um lado, caverna em chamas do outro, um se desfazendo no outro no meio */
-.jg-cena,.jg-cena>*{position:absolute;pointer-events:none}.jg-cena{inset:0;z-index:-1;overflow:hidden}
-.jg-azul-ceu{--l:calc(100cqw + 60px);--sx:40.2cqw;--sy:-20px;--rb:1;inset:0 34% 0 0;container-type:size;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 62%,#0000 97%);mask:linear-gradient(90deg,#000 62%,#0000 97%)}
-.jg-azul-ceu::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 40.2cqw -10px,#fffdf0 0,#fff6d4f2 60px,#ffeeb8a8 120px,#ffe9a85c 200px,#ffe69c21 330px,#ffe69600 520px),linear-gradient(#1868c4,#3692e0 30%,#64b8f1 55%,#a4d8f9 78%,#def0fc)}
+.jg-cena,.jg-cena>*{position:absolute;pointer-events:none}/* fundo desfocado, como em foto de câmera profissional: o olho vai para o meme. Passa 12px da borda para o desfoque não clarear os cantos */
+.jg-cena{--foco:3px;inset:-12px;z-index:-1;overflow:hidden;filter:blur(var(--foco))}
+.jg-azul-ceu{--l:calc(100cqw + 60px);--sx:40.2cqw;--sy:-8px;--rb:1;inset:0 34% 0 0;container-type:size;overflow:hidden;-webkit-mask:linear-gradient(90deg,#000 62%,#0000 97%);mask:linear-gradient(90deg,#000 62%,#0000 97%)}
+.jg-azul-ceu::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 40.2cqw 2px,#fffdf0 0,#fff6d4f2 60px,#ffeeb8a8 120px,#ffe9a85c 200px,#ffe69c21 330px,#ffe69600 520px),linear-gradient(#1868c4,#3692e0 30%,#64b8f1 55%,#a4d8f9 78%,#def0fc)}
 .jg-caverna{inset:0 0 0 44%;background:radial-gradient(70% 45% at 70% 100%,#ff6a1a38,#0000 75%),url(/tema/caverna.svg) 100% 0/cover,#2a0d0c;-webkit-mask:linear-gradient(270deg,#000 60%,#0000);mask:linear-gradient(270deg,#000 60%,#0000)}
 /* o palco das nuvens guarda a proporção do desenho; cada camada balança num tempo diferente, e isso dá profundidade */
 .jg-pl{position:absolute;left:-14px;bottom:-6px;width:var(--l);aspect-ratio:1640/1300}.jg-pl.alto{top:0;bottom:auto}
@@ -104,7 +105,7 @@
 .jg-gde{position:relative;height:290px;border-radius:14px;overflow:hidden}.jg-s .jg-x{position:absolute;z-index:4;right:10px;top:10px;width:44px;height:44px;border-radius:50%;background:#000c;color:#fff;font-size:18px}.jg-dois{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 /* ---- claro e escuro: de dia e de noite no mesmo cenário ---- */
 /* Juízo Final à noite: lua no lugar do sol, estrelas e nuvens azul-escuras. O inferno é o mesmo. --e é o tamanho da lua */
-:root[data-theme="dark"] .jg-azul-ceu{--sy:74px;--e:1;--rb:.3}
+:root[data-theme="dark"] .jg-azul-ceu{--sy:86px;--e:1;--rb:.3}
 :root[data-theme="dark"] .jg-azul-ceu::before{background:radial-gradient(circle at calc(var(--sx) - 13px*var(--e)) calc(var(--sy) - 12px*var(--e)),#b9c8de calc(6px*var(--e)),#0000 calc(6px*var(--e) + 1px)),radial-gradient(circle at calc(var(--sx) + 12px*var(--e)) calc(var(--sy) + 10px*var(--e)),#bccbe0 calc(9px*var(--e)),#0000 calc(9px*var(--e) + 1px)),radial-gradient(circle at calc(var(--sx) + 9px*var(--e)) calc(var(--sy) - 18px*var(--e)),#c2d0e4 calc(4px*var(--e)),#0000 calc(4px*var(--e) + 1px)),radial-gradient(circle at var(--sx) var(--sy),#f4f8ff calc(28px*var(--e)),#d9e5f6 calc(40px*var(--e)),#cfe2ff55 calc(40px*var(--e) + 1px),#9cc0ff33 calc(80px*var(--e)),#7fa8f01a calc(170px*var(--e)),#0000 calc(330px*var(--e))),
   radial-gradient(1.5px 1.5px at 8% 40%,#fff,#0000),radial-gradient(1.5px 1.5px at 22% 6%,#fff,#0000),radial-gradient(1.5px 1.5px at 30% 36%,#fff,#0000),radial-gradient(1.5px 1.5px at 56% 12%,#fff,#0000),radial-gradient(1.5px 1.5px at 62% 30%,#fff,#0000),radial-gradient(1.5px 1.5px at 48% 40%,#fff,#0000),radial-gradient(1.5px 1.5px at 5% 58%,#fff,#0000),radial-gradient(1.5px 1.5px at 34% 55%,#fff,#0000),radial-gradient(1.5px 1.5px at 17% 48%,#fff,#0000),radial-gradient(1.5px 1.5px at 70% 7%,#fff,#0000),radial-gradient(1.5px 1.5px at 12% 22%,#fff,#0000),radial-gradient(1.5px 1.5px at 90% 18%,#fff,#0000),
   linear-gradient(#070d22,#0d1d40 35%,#16335f 65%,#2a5284)}
@@ -144,9 +145,9 @@
   /* a aba parece ter 36px, mas a área de toque vai até a borda da barra (44px) */
   .jg-abas button{position:relative;flex:none;min-height:36px;padding:0 10px;border-radius:10px;font-size:13px}.jg-abas button::before{content:"";position:absolute;inset:-4px 0}
   .jg-trilho{border-radius:22px;min-height:752px}.jg-abre{border-radius:22px}.jg-s{min-height:0}.jg-s h2,.jg-ano h2{font-size:33px}
-  .jg-juizo:not([inert]) .jg-chamas{background-image:url(/tema/fogo-hd-cel.webp)}.jg-juizo{padding:60px 14px 20px}.jg-jz{gap:14px}.jg-azul-ceu{inset:0 0 40%;-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}.jg-caverna{inset:46% 0 0;-webkit-mask:linear-gradient(0deg,#000 66%,#0000);mask:linear-gradient(0deg,#000 66%,#0000)}
+  .jg-cena{--foco:2.5px}.jg-juizo:not([inert]) .jg-chamas{background-image:url(/tema/fogo-hd-cel.webp)}.jg-juizo{padding:60px 14px 20px}.jg-jz{gap:14px}.jg-azul-ceu{inset:0 0 40%;-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}.jg-caverna{inset:46% 0 0;-webkit-mask:linear-gradient(0deg,#000 66%,#0000);mask:linear-gradient(0deg,#000 66%,#0000)}
   .jg-chamas{width:130%;-webkit-mask:none;mask:none}
-  :root[data-theme="dark"] .jg-azul-ceu{--sx:82cqw;--sy:31px;--e:.52}
+  :root[data-theme="dark"] .jg-azul-ceu{--sx:82cqw;--sy:43px;--e:.52}
   .jg-cab{padding:10px 18px}.jg-ontem{border-radius:18px;padding:8px 14px;text-align:center}.jg-arena{grid-template-columns:1fr 1fr;gap:14px 10px}.jg-arena>:is(.jg-carta,.jg-fimj){grid-column:1/-1;grid-row:1}.jg-carta .jg-img{height:220px}.jg-s .jg-bt{max-width:none;height:70px;font-size:25px}.jg-lado{gap:6px}.jg-halo{width:60px;height:17px;border-width:5px;margin:7px 0}.jg-fogo{width:26px;height:31px}.jg-ult>div{grid-template-columns:1fr}.jg-u:nth-child(n+3){display:none}
   .jg-ano,.jg-ano.fim{grid-template-columns:minmax(0,1fr);gap:22px;align-content:center;padding:34px 16px 26px}.jg-pol{width:270px;max-width:100%;margin:0 auto;padding:12px 12px 14px}.jg-pol .jg-img{height:200px}.jg-pol>b{font-size:20px;margin-top:10px}.jg-carimbo{font-size:26px;right:-10px}.jg-dir{gap:13px}.jg-flip{gap:8px}.jg-flip i{width:58px;height:76px;font-size:64px;border-radius:12px}.jg-regua{height:80px}.jg-regua u{top:33px;font-size:16px}.jg-total{font-size:80px}.jg-dias{padding:18px 14px}
   .jg-tv{grid-template-columns:minmax(0,1fr);gap:10px;align-content:center;padding:26px 10px 16px;--piso:78%}.jg-tit{position:static;text-align:center;margin-bottom:56px!important}

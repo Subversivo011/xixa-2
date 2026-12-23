@@ -204,7 +204,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "midias") { const ed = editorMidias(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
-      else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
@@ -250,10 +250,13 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
 }
 
 /** Recorte do vídeo do X (recorte-x.js): aparece sozinho quando o campo do link tem um post do X; em outro link, some e vale null. */
-function campoRecorteX(inicial, refLink, refVertical, direto) {
+function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa) {
   // meme do X de antes de dez/2026: o arquivo do vídeo já está guardado e toca direto; o recorte só vale se ele parar de funcionar
   const nota = h("p", { class: "dica", hidden: true }, "Este meme ainda toca o vídeo direto, sem o post do X. O recorte abaixo só vale se um dia o vídeo direto parar.");
-  const caixa = h("div"), el = h("div", { role: "group" }, nota, caixa); let ctl = null, idIni = null;
+  // o X não entrega mais a miniatura (dez/2026): sem uma imagem, o cartão do meme fica só com o ícone
+  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " O X não manda mais a imagem do vídeo. Tire um print do vídeo e coloque como imagem."),
+    h("button", { class: "b peq", type: "button", on: { click: () => { refMidias().entrada.querySelector(":scope > div:last-child > button").click(); refMidias().entrada.lastElementChild.previousElementSibling.scrollIntoView({ block: "start" }); } } }, "Pôr a miniatura"));
+  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, caixa); let ctl = null, idIni = null;
   const ligar = () => {
     const link = refLink() && refLink().entrada; if (!link || !window.RecorteX) return;
     idIni = window.RecorteX.idDoPost(link.value);
@@ -262,6 +265,7 @@ function campoRecorteX(inicial, refLink, refVertical, direto) {
       if (ctl && ctl.id === id) return;
       if (ctl) { ctl.destruir(); ctl = null; }
       el.parentNode.hidden = !id; nota.hidden = !(direto && id === idIni);
+      const md = refMidias(); semCapa.hidden = !id || !md || (temCapa && id === idIni) || md.ler().some((m) => m.tipo === "imagem");
       if (id) ctl = window.RecorteX.montar(caixa, { url: link.value, valor: id === idIni ? inicial || null : null,
         aoMudar: (v, f) => { const s = f && refVertical() && refVertical().entrada; if (s) s.value = f === "9:16" ? "true" : "false"; } });
     };
@@ -569,7 +573,8 @@ const ICONES_CAT = {
   "Imagens": "M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4zM8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
   "Esportes": "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 7.5l3.5 2.6-1.3 4.1H9.8L8.5 10.1 12 7.5ZM12 3.5v4M15.5 10.1l4.5-1.4M14.2 14.2l2.6 3.8M9.8 14.2l-2.6 3.8M8.5 10.1 4 8.7",
   "LGBTQIAPN+": "M5 21.5v-18M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0",
-  "Política": "M10.2 19.5V3.5M13.8 19.5V3.5M1.9 19.5a3.1 3.1 0 0 1 6.2 0M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0ZM1.5 19.5h21"
+  "Política": "M10.2 19.5V3.5M13.8 19.5V3.5M1.9 19.5a3.1 3.1 0 0 1 6.2 0M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0ZM1.5 19.5h21",
+  "Games": "M7.4 7h9.2a4.9 4.9 0 0 1 4.8 3.9l1 4.9a2.6 2.6 0 0 1-4.6 2.2L15.6 15.2H8.4l-2.2 2.8a2.6 2.6 0 0 1-4.6-2.2l1-4.9A4.9 4.9 0 0 1 7.4 7ZM8 9v4M6 11h4M15.3 11.9h.01M17.6 10.2h.01"
 };
 function icone(nome) {
   const NS = "http://www.w3.org/2000/svg";
@@ -1509,7 +1514,7 @@ function camposMeme(criando, tipo) {
   const video = tipo !== "foto";
   return (cats) => [
     { n: "_s1", t: "secao", r: "1. O meme" },
-    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, info: infoTitulo },
+    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, info: (id) => window.TituloDica.montar(id) },
     { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", req: true, ops: cats, meia: true },
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",
@@ -1542,22 +1547,6 @@ function camposMeme(criando, tipo) {
     { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80 },
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
-}
-// botão "i" do título: como escrever para o acervo ficar padronizado (sugestão, nada é obrigatório)
-const TITULO_OK = "ns_adm_titulo_ok";
-function infoTitulo(id) {
-  let aberto = true; try { aberto = localStorage.getItem(TITULO_OK) !== "1"; } catch (e) { /* sem storage */ }
-  const idP = id + "-info", icone = (d) => { const s = h("span", { class: "ti-ic", "aria-hidden": "true" }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; return s; };
-  const regra = (d, quando_, a, sep, b, como) => h("li", null, icone(d), h("div", null, h("b", null, quando_), h("p", { class: "ti-ex" }, h("span", { class: "ti-a" }, a), h("span", { class: "ti-s" }, sep), h("span", { class: "ti-b" }, b)), h("small", null, como)));
-  const painel = h("div", { class: "ti-info", id: idP, hidden: !aberto }, h("p", { class: "ti-t" }, "Como escrever o título"), h("ul", null,
-    regra('<path d="M4 5h16v11H9l-5 4z"/>', "É uma fala", "Luva de Pedreiro", ": ", "Receba!", "pessoa ou personagem, dois-pontos e a fala"),
-    regra('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', "É uma música", "Tiririca", " - ", "Florentina", "artista, traço e o nome da música"),
-    regra('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>', "Veio de filme, série, programa ou novela", "Pânico na TV", " | ", "Jô Suado", "produção, barra e o título")),
-    h("p", { class: "ti-sug" }, "É só uma sugestão: deixa o site organizado e ajuda nas próximas atualizações."),
-    h("button", { class: "b peq", type: "button", on: { click: () => { try { localStorage.setItem(TITULO_OK, "1"); } catch (e) { /* sem storage */ } por(false); botao.focus(); } } }, "Entendi, não abrir sozinho"));
-  const por = (v) => { painel.hidden = !v; botao.setAttribute("aria-expanded", String(v)); };
-  const botao = h("button", { class: "ti-i", type: "button", "aria-label": "Como escrever o título do meme", "aria-expanded": String(aberto), "aria-controls": idP, on: { click: () => por(painel.hidden) } }, "i");
-  return { botao, painel };
 }
 const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)

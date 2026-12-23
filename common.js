@@ -992,11 +992,12 @@ window.addEventListener("hashchange",meusEnviosPeloLink);
 // etiquetas que o meme ganha nos jogos (campeão da Copa dos Memes e sobrevivente do Juízo Final): aparecem na página dele (/meme/...)
 const HALO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3"/><path d="M6 17l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("ranking"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
-const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica"};
+const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica","Games":"games"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
   chegou:'<path d="M7 19.5h10.2a4.3 4.3 0 0 0 .6-8.56 6 6 0 0 0-11.5-1.2A4.9 4.9 0 0 0 7 19.5z"/><path d="M12 10.8v5.4M9.3 13.5h5.4"/>', // nuvem com +: acabou de chegar ao céu
  orgulho:'<path d="M5 21.5v-18"/><path d="M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0"/><path d="M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0"/>',
+ games:'<path d="M7.4 7h9.2a4.9 4.9 0 0 1 4.8 3.9l1 4.9a2.6 2.6 0 0 1-4.6 2.2L15.6 15.2H8.4l-2.2 2.8a2.6 2.6 0 0 1-4.6-2.2l1-4.9A4.9 4.9 0 0 1 7.4 7Z"/><path d="M8 9v4M6 11h4M15.3 11.9h.01M17.6 10.2h.01"/>',
  politica:'<path d="M10.2 19.5V3.5M13.8 19.5V3.5"/><path d="M1.9 19.5a3.1 3.1 0 0 1 6.2 0"/><path d="M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0Z"/><path d="M1.5 19.5h21"/>',
  smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c1.9 2.2 5.1 2.2 7 0M9 9.5h.01M15 9.5h.01"/>',
  clip:'<path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/>',

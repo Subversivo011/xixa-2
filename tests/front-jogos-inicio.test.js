@@ -242,3 +242,9 @@ test('código secreto no controle do Zapeando: dá a conquista no celular, com a
   const c=await jogo({w:390,logado:false},2);await espia(c);await aperta(c,COD);assert.match(await c.locator('.jg-osd.cod').innerText(),/Entre na sua conta/);assert.equal(await ev(c),0);await c.context().close();
   const t=await jogo({},0);await espia(t);await t.evaluate(()=>document.activeElement.blur());for(const k of ['ArrowUp','ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'])await t.keyboard.press(k);assert.equal(await ev(t),1);await t.context().close()
 });
+
+test('Juízo Final: só o cenário fica desfocado (o meme e os botões não), sem clarear as bordas',async()=>{
+  for(const [w,px] of [[1280,3],[390,2.5]]){const p=await jogo({w},0);const r=await p.evaluate(()=>{const c=document.querySelector('.jg-cena'),a=c.getBoundingClientRect(),b=document.querySelector('.jg-juizo').getBoundingClientRect(),F=e=>getComputedStyle(e).filter;
+      let pai=0;for(let e=document.querySelector('.jg-carta');e;e=e.parentElement)if(F(e)!=='none')pai++;return {foco:F(c),sobra:Math.min(b.left-a.left,b.top-a.top,a.right-b.right,a.bottom-b.bottom),pai}});
+    assert.equal(r.foco,`blur(${px}px)`);assert.ok(r.sobra>=px*3,'passa da borda');assert.equal(r.pai,0);await p.context().close()}
+});

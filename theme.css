@@ -648,7 +648,7 @@ img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 .xpfl{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;padding:6px 12px;border-radius:99px;background:linear-gradient(180deg,#1f8f44,#176b33);color:#fff;font:800 15px Inter,sans-serif;box-shadow:0 6px 16px #1d8a4066;animation:xpfl 1.6s ease-out forwards}
 @keyframes xpfl{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}70%{opacity:1;transform:translate(-50%,-160%) scale(1)}100%{opacity:0;transform:translate(-50%,-200%) scale(1)}}
 @media(prefers-reduced-motion:reduce){.xpfl{animation:none;transform:translate(-50%,-120%)}}
-.jjb::after{content:"";position:absolute;inset:-11px}
+.jjb::after{content:"";position:absolute;inset:-11px}@media(pointer:coarse){.jjb::after{inset:0}} /* no toque o botão já tem 44px: a área extra passava da tela quando a jujuba caía na beirada */
 .jjb.pego{animation:jjpop .7s ease forwards}
 @keyframes jjpop{40%{transform:scale(1.8) rotate(20deg);opacity:1}100%{transform:translateY(-60px) scale(.2);opacity:0}}
 @media(prefers-reduced-motion:reduce){.jjb.pego{animation:none;opacity:0}.jjb:hover{transform:none}}
@@ -1134,3 +1134,22 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .cg-sel.emb .ptn{width:100%;height:auto}
 .cg-sel.emb::before,.cg-sel.emb::after{display:none}
 @media(max-width:480px){.tp-emb{width:54px}.tp-hero{gap:12px;padding-left:16px}.tp-av{width:62px;height:62px}}
+/* botão "i" do título do meme (titulo-dica.js): "Enviar meme" e painel */
+.ti-i{width:30px;height:30px;border-radius:50%;border:2px solid var(--brand);background:var(--brand-soft);color:var(--brand-text);font:italic 800 16px/1 Georgia,serif;cursor:pointer}
+.ti-i[aria-expanded=true]{background:var(--brand);color:var(--on-brand)}
+.ti-info{margin:8px 0 10px;padding:14px;border-radius:14px;background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--line2)}
+.ti-info[hidden]{display:none}
+.ti-t{margin:0 0 10px;font:700 19px/1.1 Rajdhani,sans-serif;color:var(--txt)}
+.ti-info ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ti-info li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.ti-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:var(--brand-soft);color:var(--brand-text)}.ti-ic svg{width:22px;height:22px}
+.ti-info li b{font:700 13px Inter,sans-serif;color:var(--mut-strong)}
+.ti-info .ti-ex{margin:2px 0;font:700 18px/1.3 Inter,sans-serif;color:var(--txt);white-space:pre-wrap;overflow-wrap:anywhere}
+.ti-s{display:inline-block;margin:0 3px;padding:0 5px;border-radius:6px;background:#ffd23f;color:#2a1a00;font-weight:800}
+.ti-info small{font:500 13px Inter,sans-serif;color:var(--mut-strong)}
+.ti-sug{margin:10px 0;font:600 13px/1.4 Inter,sans-serif;color:var(--mut-strong)}
+.ti-lin{display:flex;align-items:center;gap:8px;margin:14px 0 6px}.ti-lin>label{margin:0!important}
+.ti-lin .ti-i{position:relative;flex:none;width:26px;height:26px;padding:0;font-size:14px}.ti-lin .ti-i::before{content:"";position:absolute;inset:-11px} /* toque de 44px+ sem crescer a linha */
+.env-ti .ti-info{padding:12px;margin:0 0 10px}.env-ti .ti-info li{grid-template-columns:34px minmax(0,1fr);gap:10px;padding:9px 10px}.env-ti .ti-ic{width:34px;height:34px}.env-ti .ti-info .ti-ex{font-size:16px}
+.env-ti .ti-info .ti-t{margin:0 0 10px;font:700 18px/1.1 Rajdhani,sans-serif;color:var(--txt)}.env-ti .ti-info .ti-sug{margin:10px 0;font-size:13px}
+.env-ti .ti-ok{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--txt);font:700 13px Inter,sans-serif;cursor:pointer}
