@@ -28,8 +28,14 @@ function lerCadastro(b, criando) {
   if (criando || b.tipo !== undefined) { if (!TIPOS_PERSONALIDADE.includes(b.tipo)) erros.tipo = 'pessoa, personagem ou programa'; else dados.tipo = b.tipo; }
   for (const k of ['termos', 'excluir']) if (b[k] !== undefined) { const l = listaDeTermos(b[k]); if (!l) erros[k] = 'até 12 nomes, de 2 a 60 letras cada'; else dados[k] = l; }
   tenta('descricao', txt(600)); tenta('foto_credito_por', txt(120)); tenta('foto_credito_url', urlOuNula); tenta('foto', imagemDoSite);
+  if (b.foto_ajuste !== undefined) {
+    const a = b.foto_ajuste, n = (v, de, ate) => typeof v === 'number' && v >= de && v <= ate;
+    if (a === null) dados.foto_ajuste = null;
+    else if (typeof a !== 'object' || !n(a.x, -1000, 1000) || !n(a.y, -1000, 1000) || !n(a.z, 0.2, 40)) erros.foto_ajuste = 'ajuste inválido: x, y e z (tamanho)';
+    else dados.foto_ajuste = JSON.stringify({ x: a.x, y: a.y, z: a.z }); // coluna jsonb
+  } else if (!criando && dados.foto !== undefined) dados.foto_ajuste = null; // foto trocada: o ajuste da antiga não serve
   if (b.redes !== undefined) { const r = lerRedes(b.redes); if (r.erro) erros.redes = r.erro; else dados.redes = JSON.stringify(r.redes); } // coluna jsonb
-  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_credito_por', 'foto_credito_url', 'redes'];
+  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_ajuste', 'foto_credito_por', 'foto_credito_url', 'redes'];
   return { dados, erros, desconhecidos: Object.keys(b).filter((k) => !conhecidos.includes(k)) };
 }
 async function corpo(req, res) {

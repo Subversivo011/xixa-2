@@ -83,6 +83,10 @@ test('painel: só admin; cria, edita, recusa nome repetido, põe e tira meme e e
   assert.equal(ed.status, 200); assert.equal((await achar(id)).foto, 'midias/meme-abcdef012345.webp');
   assert.ok((await buscarCaminhosReferenciados(db.pool)).has('midias/meme-abcdef012345.webp'), 'a limpeza do armazenamento não apaga a foto');
   assert.deepEqual((await achar(id)).redes, []);
+  const aj = { x: -12.5, y: 8, z: 2.4 }, foto = async () => (await achar(id)).foto_ajuste;
+  assert.equal(await foto(), null); assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: aj })).status, 200); assert.deepEqual(await foto(), aj, 'encaixe da foto');
+  for (const x of [{ x: 0, y: 0 }, { x: 0, y: 0, z: 0 }, { x: '1', y: 0, z: 1 }, 'x']) assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { foto_ajuste: x })).status, 422);
+  await admin('patch', '/api/admin/personalidades/' + id, { foto: 'midias/meme-abcdef012346.webp' }); assert.equal(await foto(), null, 'trocou a foto: volta ao automático');
   const redes = [{ rede: 'kick', url: 'https://kick.com/fulano' }, { rede: 'instagram', url: 'https://www.instagram.com/fulano/' }];
   assert.equal((await admin('patch', '/api/admin/personalidades/' + id, { redes })).status, 200); assert.deepEqual((await achar(id)).redes, redes, 'na ordem do painel');
   const errado = await admin('patch', '/api/admin/personalidades/' + id, { redes: [{ rede: 'kick', url: 'https://x.com/fulano' }] });

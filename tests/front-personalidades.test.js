@@ -174,6 +174,28 @@ test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link t
   await ctx.close();
 });
 
+test("painel: encaixar na moldura a foto que já está na página: arrastar, tamanho, setas, automático; a página usa o encaixe", opts, async () => {
+  for (const largura of [1280, 390]) {
+    const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin", largura });
+    await page.waitForSelector(".ps-item"); await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+    await page.waitForFunction(() => { const i = document.querySelector(".ec-mold img"); return i && i.naturalWidth && i.style.transform; });
+    assert.match(await page.textContent(".ec"), /Encaixe automático/);
+    await page.locator(".ec-mold").scrollIntoViewIfNeeded(); const b = await page.locator(".ec-mold").boundingBox();
+    await page.mouse.move(b.x + 100, b.y + 100); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 90, { steps: 4 }); await page.mouse.up();
+    await page.focus(".ec-mold"); await page.keyboard.press("ArrowRight");
+    await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    const c = log.find((l) => l.m === "PATCH").c; assert.deepStrictEqual(Object.keys(c), ["foto_ajuste"]); assert.ok(Math.abs(c.foto_ajuste.x - 12) < 0.6 && Math.abs(c.foto_ajuste.y + 5) < 0.6, JSON.stringify(c));
+    await page.click(".ps-item button:text-is('Editar')"); await page.waitForFunction(() => { const i = document.querySelector("dialog[open] .ec-mold img"); return i && i.style.transform; });
+    await page.click(".ec >> text=Mostrar inteira"); await page.focus(".ec input"); await page.keyboard.press("ArrowRight");
+    assert.match(await page.textContent(".ec"), /escolhido por você/); await page.click(".ec >> text=Voltar ao automático");
+    await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.strictEqual(log.filter((l) => l.m === "PATCH").length, 1, "automático de novo: nada mudou");
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+  const { ctx, page } = await abrir("/memepedia.html#fulana"); await page.waitForSelector(".wk-foto img");
+  const st = await page.evaluate(() => [Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: 5, y: -3, z: 2 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: '"><b>', y: 0, z: 1 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png" })]);
+  assert.match(st[0], /translate\(5%,-3%\) scale\(2\)/); assert.doesNotMatch(st[1] + st[2], /transform|<b>/); await ctx.close();
+});
+
 test("painel: cadastro (adicionar, memes, excluir) e revisão de textos; moderador só revisa", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
   await page.waitForSelector(".ps-item");

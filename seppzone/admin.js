@@ -207,15 +207,16 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "encaixe") { const ed = campoEncaixe(v0, id, desc, () => refs[c.de], () => refs.tipo, valores.nome); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "versoes") { const ed = campoVersoes(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "redes") { const ed = campoRedes(v0 || [], id, desc, () => refs[c.de]); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
       if (c.slug && entrada.tagName === "INPUT") ligarSlug(entrada);
-      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "redes", "versoes"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
       const info = c.info ? c.info(id) : null;
-      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "redes", "versoes"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
+      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "encaixe", "redes", "versoes"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -290,16 +291,62 @@ function campoFoto(v0, id, desc) {
   let atual = v0 || null; const k = uid("ft");
   const prev = h("div", { class: "foto-prev" }), estado = h("p", { class: "mini", role: "status" });
   const pinta = () => trocar(prev, atual ? h("img", { src: "/" + atual, alt: "Imagem atual", loading: "lazy" }) : h("span", { class: "mini" }, "Sem imagem ainda."),
-    atual ? h("button", { class: "b bad peq", type: "button", on: { click: () => { atual = null; pinta(); } } }, "Remover imagem") : null);
-  const pronto = (d) => { atual = d.caminho; pinta(); estado.textContent = "Imagem pronta. Falta salvar."; };
+    atual ? h("button", { class: "b bad peq", type: "button", on: { click: () => { atual = null; pinta(); avisar(); } } }, "Remover imagem") : null);
+  const avisar = () => el.dispatchEvent(new Event("trocou"));
+  const pronto = (d) => { atual = d.caminho; pinta(); avisar(); estado.textContent = "Imagem pronta. Falta salvar."; };
   const link = h("input", { id: k, type: "url", inputmode: "url", maxLength: 1000, placeholder: "https://…/imagem.jpg" });
   const usar = h("button", { class: "b peq", type: "button", on: { click: async () => {
     const u = link.value.trim(); if (!/^https?:\/\/\S+$/i.test(u)) { estado.textContent = "Cole o link completo da imagem (começa com http)."; return; }
     usar.disabled = true; estado.textContent = "Baixando e otimizando…"; const r = await api("POST", "/api/admin/uploads/imagem-link?perfil=meme", { url: u }); usar.disabled = false;
     if (!r.ok) { estado.textContent = msgErro(r); return; } pronto(r.data); } } }, "Usar este link");
   pinta();
-  return { el: h("div", { class: "campo img-meme", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, prev, botaoEnviarImagem({ perfil: "meme", rotulo: "Enviar do computador", aoEnviar: pronto }).el,
-    h("div", { class: "campo" }, h("label", { for: k }, "Ou o link da imagem"), h("div", { class: "linha-link" }, link, usar)), estado), ler: () => atual };
+  const el = h("div", { class: "campo img-meme", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, prev, botaoEnviarImagem({ perfil: "meme", rotulo: "Enviar do computador", aoEnviar: pronto }).el,
+    h("div", { class: "campo" }, h("label", { for: k }, "Ou o link da imagem"), h("div", { class: "linha-link" }, link, usar)), estado);
+  return { el, ler: () => atual };
+}
+
+/** Encaixe da foto na moldura da página: arrastar, zoom, setas. A imagem guardada não é cortada. ler() = { x, y, z } ou null (automático). */
+function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
+  let a = v0 || null, tam = null, pega = null, prog = false;
+  const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova();
+  const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img), moldMini = h("span", { class: "ec-mini" }, mini);
+  const zoom = h("input", { type: "range", min: "0", max: "100", step: "0.5", "aria-label": "Tamanho da foto" }), nota = h("p", { class: "mini", role: "status" });
+  // parte da moldura que a imagem ocupa quando cabe inteira
+  const parte = () => { const m = prog ? 220 / 140 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
+  const cheio = () => { const p = parte(); return Math.max(1 / p.w, 1 / p.h); }, menor = 0.5, maior = () => Math.min(40, cheio() * 5);
+  const agora = () => a || { x: 0, y: 0, z: prog ? 1 : cheio() };
+  const arr = (n) => Math.round(n * 100) / 100, preso = (n, l) => Math.max(-l, Math.min(l, n));
+  function pinta() {
+    const v = agora(), css = Pers.encaixe(v); for (const i of [img, mini]) i.style.cssText = css;
+    zoom.value = String(100 * Math.log(v.z / menor) / Math.log(maior() / menor)); zoom.setAttribute("aria-valuetext", Math.round(100 * v.z / cheio()) + "%");
+    nota.textContent = a ? "Encaixe escolhido por você. Falta salvar se você mexeu agora." : "Encaixe automático.";
+  }
+  function poe(x, y, z) {
+    if (!tam) return; z = Math.max(menor, Math.min(maior(), z)); const p = parte();
+    a = { x: arr(preso(x, 50 * (p.w * z + 1) - 10)), y: arr(preso(y, 50 * (p.h * z + 1) - 10)), z: Math.round(z * 1000) / 1000 }; pinta(); // sempre sobra um pedaço da foto à vista
+  }
+  const tamanho = (z) => { const v = agora(), n = Math.max(menor, Math.min(maior(), z)), k = n / v.z; poe(v.x * k, v.y * k, n); };
+  zoom.addEventListener("input", () => tamanho(menor * Math.pow(maior() / menor, zoom.value / 100)));
+  mold.addEventListener("wheel", (e) => { e.preventDefault(); tamanho(agora().z * (e.deltaY < 0 ? 1.06 : 1 / 1.06)); }, { passive: false });
+  mold.addEventListener("pointerdown", (e) => { if (e.button) return; pega = { x: e.clientX, y: e.clientY, v: agora() }; mold.setPointerCapture(e.pointerId); mold.classList.add("pega"); });
+  mold.addEventListener("pointermove", (e) => { if (pega) poe(pega.v.x + 100 * (e.clientX - pega.x) / mold.clientWidth, pega.v.y + 100 * (e.clientY - pega.y) / mold.clientHeight, pega.v.z); });
+  for (const f of ["pointerup", "pointercancel"]) mold.addEventListener(f, () => { pega = null; mold.classList.remove("pega"); });
+  mold.addEventListener("keydown", (e) => {
+    const v = agora(), d = e.shiftKey ? 10 : 2, m = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, -d], ArrowDown: [0, d] }[e.key];
+    if (m) { e.preventDefault(); poe(v.x + m[0], v.y + m[1], v.z); } else if (e.key === "+" || e.key === "=") { e.preventDefault(); tamanho(v.z * 1.06); } else if (e.key === "-") { e.preventDefault(); tamanho(v.z / 1.06); }
+  });
+  const bt = (t, f) => h("button", { class: "b peq", type: "button", on: { click: f } }, t);
+  const el = h("div", { class: "ec", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, h("div", { class: "ec-ver" }, mold, h("div", { class: "ec-lado" }, moldMini, h("span", { class: "mini" }, "Nas listas"))),
+    h("div", { class: "ec-z" }, h("span", { "aria-hidden": "true" }, "−"), zoom, h("span", { "aria-hidden": "true" }, "+")),
+    h("div", { class: "acts" }, bt("Mostrar inteira", () => poe(0, 0, 1)), bt("Preencher a moldura", () => poe(0, 0, cheio())), bt("Voltar ao automático", () => { a = null; pinta(); })), nota);
+  const ligar = () => {
+    const foto = refFoto(), tipo = refTipo().entrada;
+    const forma = () => { prog = tipo.value === "programa"; for (const m of [mold, moldMini]) { m.classList.toggle("prog", prog); m.style.background = prog || !nome ? "" : Pers.cor(nome); } pinta(); }; // o mesmo fundo do site
+    const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = "/" + c; };
+    img.addEventListener("load", () => { tam = { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }; pinta(); });
+    foto.entrada.addEventListener("trocou", () => { a = null; abrir(); }); tipo.addEventListener("change", () => { const era = prog; if (era !== (tipo.value === "programa")) a = null; forma(); }); abrir(); forma();
+  };
+  return { el, ligar, ler: () => a };
 }
 
 /** Versões (remixes) de um meme de imagem: várias imagens de uma vez, nome, quem fez e ordem. A original fica no campo da imagem. ler() = mídias. */
@@ -1821,7 +1868,7 @@ function abaPersonalidades(p) {
     if (!r.ok) return trocar(grade, erroEstado(msgErro(r), carregar));
     itens = r.data.itens || []; Pers.carregar(true); desenhar();
   }
-  const retrato = (x) => (x.foto ? h("img", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : ""), src: "/" + x.foto, alt: "", loading: "lazy" }) : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
+  const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
   function desenhar() {
     const q = Pers.dobra(busca.value), l = itens.filter((x) => (!tipo.value || x.tipo === tipo.value) && (!q || Pers.casa(x, q)));
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
@@ -1835,6 +1882,7 @@ function abaPersonalidades(p) {
     const r = await formulario({ titulo: x ? "Editar: " + x.nome : "Adicionar pessoa ou programa", ok: x ? "Salvar" : "Adicionar", valores: orig, campos: [
       { n: "nome", r: "Nome", t: "texto", req: true, max: 60 }, { n: "tipo", r: "Tipo", t: "sel", ops: TIPOS_PERS },
       { n: "foto", r: "Foto da pessoa ou logo do programa", t: "foto" },
+      { n: "foto_ajuste", r: "Encaixe na moldura", t: "encaixe", de: "foto", dica: "Arraste a foto para posicionar e use a barra para aumentar ou diminuir. É assim que ela aparece na página." },
       { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
       { n: "redes", r: "Redes sociais oficiais (opcional)", t: "redes", de: "tipo", dica: "Aparecem embaixo da foto, nesta ordem. Só perfil oficial da pessoa." },
       { n: "descricao", r: "Resumo (opcional)", t: "area", nulo: true, max: 600, rows: 3, dica: "Aparece na página enquanto ninguém escreve a primeira seção." },
