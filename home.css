@@ -746,7 +746,7 @@ body:has(main .facts) .nsft2{margin-top:22px}
 .hoje-top .hj-corpo h3{font-size:22px}.hoje-top .hj-corpo p{font-size:15px;font-weight:500}
 @media(max-width:600px){.hoje-top .sec-title{font-size:18px}.hoje-top .hj-corpo h3{font-size:20px}}
 /* os dois textos de apoio do topo (frase abaixo do título e aviso de dia sem meme): cor e peso dos outros textos de apoio do site. Quase o --mut-strong, com um pouco mais de contraste porque as nuvens passam atrás */
-body.home{--apoio:#263f4c;--apoio-h:#ffffffd9}body.home.ala{--apoio:#1f3743}:root[data-theme="dark"] body.home{--apoio:#dbe6ef;--apoio-h:#061320e6}
+body.home{--apoio:#263f4c;--apoio-h:#ffffffd9}body.home.ala{--apoio:#1f3743}:root[data-theme="dark"] body.home{--apoio:#ecf3f9;--apoio-h:#061320e6}
 body.home .hero p.hero-sub,body.home .hoje-top .hj-nota{color:var(--apoio);font-weight:500;line-height:1.5;text-wrap:balance;text-shadow:0 0 4px var(--apoio-h),0 0 10px var(--apoio-h)}
 body.home .hero p.hero-sub{max-width:420px;font-size:16px}body.home .hoje-top .hj-nota{font-size:15px}
 @media(max-width:600px){body.home .hero p.hero-sub{max-width:400px;font-size:15px}body.home .hoje-top .hj-nota{font-size:14.5px}}
