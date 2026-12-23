@@ -207,13 +207,14 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
+      else if (c.t === "redes") { const ed = campoRedes(v0 || [], id, desc, () => refs[c.de]); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
       else { entrada = h("input", { id, type: "text", maxLength: c.max, value: norm(v0), disabled: !!c.ro, "aria-describedby": desc }); ler = () => { const v = entrada.value.trim(); return v === "" && c.nulo ? null : v; }; }
       if (c.slug && entrada.tagName === "INPUT") ligarSlug(entrada);
-      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto"].includes(c.t)) entrada.setAttribute("aria-required", "true");
+      if (c.req && !["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "redes"].includes(c.t)) entrada.setAttribute("aria-required", "true");
       refs[c.n] = { entrada, erro, ler };
       const info = c.info ? c.info(id) : null;
-      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
+      const bloco = c.t === "recorteX" ? h("div", { class: "campo rx-campo", hidden: true }, entrada, erro) : h("div", { class: "campo" }, ["midias", "meme", "imagemCarta", "multi", "imagemMeme", "donos", "foto", "redes"].includes(c.t) ? h("span", { class: "rot", id: id + "-l" }, c.r) : h("label", { for: id }, c.r + (c.req ? " (obrigatório)" : "")), info ? info.botao : null, info ? info.painel : null, entrada, dicaEl, erro);
       if (c.meia) { if (!linhaDupla) { linhaDupla = h("div", { class: "duas" }); corpo.append(linhaDupla); } linhaDupla.append(bloco); }
       else { linhaDupla = null; corpo.append(bloco); }
     }
@@ -298,6 +299,48 @@ function campoFoto(v0, id, desc) {
   pinta();
   return { el: h("div", { class: "campo img-meme", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc }, prev, botaoEnviarImagem({ perfil: "meme", rotulo: "Enviar do computador", aoEnviar: pronto }).el,
     h("div", { class: "campo" }, h("label", { for: k }, "Ou o link da imagem"), h("div", { class: "linha-link" }, link, usar)), estado), ler: () => atual };
+}
+
+/** Redes sociais oficiais (redes-sociais.js): uma linha por rede, com a rede, o link, subir e tirar. Só aparece quando o tipo é pessoa. ler() = [{ rede, url }]. */
+function campoRedes(v0, id, desc, refTipo) {
+  const lista = h("ul", { class: "rd-lista" }), opcoes = h("div", { class: "rd-ops" }), k = uid("rd"), estado = h("p", { class: "mini", role: "status" });
+  const svg = (rede) => { const s = h("span", { class: "rd-ic", "aria-hidden": "true" }); s.innerHTML = Redes.icone(rede); s.style.setProperty("--c", Redes.LISTA[rede].cor); return s; };
+  const linhas = () => [...lista.children];
+  function mudou() {
+    const usadas = linhas().map((l) => l.ler().rede);
+    trocar(opcoes, Object.entries(Redes.LISTA).filter(([r]) => !usadas.includes(r)).map(([r, x]) => h("button", { class: "rd-op", type: "button", on: { click: () => { const l = nova(r, ""); mudou(); l.campo.focus(); } } }, svg(r), x.nome)));
+    linhas().forEach((l, i) => { l.subir.disabled = !i; });
+  }
+  function nova(rede, url) {
+    const ic = h("span", { class: "rd-ic-cx" }), aviso = h("p", { class: "erro", id: uid("rde") });
+    const sel = h("select", { "aria-label": "Rede" }, Object.entries(Redes.LISTA).map(([r, x]) => h("option", { value: r }, x.nome)));
+    const campo = h("input", { type: "url", inputmode: "url", maxLength: 300, value: url, "aria-label": "Link do perfil", "aria-describedby": aviso.id, placeholder: "https://" + (Redes.LISTA[rede].hosts[0] || "site.com") + "/…" });
+    const subir = h("button", { class: "b peq", type: "button", "aria-label": "Subir", on: { click: () => { const a = li.previousElementSibling; if (a) { a.before(li); mudou(); (subir.disabled ? campo : subir).focus(); } } } }, "↑");
+    const tirar = h("button", { class: "b bad peq", type: "button", "aria-label": "Tirar", on: { click: () => { li.remove(); mudou(); colar.focus(); } } }, "×");
+    const li = h("li", null, ic, sel, campo, subir, tirar, aviso);
+    const conferir = () => {
+      trocar(ic, svg(sel.value)); const u = campo.value.trim(), ok = !u || Redes.serve(sel.value, u);
+      aviso.textContent = ok ? "" : Redes.reconhecer(u) ? "Esse link não é da rede escolhida (" + Redes.LISTA[sel.value].nome + ")." : "Cole o link completo (começa com https://).";
+      if (ok) campo.removeAttribute("aria-invalid"); else campo.setAttribute("aria-invalid", "true");
+    };
+    sel.value = rede; sel.addEventListener("change", () => { conferir(); mudou(); }); campo.addEventListener("change", conferir);
+    Object.assign(li, { campo, subir, ler: () => ({ rede: sel.value, url: campo.value.trim() }) });
+    lista.append(li); conferir(); return li;
+  }
+  const colar = h("input", { id: k, type: "url", inputmode: "url", maxLength: 300, placeholder: "https://…" });
+  const usar = () => {
+    const u = colar.value.trim(), rede = Redes.reconhecer(u);
+    if (!rede) { estado.textContent = "Cole o link completo do perfil (começa com https://)."; return; }
+    nova(rede, u); mudou(); colar.value = ""; estado.textContent = Redes.LISTA[rede].nome + " entrou na lista. Falta salvar."; colar.focus();
+  };
+  colar.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); usar(); } });
+  v0.forEach((r) => { if (Object.hasOwn(Redes.LISTA, r.rede)) nova(r.rede, r.url); }); mudou();
+  const el = h("div", { class: "rd", id, role: "group", "aria-labelledby": id + "-l", "aria-describedby": desc, tabindex: "-1" }, lista,
+    h("div", { class: "rd-mais" }, h("label", { for: k }, "Adicionar: cole o link do perfil"), h("div", { class: "linha-link" }, colar, h("button", { class: "b peq", type: "button", on: { click: usar } }, "Adicionar")), estado,
+      h("p", { class: "mini" }, "Ou escolha a rede:"), opcoes));
+  const ligar = () => { const t = refTipo().entrada, ver = () => { el.closest(".campo").hidden = t.value !== "pessoa"; }; t.addEventListener("change", ver); ver(); };
+  // linha sem link não é gravada; link colado sem clicar em Adicionar entra junto
+  return { el, ligar, ler: () => { if (Redes.reconhecer(colar.value)) usar(); return linhas().map((l) => l.ler()).filter((r) => r.url); } };
 }
 
 /** Várias escolhas (caixas de marcar), com botão opcional para criar uma opção nova (c.criar: async () => nome | null). */
@@ -1729,11 +1772,12 @@ function abaPersonalidades(p) {
             h("a", { class: "b", href: "/memepedia.html#" + encodeURIComponent(x.id), target: "_blank", rel: "noopener" }, "Ver página"), h("button", { class: "b bad", type: "button", on: { click: () => excluir(x) } }, "Excluir")))))) : vazio("Ninguém com esse filtro."));
   }
   async function editar(x) {
-    const orig = x || { tipo: tipo.value || "pessoa", termos: [], excluir: [] };
+    const orig = x || { tipo: tipo.value || "pessoa", termos: [], excluir: [], redes: [] };
     const r = await formulario({ titulo: x ? "Editar: " + x.nome : "Adicionar pessoa ou programa", ok: x ? "Salvar" : "Adicionar", valores: orig, campos: [
       { n: "nome", r: "Nome", t: "texto", req: true, max: 60 }, { n: "tipo", r: "Tipo", t: "sel", ops: TIPOS_PERS },
       { n: "foto", r: "Foto da pessoa ou logo do programa", t: "foto" },
       { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
+      { n: "redes", r: "Redes sociais oficiais (opcional)", t: "redes", de: "tipo", dica: "Aparecem embaixo da foto, nesta ordem. Só perfil oficial da pessoa." },
       { n: "descricao", r: "Resumo (opcional)", t: "area", nulo: true, max: 600, rows: 3, dica: "Aparece na página enquanto ninguém escreve a primeira seção." },
       { n: "termos", r: "Nomes que entram sozinhos", t: "lista", dica: "Separados por vírgula. Todo meme com um deles no título entra na página. Vazio: usa o nome." },
       { n: "excluir", r: "Nomes parecidos que não são (opcional)", t: "lista", dica: "Separados por vírgula. Ex.: para Silvio Santos, “silvio santos do ceará”." }],

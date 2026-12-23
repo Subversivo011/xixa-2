@@ -30,7 +30,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const MEMES = new Function(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";return MEMES")();
 const [A, B, ...RESTO] = MEMES.filter((m) => m.y > 2003).slice(0, 12).map((m) => m.id);
 const P = (id, nome, tipo, memes, o = {}) => ({ id, nome, tipo, termos: [nome.toLowerCase()], excluir: [], descricao: null, foto: null, foto_credito_por: null, foto_credito_url: null, memes, ...o });
-const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png" }), P("tevele", "Tevelê", "programa", [B]), P("vazia", "Vazia", "pessoa", [])],
+const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png", redes: [{ rede: "kick", url: "https://kick.com/fulana" }, { rede: "youtube", url: "https://www.youtube.com/@fulana" }, { rede: "twitch", url: "javascript:alert(1)" }] }), P("tevele", "Tevelê", "programa", [B], { redes: [{ rede: "kick", url: "https://kick.com/tevele" }] }), P("vazia", "Vazia", "pessoa", [])],
   verbetes: Object.fromEntries([A, B, ...RESTO].map((m) => [m, "fulana"])) };
 async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 850 }, serviceWorkers: "block", colorScheme: tema });
@@ -71,6 +71,7 @@ test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada u
   assert.match(await page.innerHTML("#s-hoje .wk-txt"), /<strong>famosa<\/strong>/);
   assert.strictEqual(await page.getAttribute(".wk-foto img", "src"), "/avatar-ns.png");
   assert.strictEqual(await page.locator("#s-memes .wk-mm").count(), 6, "só os 6 mais vistos");
+  assert.deepStrictEqual(await page.$$eval(".wk-redes a", (l) => l.map((a) => [a.href, a.getAttribute("aria-label"), a.target, a.rel])), [["https://kick.com/fulana", "Kick de Fulana (abre em outra aba)", "_blank", "noopener nofollow"], ["https://www.youtube.com/@fulana", "YouTube de Fulana (abre em outra aba)", "_blank", "noopener nofollow"]]);
   assert.ok(!(await page.textContent("#wm")).includes("Memes da mesma época"));
   await page.click("#s-memes [data-todos]");
   assert.strictEqual(await page.locator("#pmPop.open .wk-mm").count(), 12);
@@ -133,6 +134,29 @@ test("Enviar meme pela página: a pessoa já vem escolhida; TV pede o programa e
   await page.waitForFunction(() => !document.getElementById("modal").classList.contains("open"));
   const { c } = log.find((l) => l.p === "/api/envios");
   assert.deepStrictEqual([c.personalidades, c.programa_novo], [["fulana", "tevele"], "Outro Programa"]);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa não tem", opts, async () => {
+  const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
+  await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Editar')");
+  assert.strictEqual(await page.isVisible("dialog .rd"), false, "programa não tem redes");
+  await page.selectOption("dialog select >> nth=0", "pessoa"); assert.strictEqual(await page.isVisible("dialog .rd"), true);
+  await page.click("dialog footer .b >> nth=0");
+  await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+  const L = "dialog .rd-lista li"; assert.strictEqual(await page.locator(L).count(), 3);
+  await page.click(L + " >> nth=2 >> [aria-label=Tirar]");
+  await page.fill("dialog .rd-mais input", "https://www.instagram.com/fulana"); await page.press("dialog .rd-mais input", "Enter");
+  assert.strictEqual(await page.inputValue(L + " >> nth=2 >> select"), "instagram");
+  await page.click(L + " >> nth=2 >> [aria-label=Subir]");
+  await page.click("dialog .rd-op:has-text('Twitch')"); await page.keyboard.type("https://x.com/fulana"); await page.keyboard.press("Tab");
+  assert.match(await page.textContent(L + " >> nth=3 >> .erro"), /não é da rede escolhida \(Twitch\)/);
+  await page.selectOption(L + " >> nth=3 >> select", "x"); assert.strictEqual(await page.textContent(L + " >> nth=3 >> .erro"), "");
+  await page.click("dialog .rd-op:has-text('Kwai')"); // linha vazia não vai
+  await page.fill("dialog .rd-mais input", "https://fulana.com.br/"); await page.click("dialog button[type=submit]");
+  await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+  assert.deepStrictEqual(log.find((l) => l.m === "PATCH").c.redes.map((r) => r.rede + " " + r.url), ["kick https://kick.com/fulana", "instagram https://www.instagram.com/fulana", "youtube https://www.youtube.com/@fulana", "x https://x.com/fulana", "site https://fulana.com.br/"]);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });

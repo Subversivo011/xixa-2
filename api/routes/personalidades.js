@@ -4,6 +4,7 @@ import { send, sendCacheavel, lerJson, clean, cleanTexto, limited } from '../lib
 import { auditar } from '../lib/auditoria.js';
 import { podeEditarDireto } from '../lib/equipe.js';
 import { Erro422, urlOuNula, imagemDoSite } from '../lib/acervo-validacao.js';
+import { lerRedes } from '../lib/redes-sociais.js';
 import { CAMPOS_MEMEPEDIA } from './memepedia.js';
 import {
   TIPOS_PERSONALIDADE, COLUNAS_PERSONALIDADE, ID_PERSONALIDADE, dobrar, posicaoDoNome,
@@ -27,7 +28,8 @@ function lerCadastro(b, criando) {
   if (criando || b.tipo !== undefined) { if (!TIPOS_PERSONALIDADE.includes(b.tipo)) erros.tipo = 'pessoa, personagem ou programa'; else dados.tipo = b.tipo; }
   for (const k of ['termos', 'excluir']) if (b[k] !== undefined) { const l = listaDeTermos(b[k]); if (!l) erros[k] = 'até 12 nomes, de 2 a 60 letras cada'; else dados[k] = l; }
   tenta('descricao', txt(600)); tenta('foto_credito_por', txt(120)); tenta('foto_credito_url', urlOuNula); tenta('foto', imagemDoSite);
-  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_credito_por', 'foto_credito_url'];
+  if (b.redes !== undefined) { const r = lerRedes(b.redes); if (r.erro) erros.redes = r.erro; else dados.redes = JSON.stringify(r.redes); } // coluna jsonb
+  const conhecidos = ['nome', 'tipo', 'termos', 'excluir', 'descricao', 'foto', 'foto_credito_por', 'foto_credito_url', 'redes'];
   return { dados, erros, desconhecidos: Object.keys(b).filter((k) => !conhecidos.includes(k)) };
 }
 async function corpo(req, res) {
