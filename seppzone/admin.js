@@ -534,7 +534,7 @@ const ABAS = [
   { id: "visao", nome: "Visão geral", grupo: null, papeis: ["admin"], montar: abaVisao, sempre: true },
   { id: "moderacao", nome: "Moderação", grupo: "Moderação", papeis: ["patente", "moderador", "admin"], montar: abaMod, sempre: true },
   { id: "memepedia", nome: "Memepédia", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaMemepedia },
-  { id: "personalidades", nome: "Pessoas e programas", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaPersonalidades },
+  { id: "personalidades", nome: "Personalidades e programas", grupo: "Moderação", papeis: ["moderador", "admin"], montar: abaPersonalidades },
   { id: "memes", nome: "Memes", grupo: "Acervo", papeis: ["admin"], montar: abaMemes },
   { id: "cartas", nome: "Cartas e coleções", grupo: "Acervo", papeis: ["admin"], montar: abaCartas },
   { id: "eras", nome: "Eras", grupo: "Acervo", papeis: ["admin"], montar: abaEras },
@@ -1687,10 +1687,16 @@ function abaMemes(p) {
   filtrar();
 }
 
-// ---------- Pessoas e programas ----------
+// ---------- Personalidades e programas ----------
 // Página única na Memepédia para quem é "meme ambulante" e para programas de humor. Moderador revisa os textos; o cadastro é do admin.
 const TIPOS_PERS = [["pessoa", "Pessoa"], ["personagem", "Personagem"], ["programa", "Programa"]];
 const CAMPO_PERS = { origem: "Quem é / o que é", porque: "Por que virou meme", hoje: "Onde está hoje", curiosidades: "Curiosidades" };
+// seções do verbete: campo, título (personalidade), título (programa) e o que escrever em cada uma. Iguais às da memepedia.html
+const SECOES_PERS = [
+  ["origem", "Quem é", "O que é", "Quem é a pessoa e de onde ela surgiu.", "Canal, época e quem fazia o programa."],
+  ["porque", "Por que virou meme ambulante", "Por que virou meme", "O que faz tudo dela virar meme.", "O que fez os quadros viralizarem."],
+  ["hoje", "Onde está hoje", "Onde está hoje", "O que ela faz hoje.", "O que aconteceu com o programa e o elenco."],
+  ["curiosidades", "Curiosidades", "Curiosidades", "Bastidores, bordões, homenagens.", "Bastidores, bordões, quadros."]];
 function abaPersonalidades(p) {
   const textos = h("div"), lista = h("div"), ehAdmin = eu.papel === "admin";
   let itens = [];
@@ -1725,12 +1731,12 @@ function abaPersonalidades(p) {
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
       l.length ? h("ul", { class: "lista ps-grade" }, l.map((x) => h("li", { class: "item ps-item" }, retrato(x),
         h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto")), autoria("personalidades:" + x.id, x.nome),
-          h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => editar(x) } }, "Editar"), h("button", { class: "b", type: "button", on: { click: () => memes(x) } }, "Memes"),
+          h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => verbete(x) } }, "Editar verbete"), h("button", { class: "b", type: "button", on: { click: () => editar(x) } }, "Cadastro"), h("button", { class: "b", type: "button", on: { click: () => memes(x) } }, "Memes"),
             h("a", { class: "b", href: "/memepedia.html#" + encodeURIComponent(x.id), target: "_blank", rel: "noopener" }, "Ver página"), h("button", { class: "b bad", type: "button", on: { click: () => excluir(x) } }, "Excluir")))))) : vazio("Ninguém com esse filtro."));
   }
   async function editar(x) {
     const orig = x || { tipo: tipo.value || "pessoa", termos: [], excluir: [] };
-    const r = await formulario({ titulo: x ? "Editar: " + x.nome : "Adicionar pessoa ou programa", ok: x ? "Salvar" : "Adicionar", valores: orig, campos: [
+    const r = await formulario({ titulo: x ? "Cadastro: " + x.nome : "Adicionar personalidade ou programa", ok: x ? "Salvar" : "Adicionar", valores: orig, campos: [
       { n: "nome", r: "Nome", t: "texto", req: true, max: 60 }, { n: "tipo", r: "Tipo", t: "sel", ops: TIPOS_PERS },
       { n: "foto", r: "Foto da pessoa ou logo do programa", t: "foto" },
       { n: "foto_credito_por", r: "Fonte da imagem: quem (opcional)", t: "texto", nulo: true, max: 120, meia: true }, { n: "foto_credito_url", r: "Fonte da imagem: link (opcional)", t: "texto", nulo: true, max: 500, meia: true },
@@ -1745,6 +1751,23 @@ function abaPersonalidades(p) {
     } });
     if (!r) return;
     aviso(x ? "Salvo." : "Adicionado. A página já está na Memepédia.", "ok"); carregar();
+  }
+  // o verbete da Memepédia, com as quatro seções de uma vez (as mesmas perguntas da página); salvar já publica
+  async function verbete(x) {
+    const l = await api("GET", "/api/admin/personalidades/" + encodeURIComponent(x.id));
+    if (!l.ok) return aviso(msgErro(l), "erro");
+    const tx = l.data.textos || {}, prog = x.tipo === "programa", valores = {}, orig = {};
+    for (const [c] of SECOES_PERS) { orig[c] = (tx[c] && tx[c].texto) || ""; orig[c + "_fonte"] = (tx[c] && tx[c].fonte) || ""; valores[c] = orig[c]; valores[c + "_fonte"] = orig[c + "_fonte"]; }
+    const r = await formulario({ titulo: "Verbete: " + x.nome, ok: "Publicar", valores, campos: [
+      ...SECOES_PERS.flatMap(([c, pes, pro, dPes, dPro], i) => [
+        { n: "_v" + i, t: "secao", r: prog ? pro : pes },
+        { n: c, r: "Texto", t: "area", max: 2000, rows: 6, dica: (prog ? dPro : dPes) + (tx[c] ? (tx[c].autor ? " No ar agora: texto de " + tx[c].autor + "." : "") + " Apagar tudo tira a seção da página." : " Ainda não tem texto." + (c === "origem" && x.descricao ? " Enquanto isso, a página mostra o resumo do cadastro." : "")) },
+        { n: c + "_fonte", r: "Fonte: link (opcional)", t: "texto", max: 300 }])],
+    salvar: (v) => {
+      const campos = {}; for (const [c] of SECOES_PERS) if (v[c] !== orig[c] || v[c + "_fonte"] !== orig[c + "_fonte"]) campos[c] = { texto: v[c], fonte: v[c + "_fonte"] };
+      return Object.keys(campos).length ? api("POST", "/api/admin/personalidades/" + encodeURIComponent(x.id) + "/textos", { campos }) : { ok: true, data: { igual: true } };
+    } });
+    if (r) aviso(r.data.igual ? "Nada mudou." : "Verbete publicado. Pode levar até 1 minuto para aparecer na página.", "ok");
   }
   async function excluir(x) {
     const c = await confirmar({ titulo: "Excluir " + x.nome + "?", ok: "Excluir", perigo: true, texto: "A página, a foto e os textos dela saem da Memepédia. Os " + x.memes + " memes continuam no site e cada um volta a ter o próprio verbete. Não dá para desfazer." });
@@ -1771,7 +1794,7 @@ function abaPersonalidades(p) {
     const dlg = h("dialog", { "aria-labelledby": idH }, h("div", { class: "dlg" }, h("header", null, h("h2", { id: idH }, "Memes: " + x.nome)), corpo, h("footer", null, h("button", { class: "b pri", type: "button", on: { click: () => dlg.close() } }, "Fechar"))));
     dlg.addEventListener("close", carregar); abrirDialogo(dlg);
   }
-  trocar(p, textos, ehAdmin ? [h("h2", { class: "ps-h" }, "Cadastro"), h("p", { class: "mini" }, "Cada pessoa ou programa tem uma página só na Memepédia, com todos os memes dentro."),
+  trocar(p, textos, ehAdmin ? [h("h2", { class: "ps-h" }, "Cadastro"), h("p", { class: "mini" }, "Cada personalidade ou programa tem uma página só na Memepédia, com todos os memes dentro."),
     h("form", { class: "filtros", role: "search", on: { submit: (e) => e.preventDefault() } }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Procurar"), busca), h("div", { class: "campo" }, h("label", { for: idT }, "Tipo"), tipo),
       h("button", { class: "b pri", type: "button", on: { click: () => editar(null) } }, "Adicionar")), grade] : null);
   carregarTextos(); if (ehAdmin) carregar();

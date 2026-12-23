@@ -128,3 +128,18 @@ test('prévia do link e painel da Memepédia: o verbete do meme leva para a pág
   const l = (await s.get('/api/mod/memepedia/memes?limite=100&busca=dilma', como('moda'))).json.itens;
   assert.ok(!l.some((x) => x.id === m), 'sem verbete próprio, fora da cobertura');
 });
+
+test('painel: edita o verbete inteiro (publica na hora, tira seção vazia, mexe só no que veio) e só admin', { skip }, async () => {
+  const c = '/api/admin/personalidades/dilma/textos', no = async () => (await s.get('/api/personalidades/textos')).json.dilma || {};
+  const antes = await no();
+  assert.ok([401, 403].includes((await s.post(c, { campos: { origem: { texto: 'Texto de quem não pode.' } } }, como('moda'))).status));
+  const r = await admin('post', c, { campos: { origem: { texto: 'Presidenta do **Brasil** de 2011 a 2016.', fonte: 'https://exemplo.com/a' }, curiosidades: { texto: 'Saudou a mandioca em 2015.' } } });
+  assert.equal(r.status, 200, JSON.stringify(r.json));
+  let t = await no(); assert.deepEqual(t.origem, { texto: 'Presidenta do **Brasil** de 2011 a 2016.', fonte: 'https://exemplo.com/a', autor: 'chefe' }); assert.equal(t.curiosidades.texto, 'Saudou a mandioca em 2015.'); assert.deepEqual(t.hoje, antes.hoje, 'o que não veio fica igual');
+  assert.deepEqual((await admin('get', '/api/admin/personalidades/dilma')).json.textos.origem, t.origem);
+  assert.equal((await admin('post', c, { campos: { curiosidades: { texto: '  ' } } })).status, 200); t = await no(); assert.equal(t.curiosidades, undefined, 'seção vazia sai do ar'); assert.ok(t.origem);
+  const ruim = await admin('post', c, { campos: { origem: { texto: 'curto' }, hoje: { texto: 'Um texto bom o bastante.', fonte: 'exemplo' }, nada: { texto: 'x' } } });
+  assert.equal(ruim.status, 422); assert.deepEqual(Object.keys(ruim.json.campos).sort(), ['hoje_fonte', 'nada', 'origem']); assert.deepEqual(await no(), t, 'erro não grava nada');
+  assert.equal((await admin('post', '/api/admin/personalidades/ninguem/textos', { campos: { origem: { texto: 'Texto grande o bastante.' } } })).status, 404);
+  assert.equal((await admin('post', c, { campos: {} })).status, 422);
+});

@@ -51,7 +51,7 @@ async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } 
     if (p === "/api/envios" && m === "POST") return j(201, { ok: true, envio: { id: 1 } });
     if (p === "/api/mod/personalidades/textos") return j(200, { itens: [{ id: "7", personalidade_id: "fulana", nome: "Fulana", tipo: "pessoa", campo: "origem", texto: "Texto novo da Fulana", fonte: null, autor: "Bia", criado_em: "2026-12-20T10:00:00Z", atual: null }] });
     if (p === "/api/admin/personalidades" && m === "GET") return j(200, est);
-    if (p === "/api/admin/personalidades/fulana" && m === "GET") return j(200, { ...PERS.itens[0], memes: [{ id: A, titulo: "Meme A", ano: 2005, como: "titulo" }], fora: [], sugestoes: [{ id: B, titulo: "Meme B", ano: 2006 }] });
+    if (p === "/api/admin/personalidades/fulana" && m === "GET") return j(200, { ...PERS.itens[0], memes: [{ id: A, titulo: "Meme A", ano: 2005, como: "titulo" }], fora: [], sugestoes: [{ id: B, titulo: "Meme B", ano: 2006 }], textos: { hoje: { texto: "Segue **famosa**.", fonte: "https://a.com/x", autor: "Bia" } } });
     if (p.startsWith("/api/admin/personalidades") || p.startsWith("/api/mod/personalidades")) return j(200, { ok: true });
     return j(404, {});
   });
@@ -164,4 +164,20 @@ test("painel: cadastro (adicionar, memes, excluir) e revisão de textos; moderad
   await m.page.waitForFunction(() => /Texto publicado/.test(document.querySelector(".avisos").textContent));
   assert.deepStrictEqual(m.log.at(-1).c, { status: "aprovado" });
   await m.ctx.close();
+});
+
+test("painel: Editar verbete abre as quatro seções, publica só o que mudou e cabe no celular", opts, async () => {
+  for (const w of [1280, 360]) {
+    const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin", largura: w });
+    await page.waitForSelector(".ps-item"); assert.match(await page.innerText("h1"), /Personalidades e programas/);
+    await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar verbete')"); await page.waitForSelector("dialog[open] textarea");
+    assert.deepStrictEqual(await page.$$eval("dialog h3", (l) => l.map((x) => x.textContent)), ["Quem é", "Por que virou meme ambulante", "Onde está hoje", "Curiosidades"]);
+    const tx = page.locator("dialog textarea"); assert.strictEqual(await tx.count(), 4); assert.strictEqual(await tx.nth(2).inputValue(), "Segue **famosa**."); assert.match(await page.innerText("dialog .corpo"), /texto de Bia/);
+    assert.ok(await page.evaluate(() => { const c = document.querySelector("dialog .corpo"); return c.scrollWidth <= c.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth; }), "sem rolagem para o lado");
+    if (process.env.FOTO) await page.screenshot({ path: `${process.env.FOTO}-${w}.png` });
+    await tx.nth(0).fill("Fulana é uma lenda da TV."); await tx.nth(2).fill(""); await page.click("dialog button[type=submit]"); await page.waitForFunction(() => /Verbete publicado/.test(document.querySelector(".avisos").textContent));
+    assert.deepStrictEqual(log.find((l) => l.p === "/api/admin/personalidades/fulana/textos").c, { campos: { origem: { texto: "Fulana é uma lenda da TV.", fonte: "" }, hoje: { texto: "", fonte: "https://a.com/x" } } });
+    if (process.env.FOTO) await page.screenshot({ path: `${process.env.FOTO}-lista-${w}.png` });
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
 });
