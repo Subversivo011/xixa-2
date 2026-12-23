@@ -177,3 +177,56 @@ test('Zapeando: o próximo canal já fica carregado e entra na hora; troca de ca
   assert.equal(await p.evaluate(()=>new Set(Jogos.TV.hist).size===Jogos.TV.hist.length),true,'não repete');
   await p.locator('[data-r="liga"]').click();assert.equal(await p.locator('.jg-tela iframe').count(),0);assert.deepEqual(p.er,[]);await p.context().close()
 });
+test('Juízo Final: depois de julgar tudo somem a auréola e o fogo dos botões; caverna em vetor e fogo em alta',async()=>{
+  const p=await jogo({},0);const n=()=>p.evaluate(()=>[...document.querySelectorAll('.jg-halo,.jg-fogo,.jg-bt')].filter(e=>e.getClientRects().length).length);assert.equal(await n(),4);
+  await p.evaluate(()=>{const J=Jogos.Juizo;J.d.memes.forEach(x=>x.voto=true);J.pintar()});assert.equal(await n(),0);assert.match(await p.locator('.jg-fimj').innerText(),/já julgou/);
+  const im=await p.evaluate(()=>[getComputedStyle(document.querySelector('.jg-caverna')).backgroundImage,getComputedStyle(document.querySelector('.jg-chamas')).backgroundImage]);assert.match(im[0],/caverna\.svg/);assert.match(im[1],/fogo-hd-parado\.webp/,'movimento reduzido: fogo parado');
+  // céu em camadas: todas desenhadas e, com menos movimento, paradas
+  const ceu=await p.evaluate(()=>[...document.querySelectorAll('.jg-pl i')].map(e=>[getComputedStyle(e).backgroundImage.replace(/.*tema\/|\.webp.*/g,''),getComputedStyle(e).animationName]));
+  assert.deepEqual(ceu.map(x=>x[0]),['juizo-longe','juizo-n3','juizo-n1','juizo-n2','juizo-meio','juizo-frente']);assert.ok(ceu.every(x=>x[1]==='none'));
+  for(const f of ['caverna.svg','juizo-longe.webp','juizo-n1.webp','juizo-n2.webp','juizo-n3.webp','juizo-meio.webp','juizo-frente.webp','fogo-hd.webp','fogo-hd-cel.webp','fogo-hd-parado.webp'])assert.ok(fs.existsSync(path.join(root,'tema',f)),f);
+  assert.deepEqual(p.er,[]);await p.context().close()
+});
+test('menu dos jogos usa a mesma letra do menu do site',async()=>{
+  const p=await jogo({},0);const [a,b]=await p.evaluate(()=>['.sub a','.jg-abas button'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.fontFamily,c.fontWeight]}));assert.deepEqual(b,a);assert.match(b[0],/^Inter/);await p.context().close()
+});
+
+test('menu dos jogos no celular: baixo (44px), com a área de toque inteira, e a aba escolhida sempre à vista',async()=>{
+  const p=await jogo({w:390},0);
+  for(let i=0;i<4;i++){await p.evaluate(i=>Jogos.ir(i,true),i);await p.waitForTimeout(500);
+    const r=await p.evaluate(i=>{const m=document.querySelector('.jg-abas'),a=m.getBoundingClientRect(),b=m.querySelectorAll('button')[i],c=b.getBoundingClientRect(),x=c.left+c.width/2;return {h:a.height,som:document.querySelector('.jg-sm').getBoundingClientRect().height,dentro:c.left>=a.left-1&&c.right<=a.right+1,toque:[a.top+1,a.bottom-1].every(y=>document.elementFromPoint(x,y)===b)}},i);
+    assert.deepEqual(r,{h:44,som:44,dentro:true,toque:true},'jogo '+i)}
+  await p.context().close()
+});
+
+// claro e escuro: todas as telas de todos os jogos, medindo cada texto contra o que está de fato atrás dele
+const TELAS=[
+  ['juizo',0,async()=>{}],['juizo-fim',0,p=>p.evaluate(()=>{const J=Jogos.Juizo;J.d.memes.forEach(x=>x.voto=true);J.pintar()})],['juizo-convidado',0,async()=>{},{logado:false}],
+  ['ano',1,async()=>{}],['ano-acertou',1,p=>p.evaluate(()=>{Jogos.Ano.chute=+Jogos.Ano.a.y;Jogos.Ano.responder()})],['ano-errou',1,p=>p.evaluate(()=>{const A=Jogos.Ano;A.chute=A.a.y>2010?A.de:A.ate;A.responder()})],
+  ['ano-resultado',1,async p=>{await p.evaluate(()=>{const A=Jogos.Ano;A.pontos=1500;A.acertos=9;A.acabar()});await p.waitForSelector('.jg-dias')}],
+  ['tv',2,async()=>{}],['tv-ligada',2,async p=>{await p.locator('.jg-liga').click();await p.waitForTimeout(500)}],
+  ['copa',3,async()=>{}],['copa-votou',3,p=>p.evaluate(()=>{const C=Jogos.Copa,j=C.d.jogos[0];j.meu=j.a.id;C.sel=0;C.pintar()})],['copa-semi',3,async()=>{},{fase:2}],['copa-final',3,async()=>{},{fase:3}]];
+for(const tema of ['light','dark'])for(const w of [1280,390])test(`claro e escuro: ${tema} ${w}px, todo texto dos jogos fica legível em todas as telas`,async()=>{
+  const ruins=[];
+  for(const [nome,i,arma,o={}] of TELAS){const p=await jogo({w,...o},i);await p.evaluate(t=>{document.documentElement.dataset.theme=t},tema);await arma(p);
+    await p.evaluate(()=>document.querySelectorAll('body>*').forEach(e=>{if(getComputedStyle(e).position==='fixed')e.style.display='none'}));
+    await p.addStyleTag({content:'.hd,#nsTopo,.toast,.cq-avisos{display:none!important}*{transition:none!important}'});await p.waitForTimeout(250);
+    assert.match(await p.evaluate(()=>{const s=document.querySelector('.jg-s:not([inert])');return s.matches('.jg-juizo')?'gradient':getComputedStyle(s).backgroundImage}),/gradient/,nome+': o cenário precisa estar desenhado');
+    const cx=p.locator('.jg-caixa').first();if(process.env.FOTOS)await cx.screenshot({path:`${process.env.FOTOS}/${nome}-${tema}-${w}.png`});
+    const L=await p.evaluate(()=>{const c=document.querySelector('.jg-caixa').getBoundingClientRect(),s=document.querySelector('.jg-s:not([inert])'),W=document.createTreeWalker(s,NodeFilter.SHOW_TEXT),L=[];
+      while(W.nextNode()){const n=W.currentNode,e=n.parentElement;if(!n.data.trim()||e.closest('.jg-img,.jg-video,.jg-tela,.jg-regua,[hidden]')||!e.getClientRects().length)continue;const g=document.createRange(),k=getComputedStyle(e),px=parseFloat(k.fontSize);g.selectNodeContents(n);let op=1;for(let x=e;x&&x!==s;x=x.parentElement)op*=+getComputedStyle(x).opacity;
+        const eb=e.getBoundingClientRect();for(const r of g.getClientRects())if(r.width>3&&r.height>3&&r.y+r.height/2<eb.bottom)L.push({t:n.data.trim().slice(0,24),x:r.x-c.x,y:r.y-c.y+r.height*.15,w:r.width,h:r.height*.7,cor:k.color,min:px>=24||(px>=18.6&&+k.fontWeight>=700)?3:4.5})}return L});
+    await p.addStyleTag({content:'.jg-s *{color:#0000!important;-webkit-text-fill-color:#0000!important;text-shadow:none!important}'});await p.waitForTimeout(120);const img=(await cx.screenshot()).toString('base64');
+    ruins.push(...await p.evaluate(async([img,L,nome])=>{const i=new Image();i.src='data:image/png;base64,'+img;await i.decode();const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(i,0,0);
+      const lum=v=>{v=v.map(n=>{n/=255;return n<=.03928?n/12.92:((n+.055)/1.055)**2.4});return .2126*v[0]+.7152*v[1]+.0722*v[2]},R=[];
+      for(const r of L){if(r.x<0||r.y<0||r.x+r.w>i.width||r.y+r.h>i.height)continue;const d=x.getImageData(r.x,r.y,r.w,Math.max(1,r.h)).data,k=lum(r.cor.match(/[\d.]+/g).slice(0,3).map(Number)),q=[];for(let j=0;j<d.length;j+=4){const v=lum([d[j],d[j+1],d[j+2]]);q.push((Math.max(v,k)+.05)/(Math.min(v,k)+.05))}q.sort((a,b)=>a-b);const m=q[Math.floor(q.length*.05)];if(m<r.min)R.push(`${nome}: "${r.t}" ${m.toFixed(2)} (mínimo ${r.min})`)}return R},[img,L,nome]));
+    assert.ok(L.length>=3,nome);assert.deepEqual(p.er,[]);await p.context().close()}
+  assert.deepEqual([...new Set(ruins)],[]);
+});
+
+test('Juízo Final à noite: nuvens da noite, e no celular a lua fica acima do título (não some atrás dele)',async()=>{
+  for(const w of [1280,390]){const p=await jogo({w},0);const nv=()=>p.evaluate(()=>[...document.querySelectorAll('.jg-pl i')].map(e=>/-noite\.webp/.test(getComputedStyle(e).backgroundImage)));
+    assert.ok((await nv()).every(x=>!x));await p.evaluate(()=>{document.documentElement.dataset.theme='dark'});assert.ok((await nv()).every(Boolean));
+    if(w===390){const r=await p.evaluate(()=>{const c=document.querySelector('.jg-azul-ceu'),s=getComputedStyle(c);return {lua:parseFloat(s.getPropertyValue('--sy'))+40*parseFloat(s.getPropertyValue('--e')),titulo:document.querySelector('.jg-cab').getBoundingClientRect().top-c.getBoundingClientRect().top}});assert.ok(r.lua<=r.titulo,JSON.stringify(r))}
+    await p.context().close()}
+});
