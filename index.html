@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzudy"></script>
-<script src="gate.js?v=20261231zzzzzudy"></script>
-<script src="cliente-economia.js?v=20261231zzzzzudy"></script>
+<script src="erros-site.js?v=20261231zzzzzudz"></script>
+<script src="gate.js?v=20261231zzzzzudz"></script>
+<script src="cliente-economia.js?v=20261231zzzzzudz"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -34,9 +34,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzudy">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzudy">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzudy">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzudz">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzudz">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzudz">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -253,9 +253,9 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzudy">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzudy">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzudy">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzudz">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzudz">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzudz">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -344,14 +344,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzudy"></script>
-<script src="patentes.js?v=20261231zzzzzudy"></script>
-<script src="sons-pacote.js?v=20261231zzzzzudy"></script>
-<script src="conquistas.js?v=20261231zzzzzudy"></script>
-<script src="data.js?v=20261231zzzzzudy"></script>
-<script src="player.js?v=20261231zzzzzudy"></script>
-<script src="viewer.js?v=20261231zzzzzudy"></script>
-<script src="alertas.js?v=20261231zzzzzudy"></script>
+<script src="common.js?v=20261231zzzzzudz"></script>
+<script src="patentes.js?v=20261231zzzzzudz"></script>
+<script src="sons-pacote.js?v=20261231zzzzzudz"></script>
+<script src="conquistas.js?v=20261231zzzzzudz"></script>
+<script src="data.js?v=20261231zzzzzudz"></script>
+<script src="player.js?v=20261231zzzzzudz"></script>
+<script src="viewer.js?v=20261231zzzzzudz"></script>
+<script src="alertas.js?v=20261231zzzzzudz"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -492,8 +492,13 @@ function slideHoje(a){
   return `${folha}<div class="hj-corpo"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}" aria-label="Assistir: ${escapeHtml(a.t)}">${art(a)}${PLAY}</button>
     <h3>${escapeHtml(a.t)}</h3>${a.d?`<p>${escapeHtml(a.d).slice(0,110)}${a.d.length>110?"…":""}</p>`:""}<button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div>`;
 }
+// o acervo do servidor ainda não chegou (o viewer.js pode até nem ter rodado): nada de mostrar o data.js como se fosse de hoje
+const acervoVindo=()=>typeof ACERVO_ESTADO==="undefined"||ACERVO_ESTADO==="carregando",ESQ_LINHA='<span class="esq"></span>';
 function pintarHoje(foco){
   const box=$("today"),L=HJ.L;clearTimeout(HJ.timer);
+  // espera só até 3 s: se o servidor demora, os memes do data.js servem (aqui o ano está certo de qualquer jeito)
+  if(acervoVindo()&&performance.now()<3000){if(!box.querySelector(".hj-esq"))box.innerHTML=`<div class="today2 hj hj-esq" aria-hidden="true"><div class="hj-slide"><div class="folha livre"></div><div class="hj-corpo"><span class="tthumb esq"></span>${ESQ_LINHA}${ESQ_LINHA}</div></div></div>`;
+    HJ.timer=setTimeout(()=>pintarHoje(),Math.max(50,3050-performance.now()));return}
   if(!L.length){box.innerHTML="";return}
   const a=L[HJ.i];
   const dd=new Date(hojeLocal()+"T12:00:00"),diaTxt=`${dd.getDate()} de ${MESES_HJ[dd.getMonth()]}`;
@@ -521,8 +526,12 @@ function renderPulse(){
   renderSobeDesce();
   const quando=x=>{const t=Date.parse(x.addedTs||"")||Date.parse((x.added||"1970-01-01")+"T12:00:00-03:00");return Number.isFinite(t)?t:0};
   const lat=[...ALL].sort((p,q)=>quando(q)-quando(p)).slice(0,7); // 7 no PC (preenche a coluna); o celular mostra 5
-  $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":x.by?"por "+x.by:"acervo"}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
+  if(acervoVindo())$("latest").innerHTML=`<p class="sr-only" role="status">Carregando os últimos memes…</p>`+Array(7).fill(`<div class="row lt lt-esq" aria-hidden="true"><span class="em esq"></span><span>${ESQ_LINHA}${ESQ_LINHA}</span></div>`).join("");
+  else if(ACERVO_ESTADO==="falhou")$("latest").innerHTML=`<div class="lt-falhou"><p>Não deu para carregar os últimos memes agora.</p><button type="button" class="btn ghost" onclick="tentarAcervo()">Tentar de novo</button></div>`;
+  else $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":x.by?"por "+x.by:"acervo"}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
 }
+
+document.addEventListener("ns:acervo-estado",e=>{if(e.detail!=="pronto")renderPulse()}); // "pronto" já refaz a página inteira (avisarAcervo)
 
 // ---- Sobe.Desce: ranking real de visitados (abriu) e clicados (deu play), hoje ou de todos os tempos ----
 const SD={tipo:"visitados",periodo:"hoje",cache:{}};
@@ -547,7 +556,8 @@ async function renderSobeDesce(){
     <div class="sd-tabs" role="tablist"><button role="tab" id="sd-tab-visitados" aria-controls="sd-painel" aria-selected="${SD.tipo==="visitados"}" class="${SD.tipo==="visitados"?"on":""}" onclick="sdSet('tipo','visitados')">${icon("eye","in")}Mais visitados</button><button role="tab" id="sd-tab-clicados" aria-controls="sd-painel" aria-selected="${SD.tipo==="clicados"}" class="${SD.tipo==="clicados"?"on":""}" onclick="sdSet('tipo','clicados')">${icon("cursor","in")}Mais clicados</button></div>`;
   const keep=el.querySelector(".sd");el.innerHTML=head+(keep?keep.outerHTML:`<div class="sd" id="sd-painel" role="tabpanel"><div class="sd-load">carregando…</div></div>`);
   { const p=el.querySelector(".sd"); if(p){p.id="sd-painel";p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","sd-tab-"+SD.tipo)} }
-  const d=await sdDados();
+  const d=await sdDados();if(acervoVindo())return; // sem o acervo, os memes novos do ranking sumiriam da lista; refaz quando ele chegar
+  if(typeof ACERVO_ESTADO!=="undefined"&&ACERVO_ESTADO==="falhou"){el.querySelector(".sd").innerHTML='<div class="sd-load">Não deu para carregar agora.</div>';return}
   const nome=SD.tipo==="visitados"?["visita","visitas"]:["clique","cliques"];
   const n=v=>`${fmt(v)} ${v===1?nome[0]:nome[1]}`;
   const varia=x=>SD.periodo==="hoje"?(x.ontem?`${x.hoje>=x.ontem?"+":"−"}${Math.abs(Math.round((x.hoje-x.ontem)/x.ontem*100))}%`:"novo hoje"):"";
@@ -1057,10 +1067,10 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzudy"></script>
-<script src="personalidades.js?v=20261231zzzzzudy"></script>
-<script src="titulo-dica.js?v=20261231zzzzzudy"></script>
-<script src="busca.js?v=20261231zzzzzudy"></script>
+<script src="ceu.js?v=20261231zzzzzudz"></script>
+<script src="personalidades.js?v=20261231zzzzzudz"></script>
+<script src="titulo-dica.js?v=20261231zzzzzudz"></script>
+<script src="busca.js?v=20261231zzzzzudz"></script>
 <script>
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
@@ -1070,6 +1080,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzudy"></script>
+<script src="/nav.js?v=20261231zzzzzudz"></script>
 </body>
 </html>

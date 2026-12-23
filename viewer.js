@@ -442,32 +442,47 @@ function memeDoServidor(m,s){
   if(m.views==null)m.views=0;if(m.saves==null)m.saves=0;
   if(!yt||m.fb)delete m.vert;marcarVertical(m);
 }
-async function sincronizarAcervo(){
-  if(typeof MEMES==="undefined")return false;
+// uma página do acervo. "no-cache": pergunta sempre se mudou (o servidor responde 304 quando não); sem isso o navegador misturava uma
+// página nova com outra guardada de minutos antes, a conta não fechava e o acervo inteiro era jogado fora
+async function paginaAcervo(off,modo){let r;try{r=await fetch(`/api/memes?limite=500&offset=${off}`,{headers:{accept:"application/json"},cache:modo})}catch(e){return null}
+  if(r.status===404||(r.ok&&!(r.headers.get("content-type")||"").includes("json")))return{sem:true}; // site aberto sem a API (desenvolvimento)
+  if(!r.ok)return null;const d=await r.json().catch(()=>null);return d&&Array.isArray(d.itens)&&Number.isFinite(d.total)?d:null}
+// "pronto", "sem" (não há API) ou null (falhou ou veio pela metade: vale tentar de novo)
+async function sincronizarAcervo(modo="no-cache"){
+  if(typeof MEMES==="undefined")return"sem";
   // 1ª página já diz o total; as demais saem juntas (antes eram uma de cada vez, cada uma esperando a anterior)
-  const TAM=500,p0=await apiGet(`/api/memes?limite=${TAM}&offset=0`);
-  if(!p0||!Array.isArray(p0.itens)||!Number.isFinite(p0.total))return false;
-  const total=p0.total,paginas=[p0.itens];
-  if(p0.itens.length&&total>p0.itens.length){
-    const offs=[];for(let off=TAM;off<total&&off<20000;off+=TAM)offs.push(off);
-    const resto=await Promise.all(offs.map(off=>apiGet(`/api/memes?limite=${TAM}&offset=${off}`)));
-    for(const d of resto){if(!d||!Array.isArray(d.itens)||!Number.isFinite(d.total))return false;paginas.push(d.itens)}
-  }
+  const TAM=500,p0=await paginaAcervo(0,modo);if(!p0)return null;if(p0.sem)return"sem";
+  const total=p0.total,paginas=[p0.itens],offs=[];if(!total)return"sem"; // banco vazio: fica o data.js
+  if(p0.itens.length)for(let off=TAM;off<total&&off<20000;off+=TAM)offs.push(off);
+  for(const d of await Promise.all(offs.map(off=>paginaAcervo(off,modo)))){if(!d||d.sem||d.total!==total)return null;paginas.push(d.itens)}
   const itens=paginas.flat();
-  if(!itens.length||itens.length<total)return false;           // banco vazio ou resposta pela metade: fica o data.js
+  if(new Set(itens.map(x=>x&&x.id)).size<total)return null; // publicaram ou tiraram um meme bem no meio da leitura
   const porId=new Map(MEMES.map(m=>[m.id,m])),vistos=new Set();
   for(const s of itens){if(!s||!s.id)continue;let m=porId.get(s.id);if(!m){m={id:s.id};MEMES.push(m);porId.set(s.id,m)}vistos.add(s.id);memeDoServidor(m,s)}
   for(let i=MEMES.length-1;i>=0;i--)if(!vistos.has(MEMES[i].id))MEMES.splice(i,1);   // oculto ou removido no painel sai do site
   if(typeof filtrarAla==="function")filtrarAla();
-  return true;
+  return"pronto";
 }
+// como está o acervo: "carregando" (o data.js ainda é o ponto de partida, e o que depende da data não deve ser mostrado), "pronto", "sem" ou "falhou"
+let ACERVO_ESTADO="carregando";
+async function buscarAcervo(){
+  for(const espera of [0,700,2000,5000]){if(espera)await new Promise(r=>setTimeout(r,espera));
+    const r=await sincronizarAcervo(espera?"reload":"no-cache").catch(()=>null);if(r)return r}
+  return"falhou";
+}
+function acervoMudouEstado(e){ACERVO_ESTADO=e;try{document.dispatchEvent(new CustomEvent("ns:acervo-estado",{detail:e}))}catch(x){}}
+// falhou de vez: tenta de novo quando a internet volta, quando a pessoa volta para a aba ou no botão "Tentar de novo"
+let acervoDeNovo=null;
+function tentarAcervo(){if(ACERVO_ESTADO!=="falhou"||acervoDeNovo)return acervoDeNovo;acervoMudouEstado("carregando");
+  return acervoDeNovo=buscarAcervo().then(e=>{acervoDeNovo=null;acervoMudouEstado(e);if(e==="pronto"){aplicarLinks();avisarAcervo()}return e==="pronto"})}
+addEventListener("online",()=>tentarAcervo());document.addEventListener("visibilitychange",()=>{if(!document.hidden)tentarAcervo()});
 // os links aprovados saem junto com o acervo (não esperam ele terminar)
 const LINKS_PEDIDO=apiGet("/api/links/aprovados");
-const ACERVO_PRONTO=sincronizarAcervo().catch(()=>false).then(async ok=>{
+const ACERVO_PRONTO=buscarAcervo().then(async e=>{const ok=e==="pronto";
   const d=await LINKS_PEDIDO;
   // cada link aprovado: só o id do vídeo, ou { yt, inicio } quando o link veio com o minuto
   if(d&&typeof d==="object")for(const [id,v] of Object.entries(d)){const yt=typeof v==="string"?v:v&&v.yt,ini=v&&typeof v==="object"&&Number.isInteger(v.inicio)?v.inicio:0;if(/^[\w-]{11}$/.test(yt||""))LINKS_OK[id]={yt,ini}}
-  const n=aplicarLinks();if(ok||n)avisarAcervo();return ok;
+  const n=aplicarLinks();acervoMudouEstado(e);if(ok||n)avisarAcervo();return ok;
 });
 
 // selo de cuidado: compartilha, mas não curte, não avalia e não comenta. O +18 é só faixa etária: curte e compartilha normalmente

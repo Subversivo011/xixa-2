@@ -784,3 +784,9 @@ body.home .hero p.hero-sub{max-width:420px;font-size:16px}body.home .hoje-top .h
 .pn-ceu>.sec-title a:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 @media(max-width:760px){.pn-ceu>.sec-title a{min-height:44px}}
 @container(max-width:330px){.pn-ceu>.sec-title .ico{width:32px;height:32px;padding:6px;margin-right:8px}}
+/* enquanto o acervo do servidor não chega: formas no lugar dos memes, do mesmo tamanho (nada de mostrar lista antiga) */
+.esq{display:block;height:12px;border-radius:6px;background:linear-gradient(100deg,var(--sunk) 30%,var(--line) 50%,var(--sunk) 70%) 0 0/300% 100%;animation:esqPassa 1.5s linear infinite}@keyframes esqPassa{from{background-position:100% 0}to{background-position:0 0}}
+.lt-esq{pointer-events:none}.lt-esq>span:last-child{display:grid;gap:7px}.lt-esq>span:last-child .esq{height:12px;width:78%}.lt-esq>span:last-child .esq+.esq{height:10px;width:46%}#latest .lt-esq .em.esq{display:block;flex:none;width:62px;height:36px;border-radius:8px}
+.hj-esq{padding-bottom:52px}@media(max-width:600px){.hj-esq{padding:44px 0 50px}}.hj-esq .tthumb.esq{height:auto;border-radius:16px}.hj-esq .hj-corpo>.esq:not(.tthumb){height:20px;width:62%;margin-top:14px}.hj-esq .hj-corpo>.esq:last-child{height:13px;width:86%;margin-top:10px}
+.lt-falhou{display:grid;justify-items:center;gap:12px;padding:34px 14px;text-align:center;color:var(--mut-strong);font-size:14px}.lt-falhou p{margin:0}.lt-falhou .btn{min-height:44px}
+@media(prefers-reduced-motion:reduce){.esq{animation:none}}
