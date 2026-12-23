@@ -230,3 +230,15 @@ test('Juízo Final à noite: nuvens da noite, e no celular a lua fica acima do t
     if(w===390){const r=await p.evaluate(()=>{const c=document.querySelector('.jg-azul-ceu'),s=getComputedStyle(c);return {lua:parseFloat(s.getPropertyValue('--sy'))+40*parseFloat(s.getPropertyValue('--e')),titulo:document.querySelector('.jg-cab').getBoundingClientRect().top-c.getBoundingClientRect().top}});assert.ok(r.lua<=r.titulo,JSON.stringify(r))}
     await p.context().close()}
 });
+
+test('código secreto no controle do Zapeando: dá a conquista no celular, com a TV ligada ou não, e o teclado continua valendo',async()=>{
+  const COD=['c+','c+','c-','c-','v-','v+','v-','v+','mudo','mudo'],espia=p=>p.evaluate(()=>{window.EV=[];Api.conquistaEvento=async(t,r)=>{EV.push(t+':'+r);return {nova:false}}});
+  const aperta=async(p,L)=>{for(const k of L)await p.locator(`[data-r="${k}"]`).click()},ev=p=>p.evaluate(()=>EV.filter(x=>x.startsWith('konami')).length);
+  for(const ligada of [false,true]){const p=await jogo({w:390},2);await espia(p);if(ligada){await p.locator('.jg-liga').click();await p.waitForTimeout(200)}
+    await aperta(p,COD.slice(0,9));await aperta(p,['c+']);assert.equal(await ev(p),0,'código incompleto não vale');
+    await aperta(p,['c+',...COD]);assert.equal(await ev(p),1,'vale mesmo com um toque a mais no começo');
+    const o=p.locator('.jg-osd.cod');assert.match(await o.innerText(),/^PLAYSTATION!$/);const [a,b]=[await o.boundingBox(),await p.locator('.jg-tela').boundingBox()];assert.ok(a.x>=b.x&&a.x+a.width<=b.x+b.width,'cabe na tela da TV');
+    assert.equal(await p.evaluate(()=>Jogos.TV.ligada),ligada);assert.equal(await p.evaluate(()=>Jogos.TV.mudo),false);await aperta(p,COD);assert.equal(await ev(p),1,'só uma vez por sessão');assert.deepEqual(p.er,[]);await p.context().close()}
+  const c=await jogo({w:390,logado:false},2);await espia(c);await aperta(c,COD);assert.match(await c.locator('.jg-osd.cod').innerText(),/Entre na sua conta/);assert.equal(await ev(c),0);await c.context().close();
+  const t=await jogo({},0);await espia(t);await t.evaluate(()=>document.activeElement.blur());for(const k of ['ArrowUp','ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'])await t.keyboard.press(k);assert.equal(await ev(t),1);await t.context().close()
+});

@@ -140,14 +140,14 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
   abrir(){const v=memo.ler("ns_tv_vol",60);this.vol=v>=0&&v<=100?v:60;
     const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&this.videos(c).length>2).sort((a,b)=>this.videos(b).length-this.videos(a).length).slice(0,7);
     this.el.innerHTML=`<h2 class="jg-tit">Zapeando</h2><div class="jg-cx"><svg class="jg-ant" viewBox="0 0 210 70" fill="none" stroke="#d9d9d9" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M96 66 30 6M114 66 180 6"/><circle cx="30" cy="6" r="4" fill="#fff"/><circle cx="180" cy="6" r="4" fill="#fff"/><path d="M80 68h50" stroke="#2b1a10" stroke-width="14"/></svg><i class="jg-la" aria-hidden="true"></i>
-    <div class="jg-mold"><div class="jg-tela"><div class="jg-chuva"></div><div class="jg-vidro"></div><span class="jg-osd nm" aria-live="polite"></span><span class="jg-osd ch"></span><span class="jg-osd vol some"></span><button type="button" class="jg-liga"><i>${PW}</i>Ligar a TV</button></div></div>
+    <div class="jg-mold"><div class="jg-tela"><div class="jg-chuva"></div><div class="jg-vidro"></div><span class="jg-osd nm" aria-live="polite"></span><span class="jg-osd ch"></span><span class="jg-osd vol some"></span><span class="jg-osd cod some" role="status"></span><button type="button" class="jg-liga"><i>${PW}</i>Ligar a TV</button></div></div>
     <div class="jg-pnl"><div>CANAL<button type="button" class="jg-kn" data-kn="canal" aria-label="Mudar de canal"></button></div><div>VOLUME<button type="button" class="jg-kn" data-kn="vol" role="slider" aria-label="Volume da TV" aria-valuemin="0" aria-valuemax="100"></button></div><div class="jg-gr" aria-hidden="true"></div><span class="jg-mk" aria-hidden="true">NãoSalvo</span></div></div>
     <div class="jg-rc" role="group" aria-label="Controle remoto"><div class="jg-tpo"><button type="button" class="jg-pw" data-r="liga" aria-label="Ligar a TV">${PW}</button><span class="jg-led"></span></div>
     <div class="jg-cs">${[...cats,"Todos"].map(c=>`<button type="button" data-c="${E(c)}" aria-pressed="false">${E(CURTO[c]||c)}</button>`).join("")}</div>
     <div class="jg-rk"><div class="jg-par"><button type="button" data-r="v+" aria-label="Aumentar o volume">+</button><small>VOL</small><button type="button" data-r="v-" aria-label="Diminuir o volume">−</button></div><button type="button" class="jg-mu" data-r="mudo" aria-label="Tirar o som" aria-pressed="false">${MU}</button><div class="jg-par"><button type="button" data-r="c+" aria-label="Próximo canal">▲</button><small>CANAL</small><button type="button" data-r="c-" aria-label="Canal anterior">▼</button></div></div><div class="jg-marca" aria-hidden="true">ZAPEANDO</div></div>`;
     const $=s=>this.el.querySelector(s);this.$=$;$(".jg-liga").onclick=()=>this.liga();
     this.el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{this.cat=b.dataset.c;if(this.ligada)this.canal(1);else this.liga()});
-    this.el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=b.dataset.r;if(k==="liga")return this.ligada?this.desliga():this.liga();if(!this.ligada)return;
+    this.el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=b.dataset.r;this.secreto(k);if(k==="liga")return this.ligada?this.desliga():this.liga();if(!this.ligada)return;
       if(k==="v+"||k==="v-")this.volume(this.vol+(k==="v+"?10:-10));else if(k==="mudo"){this.mudo=!this.mudo;som("toque");this.som()}else this.canal(k==="c+"?1:-1)});
     // botões da TV: metade direita avança, esquerda volta; também giram arrastando e pelas setas do teclado
     this.el.querySelectorAll("[data-kn]").forEach(b=>{const vol=b.dataset.kn==="vol",dar=s=>{if(!this.ligada)return;vol?this.volume(this.vol+s*10):this.canal(s)};let y0=0,x0=0,andou=0;
@@ -156,6 +156,10 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
       b.onclick=e=>{if(andou){andou=0;return}const c=b.getBoundingClientRect();dar(e.detail&&e.clientX<c.left+c.width/2?-1:1)};
       b.onkeydown=e=>{const s={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}[e.key];if(s){e.preventDefault();dar(s)}}});
     addEventListener("message",e=>this.ouvir(e));this.pinta()},
+  // código secreto no controle (o mesmo do teclado: ↑ ↑ ↓ ↓ ← → ← → B A), com a TV ligada ou desligada: canal ▲ ▲ ▼ ▼, volume − + − +, mudo duas vezes
+  secreto(k){if(!this.cod&&window.Conquistas&&Conquistas.codigo)this.cod=Conquistas.codigo(["c+","c+","c-","c-","v-","v+","v-","v+","mudo","mudo"],()=>{
+    const o=this.$(".jg-osd.cod");o.innerHTML=`PLAYSTATION!${logado()?"":"<small>Entre na sua conta para guardar a conquista</small>"}`;o.classList.remove("some");clearTimeout(this.tp);this.tp=setTimeout(()=>{o.classList.add("some");o.textContent=""},4000)});
+    if(this.cod)this.cod(k)},
   // dois quadros do YouTube: f é o que aparece; r é a reserva, com o próximo canal já carregado, mudo e pausado. Trocar de canal só inverte os dois.
   envia(func,args=[],q=this.f){try{q&&q.el.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")}catch(e){}},
   quadro(a,res){const el=document.createElement("iframe"),o=/^https?:/.test(location.origin)?"&origin="+encodeURIComponent(location.origin):"",q={el,a,ouviu:false,pronto:false};

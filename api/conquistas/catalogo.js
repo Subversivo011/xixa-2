@@ -121,7 +121,7 @@ export const CONQUISTAS = [
   c('pagina-404', 'Cadê o Chinelo?', 'Achou a página que não existe (erro 404).', '🩴', 'rara', 'secretas', 'cade-o-chinelo', 'pagina404', 1, S),
   c('madrugada', 'Que Viagem É Essa, Véi?', 'Começou o dia no museu entre meia-noite e 5 da manhã.', '🌙', 'rara', 'secretas', 'que-viagem-e-essa-vei', 'madrugada', 1, S),
   c('jujubas-10', 'Cadê a Teté? Sumiu!', 'Achou a jujuba escondida 10 vezes.', '🍬', 'epica', 'secretas', 'sumiu-cade-cadeatete-tete', 'jujubas', 10, S),
-  c('konami', 'PlayStation!', 'Digitou o código secreto dos videogames.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
+  c('konami', 'PlayStation!', 'Fez o código secreto dos videogames, no teclado ou no controle do Zapeando.', '🎮', 'epica', 'secretas', 'yudi-playstation', 'konami', 1, S),
   c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
   c('jujuba-1', 'Morango do Amor', 'Achou a jujuba escondida pela primeira vez.', '🍓', 'comum', 'secretas', 'morango-do-amor', 'jujubas', 1, S),
   c('noturno', 'O Lobisomem de Joanópolis', 'Apagou a luz: ligou o modo noturno.', '🐺', 'comum', 'secretas', 'lobisomem-de-joanopolis', 'noturno', 1, S),
