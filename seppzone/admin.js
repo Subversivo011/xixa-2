@@ -1141,7 +1141,7 @@ function cartaoEnvio(i, box, saiu) {
       i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
       h("dl", null,
         linha(i.tipo === "imagem" ? "Origem" : "Link", url ? h("a", { href: url, target: "_blank", rel: "noopener noreferrer" }, i.url) : i.url && i.tipo !== "imagem" ? "Link inválido: " + i.url : "Não informado"),
-        i.data ? linha("Data", dataEnvio(i.data)) : null, i.inicio ? linha("Começa em", tempoEnvio(i.inicio)) : null,
+        i.data ? linha("Data", dataEnvio(i.data)) : null, i.inicio ? linha("Começa em", tempoEnvio(i.inicio)) : null, i.fim ? linha("Termina em", tempoEnvio(i.fim)) : null,
         i.vertical == null ? null : linha("Formato", i.vertical ? "Vertical" : "Deitado"), i.video_corte ? linha("Recorte", "Centralizado por quem enviou") : null,
         fonte ? linha("Fonte", i.credito_por || "", cred ? [i.credito_por ? " · " : "", h("a", { href: cred, target: "_blank", rel: "noopener noreferrer" }, i.credito_url)] : null) : null,
         i.editado_em ? linha("Ajuste", (i.editado_por || "moderação") + " · " + quando(i.editado_em)) : null),
@@ -1215,7 +1215,7 @@ async function editarEnvio(i) {
   const orig = { titulo: i.titulo, donos: { ids: i.personalidades || [], novo: i.programa_novo || "" }, ano: i.ano, categoria: i.categoria || "", data: i.data || null, categorias: i.categorias || [], descricao: i.descricao || null,
     cuidado_tipo: i.cuidado_tipo || "",
     ...(img ? { origem_url: /^https?:\/\//.test(i.url || "") ? i.url : null, credito_por: i.credito_por || null, credito_url: i.credito_url || null }
-      : { url: i.url, inicio: i.inicio ? tempoTexto(Number(i.inicio)) : null, vertical: i.vertical == null ? "" : String(i.vertical), video_corte: i.video_corte || null }) };
+      : { url: i.url, inicio: i.inicio ? tempoTexto(Number(i.inicio)) : null, fim: i.fim ? tempoTexto(Number(i.fim)) : null, vertical: i.vertical == null ? "" : String(i.vertical), video_corte: i.video_corte || null }) };
   const campos = [
     { t: "secao", r: "O meme" },
     { n: "titulo", r: "Título", t: "texto", req: true, max: 200, dica: "Título em CAIXA ALTA é corrigido sozinho ao salvar." },
@@ -1233,6 +1233,7 @@ async function editarEnvio(i) {
       { n: "url", r: "Link do vídeo", t: "texto", req: true, max: 500, dica: "YouTube, TikTok, X (Twitter) ou Instagram." },
       { n: "video_corte", r: "Recorte do vídeo do X", t: "recorteX", de: "url" },
       { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, meia: true, dica: "Ex.: 1:30. Só para YouTube." },
+      { n: "fim", r: "Terminar em (opcional)", t: "texto", nulo: true, max: 10, meia: true, dica: "Ex.: 1:45. O player para ali." },
       { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]] }
     ]),
     { t: "secao", r: "Contexto e cuidado" },
@@ -1663,8 +1664,9 @@ function camposMeme(criando, tipo) {
     { n: "donos", r: "De quem é o meme (opcional)", t: "donos", dica: "Meme de personalidade ou de programa não tem verbete próprio: entra na página dela na Memepédia. Quem tem o nome no título já vem escolhido ao salvar." },
     ...(video ? [
       { n: "_s2", t: "secao", r: "2. O vídeo" },
-      { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali.", meia: true },
-      { n: "inicio", r: "Começar em (opcional)", t: "texto", nulo: true, max: 10, dica: "Ex.: 1:30. Só para YouTube.", meia: true },
+      { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali." },
+      { n: "inicio", r: "Começar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:30. Só para YouTube.", meia: true },
+      { n: "fim", r: "Terminar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:45. O player para ali, e a barra mostra só o trecho do meme.", meia: true },
       { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
         dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
       { n: "video_corte", r: "Recorte do vídeo do X", t: "recorteX", de: "video_url" },
@@ -1693,7 +1695,7 @@ function camposMeme(criando, tipo) {
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }
-const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota", "versao_de", "versao_tipo"];
+const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "fim", "video_url", "descricao", "cuidado_tipo", "cuidado_nota", "versao_de", "versao_tipo"];
 const TIPOS_VERSAO = [["", "Escolha o tipo"], ["funk", "Funk"], ["remix", "Remix"], ["parodia", "Paródia"], ["dublagem", "Dublagem"], ["cover", "Cover"], ["montagem", "Montagem"], ["outra", "Outro tipo"]];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
 const TEMAS_CUIDADO = [["", "Não tem"], ["racismo", "Racismo"], ["lgbtfobia", "LGBTQIAPN+fobia"], ["machismo", "Machismo"], ["capacitismo", "Capacitismo"],
@@ -1739,9 +1741,10 @@ async function abrirMeme(m, aoSalvar) {
       if (tipo === "foto") {
         if (!v.imagem) return { ok: false, status: 422, data: { erro: "Escolha a imagem do meme (arquivo ou link).", campos: { imagem: "obrigatória" } } };
         const { id: _i, ...img } = v.imagem; v.midias = [img, ...v.versoes, ...(orig ? orig.midias.filter((x) => x.tipo !== "imagem").map(({ id, ...x }) => x) : [])];
-        for (const k of ["youtube_id", "inicio", "video_url", "duracao"]) v[k] = criando ? undefined : orig && orig[k] != null ? null : undefined;
+        for (const k of ["youtube_id", "inicio", "fim", "video_url", "duracao"]) v[k] = criando ? undefined : orig && orig[k] != null ? null : undefined;
       }
-      if (Number.isNaN(v.duracao)) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { duracao: "use o tempo, como 3:17 ou 1:02:03" } } };
+      for (const k of ["duracao", "inicio", "fim"]) if (Number.isNaN(v[k])) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { [k]: "use o tempo, como 3:17 ou 1:02:03" } } };
+      if (v.fim && v.fim <= (v.inicio || 0)) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { fim: "precisa ser depois do começo" } } };
       // sem selo, mas com palavras que costumam vir em meme preconceituoso: pergunta antes de salvar
       const pistas = !v.cuidado_tipo && (criando || orig.cuidado_tipo == null) && !(orig && orig._semSelo) ? pistasCuidado(v) : [];
       if (pistas.length) {

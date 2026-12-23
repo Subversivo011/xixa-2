@@ -390,10 +390,11 @@ const LINKS_OK={};
 // troca o vídeo de um meme: a miniatura passa a ser a do vídeo novo (a imagem antiga era captura do vídeo anterior)
 // ini: segundo em que o vídeo começa (o ?t= do link); trocar o vídeo sem minuto volta a começar do início
 // mesmo vídeo sem minuto no link: mantém o início que o meme já tinha (do painel)
-function trocarYt(m,yt,ini){if(!m)return false;const novoIni=Number.isInteger(ini)&&ini>0?ini:undefined;
+// painel: o corte (começo e fim) marcado no painel é do vídeo que está tocando, então ele vale também sobre o link aprovado
+function trocarYt(m,yt,ini,painel){if(!m)return false;if(painel&&m.fim)ini=m.ini||ini;const novoIni=Number.isInteger(ini)&&ini>0?ini:undefined;
   if(m.yt===yt){if(!novoIni||m.ini===novoIni)return false;m.ini=novoIni;return true}
-  if(m.tipo!=="foto"){delete m.img;delete m.credit;delete m.srcImg}m.yt=yt;if(novoIni)m.ini=novoIni;else delete m.ini;return true}
-function aplicarLinks(){let n=0;const L=typeof MEMES!=="undefined"?MEMES:[];for(const [id,l] of Object.entries(LINKS_OK))if(trocarYt(L.find(x=>x.id===id),l.yt,l.ini))n++;return n}
+  if(m.tipo!=="foto"){delete m.img;delete m.credit;delete m.srcImg}m.yt=yt;if(novoIni)m.ini=novoIni;else delete m.ini;if(!painel)delete m.fim;return true}
+function aplicarLinks(){let n=0;const L=typeof MEMES!=="undefined"?MEMES:[];for(const [id,l] of Object.entries(LINKS_OK))if(trocarYt(L.find(x=>x.id===id),l.yt,l.ini,true))n++;return n}
 // avisa a página que o acervo mudou: cada página refaz o que mostra (home, linha do tempo, Memepédia…)
 function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof renderAll==="function")renderAll()}
   try{document.dispatchEvent(new CustomEvent("ns:acervo"))}catch(e){}}
@@ -522,6 +523,7 @@ function memeDoServidor(m,s){
   if(s.publicado_em)m.addedTs=String(s.publicado_em);else delete m.addedTs; // hora exata: ordena os "últimos adicionados" do mesmo dia
   if(yt)m.yt=yt;else delete m.yt;
   if(yt&&Number.isInteger(s.inicio)&&s.inicio>0)m.ini=s.inicio;else delete m.ini;
+  if(yt&&Number.isInteger(s.fim)&&s.fim>(m.ini||0)){m.fim=s.fim;m.dur=m.fim-(m.ini||0)}else delete m.fim; // o trecho do meme: o player para no fim, e a duração mostrada é a do trecho
   // vídeo fora do YouTube: Facebook usa o player do SDK (m.fb); X, Instagram e TikTok, o embed público (m.rede)
   const rd=typeof s.video_url==="string"?s.video_url:"";
   delete m.rede;if(!yt&&rd){if(/^https:\/\/www\.facebook\.com\//.test(rd))m.fb=rd;else{const tp=/^https:\/\/x\.com\//.test(rd)?"x":/^https:\/\/www\.instagram\.com\//.test(rd)?"instagram":/^https:\/\/www\.tiktok\.com\//.test(rd)?"tiktok":null;if(tp)m.rede={tipo:tp,url:rd}}}

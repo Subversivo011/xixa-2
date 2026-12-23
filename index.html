@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzuec"></script>
-<script src="gate.js?v=20261231zzzzzuec"></script>
-<script src="cliente-economia.js?v=20261231zzzzzuec"></script>
+<script src="erros-site.js?v=20261231zzzzzued"></script>
+<script src="gate.js?v=20261231zzzzzued"></script>
+<script src="cliente-economia.js?v=20261231zzzzzued"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NÃO SALVO — Museu da Internet Brasileira</title>
 <meta name="description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
@@ -34,9 +34,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzuec">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzuec">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzuec">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzued">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzued">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzued">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -253,9 +253,9 @@ main{display:flex;flex-direction:column}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzuec">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzuec">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzuec">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzued">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzued">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzued">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -344,14 +344,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this)closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzuec"></script>
-<script src="patentes.js?v=20261231zzzzzuec"></script>
-<script src="sons-pacote.js?v=20261231zzzzzuec"></script>
-<script src="conquistas.js?v=20261231zzzzzuec"></script>
-<script src="data.js?v=20261231zzzzzuec"></script>
-<script src="player.js?v=20261231zzzzzuec"></script>
-<script src="viewer.js?v=20261231zzzzzuec"></script>
-<script src="alertas.js?v=20261231zzzzzuec"></script>
+<script src="common.js?v=20261231zzzzzued"></script>
+<script src="patentes.js?v=20261231zzzzzued"></script>
+<script src="sons-pacote.js?v=20261231zzzzzued"></script>
+<script src="conquistas.js?v=20261231zzzzzued"></script>
+<script src="data.js?v=20261231zzzzzued"></script>
+<script src="player.js?v=20261231zzzzzued"></script>
+<script src="viewer.js?v=20261231zzzzzued"></script>
+<script src="alertas.js?v=20261231zzzzzued"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -731,7 +731,11 @@ async function openSubmit(y,de,vde){
       <span><input id="sIm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos"><small aria-hidden="true">min</small></span>
       <span><input id="sIs" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="5" aria-label="Segundos"><small aria-hidden="true">seg</small></span></div>
       <p class="env-hint" id="sIh">Opcional. Só para vídeo do YouTube.</p><p class="env-err" id="sIe"></p></div>
-     <div><span class="env-lb" id="sVl">Vídeo vertical</span><div class="env-seg" role="radiogroup" aria-labelledby="sVl" aria-describedby="sVh">
+     <div><span class="env-lb" id="sKl0">Terminar em</span><div class="env-ms" id="sK" role="group" aria-labelledby="sKl0" aria-describedby="sKh sKe">
+      <span><input id="sKm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos do fim"><small aria-hidden="true">min</small></span>
+      <span><input id="sKs" inputmode="numeric" autocomplete="off" placeholder="00" maxlength="5" aria-label="Segundos do fim"><small aria-hidden="true">seg</small></span></div>
+      <p class="env-hint" id="sKh">Opcional. O vídeo para quando o meme acaba.</p><p class="env-err" id="sKe"></p></div></div>
+    <div class="two"><div><span class="env-lb" id="sVl">Vídeo vertical</span><div class="env-seg" role="radiogroup" aria-labelledby="sVl" aria-describedby="sVh">
       <label><input type="radio" name="sV" value="" checked><span>Automático</span></label><label><input type="radio" name="sV" value="true"><span>Sim</span></label><label><input type="radio" name="sV" value="false"><span>Não</span></label></div>
       <p class="env-hint" id="sVh">O site descobre sozinho.</p></div></div>
    </fieldset>
@@ -765,7 +769,7 @@ async function openSubmit(y,de,vde){
   ENV_RX=null;CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
   if(window.TituloDica){const d=TituloDica.montar("sN");$("sNt").firstElementChild.append(d.botao);$("sNt").append(d.painel)}
-  $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));
+  $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));$("sK").addEventListener("input",()=>{envErro("sK","");envMinSeg(false,"sK")});$("sK").addEventListener("change",()=>envMinSeg(true,"sK"));
   $("sY").addEventListener("change",()=>{envDias();envErro("sY","");confAgendar()});$("sM").addEventListener("change",envDias);
   $("envF").addEventListener("submit",ev=>{ev.preventDefault();sendSub()});
   $("envF").querySelectorAll("input[name=sT]").forEach(r=>r.addEventListener("change",envTipo));
@@ -819,18 +823,18 @@ function tempoDoLink(u){try{const x=new URL(u),t=x.searchParams.get("t")||x.sear
   return s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:""}catch(e){return""}}
 // "Começar em": minutos e segundos em caixas separadas (o teclado numérico do celular não tem os dois-pontos)
 const inicioSeg=t=>{const p=String(t||"").trim().split(":").map(Number);return p.length<4&&p.every(n=>Number.isInteger(n)&&n>=0)?p.reduce((a,n)=>a*60+n,0):0};
-function inicioPor(t){const s=inicioSeg(t);$("sIm").value=s?Math.floor(s/60):"";$("sIs").value=s?String(s%60).padStart(2,"0"):""}
+function inicioPor(t,k="sI"){const s=inicioSeg(t);$(k+"m").value=s?Math.floor(s/60):"";$(k+"s").value=s?String(s%60).padStart(2,"0"):""}
 /** o tempo das duas caixas como texto (1:30 ou 1:02:03); "" = do começo */
-function inicioTxt(){const a=$("sIm").value.trim(),b=$("sIs").value.trim();if(!a&&!b)return"";if(!/^\d*$/.test(a+b))return a+":"+b;
+function inicioTxt(k="sI"){const a=$(k+"m").value.trim(),b=$(k+"s").value.trim();if(!a&&!b)return"";if(!/^\d*$/.test(a+b))return a+":"+b;
   const s=(+a||0)*60+(+b||0),h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=n=>String(n).padStart(2,"0");return s?h?`${h}:${z(m)}:${z(s%60)}`:`${m}:${z(s%60)}`:""}
 // colou "1:30" numa das caixas: divide entre as duas; ao sair, 90 segundos vira 1 min 30
-function envMinSeg(fim){const t=[$("sIm").value,$("sIs").value].find(v=>v.includes(":"));if(t){if(/:\d\d$/.test(t.trim())||fim)inicioPor(t);return}
-  if(fim&&+$("sIs").value>59)inicioPor(inicioTxt())}
+function envMinSeg(fim,k="sI"){const t=[$(k+"m").value,$(k+"s").value].find(v=>v.includes(":"));if(t){if(/:\d\d$/.test(t.trim())||fim)inicioPor(t,k);return}
+  if(fim&&+$(k+"s").value>59)inicioPor(inicioTxt(k),k)}
 function envErro(id,msg){const e=$(id+"e"),c=$(id);if(e)e.textContent=msg||"";if(c&&c.setAttribute){if(msg)c.setAttribute("aria-invalid","true");else c.removeAttribute("aria-invalid")}}
 function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");envErro("sU","");
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
-  const yt=!u||(r&&r.rede==="youtube");$("sIm").disabled=$("sIs").disabled=!yt;if(!yt){inicioPor("");envErro("sI","")}
-  else if(!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
+  const yt=!u||(r&&r.rede==="youtube");["sI","sK"].forEach(k=>{$(k+"m").disabled=$(k+"s").disabled=!yt;if(!yt){inicioPor("",k);envErro(k,"")}});
+  if(yt&&!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
   envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
 // vídeo do X: explica por que ele aparece diferente e a pessoa centraliza o vídeo na caixa do formato (recorte-x.js)
@@ -941,7 +945,7 @@ function envSemCaps(){const el=$("sN"),antes=el.value,depois=semCapsLock(antes),
 async function sendSub(){
   envSemCaps();
   const img=envTipoAtual()==="imagem",url=img?"":$("sU").value.trim(),t=$("sN").value.trim(),y=$("sY").value,d=$("sD").value.trim(),r=redeDoLink(url);
-  ["sU","sN","sY","sI","sD","sC","sM","sCu"].forEach(k=>envErro(k,""));
+  ["sU","sN","sY","sI","sK","sD","sC","sM","sCu"].forEach(k=>envErro(k,""));
   let erro=null;const marca=(k,m)=>{envErro(k,m);erro=erro||k};
   if(img){if(!ENV_IMG){envImgEstado("Escolha a imagem (arquivo ou link).",true);erro=erro||"sIf"}
     const cu=$("sCu").value.trim();if(cu&&!/^https?:\/\/\S+$/i.test(cu))marca("sCu","Link da fonte começa com http.")}
@@ -949,8 +953,9 @@ async function sendSub(){
   if(t.length<3)marca("sN","Escreva o nome do meme (pelo menos 3 letras).");
   if(!y)marca("sY","Escolha o ano em que viralizou.");
   envMinSeg(true);const ini=img?"":inicioTxt();if(ini&&!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ini))marca("sI","Use só números: minutos e segundos.");
+  envMinSeg(true,"sK");const ate=img?"":inicioTxt("sK");if(ate){if(!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ate))marca("sK","Use só números: minutos e segundos.");else if(inicioSeg(ate)<=inicioSeg(ini))marca("sK","O fim precisa ser depois do começo.")}
   if(ENV_VO&&ENV_VO.id&&!ENV_VO.tipo){$("sVoe").textContent="Escolha o tipo de versão.";erro=erro||"sVt"}
-  if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"?"sIm":erro);el&&el.focus();return}
+  if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"||erro==="sK"?erro+"m":erro);el&&el.focus();return}
   if(CONF){clearTimeout(CONF.t);await confBuscar()}
   liveCheck();
   if(lastDup&&lastDup.lvl==="bad"&&!(CONF&&CONF.dados&&lastDup.why!=="link"))return;
@@ -964,7 +969,7 @@ async function sendSub(){
   const base={versao_de:ENV_VO&&ENV_VO.id||undefined,versao_tipo:ENV_VO&&ENV_VO.id&&ENV_VO.tipo||undefined,personalidades:donos.length?donos:undefined,programa_novo:ENV_PR&&ENV_PR.novo()||undefined,titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
-    :{...base,url,inicio:ini||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
+    :{...base,url,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
@@ -972,12 +977,12 @@ async function sendSub(){
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
     campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
     $("dup").innerHTML=`<div class="chk bad">${escapeHtml(msg)}</div>`;
-    const f=campos.find(([k])=>C[k]);if(f)$(C[f[0]]==="sI"?"sIm":C[f[0]]).focus();
+    const f=campos.find(([k])=>C[k]);if(f)$(["sI","sK"].includes(C[f[0]])?C[f[0]]+"m":C[f[0]]).focus();
   }
 }
 function approveMine(s){s.status="approved";s.approvedAt=nsToday();s.by=null;NS.approvedCount++;nsSave();
@@ -1079,10 +1084,10 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzuec"></script>
-<script src="personalidades.js?v=20261231zzzzzuec"></script>
-<script src="titulo-dica.js?v=20261231zzzzzuec"></script>
-<script src="busca.js?v=20261231zzzzzuec"></script>
+<script src="ceu.js?v=20261231zzzzzued"></script>
+<script src="personalidades.js?v=20261231zzzzzued"></script>
+<script src="titulo-dica.js?v=20261231zzzzzued"></script>
+<script src="busca.js?v=20261231zzzzzued"></script>
 <script>
 // na ala a lista fica na própria página: quem chega por um link de "todos" desce até ela
 if(ALA&&/[?&]ver=todos/.test(location.search))setTimeout(()=>$("browse").scrollIntoView(),60);
@@ -1092,6 +1097,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzuec"></script>
+<script src="/nav.js?v=20261231zzzzzued"></script>
 </body>
 </html>

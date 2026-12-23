@@ -11,7 +11,7 @@ import {
   ID_MEME, ID_CARTA, RARIDADES_CARTA, RARIDADES_MEME, STATUS, TIPOS_MEME, TIPOS_MIDIA,
   Erro422, falha, texto, textoOuNulo, inteiro, inteiroOuNulo, um, dataOuNula, youtubeOuNulo,
   urlOuNula, caminhoDeMidia, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA, ESQUEMA_COLECAO,
-  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras
+  ESQUEMA_ERA, lerCampos, lerMidias, corta, diff, ehoDia, prepararMeme, lerCategoriasExtras, conferirCorte
 } from '../lib/acervo-validacao.js';
 import { conferirVersao } from '../lib/versoes.js';
 import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/personalidades.js';
@@ -32,7 +32,7 @@ function lerExtras(b) {
 
 /** Erros de banco que são do usuário (referência, duplicidade, regra): viram 409/422 em vez de 500. */
 function erroDeBanco(res, e) {
-  if (e instanceof Erro422) return send(res, 422, { erro: 'campos inválidos', campos: { versao_de: e.message }, desconhecidos: [] }); // só conferirVersao lança dentro da transação
+  if (e instanceof Erro422) return send(res, 422, { erro: 'campos inválidos', campos: { [e.campo || 'versao_de']: e.message }, desconhecidos: [] }); // só conferirVersao e conferirCorte lançam dentro da transação
   if (e.code === '23503') return send(res, 422, { erro: 'referência inexistente (categoria, meme ou coleção)', detalhe: e.constraint || null });
   if (e.code === '23505') return send(res, 409, { erro: 'já existe (id ou posição repetidos)', detalhe: e.constraint || null });
   if (e.code === '23514' || e.code === '22007' || e.code === '22008') return send(res, 422, { erro: 'valor fora da regra do banco', detalhe: e.constraint || null });
@@ -119,7 +119,7 @@ export default function registrar(r) {
     const d = { tipo: 'video', status: 'publicado', ...lido.dados };
     try {
       const novo = await emTransacao(pool, async (cli) => {
-        await conferirVersao(cli, id, d);
+        await conferirVersao(cli, id, d); conferirCorte(d);
         const m = await inserirMeme(cli, id, d);
         await gravarMidias(cli, id, midias);
         m.categorias = ex.extras ? await gravarCategorias(cli, id, ex.extras) : [];
@@ -155,7 +155,7 @@ export default function registrar(r) {
         antes.data = ehoDia(antes.data);
         // trocou o link do post: o recorte do post antigo não vale para o novo (o player volta a calcular sozinho)
         if ('video_url' in lido.dados && lido.dados.video_url !== antes.video_url && !('video_corte' in lido.dados) && antes.video_corte) lido.dados.video_corte = null;
-        await conferirVersao(cli, params[0], lido.dados);
+        await conferirVersao(cli, params[0], lido.dados); conferirCorte(lido.dados, antes);
         const campos = Object.keys(lido.dados);
         let novo = antes;
         if (campos.length) {

@@ -78,6 +78,14 @@ export const inicioOuNulo = (v) => {
   if (s === null) falha('segundos (ex.: 90) ou tempo como 1:30 ou 1m30s');
   return s;
 };
+/** Segundo em que o meme acaba. Zero não corta nada: vira nulo. */
+export const fimOuNulo = (v) => inicioOuNulo(v) || null;
+/** O fim precisa vir depois do começo. `antes` = o meme como está no banco (na edição parcial vem só o que mudou). Lança Erro422. */
+export function conferirCorte(dados, antes = {}) {
+  if (dados.fim === undefined && dados.inicio === undefined) return;
+  const de = dados.inicio !== undefined ? dados.inicio : antes.inicio, ate = dados.fim !== undefined ? dados.fim : antes.fim;
+  if (ate != null && ate <= (de || 0)) { const e = new Erro422('precisa ser depois do começo'); e.campo = 'fim'; throw e; }
+}
 export const simNaoOuNulo = (v) => {
   if (v !== null && typeof v !== 'boolean') falha('true, false ou null');
   return v;
@@ -140,6 +148,7 @@ export const ESQUEMA_MEME = {
   duracao: inteiroOuNulo(0, 86400),
   youtube_id: youtubeOuNulo,
   inicio: inicioOuNulo,
+  fim: fimOuNulo,
   vertical: simNaoOuNulo,
   video_url: videoDeRedeOuNulo,
   video_corte: corteXOuNulo,
