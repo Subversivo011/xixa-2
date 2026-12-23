@@ -153,11 +153,11 @@ test("Memepédia: \"Enviar meme de\" abre o envio por cima da própria página, 
 
 test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa não tem", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
-  await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Editar')");
+  await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Cadastro')");
   assert.strictEqual(await page.isVisible("dialog .rd"), false, "programa não tem redes");
   await page.selectOption("dialog select >> nth=0", "pessoa"); assert.strictEqual(await page.isVisible("dialog .rd"), true);
   await page.click("dialog footer .b >> nth=0");
-  await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+  await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Cadastro')");
   const L = "dialog .rd-lista li"; assert.strictEqual(await page.locator(L).count(), 3);
   await page.click(L + " >> nth=2 >> [aria-label=Tirar]");
   await page.fill("dialog .rd-mais input", "https://www.instagram.com/fulana"); await page.press("dialog .rd-mais input", "Enter");
@@ -177,7 +177,7 @@ test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link t
 test("painel: encaixar na moldura a foto que já está na página: arrastar, tamanho, setas, automático; a página usa o encaixe", opts, async () => {
   for (const largura of [1280, 390]) {
     const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin", largura });
-    await page.waitForSelector(".ps-item"); await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+    await page.waitForSelector(".ps-item"); await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Cadastro')");
     await page.waitForFunction(() => { const i = document.querySelector(".ec-mold img"); return i && i.naturalWidth && i.style.transform; });
     assert.match(await page.textContent(".ec"), /Encaixe automático/);
     await page.locator(".ec-mold").scrollIntoViewIfNeeded(); const b = await page.locator(".ec-mold").boundingBox();
@@ -185,7 +185,7 @@ test("painel: encaixar na moldura a foto que já está na página: arrastar, tam
     await page.focus(".ec-mold"); await page.keyboard.press("ArrowRight");
     await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]"));
     const c = log.find((l) => l.m === "PATCH").c; assert.deepStrictEqual(Object.keys(c), ["foto_ajuste"]); assert.ok(Math.abs(c.foto_ajuste.x - 12) < 0.6 && Math.abs(c.foto_ajuste.y + 5) < 0.6, JSON.stringify(c));
-    await page.click(".ps-item button:text-is('Editar')"); await page.waitForFunction(() => { const i = document.querySelector("dialog[open] .ec-mold img"); return i && i.style.transform; });
+    await page.click(".ps-item button:text-is('Cadastro')"); await page.waitForFunction(() => { const i = document.querySelector("dialog[open] .ec-mold img"); return i && i.style.transform; });
     await page.click(".ec >> text=Mostrar inteira"); await page.focus(".ec input"); await page.keyboard.press("ArrowRight");
     assert.match(await page.textContent(".ec"), /escolhido por você/); await page.click(".ec >> text=Voltar ao automático");
     await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.strictEqual(log.filter((l) => l.m === "PATCH").length, 1, "automático de novo: nada mudou");
