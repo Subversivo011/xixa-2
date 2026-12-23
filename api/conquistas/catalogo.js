@@ -103,7 +103,7 @@ export const CONQUISTAS = [
   c('jogos-todos', 'Topa Tudo Por Dinheiro', 'Jogou os três jogos da página inicial.', '🕹️', 'rara', 'jogos', 'topa-tudo-por-dinheiro-nao-consegue-ne-moises', 'jogos_jogados', 3),
   c('juizo-completo', 'O Sangue de Jesus Tem Poder', 'Julgou todos os memes de um mesmo Juízo Final.', '😇', 'rara', 'jogos', 'o-sangue-de-jesus-tem-poder', 'juizo_completos', 1),
   c('ano-10', 'Já Acabou, Jéssica?', 'Acertou 10 anos em uma só partida de Que ano foi isso?', '🥊', 'rara', 'jogos', 'ja-acabou-jessica', 'ano_acertos', 10),
-  c('copa-fases', 'Hoje Tem Gol do Gabigol', 'Votou nas quartas, na semifinal e na final da mesma Copa.', '🥅', 'rara', 'jogos', 'hoje-tem-gol-do-gabigol', 'copa_fases', 3),
+  c('copa-fases', 'Hoje Tem Gol do Gabigol', 'Votou nas oitavas, nas quartas, na semifinal e na final da mesma Copa.', '🥅', 'rara', 'jogos', 'hoje-tem-gol-do-gabigol', 'copa_fases', 4),
   c('juizo-30', 'Aceita Que Dói Menos', 'Ficou do lado do veredito final em 30 memes do Juízo Final.', '⚖️', 'epica', 'jogos', 'aceita-que-doi-menos', 'juizo_acertos', 30),
   c('copa-campeao', 'A Cambalhota do Vampeta', 'Votou no meme campeão na final da Copa.', '🤸', 'epica', 'jogos', 'galvao-e-penta', 'copa_campeao', 1),
   c('ano-25', 'Eu Zerei Todos!', 'Acertou 25 anos em uma só partida de Que ano foi isso?', '🏴‍☠️', 'lendaria', 'jogos', 'davy-jones-eu-zerei-todos', 'ano_acertos', 25),
