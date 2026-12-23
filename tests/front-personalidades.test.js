@@ -62,13 +62,12 @@ async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } 
   return { ctx, page, erros, log };
 }
 
-test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada um leva para ela sem perder o texto", opts, async () => {
+test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada um leva para ela, sem a história de cada meme", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/memepedia.html#" + A);
   await page.waitForSelector(".wk-pbox");
   assert.strictEqual(new URL(page.url()).hash, "#fulana");
   assert.match(await page.textContent(".wk-veio"), /mora na página de Fulana/);
-  await page.waitForSelector(".wk-hm[open]");
-  assert.match(await page.textContent(".wk-hm"), /História antiga do verbete.*Caio/s);
+  assert.doesNotMatch(await page.textContent("#wm"), /A história de cada meme|História antiga do verbete/, "a página mostra só os textos da pessoa, não os dos memes dela");
   assert.match(await page.innerHTML("#s-hoje .wk-txt"), /<strong>famosa<\/strong>/);
   assert.strictEqual(await page.getAttribute(".wk-foto img", "src"), "/avatar-ns.png");
   assert.strictEqual(await page.locator("#s-memes .wk-mm").count(), 6, "só os 6 mais vistos");
