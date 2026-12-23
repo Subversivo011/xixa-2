@@ -204,7 +204,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "midias") { const ed = editorMidias(v0 || [], id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
-      else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "multi") { const ed = campoMulti(v0 || [], c, id, desc); entrada = ed.el; ler = ed.ler; }
@@ -250,10 +250,13 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
 }
 
 /** Recorte do vídeo do X (recorte-x.js): aparece sozinho quando o campo do link tem um post do X; em outro link, some e vale null. */
-function campoRecorteX(inicial, refLink, refVertical, direto) {
+function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa) {
   // meme do X de antes de dez/2026: o arquivo do vídeo já está guardado e toca direto; o recorte só vale se ele parar de funcionar
   const nota = h("p", { class: "dica", hidden: true }, "Este meme ainda toca o vídeo direto, sem o post do X. O recorte abaixo só vale se um dia o vídeo direto parar.");
-  const caixa = h("div"), el = h("div", { role: "group" }, nota, caixa); let ctl = null, idIni = null;
+  // o X não entrega mais a miniatura (dez/2026): sem uma imagem, o cartão do meme fica só com o ícone
+  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " O X não manda mais a imagem do vídeo. Tire um print do vídeo e coloque como imagem."),
+    h("button", { class: "b peq", type: "button", on: { click: () => { refMidias().entrada.querySelector(":scope > div:last-child > button").click(); refMidias().entrada.lastElementChild.previousElementSibling.scrollIntoView({ block: "start" }); } } }, "Pôr a miniatura"));
+  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, caixa); let ctl = null, idIni = null;
   const ligar = () => {
     const link = refLink() && refLink().entrada; if (!link || !window.RecorteX) return;
     idIni = window.RecorteX.idDoPost(link.value);
@@ -262,6 +265,7 @@ function campoRecorteX(inicial, refLink, refVertical, direto) {
       if (ctl && ctl.id === id) return;
       if (ctl) { ctl.destruir(); ctl = null; }
       el.parentNode.hidden = !id; nota.hidden = !(direto && id === idIni);
+      const md = refMidias(); semCapa.hidden = !id || !md || (temCapa && id === idIni) || md.ler().some((m) => m.tipo === "imagem");
       if (id) ctl = window.RecorteX.montar(caixa, { url: link.value, valor: id === idIni ? inicial || null : null,
         aoMudar: (v, f) => { const s = f && refVertical() && refVertical().entrada; if (s) s.value = f === "9:16" ? "true" : "false"; } });
     };

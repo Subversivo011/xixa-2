@@ -280,3 +280,5 @@ dialog::backdrop{background:var(--overlay)}
 .mod-rec{margin:0;font-size:14px;overflow-wrap:anywhere}.mod-rec-t{display:block;color:var(--txt)}
 .mod-recusado{display:grid;gap:8px;align-content:start}
 .mod-selos .mod-recusas{flex:1 1 100%}
+/* recorte do X: aviso de meme sem miniatura */
+.rx-capa{display:grid;gap:10px;justify-items:start;margin:0 0 12px;padding:12px 14px;border-radius:12px;background:var(--sunk);box-shadow:inset 4px 0 0 #ffbf00,inset 0 0 0 1px var(--line);font-size:14px;line-height:1.45}.rx-capa[hidden]{display:none}.rx-capa p{margin:0}.rx-capa .b{min-height:44px}

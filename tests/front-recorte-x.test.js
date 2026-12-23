@@ -164,3 +164,21 @@ test("celular, painel e player: o ajuste abre por cima da janela e fecha voltand
   await page.click('.rx-b:has-text("Centralizar sozinho")'); await page.keyboard.press("Escape"); await page.waitForTimeout(100); assert.ok(await page.isVisible("dialog[open]"), "a janela continua aberta");
   await page.click('dialog button:has-text("Salvar ajuste")'); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.deepStrictEqual(st.patch, { video_corte: { y: CERTO.y, h: 500, H: H2, x: 127, w: 281 } }); await ctx.close();
 });
+
+test("miniatura: o post do X sem o arquivo do vídeo usa a capa guardada", opts, async () => {
+  const { ctx, page } = await abrir("/index.html"); await page.waitForFunction(() => typeof corteX === "function");
+  const r = await page.evaluate((link) => { const um = (x) => { const m = { id: "z" }; memeDoServidor(m, { id: "z", titulo: "Z", ano: 2021, categoria: "TV", tipo: "video", video_url: link, midias: [], ...x }); return m.img; };
+    return [um({ video_capa: "https://pbs.twimg.com/capa.jpg" }), um({}), um({ video_capa: "https://pbs.twimg.com/capa.jpg", midias: [{ tipo: "imagem", caminho: "midias/print.webp" }] })]; }, LINK);
+  assert.strictEqual(r[0], "https://pbs.twimg.com/capa.jpg"); assert.match(r[1], /^\/api\/capa\?u=/); assert.strictEqual(r[2], "midias/print.webp", "a imagem do painel manda"); await ctx.close();
+});
+
+test("painel: meme do X sem miniatura avisa e leva direto ao lugar de pôr a imagem; com miniatura, não", opts, async () => {
+  const meme = { id: "m1", titulo: "Do X", ano: 2015, categoria: "Vídeos", tipo: "video", status: "publicado", video_url: LINK, vertical: null, video_corte: null, midias: [], categorias: [] };
+  for (const [w, x, ve] of [[390, {}, true], [1280, { tem_capa: true }, false], [1280, { midias: [{ tipo: "imagem", caminho: "midias/a.webp" }] }, false]]) {
+    const { ctx, page, erros } = await abrir("/seppzone/#memes", { w, meme: { ...meme, ...x } }); await page.click('.meme-lin button:has-text("Editar")'); await page.waitForSelector("dialog .rx.ok");
+    assert.strictEqual(await page.isVisible(".rx-capa"), ve, JSON.stringify(x));
+    if (ve) { if (process.env.SHOT) { await page.$eval(".rx-capa", (e) => e.scrollIntoView({ block: "center" })); await page.screenshot({ path: `${process.env.SHOT}-capa.png` }); }
+      await page.click(".rx-capa button"); const f = await page.$$('dialog input[type="file"]'); assert.ok(f.length >= 1); const b = await f[f.length - 1].evaluate((e) => (e.closest("label") || e.parentElement).getBoundingClientRect().top); assert.ok(b > 0 && b < 900, "à vista " + b); }
+    else { await page.fill('dialog input[id*="video_url"]', "https://x.com/fulano/status/999999999"); if (x.tem_capa) assert.ok(await page.isVisible(".rx-capa"), "link novo: a capa guardada não vale mais"); }
+    assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
