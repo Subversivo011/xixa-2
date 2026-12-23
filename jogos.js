@@ -241,7 +241,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     <div class="jg-cs">${[...cats,"Todos"].map(c=>`<button type="button" data-c="${E(c)}" aria-pressed="false">${E(CURTO[c]||c)}</button>`).join("")}</div>
     <div class="jg-rk"><div class="jg-par"><button type="button" data-r="v+" aria-label="Aumentar o volume">+</button><small>VOL</small><button type="button" data-r="v-" aria-label="Diminuir o volume">−</button></div><button type="button" class="jg-mu" data-r="mudo" aria-label="Tirar o som" aria-pressed="false">${MU}</button><div class="jg-par"><button type="button" data-r="c+" aria-label="Próximo canal">▲</button><small>CANAL</small><button type="button" data-r="c-" aria-label="Canal anterior">▼</button></div></div><div class="jg-marca" aria-hidden="true">ZAPEANDO</div></div>`;
     const $=s=>this.el.querySelector(s);this.$=$;$(".jg-liga").onclick=()=>this.liga();
-    this.el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{this.cat=b.dataset.c;if(this.ligada)this.canal(1);else this.liga()});
+    this.el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{if(this.cat!==b.dataset.c){this.cat=b.dataset.c;this.hist=[];this.pos=-1}if(this.ligada)this.canal(1);else this.liga()});
     this.el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const k=b.dataset.r;this.secreto(k);if(k==="liga")return this.ligada?this.desliga():this.liga();if(!this.ligada)return;
       if(k==="v+"||k==="v-")this.volume(this.vol+(k==="v+"?10:-10));else if(k==="mudo"){this.mudo=!this.mudo;som("toque");this.som()}else this.canal(k==="c+"?1:-1)});
     // botões da TV: metade direita avança, esquerda volta; também giram arrastando e pelas setas do teclado
@@ -272,13 +272,15 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}],this.r)},
   liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
   desliga(){if(this.ligada)som("desliga");this.ligada=false;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
-  // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior
+  // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior e, quando não há mais para trás,
+  // também traz um novo (que entra no começo da lista, senão ficaria alternando com o primeiro). Cada categoria começa a lista do zero
   hist:[],pos:-1,
   canal(s,quieto){const L=this.videos(this.cat);if(!L.length)return;let a;
     if(s<0&&this.pos>0)a=byId(this.hist[--this.pos]);
     else if(s>0&&this.pos<this.hist.length-1&&L.some(x=>x.id===this.hist[this.pos+1]))a=byId(this.hist[++this.pos]);
+    else if(s<0){a=this.reservado(L)||this.sortear(L);this.hist.unshift(a.id);this.pos=0}
     else{a=this.reservado(L)||this.sortear(L);this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
-    if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?98:0))%99+1;if(s<0)this.n=Math.max(1,this.n);this.giro=(this.giro||0)+s*30;this.pausada=false;
+    if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?97:0))%99+1;this.giro=(this.giro||0)+s*30;this.pausada=false;
     this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
     if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}

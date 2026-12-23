@@ -76,6 +76,15 @@ test('Zapeando: começa desligada, só vídeos, botões e controle funcionam, em
   // celular: sem os botões da TV, e o controle menor que a TV
   const m=await jogo({w:390,h:1200},2);assert.equal(await m.locator('.jg-pnl').isVisible(),false);const cx=await m.locator('.jg-cx').boundingBox(),rc=await m.locator('.jg-rc').boundingBox();assert.ok(rc.height<cx.height*.7&&rc.width<cx.width,`controle ${rc.height} TV ${cx.height}`);await m.context().close()
 });
+test('Zapeando: o botão de voltar canal não fica preso no primeiro vídeo, nem leva vídeo de uma categoria para outra',async()=>{
+  for(const w of [390,1280]){const p=await jogo({w},2);await p.locator('.jg-liga').click();await p.waitForFunction(()=>Jogos.TV.toca);const id=()=>p.evaluate(()=>Jogos.TV.a.id),ch=()=>p.evaluate(()=>Jogos.TV.n);
+    for(const cat of [null,0,1]){if(cat!=null){await p.locator('.jg-cs button').nth(cat).click();await p.waitForTimeout(60)}
+      const n=await p.evaluate(()=>Math.min(6,Jogos.TV.videos(Jogos.TV.cat).length)),V=[await id()];let c=await ch();
+      for(let i=1;i<n;i++){await p.locator('[data-r="c-"]').click();await p.waitForTimeout(60);V.push(await id());const d=await ch();assert.equal(d,c===1?99:c-1,'o número do canal diminui');c=d}
+      assert.equal(new Set(V).size,V.length,'só para trás, sem repetir: '+V);assert.ok(await p.evaluate(V=>V.every(i=>Jogos.TV.cat==='Todos'||temCat(byId(i),Jogos.TV.cat)),V),'todos da categoria escolhida');
+      if(n>2){await p.locator('[data-r="c+"]').click();await p.waitForTimeout(60);assert.equal(await id(),V[V.length-2],'▲ depois de ▼ volta pelo mesmo caminho');await p.locator('[data-r="c-"]').click();await p.waitForTimeout(60);assert.equal(await id(),V[V.length-1])}}
+    assert.deepEqual(p.er,[]);await p.context().close()}
+});
 test('Copa: a chave inteira aparece, só a rodada da semana aceita voto, e comparar abre os dois memes grandes',async()=>{
   const p=await jogo({},3);assert.deepEqual(await p.locator('.cp-fases li').allTextContents(),['Oitavas','Quartas','Semi','Final']);assert.equal(await p.locator('.cp-fases [aria-current=step]').textContent(),'Oitavas');
   assert.equal(await p.locator('.cp-j.vale').count(),8);assert.equal(await p.locator('.cp-j.vazio').count(),7,'quartas, semifinal e final já têm lugar');assert.equal(await p.locator('button.cp-j').count(),8,'fase futura não abre');assert.doesNotMatch(await p.locator('.jg-copa').innerText(),/\d%/,'sem parcial');
@@ -94,6 +103,15 @@ test('Copa no celular: lado A, lado B e final; abre no lado em que falta votar e
   for(const w of [820,390,340])for(let fase=1;fase<=4;fase++){const p=await jogo({w,fase},3);assert.equal(await p.locator('.cp-chave').getAttribute('data-lado'),fase===4?'c':'a');
     for(const l of ['a','b','c']){await p.locator(`[data-l=${l}]`).click();assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('.jg-copa').getBoundingClientRect(),v=[...document.querySelectorAll('.cp-t')].filter(e=>e.offsetParent);return [v.length>0,v.filter(e=>{const r=e.getBoundingClientRect();return r.left<c.left||r.right>c.right+1||r.width<30}).length,document.documentElement.scrollWidth<=innerWidth]}),[true,0,true],`${w} fase ${fase} lado ${l}`)}
     await p.context().close()}
+});
+test('tablet e notebook pequeno: menu em uma linha, botões do Juízo largos e a chave da Copa sem nada espremido, em todas as fases',async()=>{
+  for(const w of [768,820,1000,1090,1180,1280]){const p=await jogo({w},0);
+    const r=await p.evaluate(()=>({menu:[...document.querySelectorAll('.jg-abas button span')].map(e=>e.getClientRects().length),fora:[...document.querySelectorAll('.jg-abas button')].filter(b=>b.scrollWidth>b.clientWidth+1).length,bts:[...document.querySelectorAll('.jg-bt')].map(b=>{const g=document.createRange();g.selectNodeContents(b);const c=b.getBoundingClientRect(),t=document.querySelector('.jg-carta').getBoundingClientRect();return c.height<100&&g.getClientRects().length===1&&(c.right<=t.left+6||c.left>=t.right-6)})}));
+    assert.deepEqual(r,{menu:[1,1,1,1],fora:0,bts:[true,true]},w+'px');await p.context().close()}
+  for(const w of [1090,1180,1280])for(let fase=1;fase<=4;fase++){const p=await jogo({w,fase},3);
+    assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('.jg-copa').getBoundingClientRect(),V=[...document.querySelectorAll('.cp-t')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect()),L=[...document.querySelectorAll('.cp-lado')].map(e=>e.getBoundingClientRect()),m=document.querySelector('.cp-meio .cp-j').getBoundingClientRect();return [V.length,V.filter(r=>r.width<64||r.left<c.left+10||r.right>c.right-10).length,m.left>=L[0].right&&m.right<=L[1].left]}),[30,0,true],`${w}px, fase ${fase}`);await p.context().close()}
+  const p=await jogo({},3);await p.evaluate(()=>{const j=Jogos.Copa.jogo(1,1);byId(j.a.id).t='Um';byId(j.b.id).t='Um título bem comprido que com certeza ocupa duas linhas inteiras no cartão da comparação';Jogos.Copa.comparar(1,1)});
+  const h=await p.evaluate(()=>[...document.querySelectorAll('.cp-m>.jg-img')].map(e=>Math.round(e.getBoundingClientRect().height)));assert.equal(h[0],h[1],'as duas fotos têm a mesma altura');await p.context().close()
 });
 test('página da categoria: abre pelo menu, tem endereço próprio, filtros e o voltar do navegador',async()=>{
   const p=await abrir('/');await p.waitForFunction(()=>typeof pickCat==='function');await p.evaluate(()=>pickCat('Zoeira'));await p.waitForURL(/\?categoria=zoeira$/);await p.waitForSelector('#grid .mc, #grid > *');
