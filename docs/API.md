@@ -335,7 +335,8 @@ Ações no log: `memepedia.direto` (com `origem: "painel"`), `memepedia.moderar`
 **Equipe do site** (migração 019, tabela `equipe` pelo **ID do Discord**, que não muda; o apelido muda e pode ser pego por outro):
 - Papel da equipe (`moderador`) aplicado **uma vez** (na migração para quem já tem conta, ou no 1º login). Só sobe quem está como `usuario`; depois, quem decide é o admin.
 - `patente_fixa`: patente mostrada sem o XP (vale a maior entre a do XP e a fixa) em `/api/eu`, carteira, perfil e ranking; conta para `exigePatente`. Não dá XP nem moedas.
-- `edita_direto` (ou papel moderador/admin): `POST /api/memepedia/direto` `{ id, campo, texto, fonte? }` e `POST /api/links/direto` `{ id, yt }` (🔒, `X-CSRF`) entram **publicados**, sem fila; autor = apelido da conta; `403` para os demais. Não dá XP (por enquanto). `GET /api/eu` devolve `edita_direto`.
+- `edita_direto` (ou papel moderador/admin): `POST /api/memepedia/direto` `{ id, campo, texto, fonte? }` e `POST /api/links/direto` `{ id, yt }` (🔒, `X-CSRF`) entram **publicados**, sem fila; autor = apelido da conta; `403` para os demais. O texto não dá XP; o link dá (abaixo). `GET /api/eu` devolve `edita_direto`.
+- **Prêmio de quem põe direto:** meme no ar criado pelo painel ou pela chave MCP = 25 XP (`xp_ganho.meme_direto`) e as moedas de `envio_aprovado`, para quem criou (rascunho só paga ao publicar); link de vídeo posto ou trocado em meme de outra pessoa = o mesmo de `link_antigo`. Uma vez por pessoa e meme (`api/economia/equipe.js`). O texto direto na Memepédia não dá XP para ninguém.
 
 ## Testes
 

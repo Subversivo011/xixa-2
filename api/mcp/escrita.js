@@ -6,6 +6,7 @@ import {
   Erro422, ID_MEME, ID_CARTA, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA,
   lerCampos, diff, corta, ehoDia, prepararMeme, conferirCorte
 } from '../lib/acervo-validacao.js';
+import { premiarMemeDireto } from '../economia/equipe.js';
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
@@ -92,6 +93,7 @@ export async function criar_meme(pool, args = {}, ctx = {}) {
       publicado: publicar,
       forcado: forcar
     });
+    await premiarMemeDireto(pool, id); // XP e moedas do dono da chave (rascunho: só quando publicar)
     await completarVideoX(pool, id); // post do X: guarda o vídeo para tocar no player do site
 
     return {
@@ -221,6 +223,7 @@ export async function publicar_meme(pool, args = {}, ctx = {}) {
   }
 
   await auditar({ ...ctx, pool }, 'meme.publicar', 'memes:' + id, { titulo: corta(resultado.novo.titulo) });
+  await premiarMemeDireto(pool, id); // rascunho foi para o ar: paga quem criou, não quem publicou
 
   return {
     ok: true,
