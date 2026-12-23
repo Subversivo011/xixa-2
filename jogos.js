@@ -361,8 +361,15 @@ const Copa={el:null,d:null,aberto:null,lado:null,
   sair(){clearTimeout(this.tm);pararVideo()}};
 
 // ---------- menu dos jogos ----------
+// ícones em linha, na cor do texto da aba: balança, relógio que volta, TV de antena e taça
+const ICONES={
+  juizo:'<path d="M12 3.5v17M8 20.5h8M4.5 6.5 12 5l7.5 1.5M4.5 6.5l-2.7 7h5.4zM19.5 6.5l-2.7 7h5.4z"/><path d="M1.8 13.5a2.7 2.7 0 0 0 5.4 0M16.8 13.5a2.7 2.7 0 0 0 5.4 0"/>',
+  ano:'<path d="M3.5 12a8.5 8.5 0 1 0 2.7-6.2L3.5 8.3"/><path d="M3.5 3.8v4.5H8"/><path d="M12 7.5V12l3.2 2"/>',
+  zap:'<rect x="2.8" y="7.5" width="18.4" height="13" rx="2.8"/><path d="M7.5 2.8 12 7.5l4.5-4.7M15.8 7.5v13M18.5 11.5v.01M18.5 14.8v.01"/>',
+  copa:'<path d="M7 3.5h10v5.5a5 5 0 0 1-10 0zM7 5H3.8v1.8A3.7 3.7 0 0 0 7.3 10.5M17 5h3.2v1.8a3.7 3.7 0 0 1-3.5 3.7M12 14v3.5M8 20.5h8M9.5 20.5c0-1.8 1-3 2.5-3s2.5 1.2 2.5 3"/>'},
+  icone=k=>`<svg class="jg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
 const S=[["juizo","Juízo Final",Juizo,"jg-juizo"],["ano","Que ano foi isso?",Ano,"jg-ano"],["zap","Zapeando",TV,"jg-tv"],["copa","Copa dos Memes",Copa,"jg-copa"]];
-sec.innerHTML=`<div class="jg-menu"><div class="jg-abas" role="tablist" aria-label="Escolha o jogo">${S.map((s,i)=>`<button type="button" role="tab" id="jgt-${s[0]}" aria-controls="jgs-${s[0]}" data-i="${i}">${s[1]}</button>`).join("")}</div><button type="button" class="jg-sm" data-som></button></div>
+sec.innerHTML=`<div class="jg-menu"><div class="jg-abas" role="tablist" aria-label="Escolha o jogo">${S.map((s,i)=>`<button type="button" role="tab" id="jgt-${s[0]}" aria-controls="jgs-${s[0]}" data-i="${i}">${icone(s[0])}<span>${s[1]}</span></button>`).join("")}</div><button type="button" class="jg-sm" data-som></button></div>
 <div class="jg-caixa"><div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div></div>`;
 const caixa=sec.querySelector(".jg-caixa"),tr=sec.querySelector(".jg-trilho"),paineis=[...tr.children];S.forEach((s,i)=>s[2].el=paineis[i]);
 let at=-1,naTela=false,vez=0;const abertos=new Set();

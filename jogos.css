@@ -4,7 +4,7 @@
 .jg-sm{flex:none;width:56px;min-height:56px;display:grid;place-items:center;border:0;border-radius:18px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line);color:var(--brand-text);cursor:pointer}
 .jg-sm:hover{color:var(--txt)}.jg-sm.off{color:var(--mut-strong)}.jg-sm .ico{width:24px;height:24px}.jg-sm:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
 .jg-abas{display:flex;gap:8px;margin:0 0 14px;padding:5px;border-radius:18px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
-.jg-abas button{flex:1;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--mut-strong);font:600 15px/1.2 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s} /* mesma letra do menu do site */
+.jg-ic{flex:none;width:22px;height:22px}.jg-abas button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;min-height:46px;padding:0 12px;border:0;border-radius:14px;background:none;color:var(--mut-strong);font:600 15px/1.2 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s} /* mesma letra do menu do site */
 .jg-abas button:hover{color:var(--txt)}.jg-abas button[aria-selected=true]{background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand)}
 .jg-trilho{display:flex;overflow:hidden;border-radius:26px}
 .jg-s{position:relative;flex:0 0 100%;min-width:0;min-height:600px;overflow:hidden;font-family:Inter,sans-serif;color:#10263a;isolation:isolate}
@@ -157,9 +157,11 @@
   .cp-lado,.cp-meio{display:none}.cp-chave[data-lado=a] .a,.cp-chave[data-lado=b] .b{display:flex;flex:1;min-width:0}.cp-chave[data-lado=c] .cp-meio{display:grid}.cp-col.vez{flex:1;width:auto!important;min-width:0}.cp-chave:not([data-vez="0"]) .cp-col.foi{width:92px}.cp-chave[data-vez="0"] .cp-col{flex:1;width:auto;min-width:0}.cp-v:only-child:after{display:none}
   .cp-chave[data-lado=c] .cp-taca{width:112px;bottom:auto;top:24px}.cp-chave[data-lado=c] .cp-meio:not(.vez) .cp-j{grid-template-columns:repeat(2,120px);gap:12px}.cp-chave[data-lado=c] .cp-meio:not(.vez) .vaga{min-height:84px}.cp-duelo{padding-inline:28px}}
 @media(max-width:760px){
-  .jg-abas{overflow-x:auto;scrollbar-width:none;border-radius:16px}.jg-abas::-webkit-scrollbar{display:none}.jg-menu{gap:8px;margin-bottom:10px}.jg-menu .jg-abas{gap:2px;padding:4px;border-radius:14px}.jg-sm{width:44px;min-height:44px;border-radius:14px}.jg-sm .ico{width:20px;height:20px}
+  .jg-menu{gap:8px;margin-bottom:10px}.jg-menu .jg-abas{gap:2px;padding:4px;border-radius:14px}.jg-sm{width:44px;min-height:44px;border-radius:14px}.jg-sm .ico{width:20px;height:20px}
   /* a aba parece ter 36px, mas a área de toque vai até a borda da barra (44px) */
-  .jg-abas button{position:relative;flex:none;min-height:36px;padding:0 10px;border-radius:10px;font-size:13px}.jg-abas button::before{content:"";position:absolute;inset:-4px 0}
+  .jg-abas button{position:relative;flex:1 1 0;min-width:0;gap:6px;min-height:36px;padding:0;border-radius:10px;font-size:13px}.jg-abas button::before{content:"";position:absolute;inset:-4px 0}
+  /* os quatro jogos à vista, sem arrastar: só o que está aberto mostra o nome (os outros ficam com o ícone; o nome continua para o leitor de tela) */
+  .jg-abas button[aria-selected=true]{flex:none;padding:0 13px;white-space:nowrap}.jg-abas button[aria-selected=false]>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .jg-trilho{border-radius:22px;min-height:752px}.jg-abre{border-radius:22px}.jg-s{min-height:0}.jg-s h2{font-size:33px}
   .jg-cena{--foco:2.5px}.jg-juizo:not([inert]) .jg-chamas{background-image:url(/tema/fogo-hd-cel.webp)}.jg-juizo{padding:60px 14px 20px}.jg-jz{gap:14px}.jg-azul-ceu{inset:0 0 40%;-webkit-mask:linear-gradient(#000 70%,#0000);mask:linear-gradient(#000 70%,#0000)}.jg-caverna{inset:46% 0 0;-webkit-mask:linear-gradient(0deg,#000 66%,#0000);mask:linear-gradient(0deg,#000 66%,#0000)}
   .jg-chamas{width:130%;-webkit-mask:none;mask:none}
@@ -177,4 +179,5 @@
   .cp-chave .foi .cp-t{grid-template:34px auto/1fr!important;min-height:0;justify-items:center;border-radius:9px}.foi .cp-t .jg-img{width:100%;min-height:0}.foi .cp-n{display:none}.foi .cp-t em{padding:2px 0}.cp-chave[data-vez="0"] .foi .cp-n{display:-webkit-box;text-align:center}.cp-t{grid-template-columns:54px minmax(0,1fr) auto}.cp-col.vem .cp-t{grid-template-columns:1fr;min-height:42px}.cp-n{padding:0 6px;font-size:12.5px}.cp-chave[data-vez="2"] .vez .cp-t{grid-template-columns:76px minmax(0,1fr) auto;min-height:76px}.cp-xp{left:-5px;top:-14px;padding:2px 6px}
   .cp-duelo{gap:10px;padding:14px 12px}.cp-duelo header b{display:block;font-size:24px}.cp-duelo header span{font-size:13px}.cp-par{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:24px}.cp-r{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:9px 12px;gap:10px}.cp-r>b{font-size:20px}.cp-r small{display:none}.jg-s .cp-votar{min-height:46px;font-size:15px;padding:0 16px}.cp-res{text-align:right}.cp-vs{top:50%;width:42px;height:42px;font-size:21px;box-shadow:0 0 0 4px #03140c}.jg-s .cp-duelo footer button{padding:0 14px;font-size:13px}
 }
+@media(max-width:380px){.jg-menu .jg-abas{gap:0}.jg-abas button[aria-selected=true]{padding:0 9px}.jg-abas button[aria-selected=true] .jg-ic{display:none}}
 @media(prefers-reduced-motion:reduce){.jg-s *,.jg-carta{transition:none!important;animation:none!important}.jg-juizo:not([inert]) .jg-chamas{background-image:url(/tema/fogo-hd-parado.webp)}}

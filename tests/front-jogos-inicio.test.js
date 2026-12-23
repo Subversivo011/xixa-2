@@ -210,15 +210,21 @@ test('Juízo Final: depois de julgar tudo somem os botões; caverna em vetor e f
   assert.deepEqual(p.er,[]);await p.context().close()
 });
 test('menu dos jogos usa a mesma letra do menu do site',async()=>{
-  const p=await jogo({},0);const [a,b]=await p.evaluate(()=>['.sub a','.jg-abas button'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.fontFamily,c.fontWeight]}));assert.deepEqual(b,a);assert.match(b[0],/^Inter/);await p.context().close()
+  const p=await jogo({},0);const [a,b]=await p.evaluate(()=>['.sub a','.jg-abas button'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.fontFamily,c.fontWeight]}));assert.deepEqual(b,a);assert.match(b[0],/^Inter/);
+  // um ícone por jogo, na cor do texto da aba (a escolhida e as outras)
+  assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-abas button')].map(b=>{const i=b.querySelectorAll('svg.jg-ic');return i.length===1&&i[0].getAttribute('aria-hidden')==='true'&&i[0].getBoundingClientRect().width===22&&getComputedStyle(i[0]).stroke===getComputedStyle(b).color})),[true,true,true,true]);await p.context().close()
 });
 
-test('menu dos jogos no celular: baixo (44px), com a área de toque inteira, e a aba escolhida sempre à vista',async()=>{
-  const p=await jogo({w:390},0);
-  for(let i=0;i<4;i++){await p.evaluate(i=>Jogos.ir(i,true),i);await p.waitForTimeout(500);
-    const r=await p.evaluate(i=>{const m=document.querySelector('.jg-abas'),a=m.getBoundingClientRect(),b=m.querySelectorAll('button')[i],c=b.getBoundingClientRect(),x=c.left+c.width/2;return {h:a.height,som:document.querySelector('.jg-sm').getBoundingClientRect().height,dentro:c.left>=a.left-1&&c.right<=a.right+1,toque:[a.top+1,a.bottom-1].every(y=>document.elementFromPoint(x,y)===b)}},i);
-    assert.deepEqual(r,{h:44,som:44,dentro:true,toque:true},'jogo '+i)}
-  await p.context().close()
+test('menu dos jogos no celular: baixo (44px), os quatro à vista sem arrastar, e só o jogo aberto mostra o nome',async()=>{
+  const nomes=['Juízo Final','Que ano foi isso?','Zapeando','Copa dos Memes'];
+  for(const w of [390,360,320]){const p=await jogo({w},0);
+    for(let i=0;i<4;i++){await p.locator('.jg-abas button').nth(i).click();await p.waitForTimeout(400);
+      const r=await p.evaluate(()=>{const m=document.querySelector('.jg-abas'),a=m.getBoundingClientRect(),B=[...m.querySelectorAll('button')];return {h:a.height,som:document.querySelector('.jg-sm').getBoundingClientRect().height,rola:m.scrollWidth>m.clientWidth,
+        dentro:B.every(b=>{const c=b.getBoundingClientRect();return c.left>=a.left&&c.right<=a.right&&c.width>=30}),cabe:B.every(b=>[...b.children].filter(e=>e.getBoundingClientRect().width>1).every(e=>{const c=b.getBoundingClientRect(),x=e.getBoundingClientRect();return x.left>=c.left-.5&&x.right<=c.right+.5})),
+        toque:B.every(b=>{const c=b.getBoundingClientRect(),x=c.left+c.width/2;return [a.top+1,a.bottom-1].every(y=>document.elementFromPoint(x,y).closest('button')===b)}),nome:B.filter(b=>b.querySelector('span').getBoundingClientRect().width>1).map(b=>b.textContent)}});
+      assert.deepEqual(r,{h:44,som:44,rola:false,dentro:true,cabe:true,toque:true,nome:[nomes[i]]},`${w}px, jogo ${i}`)}
+    for(const n of nomes)assert.equal(await p.getByRole('tab',{name:n}).count(),1,'o leitor de tela lê o nome dos quatro');
+    await p.context().close()}
 });
 
 // claro e escuro: todas as telas de todos os jogos, medindo cada texto contra o que está de fato atrás dele
