@@ -34,7 +34,8 @@ export function palavrasDaBusca(q) {
 }
 
 const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade, m.emoji, m.descricao, m.autor,
-  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.video_arquivo, m.video_capa, m.video_largura, m.video_altura, m.video_corte, m.cuidado_tipo, m.cuidado_nota, m.adicionado_em, m.publicado_em,
+  m.duracao, m.youtube_id, m.inicio, m.vertical, m.video_url, m.video_arquivo, m.video_capa, m.video_largura, m.video_altura, m.video_corte, m.cuidado_tipo, m.cuidado_nota,
+  (SELECT o.id FROM memes o WHERE o.id = m.versao_de AND o.status = 'publicado') AS versao_de, m.versao_tipo, m.adicionado_em, m.publicado_em,
   (SELECT u.apelido FROM envios e JOIN usuarios u ON u.id = e.usuario_id WHERE e.meme_id = m.id AND u.removida_em IS NULL ORDER BY e.id LIMIT 1) AS enviado_por,
   COALESCE((SELECT json_agg(t.e ORDER BY t.e) FROM (
       SELECT 'copa:' || to_char(c.inicio + 13, 'YYYY') AS e FROM copas c WHERE c.campeao = m.id

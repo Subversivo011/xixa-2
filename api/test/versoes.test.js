@@ -66,3 +66,21 @@ test('versão: limites de 10 abertas por pessoa (fora do limite de memes) e de 1
   const [{ id }] = await q("SELECT id FROM envios WHERE status = 'aberto' AND versao_de = 'desumano' LIMIT 1");
   await POST(`/api/mod/fila/${id}/voto`, { voto: 'aprovado' }, 'v_m1'); assert.equal((await POST(`/api/mod/fila/${id}/voto`, { voto: 'aprovado' }, 'v_m2')).status, 409);
 });
+
+test('versão ligada (vídeo): painel liga ao original, só um nível, público lê o vínculo; envio aprovado nasce ligado', { skip }, async () => {
+  await pessoa('v_adm', { papel: 'admin' }); await pessoa('v_vid', { xp: 200 });
+  const P = (id, c) => s.patch('/api/admin/memes/' + id, c, como('v_adm')), pub = async (id) => { const j = (await s.get('/api/memes/' + id)).json; const m = j.meme || j; return [m.versao_de, m.versao_tipo]; };
+  await q("INSERT INTO memes (id, titulo, ano, categoria, tipo, status, youtube_id) VALUES ('pantera','Tapa na Pantera',2006,'TV','video','publicado','AAAAAAAAAA1'),('pantera-funk','Funk da Pantera',2007,'TV','video','publicado','AAAAAAAAAA2'),('pantera-rmx','Remix da Pantera',2009,'TV','video','publicado','AAAAAAAAAA3')");
+  assert.equal((await P('pantera-funk', { versao_de: 'pantera', versao_tipo: 'funk' })).status, 200); assert.deepEqual(await pub('pantera-funk'), ['pantera', 'funk']);
+  assert.equal((await P('pantera-rmx', { versao_de: 'pantera-funk' })).status, 200); assert.deepEqual(await pub('pantera-rmx'), ['pantera', 'outra'], 'escolheu uma versão: liga ao original dela');
+  for (const [id, c] of [['pantera', { versao_de: 'pantera-funk' }], ['pantera', { versao_de: 'pantera' }], ['um-video', { versao_de: 'nao-existe' }], ['pantera-funk', { versao_tipo: 'xote' }]]) assert.equal((await P(id, c)).status, 422, JSON.stringify(c));
+  assert.match((await P('pantera', { versao_de: 'um-video' })).json.campos.versao_de, /já tem versões/);
+  const g = (await s.get('/api/admin/memes/pantera', como('v_adm'))).json; assert.equal(g.versoes_ligadas, 2);
+  const r = await POST('/api/envios', { url: 'https://youtu.be/BBBBBBBBBB1', titulo: 'Pantera dublada em inglês', ano: 2014, versao_de: 'pantera-rmx', versao_tipo: 'dublagem' }, 'v_vid');
+  assert.equal(r.status, 201, JSON.stringify(r.json)); assert.equal((await POST('/api/envios', { url: 'https://youtu.be/BBBBBBBBBB2', titulo: 'Outra', ano: 2014, versao_de: 'nada' }, 'v_vid')).status, 422);
+  const f = (await s.get('/api/mod/fila', como('v_m1'))).json.itens.find((x) => x.id === r.json.envio.id); assert.deepEqual([f.ligado_a.id, f.ligado_a.tipo, f.versao_de], ['pantera', 'dublagem', null]);
+  await POST(`/api/mod/fila/${f.id}/voto`, { voto: 'aprovado' }, 'v_m1'); const fim = await POST(`/api/mod/fila/${f.id}/voto`, { voto: 'aprovado' }, 'v_m2');
+  assert.deepEqual(await pub(fim.json.meme_id), ['pantera', 'dublagem']);
+  await P('pantera', { status: 'oculto' }); assert.deepEqual(await pub('pantera-funk'), [null, 'funk'], 'original oculto não aparece para o público'); await P('pantera', { status: 'publicado' });
+  assert.equal((await P('pantera-funk', { versao_de: null })).status, 200); assert.deepEqual(await pub('pantera-funk'), [null, null]);
+});

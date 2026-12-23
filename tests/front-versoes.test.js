@@ -82,8 +82,8 @@ test("cada rede no seu jeito: Orkut (foto 2 de 6), Tumblr (mosaico), miniaturas 
     const { ctx, page, erros } = await abrir("/index.html", { largura }); await pronto(page);
     await ver(page, "desumano", "orkut"); await page.click(".okn button:has-text('próxima')");
     assert.strictEqual(await page.textContent(".okn span"), "foto 2 de 6"); assert.strictEqual(await nome(page), "Mano");
-    await ver(page, "desumano", "tumblr"); assert.strictEqual(await page.locator(".vs-mos button").count(), 6);
-    await page.click(".vs-mos button:has-text('Demo')"); assert.strictEqual(await page.textContent(".vs-mos .g span"), "Demo"); assert.strictEqual(await nome(page), "Demo");
+    await ver(page, "desumano", "tumblr"); assert.strictEqual(await page.locator(".vs-mos button").count(), 5);
+    await page.click(".vs-mos button:has-text('Demo')"); assert.strictEqual(await nome(page), "Demo");
     for (const k of ["flickr", "fotolog", "flogao", "weheartit"]) {
       await ver(page, "desumano", k); await page.click(".vs-mini button:has-text('Emo') >> nth=0");
       assert.strictEqual(await nome(page), "Emo", k); assert.strictEqual(await page.locator(".vs-mini button.on").count(), 1);

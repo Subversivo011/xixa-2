@@ -414,30 +414,28 @@ function montarVersoes(el,m,q){
   const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=versaoDaBusca(m,q);
   const mini=`<div class="vs-mini" role="group" aria-label="Versões">${V.map((v,i)=>`<button type="button" data-vs="${i}"><img src="${src(i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${nome(i)}</span></button>`).join("")}</div>`;
   let caixa,trilho=null,tira=null,pontos=null,num=null;
-  if(k==="tumblr"){caixa=um(`<div class="vs-mos"></div>`);im.replaceWith(caixa)}
-  else{
+  let mos=null;
+  {
     const sb=(d,t)=>`<button type="button" class="vs-seta ${d}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d==="e"?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"}"/></svg></button>`;
-    caixa=um(`<div class="pimg vs-cx" role="group" aria-roledescription="carrossel" aria-label="Versões de ${escapeHtml(m.t)}"><div class="vs-tr">${V.map((v,i)=>`<div class="vs-sl"><img alt="${nome(i)}" data-src="${src(i)}" draggable="false" referrerpolicy="no-referrer"></div>`).join("")}</div>${carr||k==="flickr"?sb("e","Versão anterior")+sb("d","Próxima versão"):""}${carr?`<i class="vs-num" aria-hidden="true"></i>`:""}</div>`);
-    // o quadro tem a proporção da original; versão de outro tamanho aparece inteira dentro dele
-    const prop=()=>{if(im.naturalWidth)caixa.style.setProperty("--vs-ar",Math.min(2.4,Math.max(.6,im.naturalWidth/im.naturalHeight)));if(VW&&VW.el===el&&VW.fit)VW.fit()};
-    if(im.complete)prop();else im.addEventListener("load",prop,{once:true});
-    im.replaceWith(caixa);trilho=caixa.querySelector(".vs-tr");num=caixa.querySelector(".vs-num");
+    // a imagem original continua no lugar dela (invisível) e dá o tamanho do quadro: as versões passam por cima, sem mudar o player de nenhuma rede
+    caixa=um(`<div class="vs-cx" role="group" aria-roledescription="carrossel" aria-label="Versões de ${escapeHtml(m.t)}"><div class="vs-tr">${V.map((v,i)=>`<div class="vs-sl"><img alt="${nome(i)}" data-src="${src(i)}" draggable="false" referrerpolicy="no-referrer"></div>`).join("")}</div>${carr||k==="flickr"?sb("e","Versão anterior")+sb("d","Próxima versão"):""}${carr?`<i class="vs-num" aria-hidden="true"></i>`:""}</div>`);
+    im.before(caixa);caixa.prepend(im);im.classList.add("vs-base");im.alt="";trilho=caixa.querySelector(".vs-tr");num=caixa.querySelector(".vs-num");
   }
   let depois=fora===im?caixa:fora;const poe=n=>{depois.after(n);depois=n;return n};
   if(carr)pontos=poe(um(`<div class="vs-pts" aria-hidden="true"></div>`));
   if(k==="flickr"||k==="weheartit")tira=poe(um(mini));
-  if(k==="flogao"){const f=poe(um(`<div class="vs-mais"><h5>mais fotos deste flog</h5>${mini}</div>`));tira=f.querySelector(".vs-mini")}
-  if(k==="fotolog"){const g=um(`<div class="vs-fl"></div>`);fora.before(g);const f=um(`<div class="vs-mais"><h5>+ fotos</h5>${mini}</div>`);g.append(fora,f);tira=f.querySelector(".vs-mini");depois=g}
+  if(k==="flogao"||k==="fotolog"){const f=poe(um(`<div class="vs-mais"><h5>${k==="flogao"?"mais fotos deste flog":"+ fotos"}</h5>${mini}</div>`));tira=f.querySelector(".vs-mini")}
+  if(k==="tumblr")mos=poe(um(`<div class="vs-mos"></div>`));
   poe(barra);
   const ok=el.querySelector(".okn");if(ok&&k==="orkut")[["[data-vs-ant]",-1],["[data-vs-prox]",1]].forEach(([s,d])=>{const a=ok.querySelector(s),b=um(`<button type="button">${a.innerHTML}</button>`);b.dataset.d=d;a.replaceWith(b);b.onclick=()=>vai(d,true)});
   const bn=barra.querySelector("b"),bp=barra.querySelector("small");
   function pinta(anima){
-    if(trilho){trilho.classList.toggle("vs-anim",!!anima);trilho.style.transform=`translateX(${-100*at}%)`;
+    {trilho.classList.toggle("vs-anim",!!anima);trilho.style.transform=`translateX(${-100*at}%)`;
       [at-1,at,at+1].forEach(i=>{const g=trilho.children[i]&&trilho.children[i].firstElementChild;if(g&&!g.getAttribute("src"))g.src=g.dataset.src});
       [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at))}
-    else{ // mosaico: a escolhida grande em cima e as outras embaixo (até 9; o resto fica no "Ver todas")
-      const L=V.map((_,i)=>i).filter(i=>i!==at),pt=L.slice(0,9),r=pt.length,dois=r===1?0:r%3===1?4:r%3===2?2:0;
-      caixa.innerHTML=[at,...pt].map((i,j)=>`<button type="button" data-vs="${i}" class="${!j||r===1?"g":j<=dois?"m":"p"}"${j?"":' aria-current="true"'}><img src="${src(i)}" alt="" referrerpolicy="no-referrer" decoding="async"><span>${nome(i)}</span></button>`).join("")}
+    if(mos){ // mosaico do Tumblr: a escolhida em cima, no quadro da foto, e as outras embaixo (até 9; o resto fica no "Ver todas")
+      const pt=V.map((_,i)=>i).filter(i=>i!==at).slice(0,9),n=pt.length,dois=n===1?1:n%3===1?4:n%3===2?2:0;
+      mos.innerHTML=pt.map((i,j)=>`<button type="button" data-vs="${i}" class="${n===1?"g":j<dois?"m":"p"}"><img src="${src(i)}" alt="" referrerpolicy="no-referrer" decoding="async"><span>${nome(i)}</span></button>`).join("")}
     if(num)num.textContent=`${at+1}/${N}`;
     if(pontos){const a=Math.max(0,Math.min(N-7,at-3)),z=Math.min(N,a+7);pontos.innerHTML=Array.from({length:z-a},(_,j)=>{const i=a+j,b=(j===0&&a>0)||(j===z-a-1&&z<N);return`<i class="${i===at?"on":""}${b?" mi":""}"></i>`}).join("")}
     if(tira)[...tira.children].forEach((b,i)=>{b.classList.toggle("on",i===at);if(i===at){b.setAttribute("aria-current","true");const v=tira.scrollWidth>tira.clientWidth;if(v)tira.scrollLeft=b.offsetLeft-tira.offsetLeft-(tira.clientWidth-b.offsetWidth)/2;else tira.scrollTop=b.offsetTop-tira.offsetTop-(tira.clientHeight-b.offsetHeight)/2}else b.removeAttribute("aria-current")});
@@ -445,19 +443,54 @@ function montarVersoes(el,m,q){
     if(ok&&k==="orkut"){ok.querySelector("span").textContent=`foto ${at+1} de ${N}`;const b=ok.querySelectorAll("button");b[0].disabled=!at;b[1].disabled=at===N-1}
     bn.textContent=at?V[at].nome:m.t+" (original)";const p=V[at];bp.innerHTML=p.por||p.url?`por ${p.url&&/^https?:/.test(p.url)?`<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener nofollow">${escapeHtml(p.por||"fonte")}</a>`:escapeHtml(p.por)}`:"";
     if(cred)cred.hidden=at>0}
-  function vai(i,passo){const n=passo?at+i:i;if(n<0||n>=N||n===at){if(trilho){trilho.classList.add("vs-anim");trilho.style.transform=`translateX(${-100*at}%)`}return}at=n;pinta(true)}
+  function vai(i,passo){const n=passo?at+i:i;if(n<0||n>=N||n===at){trilho.classList.add("vs-anim");trilho.style.transform=`translateX(${-100*at}%)`;return}at=n;pinta(true)}
   el._vai=vai;
   if(barra.querySelector("[data-vs-todas]"))barra.querySelector("[data-vs-todas]").onclick=()=>todasAsVersoes(m,at,i=>vai(i));
-  [caixa,tira].forEach(c=>c&&c.addEventListener("click",ev=>{const b=ev.target.closest("[data-vs]");if(b){vai(+b.dataset.vs);if(!trilho){const g=caixa.querySelector("[data-vs]");g&&g.focus({preventScroll:true})}}}));
+  [mos,tira].forEach(c=>c&&c.addEventListener("click",ev=>{const b=ev.target.closest("[data-vs]");if(b){vai(+b.dataset.vs);if(mos){const g=mos.querySelector("[data-vs]");g&&g.focus({preventScroll:true})}}}));
   caixa.querySelectorAll(".vs-seta").forEach(b=>b.onclick=()=>{vai(b.classList.contains("e")?-1:1,true);if(b.hidden){const o=caixa.querySelector(".vs-seta:not([hidden])");o&&o.focus({preventScroll:true})}});
   // arrastar para o lado (dedo ou mouse); para cima e para baixo a página continua rolando
-  if(trilho){let x0=null,dx=0;const larg=()=>caixa.clientWidth||1;
+  {let x0=null,dx=0;const larg=()=>caixa.clientWidth||1;
     caixa.addEventListener("pointerdown",ev=>{if(ev.button||ev.target.closest("button"))return;x0=ev.clientX;dx=0});
     caixa.addEventListener("pointermove",ev=>{if(x0===null)return;dx=ev.clientX-x0;if(Math.abs(dx)<6)return;if(!caixa.hasPointerCapture(ev.pointerId))try{caixa.setPointerCapture(ev.pointerId)}catch(e){}
       const d=(at===0&&dx>0)||(at===N-1&&dx<0)?dx/3:dx;trilho.classList.remove("vs-anim");trilho.style.transform=`translateX(calc(${-100*at}% + ${d}px))`});
     const solta=ev=>{if(x0===null)return;x0=null;const p=ev.type==="pointerup"&&Math.abs(dx)>Math.min(60,larg()*.18)?(dx<0?1:-1):0;vai(p,true)};
     caixa.addEventListener("pointerup",solta);caixa.addEventListener("pointercancel",solta)}
   pinta()}
+// ---- versões que são memes próprios (funk, remix, paródia… de um vídeo): cada uma tem a página dela e aponta para o original ----
+const TIPO_VERSAO={funk:"Funk",remix:"Remix",parodia:"Paródia",dublagem:"Dublagem",cover:"Cover",montagem:"Montagem",outra:"Versão"};
+let VV_MAPA=null;
+function versoesLigadas(id){if(typeof MEMES==="undefined")return[];
+  if(!VV_MAPA||Date.now()-VV_MAPA.t>1500){const f={};for(const x of MEMES)if(x.vde)(f[x.vde]=f[x.vde]||[]).push(x);for(const l of Object.values(f))l.sort((a,b)=>a.y-b.y||String(a.date||"").localeCompare(String(b.date||"")));VV_MAPA={t:Date.now(),f}}
+  return VV_MAPA.f[id]||[]}
+/** [original, ...versões] do meme, ou [] se ele não tem nenhuma. */
+function familiaDe(m){const r=m.vde||m.id,L=versoesLigadas(r),o=typeof MEMES!=="undefined"&&MEMES.find(x=>x.id===r);return o&&L.length?[o,...L]:[]}
+/** Selo da capa: quantas versões o original tem, ou de quem este é versão. */
+function seloVersao(a){const i=a.vs?a.vs.length-1:0,n=i+(a.vde?0:versoesLigadas(a.id).length);
+  if(a.vde){const o=MEMES.find(x=>x.id===a.vde);if(o)return`<span class="vs-selo">${TIPO_VERSAO[a.vtp]||"Versão"} · <u>${escapeHtml(o.t)}</u></span>`}
+  return n?`<span class="vs-selo">${icon(a.tipo==="foto"?"photo":"video","in")}+${n} ${n===1?"versão":"versões"}</span>`:""}
+// Fica sempre FORA da conta do tamanho (encaixarJanela esconde os .vv para medir): o player de nenhuma rede ou ano muda por causa dela
+function montarFamilia(el,m){
+  const w=el.querySelector(".vw-win"),foto=m.tipo==="foto",F=familiaDe(m),o=F[0],outras=F.length-1,capa=x=>x.img?`url('${escapeHtml(x.img)}')`:x.yt?`url(https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg)`:vpGrad(x.t),tipo=x=>x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão";
+  if(foto&&!F.length)return;
+  const mandar=foto?"":`<button type="button" class="vv-nova">+ Mandar outra versão</button>`,volta=F.length&&m.vde?`<button type="button" class="vv-de" data-id="${escapeHtml(o.id)}"><span style="background-image:${capa(o)}"></span><span><small>${m.vtp&&m.vtp!=="outra"?`Versão (${TIPO_VERSAO[m.vtp].toLowerCase()}) de`:"Versão de"}</small><b>${escapeHtml(o.t)}</b></span><i>Ver o original ›</i></button>`:"";
+  const lista=F.map(x=>`<button type="button" class="vv-i" ${x.id===m.id?'aria-current="true"':`data-id="${escapeHtml(x.id)}"`}><span class="vv-c" style="background-image:${capa(x)}"><em>${tipo(x)}</em>${x.id===m.id?`<i>${foto?"VENDO":"TOCANDO"}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(String(x.y))}</small></button>`).join("");
+  const box=document.createElement("section");box.setAttribute("aria-label","Versões deste meme");
+  if(m.vert&&!foto){
+    // vídeo em pé: a lista sobe por cima do vídeo, como os comentários do app; na coluna de informações fica só o "mandar outra"
+    box.className="vv vv-pe";box.innerHTML=volta+mandar;const alvo=w.querySelector(".vbs");if(alvo)alvo.before(box);
+    const tr=w.querySelector(".tkr"),tv=w.querySelector(".tkv");
+    if(F.length&&tr&&tv){
+      const b=document.createElement("button");b.type="button";b.className="tki vv-abre";b.setAttribute("aria-expanded","false");b.innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2.5"/><path d="M16 20H5a2 2 0 0 1-2-2V8"/></svg><small>${outras} ${outras===1?"versão":"versões"}</small>`;tr.append(b);tr.classList.add("vv-rail");
+      const f=document.createElement("section");f.className="vv-folha";f.hidden=true;f.setAttribute("aria-label","Versões deste meme");f.innerHTML=`<header><b>Versões deste meme</b><button type="button" aria-label="Fechar as versões">×</button></header><div class="vv-l">${lista}</div>`;tv.append(f);
+      const abre=v=>{f.hidden=!v;b.setAttribute("aria-expanded",String(v));(v?f.querySelector("header button"):b).focus({preventScroll:true})};
+      b.onclick=ev=>{ev.stopPropagation();abre(f.hidden)};f.querySelector("header button").onclick=()=>abre(false);f.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();abre(false)}})}
+  }else{
+    const e=foto?9:vEra(m.y);box.className=`vv vv-e${e}${F.length?"":" so"}`;
+    box.innerHTML=volta+(F.length?`<div class="vv-h"><h5>${m.vde?"Todas as versões":"Versões deste meme"} (${outras})</h5>${mandar}</div><div class="vv-l">${lista}</div>`:mandar);
+    // 2000 a 2007 no computador: as informações ficam ao lado do vídeo, então a lista vai embaixo de tudo; nas outras, logo abaixo do vídeo
+    const dep=foto?w.querySelector(".vs-bar"):e===0?w.querySelector(".xpw"):e===1?w.querySelector(".yc"):w.querySelector(".vp");if(dep)dep.after(box);
+    const at=box.querySelector("[aria-current]"),l=box.querySelector(".vv-l");if(at&&l)requestAnimationFrame(()=>{l.scrollLeft=at.offsetLeft-l.offsetLeft-12})}
+  const n=box.querySelector(".vv-nova");if(n)n.onclick=()=>abrirEnviarMeme("",m.vde||m.id)}
 // todas as versões em grade, com busca pelo nome
 function todasAsVersoes(m,at,escolher){
   const p=nspAbrir("vsPop","nsp-vs",nspCab("vsPop","photo","Todas as versões",`${m.vs.length} versões de ${escapeHtml(m.t)}.`)+`<div class="nsp-bd"><input type="search" class="vs-q" placeholder="Procurar versão…" aria-label="Procurar versão"><div class="vs-gr"></div><p class="vs-0" role="status" hidden>Nenhuma versão com esse nome.</p></div>`),g=p.querySelector(".vs-gr"),q=p.querySelector(".vs-q");
@@ -505,6 +538,8 @@ function memeDoServidor(m,s){
   // versões (remixes) de um meme de imagem: as imagens dele, na ordem; a primeira é a original
   const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
   if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
+  // versão de outro meme (só quando a resposta traz o campo: resposta antiga não apaga)
+  if("versao_de" in s){VV_MAPA=null;if(s.versao_de){m.vde=s.versao_de;m.vtp=s.versao_tipo||"outra"}else{delete m.vde;delete m.vtp}}
   const vd=md.find(d=>d.tipo==="video_arquivo"&&d.caminho);if(vd)m.vid=vd.caminho;else delete m.vid;
   // post do X: a API lê o arquivo do vídeo (video.twimg.com) e a capa; o player toca só o vídeo, sem o card do post
   const arq=typeof s.video_arquivo==="string"&&/^https:\/\/video\.twimg\.com\//.test(s.video_arquivo)?s.video_arquivo:"",
@@ -564,13 +599,14 @@ const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
 function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
 // de: id da personalidade ou do programa que já vem escolhido (página dele na Memepédia)
-function abrirEnviarMeme(de){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"")}
+// vde: id do meme original, quando o que vai ser enviado é uma versão dele
+function abrirEnviarMeme(de,vde){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"",typeof vde==="string"?vde:"")}
 // o formulário de envio abre por cima do player, na mesma tela. Fora do início ele vem do próprio index.html, só com a janela do envio.
-function abrirEnvioAqui(de){
-  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de);return}
+function abrirEnvioAqui(de,vde){
+  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de,vde);return}
   if(document.querySelector(".env-pop"))return;
   const volta=document.activeElement,d=document.createElement("div");d.className="env-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar meme");
-  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#send${de?"/"+encodeURIComponent(de):""}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
+  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#${vde?"versao/"+encodeURIComponent(vde):"send"+(de?"/"+encodeURIComponent(de):"")}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
   const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
   const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
   addEventListener("message",ouve);d.querySelector(".env-popx").onclick=sai;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();sai()}});
@@ -647,7 +683,7 @@ function openViewer(m,opt={}){
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
   el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
-  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA);VS_BUSCA="";
+  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA);VS_BUSCA="";montarFamilia(el,m);
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
@@ -739,7 +775,15 @@ function dialUp(root){return new Promise(res=>{
 // O vídeo (ou a foto) tem que caber inteiro na tela, com os controles, sem rolar. Antes a janela INTEIRA tinha que caber,
 // então cada coisa nova embaixo do vídeo (troca de link, comentários, botões) encolhia o vídeo até ele ficar miúdo.
 // Agora só o topo da janela até o fim do vídeo precisa caber; o resto (descrição, botões…) rola dentro da janela.
+// Mede como se a parte das versões não existisse (.vs-mede esconde tudo dela): ela nunca muda o tamanho do player, em rede ou ano nenhum.
+// Se por causa dela apareceu a barra de rolagem, a janela fica com a largura que teria sem a barra.
 function encaixarJanela(el){
+  const w=el.querySelector(".vw-win");if(!w)return;
+  if(!el.querySelector(".vv,.vs-bar")){encaixarMidia(el);return}
+  ["width","max-width","flex"].forEach(k=>w.style.removeProperty(k));el.classList.add("vs-mede");
+  let larg=0;try{encaixarMidia(el);larg=w.getBoundingClientRect().width}finally{el.classList.remove("vs-mede")}
+  if(Math.abs(w.getBoundingClientRect().width-larg)>.5)[["width",larg+"px"],["max-width","none"],["flex","none"]].forEach(([k,v])=>w.style.setProperty(k,v,"important"))}
+function encaixarMidia(el){
   const w=el.querySelector(".vw-win");if(!w)return;
   const media=w.querySelector(".tkv")||w.querySelector(".vp-stage")||w.querySelector(".pimg");if(!media)return;
   media.style.maxWidth="";media.style.maxHeight="";

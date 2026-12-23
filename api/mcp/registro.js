@@ -39,6 +39,8 @@ export const FERRAMENTAS = [
     resumo: 'Altera campos de um meme existente (mesma validação do painel).',
     params: {
       id: { tipo: 'texto', obrigatorio: true },
+      versao_de: { tipo: 'texto', descricao: 'id do meme original, quando este é uma versão dele (funk, remix, paródia…). Vazio desliga' },
+      versao_tipo: { tipo: 'texto', descricao: 'funk | remix | parodia | dublagem | cover | montagem | outra' },
       titulo: { tipo: 'texto' },
       ano: { tipo: 'inteiro' },
       data: { tipo: 'texto', descricao: 'AAAA-MM-DD' },

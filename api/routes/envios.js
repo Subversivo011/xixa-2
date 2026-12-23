@@ -22,7 +22,8 @@ const RESPOSTAS_CONFERENCIA = ['outro_meme'];
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
-import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME } from '../lib/acervo-validacao.js';
+import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME, memeOuNulo, tipoVersaoOuNulo, Erro422 } from '../lib/acervo-validacao.js';
+import { originalDe } from '../lib/versoes.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
@@ -95,6 +96,11 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
       [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null]);
     if (envio.tipo !== 'imagem' && Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);
+  }
+  // versão de outro meme (funk, remix…): o meme novo já nasce ligado ao original; se o original saiu do acervo, entra sem ligação
+  if (memeId && envio.ligado_a) {
+    let orig = null; try { orig = await originalDe(cli, envio.ligado_a); } catch (e) { if (!(e instanceof Erro422)) throw e; }
+    if (orig) await cli.query("UPDATE memes SET versao_de = $2, versao_tipo = $3 WHERE id = $1", [memeId, orig, envio.versao_tipo || 'outra']);
   }
   // de quem é o meme: entra nas páginas escolhidas; programa que ainda não existia ganha a página agora
   if (memeId && !envio.versao_de) {
@@ -216,6 +222,11 @@ export default function registrar(r) {
     const donos = await lerIds(pool, b.personalidades), novo = programaNovo(b.programa_novo);
     if (donos.erro || novo.erro) return send(res, 422, { erro: 'campos inválidos', campos: { ...(donos.erro ? { personalidades: donos.erro } : {}), ...(novo.erro ? { programa_novo: novo.erro } : {}) } });
 
+    // "é versão de um meme que já está no site": { versao_de: id, versao_tipo }
+    let ligadoA = null, versaoTipo = null;
+    try { ligadoA = memeOuNulo(b.versao_de ?? null); versaoTipo = tipoVersaoOuNulo(b.versao_tipo ?? null); if (ligadoA) { ligadoA = await originalDe(pool, ligadoA); versaoTipo = versaoTipo || 'outra'; } else versaoTipo = null; }
+    catch (e) { if (e instanceof Erro422) return send(res, 422, { erro: 'campos inválidos', campos: { versao_de: e.message } }); throw e; }
+
     const norm = url ? normalizarUrl(url) : '/' + imagem;
     const { rows: [abertos] } = await pool.query("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aberto' AND versao_de IS NULL", [usuario.id]);
     if (abertos.n >= MAX_ABERTOS) return send(res, 429, { erro: `Você já tem ${MAX_ABERTOS} envios aguardando moderação.` });
@@ -237,12 +248,12 @@ export default function registrar(r) {
     } : null;
     try {
       const { rows: [e] } = await pool.query(
-        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia, video_corte, personalidades, programa_novo)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)
+        `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia, video_corte, personalidades, programa_novo, ligado_a, versao_tipo)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24)
          RETURNING id, titulo, ano, categoria, url, status, criado_em, to_char(data, 'YYYY-MM-DD') AS data, inicio, vertical, video_corte, categorias, cuidado_tipo, tipo, imagem, credito_por, credito_url, personalidades, programa_novo`,
         [usuario.id, titulo, b.ano, categoria, url || '/' + imagem, norm, descricao, data, ehImagem ? null : inicio, ehImagem ? null : b.vertical ?? null, extras, cuidado,
           ehImagem ? 'imagem' : 'video', imagem, ehImagem && Number.isInteger(b.imagem_largura) ? b.imagem_largura : null, ehImagem && Number.isInteger(b.imagem_altura) ? b.imagem_altura : null, credPor, credUrl,
-          conferencia, v.corte, donos.lista, novo.nome]);
+          conferencia, v.corte, donos.lista, novo.nome, ligadoA, versaoTipo]);
       return send(res, 201, { ok: true, envio: e, conferencia });
     } catch (e) {
       if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categorias: 'categoria inexistente' } });
@@ -332,7 +343,7 @@ export default function registrar(r) {
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
       `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de,
-              (SELECT m.titulo FROM memes m WHERE m.id = envios.versao_de) AS versao_titulo
+              (SELECT m.titulo FROM memes m WHERE m.id = coalesce(envios.versao_de, envios.ligado_a)) AS versao_titulo
          FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
     // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
     const { rows: cont } = await pool.query('SELECT status, count(*)::int AS n FROM envios WHERE usuario_id = $1 GROUP BY status', [usuario.id]);
@@ -353,6 +364,8 @@ export default function registrar(r) {
               e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo,
               (SELECT json_build_object('id', m.id, 'titulo', m.titulo, 'imagens', (SELECT count(*) FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem'),
                   'imagem', (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1)) FROM memes m WHERE m.id = e.versao_de) AS versao_de,
+              (SELECT json_build_object('id', m.id, 'titulo', m.titulo, 'tipo', e.versao_tipo, 'youtube_id', m.youtube_id,
+                  'imagem', (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1)) FROM memes m WHERE m.id = e.ligado_a) AS ligado_a,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id

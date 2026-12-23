@@ -123,6 +123,11 @@ export function prepararMeme(corpo) {
   return c;
 }
 
+/** Tipo de uma versão ligada a outro meme (regras em lib/versoes.js; os nomes da tela ficam no viewer.js e no painel). */
+export const TIPOS_VERSAO = ['funk', 'remix', 'parodia', 'dublagem', 'cover', 'montagem', 'outra'];
+export const tipoVersaoOuNulo = (v) => (v === null || v === '' ? null : TIPOS_VERSAO.includes(v) ? v : falha('um de: ' + TIPOS_VERSAO.join(', ')));
+export const memeOuNulo = (v) => (v === null || v === '' ? null : typeof v === 'string' && ID_MEME.test(v) ? v : falha('id do meme original'));
+
 export const ESQUEMA_MEME = {
   titulo: texto(1, 200),
   ano: inteiro(1990, 2100),
@@ -140,6 +145,8 @@ export const ESQUEMA_MEME = {
   video_corte: corteXOuNulo,
   cuidado_tipo: (v) => (v === null || v === '' ? null : um(TEMAS_CUIDADO)(v)),
   cuidado_nota: textoOuNulo(600),
+  versao_de: memeOuNulo,
+  versao_tipo: tipoVersaoOuNulo,
   status: um(STATUS)
 };
 

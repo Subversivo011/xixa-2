@@ -1081,6 +1081,8 @@ function cartaoEnvio(i, box, saiu) {
     h("p", { class: "mod-dados" }, [i.ano, i.categoria, ...(i.categorias || [])].filter(Boolean).join(" · ")),
     i.versao_de ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.versao_de.id), target: "_blank", rel: "noopener" }, i.versao_de.imagem ? h("img", { src: "/" + i.versao_de.imagem, alt: "Imagem original", loading: "lazy" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.versao_de.titulo), h("small", null, i.versao_de.imagens > 1 ? "Já tem " + i.versao_de.imagens + " imagens. Ver ↗" : "Seria a primeira versão. Ver ↗"))) : null,
+    i.ligado_a ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.ligado_a.id), target: "_blank", rel: "noopener" }, i.ligado_a.imagem || i.ligado_a.youtube_id ? h("img", { src: i.ligado_a.imagem ? "/" + i.ligado_a.imagem : "https://i.ytimg.com/vi/" + i.ligado_a.youtube_id + "/mqdefault.jpg", alt: "Meme original", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
+      h("span", null, h("b", null, "Versão de: " + i.ligado_a.titulo), h("small", null, ((TIPOS_VERSAO.find(([v]) => v === i.ligado_a.tipo) || [])[1] || "Outro tipo") + ". Vira um meme próprio, ligado ao original. Ver ↗"))) : null,
     h("p", { class: "mini mod-quem" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · " + (i.votos || 0) + (i.votos === 1 ? " voto" : " votos")),
     h("div", { class: "mod-selos" }, ...(i.personalidades || []).map((x) => { const p = Pers.achar(x); return chip(p ? (Pers.ehPrograma(p) ? "Programa: " : "De: ") + p.nome : x, "info"); }), i.programa_novo ? chip("Programa novo: " + i.programa_novo, "warn") : null, i.cuidado_tipo ? chip("Selo de cuidado: " + (NOME_CUIDADO[i.cuidado_tipo] || i.cuidado_tipo), "warn") : null,
       i.conferencia && i.conferencia.resposta === "sem_resposta" ? chip("Não respondeu se é outro meme", "warn") : null,
@@ -1629,6 +1631,9 @@ function camposMeme(criando, tipo) {
     ]),
     { n: "_s3", t: "secao", r: "3. Contexto" },
     { n: "descricao", r: "Conta pra quem não viveu (descrição)", t: "area", nulo: true, max: 2000 },
+    { n: "_sv", t: "secao", r: "É versão de outro meme? (opcional)", dica: "Funk, remix, paródia… de um meme que já está no site. Este continua com a página dele e aparece junto do original no player." },
+    { n: "versao_de", r: "Meme original", t: "meme" },
+    { n: "versao_tipo", r: "Tipo de versão", t: "sel", ops: TIPOS_VERSAO },
     { n: "_s4", t: "secao", r: "4. Selo de cuidado" },
     { n: "cuidado_tipo", r: "Conteúdo preconceituoso ou sensível?", t: "sel", ops: TEMAS_CUIDADO,
       dica: "Marque se o meme tem racismo, LGBTQIAPN+fobia, machismo, capacitismo, xenofobia, intolerância religiosa, gordofobia, etarismo, se fala de suicídio ou se é +18. No site ele fica borrado até a pessoa escolher ver." },
@@ -1641,7 +1646,8 @@ function camposMeme(criando, tipo) {
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }
-const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
+const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota", "versao_de", "versao_tipo"];
+const TIPOS_VERSAO = [["", "Escolha o tipo"], ["funk", "Funk"], ["remix", "Remix"], ["parodia", "Paródia"], ["dublagem", "Dublagem"], ["cover", "Cover"], ["montagem", "Montagem"], ["outra", "Outro tipo"]];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
 const TEMAS_CUIDADO = [["", "Não tem"], ["racismo", "Racismo"], ["lgbtfobia", "LGBTQIAPN+fobia"], ["machismo", "Machismo"], ["capacitismo", "Capacitismo"],
   ["xenofobia", "Xenofobia (inclusive contra nordestinos e nortistas)"], ["intolerancia_religiosa", "Intolerância religiosa"], ["gordofobia", "Gordofobia"], ["etarismo", "Etarismo"], ["suicidio", "Suicídio (piada ou menção)"], ["adulto", "+18 (sexo, nudez, violência forte ou drogas)"]];
@@ -1669,7 +1675,7 @@ async function abrirMeme(m, aoSalvar) {
   if (!criando) {
     const r = await api("GET", "/api/admin/memes/" + encodeURIComponent(m.id));
     if (!r.ok) { aviso(msgErro(r), "erro"); return; }
-    orig = { ...r.data, data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "", donos: { ids: r.data.personalidades || [], novo: "" } };
+    orig = { ...r.data, meme_titulo: r.data.versao_titulo, versao_tipo: r.data.versao_tipo || "", data: dia(r.data.data), midias: r.data.midias || [], categorias: r.data.categorias || [], vertical: r.data.vertical == null ? "" : String(r.data.vertical), cuidado_tipo: r.data.cuidado_tipo || "", donos: { ids: r.data.personalidades || [], novo: "" } };
   }
   const lista = (v) => { const s = [...cats]; if (v && !s.includes(v)) s.unshift(v); return s; };
   const tipo = criando ? await escolherTipoMeme() : orig.tipo === "foto" ? "foto" : "video";
@@ -1681,6 +1687,8 @@ async function abrirMeme(m, aoSalvar) {
     valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
       v.tipo = tipo;
+      if (!v.versao_de) v.versao_tipo = "";
+      else if (!v.versao_tipo) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { versao_tipo: "escolha o tipo de versão" } } };
       if (tipo === "foto") {
         if (!v.imagem) return { ok: false, status: 422, data: { erro: "Escolha a imagem do meme (arquivo ou link).", campos: { imagem: "obrigatória" } } };
         const { id: _i, ...img } = v.imagem; v.midias = [img, ...v.versoes, ...(orig ? orig.midias.filter((x) => x.tipo !== "imagem").map(({ id, ...x }) => x) : [])];

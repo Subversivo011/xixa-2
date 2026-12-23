@@ -1,8 +1,9 @@
 // Ferramentas de escrita do MCP: criar_meme, editar_meme, publicar_meme, criar_carta.
 // Validações com esquemas de api/lib/acervo-validacao.js e auditoria com via='mcp'.
+import { conferirVersao } from '../lib/versoes.js';
 import { auditar } from '../lib/auditoria.js';
 import {
-  ID_MEME, ID_CARTA, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA,
+  Erro422, ID_MEME, ID_CARTA, ESQUEMA_MEME, OBRIGATORIOS_MEME, ESQUEMA_CARTA,
   lerCampos, diff, corta, ehoDia, prepararMeme
 } from '../lib/acervo-validacao.js';
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
@@ -112,7 +113,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
   validarChavesConhecidas(args, [
     'id', 'titulo', 'ano', 'data', 'categoria', 'raridade',
     'tipo', 'emoji', 'descricao', 'autor', 'duracao', 'youtube_id', 'inicio', 'vertical', 'video_url', 'video_corte', 'cuidado_tipo', 'cuidado_nota',
-    'status', 'midias'
+    'status', 'midias', 'versao_de', 'versao_tipo'
   ]);
 
   if ('status' in args) {
@@ -141,6 +142,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
         throw new ErroArgumento('não é possível editar meme com status removido');
       }
 
+      try { await conferirVersao(cli, id, lido.dados); } catch (e) { if (e instanceof Erro422) throw new ErroArgumento('campo "versao_de" inválido: ' + e.message); throw e; }
       antes.data = ehoDia(antes.data);
       const campos = Object.keys(lido.dados);
       let novo = antes;
