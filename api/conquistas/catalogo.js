@@ -134,7 +134,7 @@ export const CONQUISTAS = [
   c('pixel-perfeita', 'Que Tiro Foi Esse?', 'Acertou as 7 rodadas de uma partida do Pixel Meme.', '🎯', 'lendaria', 'pixelmeme', 'que-tiro-foi-esse', 'pixel_perfeitas', 1, EB),
   c('pixel-top10', 'O Pai Tá On', 'Entrou no top 10 do ranking do Pixel Meme.', '🏅', 'mitica', 'pixelmeme', 'o-pai-ta-on', 'pixel_top10', 1, EB),
   // ---- o topo: todas as outras ----
-  c('platina', 'Ednaldo Pereira', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'ednaldo-pereira', 'outras', 0)
+  c('platina', 'Cid Cidoso', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'mauricio-cid-nao-salvo-jornal-da-globo', 'outras', 0)
 ];
 // a platina pede todas as outras (menos as que ainda estão em breve)
 CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.filter((x) => x.id !== 'platina' && !x.em_breve).length;
