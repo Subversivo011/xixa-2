@@ -3,7 +3,7 @@
 import { ErroNegocio, transacao, travarUsuario, criarRazao, diaNoFuso } from '../economia/servico.js';
 
 export const FUSO = 'America/Sao_Paulo', JUIZO_MEMES = 10, JUIZO_DIAS = 7, XP = { juizo: 5, copa: 10, campeao: 25 };
-// Copa: uma rodada por semana. As de 3 fases (8 memes, 14 dias) são as de antes da migration 082 e terminam como começaram.
+// Copa: uma rodada por semana. As de 3 fases (8 memes, 14 dias) são as de antes da migration 088 e terminam como começaram.
 const NOMES = ['oitavas', 'quartas', 'semifinal', 'final'];
 export const COPA_MEMES = 16, FASES = { 4: [7, 14, 21, 28], 3: [5, 9, 14] };
 const nomeFase = (c, f) => NOMES[NOMES.length - c.fases + f - 1], fimFase = (c, f) => somaDias(c.inicio, FASES[c.fases][f - 1]);

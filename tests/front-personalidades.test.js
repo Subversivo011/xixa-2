@@ -30,7 +30,7 @@ const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
 const MEMES = new Function(fs.readFileSync(path.join(RAIZ, "data.js"), "utf8") + ";return MEMES")();
 const [A, B, ...RESTO] = MEMES.filter((m) => m.y > 2003).slice(0, 12).map((m) => m.id);
 const P = (id, nome, tipo, memes, o = {}) => ({ id, nome, tipo, termos: [nome.toLowerCase()], excluir: [], descricao: null, foto: null, foto_credito_por: null, foto_credito_url: null, memes, ...o });
-const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png" }), P("tevele", "Tevelê", "programa", [B]), P("vazia", "Vazia", "pessoa", [])],
+const PERS = { itens: [P("fulana", "Fulana", "pessoa", [A, B, ...RESTO], { foto: "avatar-ns.png", redes: [{ rede: "kick", url: "https://kick.com/fulana" }, { rede: "youtube", url: "https://www.youtube.com/@fulana" }, { rede: "twitch", url: "javascript:alert(1)" }] }), P("tevele", "Tevelê", "programa", [B], { redes: [{ rede: "kick", url: "https://kick.com/tevele" }] }), P("vazia", "Vazia", "pessoa", [])],
   verbetes: Object.fromEntries([A, B, ...RESTO].map((m) => [m, "fulana"])) };
 async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } = {}) {
   const ctx = await browser.newContext({ viewport: { width: largura, height: 850 }, serviceWorkers: "block", colorScheme: tema });
@@ -62,16 +62,16 @@ async function abrir(url, { largura = 1280, tema = "light", papel = "usuario" } 
   return { ctx, page, erros, log };
 }
 
-test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada um leva para ela sem perder o texto", opts, async () => {
+test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada um leva para ela, sem a história de cada meme", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/memepedia.html#" + A);
   await page.waitForSelector(".wk-pbox");
   assert.strictEqual(new URL(page.url()).hash, "#fulana");
   assert.match(await page.textContent(".wk-veio"), /mora na página de Fulana/);
-  await page.waitForSelector(".wk-hm[open]");
-  assert.match(await page.textContent(".wk-hm"), /História antiga do verbete.*Caio/s);
+  assert.doesNotMatch(await page.textContent("#wm"), /A história de cada meme|História antiga do verbete/, "a página mostra só os textos da pessoa, não os dos memes dela");
   assert.match(await page.innerHTML("#s-hoje .wk-txt"), /<strong>famosa<\/strong>/);
   assert.strictEqual(await page.getAttribute(".wk-foto img", "src"), "/avatar-ns.png");
   assert.strictEqual(await page.locator("#s-memes .wk-mm").count(), 6, "só os 6 mais vistos");
+  assert.deepStrictEqual(await page.$$eval(".wk-redes a", (l) => l.map((a) => [a.href, a.getAttribute("aria-label"), a.target, a.rel])), [["https://kick.com/fulana", "Kick de Fulana (abre em outra aba)", "_blank", "noopener nofollow"], ["https://www.youtube.com/@fulana", "YouTube de Fulana (abre em outra aba)", "_blank", "noopener nofollow"]]);
   assert.ok(!(await page.textContent("#wm")).includes("Memes da mesma época"));
   await page.click("#s-memes [data-todos]");
   assert.strictEqual(await page.locator("#pmPop.open .wk-mm").count(), 12);
@@ -136,6 +136,64 @@ test("Enviar meme pela página: a pessoa já vem escolhida; TV pede o programa e
   assert.deepStrictEqual([c.personalidades, c.programa_novo], [["fulana", "tevele"], "Outro Programa"]);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
+});
+
+test("Memepédia: \"Enviar meme de\" abre o envio por cima da própria página, com a pessoa já escolhida; fechar volta para ela", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros, log } = await abrir("/memepedia.html#fulana", { largura }); await page.waitForSelector(".wk-pbox"); await page.waitForFunction(() => SESSAO && SESSAO.usuario);
+    await page.click(".wk-env"); await page.waitForSelector(".env-pop.ok");
+    assert.match(page.url(), /memepedia\.html#fulana$/, "não saiu da página");
+    const f = page.frameLocator(".env-pop iframe"); await f.locator("#envF").waitFor(); assert.match(await f.locator("#sPe .ps-esc").textContent(), /Fulana/);
+    await f.locator("#envF button:text-is('Cancelar')").click(); await page.waitForFunction(() => !document.querySelector(".env-pop")); assert.ok(await page.isVisible(".wk-pbox"));
+    await page.click(".wk-env"); await f.locator("#sU").fill("https://youtu.be/ZZZZZZZZZZ1"); await f.locator("#sN").fill("Coisa bem diferente xyz"); await f.locator("#sY").selectOption("2012"); await f.locator("#sGo").click();
+    await page.waitForFunction(() => !document.querySelector(".env-pop")); assert.match(await page.textContent("body"), /Envio recebido/);
+    assert.deepStrictEqual(log.find((l) => l.p === "/api/envios").c.personalidades, ["fulana"]); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
+test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa não tem", opts, async () => {
+  const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
+  await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Editar')");
+  assert.strictEqual(await page.isVisible("dialog .rd"), false, "programa não tem redes");
+  await page.selectOption("dialog select >> nth=0", "pessoa"); assert.strictEqual(await page.isVisible("dialog .rd"), true);
+  await page.click("dialog footer .b >> nth=0");
+  await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+  const L = "dialog .rd-lista li"; assert.strictEqual(await page.locator(L).count(), 3);
+  await page.click(L + " >> nth=2 >> [aria-label=Tirar]");
+  await page.fill("dialog .rd-mais input", "https://www.instagram.com/fulana"); await page.press("dialog .rd-mais input", "Enter");
+  assert.strictEqual(await page.inputValue(L + " >> nth=2 >> select"), "instagram");
+  await page.click(L + " >> nth=2 >> [aria-label=Subir]");
+  await page.click("dialog .rd-op:has-text('Twitch')"); await page.keyboard.type("https://x.com/fulana"); await page.keyboard.press("Tab");
+  assert.match(await page.textContent(L + " >> nth=3 >> .erro"), /não é da rede escolhida \(Twitch\)/);
+  await page.selectOption(L + " >> nth=3 >> select", "x"); assert.strictEqual(await page.textContent(L + " >> nth=3 >> .erro"), "");
+  await page.click("dialog .rd-op:has-text('Kwai')"); // linha vazia não vai
+  await page.fill("dialog .rd-mais input", "https://fulana.com.br/"); await page.click("dialog button[type=submit]");
+  await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+  assert.deepStrictEqual(log.find((l) => l.m === "PATCH").c.redes.map((r) => r.rede + " " + r.url), ["kick https://kick.com/fulana", "instagram https://www.instagram.com/fulana", "youtube https://www.youtube.com/@fulana", "x https://x.com/fulana", "site https://fulana.com.br/"]);
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
+test("painel: encaixar na moldura a foto que já está na página: arrastar, tamanho, setas, automático; a página usa o encaixe", opts, async () => {
+  for (const largura of [1280, 390]) {
+    const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin", largura });
+    await page.waitForSelector(".ps-item"); await page.fill(".filtros input[type=search]", "fulana"); await page.click(".ps-item button:text-is('Editar')");
+    await page.waitForFunction(() => { const i = document.querySelector(".ec-mold img"); return i && i.naturalWidth && i.style.transform; });
+    assert.match(await page.textContent(".ec"), /Encaixe automático/);
+    await page.locator(".ec-mold").scrollIntoViewIfNeeded(); const b = await page.locator(".ec-mold").boundingBox();
+    await page.mouse.move(b.x + 100, b.y + 100); await page.mouse.down(); await page.mouse.move(b.x + 120, b.y + 90, { steps: 4 }); await page.mouse.up();
+    await page.focus(".ec-mold"); await page.keyboard.press("ArrowRight");
+    await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]"));
+    const c = log.find((l) => l.m === "PATCH").c; assert.deepStrictEqual(Object.keys(c), ["foto_ajuste"]); assert.ok(Math.abs(c.foto_ajuste.x - 12) < 0.6 && Math.abs(c.foto_ajuste.y + 5) < 0.6, JSON.stringify(c));
+    await page.click(".ps-item button:text-is('Editar')"); await page.waitForFunction(() => { const i = document.querySelector("dialog[open] .ec-mold img"); return i && i.style.transform; });
+    await page.click(".ec >> text=Mostrar inteira"); await page.focus(".ec input"); await page.keyboard.press("ArrowRight");
+    assert.match(await page.textContent(".ec"), /escolhido por você/); await page.click(".ec >> text=Voltar ao automático");
+    await page.click("dialog button[type=submit]"); await page.waitForFunction(() => !document.querySelector("dialog[open]")); assert.strictEqual(log.filter((l) => l.m === "PATCH").length, 1, "automático de novo: nada mudou");
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+  const { ctx, page } = await abrir("/memepedia.html#fulana"); await page.waitForSelector(".wk-foto img");
+  const st = await page.evaluate(() => [Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: 5, y: -3, z: 2 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png", foto_ajuste: { x: '"><b>', y: 0, z: 1 } }), Pers.avatar({ nome: "A", tipo: "pessoa", foto: "a.png" })]);
+  assert.match(st[0], /translate\(5%,-3%\) scale\(2\)/); assert.doesNotMatch(st[1] + st[2], /transform|<b>/); await ctx.close();
 });
 
 test("painel: cadastro (adicionar, memes, excluir) e revisão de textos; moderador só revisa", opts, async () => {

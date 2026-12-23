@@ -61,8 +61,8 @@ test('Copa: uma rodada por semana (oitavas, quartas, semifinal e final) que fech
   assert.equal(somaDias('2027-02-28', 1), '2027-03-01');
 });
 
-test('Copa: a de 8 memes que estava no ar vira oitavas sem perder votos (migration 082); se já passou da primeira fase, termina como era', { skip }, async () => {
-  const sql = fs.readFileSync(new URL('../migrations/082_copa_com_oitavas.sql', import.meta.url), 'utf8'), converte = 'DO ' + sql.split(/^DO /m)[1];
+test('Copa: a de 8 memes que estava no ar vira oitavas sem perder votos (migration 088); se já passou da primeira fase, termina como era', { skip }, async () => {
+  const sql = fs.readFileSync(new URL('../migrations/088_copa_com_oitavas.sql', import.meta.url), 'utf8'), converte = 'DO ' + sql.split(/^DO /m)[1];
   const ms = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL ORDER BY id LIMIT 8")).map((x) => x.id);
   const velha = async (inicio) => { await q('DELETE FROM copas'); const [c] = await q('INSERT INTO copas (inicio, fases) VALUES ($1, 3) RETURNING id', [inicio]); for (let i = 0; i < 4; i++) await q('INSERT INTO copa_jogos (copa_id, fase, ordem, meme_a, meme_b) VALUES ($1, 1, $2, $3, $4)', [c.id, i + 1, ms[i * 2], ms[i * 2 + 1]]); return c.id; };
   const id = await velha('2026-12-22'); await q('INSERT INTO copa_votos (copa_id, fase, ordem, usuario_id, meme_id) VALUES ($1, 1, 2, $2, $3)', [id, U.ana, ms[2]]);

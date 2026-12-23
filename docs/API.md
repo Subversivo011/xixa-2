@@ -20,7 +20,7 @@ Só memes com `status = 'publicado'`. Fonte da verdade: Postgres (carga inicial 
 | `GET /api/categorias` | `{ itens[] }` com `nome`, `icone`, `emoji`, `total` de memes publicados |
 | `GET /api/og/meme/:id` | Pré-visualização de link (HTML, não JSON): `og:*`, `twitter:*`, `canonical` com título, descrição e imagem do meme, e `meta refresh` para `memepedia.html#:id`. `404` (texto) para id inválido, inexistente, `oculto` ou `removido`, sem dizer qual. Texto do banco escapado; `Cache-Control: public, max-age=300`; CSP `default-src 'none'`. Origem do site: `SITE_ORIGIN` (ou a origem do `DISCORD_REDIRECT_URI`); sem nenhum dos dois, `https://naosalvo.fishlab.com.br` |
 
-Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, adicionado_em, midias[]`; cada mídia: `tipo` (`imagem` ou `video_arquivo`), `caminho`, `origem_url`, `credito_por`, `credito_url`, `largura`, `altura`.
+Cada meme: `id, titulo, ano, data, categoria, tipo, raridade, emoji, descricao, autor, duracao, youtube_id, inicio, fim, adicionado_em, versao_de, versao_tipo, midias[]` (`inicio` e `fim` são os segundos em que o meme começa e acaba no vídeo do YouTube; `versao_de` é o `id` do meme original quando este é uma versão dele, como um funk ou remix, e `versao_tipo` é `funk`, `remix`, `parodia`, `dublagem`, `cover`, `montagem` ou `outra`); cada mídia: `tipo` (`imagem` ou `video_arquivo`), `nome` (nome da versão, quando o meme de imagem tem mais de uma: a primeira é a original), `caminho`, `origem_url`, `credito_por`, `credito_url`, `largura`, `altura`.
 
 ## Economia (servidor é a autoridade)
 

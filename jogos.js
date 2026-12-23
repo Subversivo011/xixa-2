@@ -257,7 +257,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
   // dois quadros do YouTube: f é o que aparece; r é a reserva, com o próximo canal já carregado, mudo e pausado. Trocar de canal só inverte os dois.
   envia(func,args=[],q=this.f){try{q&&q.el.contentWindow.postMessage(JSON.stringify({event:"command",func,args}),"*")}catch(e){}},
   quadro(a,res){const el=document.createElement("iframe"),o=/^https?:/.test(location.origin)?"&origin="+encodeURIComponent(location.origin):"",q={el,a,ouviu:false,pronto:false};
-    el.src=`https://www.youtube-nocookie.com/embed/${a.yt}?enablejsapi=1&autoplay=1${res?"&mute=1":""}${a.ini?"&start="+a.ini:""}&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${o}`;
+    el.src=`https://www.youtube-nocookie.com/embed/${a.yt}?enablejsapi=1&autoplay=1${res?"&mute=1":""}${a.ini?"&start="+a.ini:""}${a.fim>(a.ini||0)?"&end="+a.fim:""}&controls=0&disablekb=1&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&fs=0&cc_load_policy=0&hl=pt-BR${o}`;
     el.allow="autoplay; encrypted-media";el.title="TV: vídeos de memes";el.tabIndex=-1;el.referrerPolicy="strict-origin-when-cross-origin";el.classList.toggle("res",!!res);this.$(".jg-tela").prepend(el);
     el.onload=()=>{let n=0;clearInterval(q.oi);q.oi=setInterval(()=>{if(q.ouviu||++n>30)return clearInterval(q.oi);try{el.contentWindow.postMessage(JSON.stringify({event:"listening",id:"tv",channel:"widget"}),"*")}catch(e){}},250)};return q},
   tirar(q){if(q){clearInterval(q.oi);q.el.remove()}},
@@ -268,7 +268,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
   preparar(){const c=navigator.connection,L=this.videos(this.cat);if(!this.ligada||c&&(c.saveData||/2g/.test(c.effectiveType||""))||L.length<2||this.reservado(L))return;
     if(this.r&&!this.r.ouviu){this.tirar(this.r);this.r=null}const a=this.sortear(L);if(!a||a===this.a)return;
     if(!this.r){this.r=this.quadro(a,true);return}
-    Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}],this.r)},
+    Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}],this.r)},
   liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
   desliga(){if(this.ligada)som("desliga");this.ligada=false;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
   // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior e, quando não há mais para trás,
@@ -283,7 +283,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
     if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
-    else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0}]);this.som(true)}
+    else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}]);this.som(true)}
     else{this.tirar(v);this.f=this.quadro(a)}
     // o navegador segurou o som: começa mudo e oferece ligar o som com um toque
     this.tm=setTimeout(()=>{if(!this.ligada||this.toca||this.pausada)return;if(!this.f||!this.f.ouviu)return this.falhou();this.envia("mute");this.envia("playVideo");this.pedirSom()},4500)},
