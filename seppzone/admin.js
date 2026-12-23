@@ -569,7 +569,8 @@ const ICONES_CAT = {
   "Imagens": "M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4zM8.5 13.5a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0",
   "Esportes": "M3.5 12a8.5 8.5 0 1 0 17 0a8.5 8.5 0 1 0 -17 0M12 7.5l3.5 2.6-1.3 4.1H9.8L8.5 10.1 12 7.5ZM12 3.5v4M15.5 10.1l4.5-1.4M14.2 14.2l2.6 3.8M9.8 14.2l-2.6 3.8M8.5 10.1 4 8.7",
   "LGBTQIAPN+": "M5 21.5v-18M5 4.6c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0v10.2c-3.1 1.4-5.3 1-7.5 0s-4.4-1.4-7 0M5 8c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0M5 11.4c2.6-1.4 4.8-1 7 0s4.4 1.4 7.5 0",
-  "Política": "M10.2 19.5V3.5M13.8 19.5V3.5M1.9 19.5a3.1 3.1 0 0 1 6.2 0M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0ZM1.5 19.5h21"
+  "Política": "M10.2 19.5V3.5M13.8 19.5V3.5M1.9 19.5a3.1 3.1 0 0 1 6.2 0M15.9 15.6h6.2a3.1 3.1 0 0 1-6.2 0ZM1.5 19.5h21",
+  "Games": "M7.4 7h9.2a4.9 4.9 0 0 1 4.8 3.9l1 4.9a2.6 2.6 0 0 1-4.6 2.2L15.6 15.2H8.4l-2.2 2.8a2.6 2.6 0 0 1-4.6-2.2l1-4.9A4.9 4.9 0 0 1 7.4 7ZM8 9v4M6 11h4M15.3 11.9h.01M17.6 10.2h.01"
 };
 function icone(nome) {
   const NS = "http://www.w3.org/2000/svg";
@@ -1509,7 +1510,7 @@ function camposMeme(criando, tipo) {
   const video = tipo !== "foto";
   return (cats) => [
     { n: "_s1", t: "secao", r: "1. O meme" },
-    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, info: infoTitulo },
+    { n: "titulo", r: "Título", t: "texto", req: true, max: 200, info: (id) => window.TituloDica.montar(id) },
     { n: "ano", r: "Ano", t: "num", req: true, meia: true }, { n: "categoria", r: "Categoria principal", t: "sel", req: true, ops: cats, meia: true },
     { n: "data", r: "Data que viralizou: dia e mês (opcional)", t: "diames", dica: "O ano é o do campo Ano. Sem o dia, vale o mês." },
     { n: "categorias", r: "Outras categorias (opcional)", t: "multi", ops: cats, criar: criarCategoria, rotCriar: "Nova categoria",
@@ -1542,22 +1543,6 @@ function camposMeme(criando, tipo) {
     { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80 },
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
-}
-// botão "i" do título: como escrever para o acervo ficar padronizado (sugestão, nada é obrigatório)
-const TITULO_OK = "ns_adm_titulo_ok";
-function infoTitulo(id) {
-  let aberto = true; try { aberto = localStorage.getItem(TITULO_OK) !== "1"; } catch (e) { /* sem storage */ }
-  const idP = id + "-info", icone = (d) => { const s = h("span", { class: "ti-ic", "aria-hidden": "true" }); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>"; return s; };
-  const regra = (d, quando_, a, sep, b, como) => h("li", null, icone(d), h("div", null, h("b", null, quando_), h("p", { class: "ti-ex" }, h("span", { class: "ti-a" }, a), h("span", { class: "ti-s" }, sep), h("span", { class: "ti-b" }, b)), h("small", null, como)));
-  const painel = h("div", { class: "ti-info", id: idP, hidden: !aberto }, h("p", { class: "ti-t" }, "Como escrever o título"), h("ul", null,
-    regra('<path d="M4 5h16v11H9l-5 4z"/>', "É uma fala", "Luva de Pedreiro", ": ", "Receba!", "pessoa ou personagem, dois-pontos e a fala"),
-    regra('<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>', "É uma música", "Tiririca", " - ", "Florentina", "artista, traço e o nome da música"),
-    regra('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 3l4 4 4-4"/>', "Veio de filme, série, programa ou novela", "Pânico na TV", " | ", "Jô Suado", "produção, barra e o título")),
-    h("p", { class: "ti-sug" }, "É só uma sugestão: deixa o site organizado e ajuda nas próximas atualizações."),
-    h("button", { class: "b peq", type: "button", on: { click: () => { try { localStorage.setItem(TITULO_OK, "1"); } catch (e) { /* sem storage */ } por(false); botao.focus(); } } }, "Entendi, não abrir sozinho"));
-  const por = (v) => { painel.hidden = !v; botao.setAttribute("aria-expanded", String(v)); };
-  const botao = h("button", { class: "ti-i", type: "button", "aria-label": "Como escrever o título do meme", "aria-expanded": String(aberto), "aria-controls": idP, on: { click: () => por(painel.hidden) } }, "i");
-  return { botao, painel };
 }
 const CAMPOS_SIMPLES = ["titulo", "ano", "data", "categoria", "tipo", "status", "autor", "duracao", "youtube_id", "inicio", "video_url", "descricao", "cuidado_tipo", "cuidado_nota"];
 // temas do selo de cuidado (mesmos da API; o texto, a lei e as ONGs de cada um ficam no site)
