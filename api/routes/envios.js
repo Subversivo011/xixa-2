@@ -22,7 +22,7 @@ const RESPOSTAS_CONFERENCIA = ['outro_meme'];
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } from '../economia/servico.js';
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
-import { corteXOuNulo, TEMAS_CUIDADO } from '../lib/acervo-validacao.js';
+import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME } from '../lib/acervo-validacao.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
@@ -32,6 +32,8 @@ import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/perso
 import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
 
 const MAX_ABERTOS = 5;
+const MAX_VERSOES_ABERTAS = 10; // versões de memes aguardando moderação, por pessoa (não contam no limite de memes)
+const MAX_VERSOES_POR_ENVIO = 5;
 const XP_ALINHADO_PADRAO = 15; // se regras_economia.xp_ganho não tiver "mod_alinhado"
 
 const texto = (v, min, max) => (typeof v === 'string' && v.trim().length >= min && v.trim().length <= max ? v.trim() : null);
@@ -57,8 +59,18 @@ async function slugLivre(cli, titulo) {
 /** Fecha o envio com `resultado`: grava o meme (se aprovado), as recompensas e o log. Roda dentro da transação do voto. */
 async function fechar(cli, ctx, envio, votos, resultado, por) {
   const motivo = votos.find((v) => v.voto === resultado && v.motivo)?.motivo || null;
-  let memeId = null;
-  if (resultado === 'aprovado') {
+  let memeId = null, original = null;
+  if (envio.versao_de) original = (await cli.query('SELECT id, titulo, status, tipo FROM memes WHERE id = $1 FOR UPDATE', [envio.versao_de])).rows[0] || null;
+  if (resultado === 'aprovado' && envio.versao_de) {
+    // versão de um meme que já existe: entra como mais uma imagem dele, no fim da fila
+    if (!original || original.status === 'removido' || original.tipo !== 'foto') throw new ErroNegocio(409, 'o meme original não está mais no acervo');
+    const { rows: [{ n, prox }] } = await cli.query('SELECT count(*)::int AS n, COALESCE(max(ordem), -1) + 1 AS prox FROM midias WHERE meme_id = $1', [original.id]);
+    if (n >= MAX_MIDIAS) throw new ErroNegocio(409, `esse meme já tem ${MAX_MIDIAS} imagens`);
+    await cli.query(
+      `INSERT INTO midias (meme_id, tipo, caminho, nome, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,$8)`,
+      [original.id, envio.imagem, envio.titulo, envio.credito_por, envio.credito_url, envio.imagem_largura, envio.imagem_altura, prox]);
+    memeId = original.id;
+  } else if (resultado === 'aprovado') {
     if (!envio.ano || !envio.categoria) throw new ErroNegocio(409, 'envio sem ano ou categoria: peça ajuste ao autor');
     const { rows: [autor] } = await cli.query('SELECT apelido FROM usuarios WHERE id = $1', [envio.usuario_id]);
     memeId = await slugLivre(cli, envio.titulo);
@@ -85,7 +97,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (envio.tipo !== 'imagem' && Array.isArray(envio.categorias) && envio.categorias.length) await gravarCategorias(cli, memeId, envio.categorias);
   }
   // de quem é o meme: entra nas páginas escolhidas; programa que ainda não existia ganha a página agora
-  if (memeId) {
+  if (memeId && !envio.versao_de) {
     const donos = [...(envio.personalidades || [])];
     if (envio.programa_novo) donos.push((await criarPersonalidade(cli, { nome: envio.programa_novo, tipo: 'programa' })).id);
     if (donos.length) await cli.query('INSERT INTO personalidade_memes (personalidade_id, meme_id) SELECT id, $2 FROM personalidades WHERE id = ANY($1) ON CONFLICT DO NOTHING', [donos, memeId]);
@@ -96,7 +108,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
   const tit = String(envio.titulo || '').slice(0, 80);
   // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
   const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
-  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
+  if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', original ? `Sua versão “${tit}” do meme “${String(original.titulo).slice(0, 60)}” foi aprovada!` : `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
   else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
   else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
@@ -123,10 +135,11 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
 }
 
 /** Valida os campos de um envio (o do formulário ou o de um moderador editando). { erros } ou os valores prontos para gravar. */
-function validarCampos(b) {
+function validarCampos(b, { versao = false } = {}) {
   const ehImagem = b.tipo === 'imagem';
   if (b.tipo != null && b.tipo !== 'video' && !ehImagem) return { erros: { tipo: 'imagem ou video' } };
-  const titulo = texto(b.titulo, 3, 200) && semCapsLock(texto(b.titulo, 3, 200));
+  const min = versao ? 2 : 3, max = versao ? NOME_VERSAO_MAX : 200; // nome de versão é curto ("Uno", "Mano")
+  const titulo = texto(b.titulo, min, max) && semCapsLock(texto(b.titulo, min, max));
   const descricao = b.descricao == null || b.descricao === '' ? null : texto(b.descricao, 1, 2000);
   const erros = {};
   let url = null, yt = null, rede = null, imagem = null, credPor = null, credUrl = null;
@@ -145,7 +158,7 @@ function validarCampos(b) {
     if (!url) erros.url = 'link http(s) válido, até 500 caracteres';
     else if (!yt && (!rede || rede.rede === 'facebook')) erros.url = 'link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram';
   }
-  if (!titulo) erros.titulo = 'de 3 a 200 caracteres';
+  if (!titulo) erros.titulo = `de ${min} a ${max} caracteres`;
   if (!Number.isInteger(b.ano) || b.ano < 1990 || b.ano > new Date().getFullYear()) erros.ano = 'ano entre 1990 e o atual';
   // categorias: opcionais. A primeira é a principal; sem nenhuma, o meme fica em "Vídeos"
   let cats = [];
@@ -204,7 +217,7 @@ export default function registrar(r) {
     if (donos.erro || novo.erro) return send(res, 422, { erro: 'campos inválidos', campos: { ...(donos.erro ? { personalidades: donos.erro } : {}), ...(novo.erro ? { programa_novo: novo.erro } : {}) } });
 
     const norm = url ? normalizarUrl(url) : '/' + imagem;
-    const { rows: [abertos] } = await pool.query("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aberto'", [usuario.id]);
+    const { rows: [abertos] } = await pool.query("SELECT count(*)::int AS n FROM envios WHERE usuario_id = $1 AND status = 'aberto' AND versao_de IS NULL", [usuario.id]);
     if (abertos.n >= MAX_ABERTOS) return send(res, 429, { erro: `Você já tem ${MAX_ABERTOS} envios aguardando moderação.` });
     const { rows: [jaEnvio] } = await pool.query("SELECT id, status FROM envios WHERE url_normalizada = $1 AND status IN ('aberto','aprovado') LIMIT 1", [norm]);
     if (jaEnvio) return send(res, 409, { erro: 'esse link já foi enviado', duplicado_de: { envio: jaEnvio.id, status: jaEnvio.status } });
@@ -233,6 +246,52 @@ export default function registrar(r) {
       return send(res, 201, { ok: true, envio: e, conferencia });
     } catch (e) {
       if (e.code === '23503') return send(res, 422, { erro: 'campos inválidos', campos: { categorias: 'categoria inexistente' } });
+      throw e;
+    }
+  }, { patente: 'banda_larga' });
+
+  // versões de um meme de imagem que já está no site: { meme_id, versoes: [{ imagem, nome, largura?, altura? }], credito_por?, credito_url? }
+  // Cada versão vira um envio na fila; ano, categorias e selo de cuidado vêm do original.
+  r.post('/api/envios/versoes', async (ctx) => {
+    const { req, res, pool, usuario } = ctx;
+    if (limited('envio:' + usuario.id, 10)) return send(res, 429, { erro: 'Muitos envios seguidos. Aguarde um pouco.' });
+    const b = await corpo(req, res); if (!b) return;
+    if (typeof b.meme_id !== 'string' || !ID_MEME.test(b.meme_id)) return send(res, 422, { erro: 'campos inválidos', campos: { meme_id: 'id do meme original' } });
+    if (!Array.isArray(b.versoes) || !b.versoes.length || b.versoes.length > MAX_VERSOES_POR_ENVIO) return send(res, 422, { erro: 'campos inválidos', campos: { versoes: `de 1 a ${MAX_VERSOES_POR_ENVIO} imagens` } });
+    const lidas = [];
+    for (const [i, x] of b.versoes.entries()) {
+      const v = validarCampos({ tipo: 'imagem', titulo: x?.nome, imagem: x?.imagem, ano: 2000, credito_por: b.credito_por, credito_url: b.credito_url }, { versao: true });
+      if (v.erros) return send(res, 422, { erro: 'campos inválidos', campos: { ...(v.erros.titulo ? { [`versoes.${i}.nome`]: v.erros.titulo } : {}), ...(v.erros.imagem ? { [`versoes.${i}.imagem`]: v.erros.imagem } : {}), ...(v.erros.credito_por ? { credito_por: v.erros.credito_por } : {}), ...(v.erros.credito_url ? { credito_url: v.erros.credito_url } : {}) } });
+      const lado = (n) => (Number.isInteger(n) && n > 0 && n <= 20000 ? n : null);
+      lidas.push({ ...v, largura: lado(x.largura), altura: lado(x.altura) });
+    }
+    if (new Set(lidas.map((v) => v.imagem)).size !== lidas.length) return send(res, 422, { erro: 'campos inválidos', campos: { versoes: 'a mesma imagem apareceu duas vezes' } });
+    try {
+      const itens = await transacao(pool, async (cli) => {
+        await cli.query('SELECT id FROM usuarios WHERE id = $1 FOR UPDATE', [usuario.id]); // conta os abertos sem corrida
+        const { rows: [m] } = await cli.query("SELECT id, titulo, ano, categoria, tipo, cuidado_tipo FROM memes WHERE id = $1 AND status = 'publicado'", [b.meme_id]);
+        if (!m) throw new ErroNegocio(404, 'meme não encontrado');
+        if (m.tipo !== 'foto') throw new ErroNegocio(409, 'só meme de imagem tem versões');
+        const { rows: [c] } = await cli.query(
+          `SELECT (SELECT count(*)::int FROM envios WHERE usuario_id = $1 AND status = 'aberto' AND versao_de IS NOT NULL) AS minhas,
+                  (SELECT count(*)::int FROM midias WHERE meme_id = $2) + (SELECT count(*)::int FROM envios WHERE versao_de = $2 AND status = 'aberto') AS total`, [usuario.id, m.id]);
+        if (c.minhas + lidas.length > MAX_VERSOES_ABERTAS) throw new ErroNegocio(429, `Você pode ter até ${MAX_VERSOES_ABERTAS} versões aguardando moderação (tem ${c.minhas}).`);
+        if (c.total + lidas.length > MAX_MIDIAS) throw new ErroNegocio(409, `esse meme chegou ao limite de ${MAX_MIDIAS} imagens`);
+        const out = [];
+        for (const v of lidas) {
+          const { rowCount: usada } = await cli.query("SELECT 1 FROM envios WHERE imagem = $1 AND status IN ('aberto','aprovado')", [v.imagem]);
+          if (usada) throw new ErroNegocio(409, 'essa imagem já foi enviada');
+          const { rows: [e] } = await cli.query(
+            `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, versao_de)
+             VALUES ($1,$2,$3,$4,$5,$5,'{}',$6,'imagem',$7,$8,$9,$10,$11,$12) RETURNING id, titulo, status, imagem, versao_de`,
+            [usuario.id, v.titulo, m.ano, m.categoria, '/' + v.imagem, m.cuidado_tipo, v.imagem, v.largura, v.altura, v.credPor, v.credUrl, m.id]);
+          out.push(e);
+        }
+        return out;
+      });
+      return send(res, 201, { ok: true, envios: itens });
+    } catch (e) {
+      if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });
       throw e;
     }
   }, { patente: 'banda_larga' });
@@ -272,7 +331,8 @@ export default function registrar(r) {
 
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
-      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em
+      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de,
+              (SELECT m.titulo FROM memes m WHERE m.id = envios.versao_de) AS versao_titulo
          FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
     // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
     const { rows: cont } = await pool.query('SELECT status, count(*)::int AS n FROM envios WHERE usuario_id = $1 GROUP BY status', [usuario.id]);
@@ -291,6 +351,8 @@ export default function registrar(r) {
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
               to_char(e.data, 'YYYY-MM-DD') AS data, e.inicio, e.vertical, e.video_corte, e.categorias, e.cuidado_tipo, e.tipo, e.imagem, e.credito_por, e.credito_url,
               e.editado_em, (SELECT ed.apelido FROM usuarios ed WHERE ed.id = e.editado_por) AS editado_por, e.conferencia, e.personalidades, e.programa_novo,
+              (SELECT json_build_object('id', m.id, 'titulo', m.titulo, 'imagens', (SELECT count(*) FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem'),
+                  'imagem', (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1)) FROM memes m WHERE m.id = e.versao_de) AS versao_de,
               (SELECT v.voto FROM votos_moderacao v WHERE v.envio_id = e.id AND v.moderador_id = $1) AS meu_voto,
               (SELECT count(*)::int FROM votos_moderacao v WHERE v.envio_id = e.id) AS votos, ${RECUSAS} AS recusas
          FROM envios e JOIN usuarios u ON u.id = e.usuario_id
@@ -299,7 +361,7 @@ export default function registrar(r) {
     if (rows.length) {
       const [acervo, fila] = await Promise.all([candidatosDoAcervo(pool), candidatosDaFila(pool)]);
       const todos = acervo.concat(fila);
-      for (const e of rows) e.semelhantes = maisParecidos(e, todos);
+      for (const e of rows) e.semelhantes = e.versao_de ? [] : maisParecidos(e, todos); // versão: compara-se com o original, não com o acervo
     }
     return send(res, 200, { itens: rows });
   }, { moderacao: true });
@@ -382,7 +444,7 @@ export default function registrar(r) {
         if (ehImagem) { delete novo.url; delete novo.inicio; delete novo.vertical; delete novo.video_corte; } else { delete novo.origem_url; delete novo.credito_por; delete novo.credito_url; }
         // ano trocado e data antiga de outro ano: a data cai (fica só o ano), em vez de travar a edição
         if (b.ano !== undefined && b.data === undefined && novo.data && +String(novo.data).slice(0, 4) !== novo.ano) novo.data = null;
-        const v = validarCampos(novo);
+        const v = validarCampos(novo, { versao: !!e.versao_de });
         if (v.erros) throw Object.assign(new ErroNegocio(422, 'campos inválidos'), { campos: v.erros });
         const donos = await lerIds(cli, novo.personalidades), prog = programaNovo(novo.programa_novo);
         if (donos.erro || prog.erro) throw Object.assign(new ErroNegocio(422, 'campos inválidos'), { campos: donos.erro ? { personalidades: donos.erro } : { programa_novo: prog.erro } });

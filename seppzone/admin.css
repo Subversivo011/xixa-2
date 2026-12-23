@@ -296,3 +296,12 @@ dialog::backdrop{background:var(--overlay)}
 .rd-op:hover{border-color:var(--brand-fill)}.rd-op:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
 @media(max-width:600px){.rd-lista li{grid-template-columns:32px minmax(0,1fr) auto auto}.rd-lista li input{grid-column:1/-1;grid-row:2}}
 .campo[hidden]{display:none}.rd-mais .linha-link{display:flex;gap:8px}.rd-mais .linha-link input{flex:1;min-width:0}
+
+/* memes de imagem: outras versões (campoVersoes) e o cartão da versão na fila */
+.vz{display:grid;gap:8px;margin:0 0 10px;padding:0;list-style:none}.vz:empty{display:none}
+.vz li{display:grid;grid-template-columns:26px 104px minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--line2);border-radius:12px}
+.vz img{width:104px;height:58px;object-fit:cover;border-radius:7px;display:block;background:var(--sunk)}.vz-n{text-align:center}.vz .b.peq{min-width:40px;min-height:40px;padding:0;justify-content:center;font-size:16px}
+.vz-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:14px;border:2px dashed var(--line2);border-radius:12px;font-size:13.5px}.vz-a.on{border-color:var(--brand);background:var(--brand-soft)}
+.mod-versao{display:flex;align-items:center;gap:10px;margin:0 14px 8px;padding:8px;border:1px solid var(--line2);border-radius:10px;color:var(--txt);text-decoration:none}.mod-versao:hover{border-color:var(--brand-fill)}.mod-versao:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
+.mod-versao img{flex:none;width:86px;height:49px;object-fit:cover;border-radius:6px}.mod-versao b,.mod-versao small{display:block;overflow-wrap:anywhere}.mod-versao small{margin-top:2px;color:var(--mut-strong);font-size:12.5px}
+@media(max-width:640px){.vz li{grid-template-columns:22px 72px minmax(0,1fr) auto auto}.vz img{width:72px;height:44px}.vz li input:last-of-type{grid-column:1/-1;grid-row:2}}

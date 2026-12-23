@@ -254,7 +254,7 @@ function photoPage(m,rel){
       <div class="gb"><h4>livro de visitas</h4><div data-like-photo></div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">nãorkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
-    <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div data-like-photo></div>
+    <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a data-vs-ant>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a data-vs-prox>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div data-like-photo></div>
       <div class="okc"><h4>comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="tumblr")return`<div class="pg tumblr"><header><b class="tl">t</b><div class="sr"><input placeholder="Pesquisar no Tumblr"></div>${x}</header>
     <div class="tw"><main><div class="tpost"><img class="tav" src="${AV}" alt=""><div class="tc"><div class="tth"><b>naosalvo</b><span>Seguindo</span></div>${img}<div class="tcap"><b>${T}</b><p>${descTxt(m)}</p><small>#meme #${m.y} #brasil #naosalvo</small></div>
@@ -398,6 +398,79 @@ function aplicarLinks(){let n=0;const L=typeof MEMES!=="undefined"?MEMES:[];for(
 function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof renderAll==="function")renderAll()}
   try{document.dispatchEvent(new CustomEvent("ns:acervo"))}catch(e){}}
 
+// ---- versões de um meme de imagem (remixes: Desumano → Mano, Uno, Espumano…) ----
+// Cada rede mostra do jeito dela: carrossel (Instagram, Pinterest), álbum (Orkut), mosaico (Tumblr), miniaturas (Flickr, Fotolog,
+// Flogão, We Heart It). Setas do teclado e arrastar funcionam em todas. Só a imagem da vez e as vizinhas são carregadas.
+var VS_BUSCA=""; // o que a pessoa procurou: se for o nome de uma versão, o player já abre nela
+function versaoDaBusca(m,q){const t=vSemAcento(q).trim();if(!t||!m.vs||vSemAcento(m.t).includes(t))return 0;
+  const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));return Math.max(0,i)}
+function montarVersoes(el,m,q){
+  const im=el.querySelector("img.pimg");if(!im)return;const k=redeFoto(m),V=m.vs||[],N=V.length,um=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
+  const barra=um(`<div class="vs-bar"><b aria-live="polite"></b><small></small><span class="vs-bts">${N>6?`<button type="button" data-vs-todas>Ver todas (${N})</button>`:""}<button type="button" data-vs-nova>+ Mandar outra versão</button></span></div>`);
+  barra.querySelector("[data-vs-nova]").onclick=()=>abrirNovaVersao(m);
+  const cred=im.nextElementSibling&&im.nextElementSibling.matches(".pcred")?im.nextElementSibling:null;
+  const fora=k==="flickr"?el.querySelector(".fks"):k==="orkut"?el.querySelector(".okf"):k==="flogao"?el.querySelector(".fgf"):k==="fotolog"?el.querySelector(".fr"):cred||im;
+  if(N<2){barra.classList.add("so");fora.after(barra);return}
+  const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=versaoDaBusca(m,q);
+  const mini=`<div class="vs-mini" role="group" aria-label="Versões">${V.map((v,i)=>`<button type="button" data-vs="${i}"><img src="${src(i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${nome(i)}</span></button>`).join("")}</div>`;
+  let caixa,trilho=null,tira=null,pontos=null,num=null;
+  if(k==="tumblr"){caixa=um(`<div class="vs-mos"></div>`);im.replaceWith(caixa)}
+  else{
+    const sb=(d,t)=>`<button type="button" class="vs-seta ${d}" aria-label="${t}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d==="e"?"M15 5l-7 7 7 7":"M9 5l7 7-7 7"}"/></svg></button>`;
+    caixa=um(`<div class="pimg vs-cx" role="group" aria-roledescription="carrossel" aria-label="Versões de ${escapeHtml(m.t)}"><div class="vs-tr">${V.map((v,i)=>`<div class="vs-sl"><img alt="${nome(i)}" data-src="${src(i)}" draggable="false" referrerpolicy="no-referrer"></div>`).join("")}</div>${carr||k==="flickr"?sb("e","Versão anterior")+sb("d","Próxima versão"):""}${carr?`<i class="vs-num" aria-hidden="true"></i>`:""}</div>`);
+    // o quadro tem a proporção da original; versão de outro tamanho aparece inteira dentro dele
+    const prop=()=>{if(im.naturalWidth)caixa.style.setProperty("--vs-ar",Math.min(2.4,Math.max(.6,im.naturalWidth/im.naturalHeight)));if(VW&&VW.el===el&&VW.fit)VW.fit()};
+    if(im.complete)prop();else im.addEventListener("load",prop,{once:true});
+    im.replaceWith(caixa);trilho=caixa.querySelector(".vs-tr");num=caixa.querySelector(".vs-num");
+  }
+  let depois=fora===im?caixa:fora;const poe=n=>{depois.after(n);depois=n;return n};
+  if(carr)pontos=poe(um(`<div class="vs-pts" aria-hidden="true"></div>`));
+  if(k==="flickr"||k==="weheartit")tira=poe(um(mini));
+  if(k==="flogao"){const f=poe(um(`<div class="vs-mais"><h5>mais fotos deste flog</h5>${mini}</div>`));tira=f.querySelector(".vs-mini")}
+  if(k==="fotolog"){const g=um(`<div class="vs-fl"></div>`);fora.before(g);const f=um(`<div class="vs-mais"><h5>+ fotos</h5>${mini}</div>`);g.append(fora,f);tira=f.querySelector(".vs-mini");depois=g}
+  poe(barra);
+  const ok=el.querySelector(".okn");if(ok&&k==="orkut")[["[data-vs-ant]",-1],["[data-vs-prox]",1]].forEach(([s,d])=>{const a=ok.querySelector(s),b=um(`<button type="button">${a.innerHTML}</button>`);b.dataset.d=d;a.replaceWith(b);b.onclick=()=>vai(d,true)});
+  const bn=barra.querySelector("b"),bp=barra.querySelector("small");
+  function pinta(anima){
+    if(trilho){trilho.classList.toggle("vs-anim",!!anima);trilho.style.transform=`translateX(${-100*at}%)`;
+      [at-1,at,at+1].forEach(i=>{const g=trilho.children[i]&&trilho.children[i].firstElementChild;if(g&&!g.getAttribute("src"))g.src=g.dataset.src});
+      [...trilho.children].forEach((s,i)=>s.toggleAttribute("inert",i!==at))}
+    else{ // mosaico: a escolhida grande em cima e as outras embaixo (até 9; o resto fica no "Ver todas")
+      const L=V.map((_,i)=>i).filter(i=>i!==at),pt=L.slice(0,9),r=pt.length,dois=r===1?0:r%3===1?4:r%3===2?2:0;
+      caixa.innerHTML=[at,...pt].map((i,j)=>`<button type="button" data-vs="${i}" class="${!j||r===1?"g":j<=dois?"m":"p"}"${j?"":' aria-current="true"'}><img src="${src(i)}" alt="" referrerpolicy="no-referrer" decoding="async"><span>${nome(i)}</span></button>`).join("")}
+    if(num)num.textContent=`${at+1}/${N}`;
+    if(pontos){const a=Math.max(0,Math.min(N-7,at-3)),z=Math.min(N,a+7);pontos.innerHTML=Array.from({length:z-a},(_,j)=>{const i=a+j,b=(j===0&&a>0)||(j===z-a-1&&z<N);return`<i class="${i===at?"on":""}${b?" mi":""}"></i>`}).join("")}
+    if(tira)[...tira.children].forEach((b,i)=>{b.classList.toggle("on",i===at);if(i===at){b.setAttribute("aria-current","true");const v=tira.scrollWidth>tira.clientWidth;if(v)tira.scrollLeft=b.offsetLeft-tira.offsetLeft-(tira.clientWidth-b.offsetWidth)/2;else tira.scrollTop=b.offsetTop-tira.offsetTop-(tira.clientHeight-b.offsetHeight)/2}else b.removeAttribute("aria-current")});
+    const e=caixa.querySelector(".vs-seta.e"),d=caixa.querySelector(".vs-seta.d");if(e)e.hidden=!at;if(d)d.hidden=at===N-1;
+    if(ok&&k==="orkut"){ok.querySelector("span").textContent=`foto ${at+1} de ${N}`;const b=ok.querySelectorAll("button");b[0].disabled=!at;b[1].disabled=at===N-1}
+    bn.textContent=at?V[at].nome:m.t+" (original)";const p=V[at];bp.innerHTML=p.por||p.url?`por ${p.url&&/^https?:/.test(p.url)?`<a href="${escapeHtml(p.url)}" target="_blank" rel="noopener nofollow">${escapeHtml(p.por||"fonte")}</a>`:escapeHtml(p.por)}`:"";
+    if(cred)cred.hidden=at>0}
+  function vai(i,passo){const n=passo?at+i:i;if(n<0||n>=N||n===at){if(trilho){trilho.classList.add("vs-anim");trilho.style.transform=`translateX(${-100*at}%)`}return}at=n;pinta(true)}
+  el._vai=vai;
+  if(barra.querySelector("[data-vs-todas]"))barra.querySelector("[data-vs-todas]").onclick=()=>todasAsVersoes(m,at,i=>vai(i));
+  [caixa,tira].forEach(c=>c&&c.addEventListener("click",ev=>{const b=ev.target.closest("[data-vs]");if(b){vai(+b.dataset.vs);if(!trilho){const g=caixa.querySelector("[data-vs]");g&&g.focus({preventScroll:true})}}}));
+  caixa.querySelectorAll(".vs-seta").forEach(b=>b.onclick=()=>{vai(b.classList.contains("e")?-1:1,true);if(b.hidden){const o=caixa.querySelector(".vs-seta:not([hidden])");o&&o.focus({preventScroll:true})}});
+  // arrastar para o lado (dedo ou mouse); para cima e para baixo a página continua rolando
+  if(trilho){let x0=null,dx=0;const larg=()=>caixa.clientWidth||1;
+    caixa.addEventListener("pointerdown",ev=>{if(ev.button||ev.target.closest("button"))return;x0=ev.clientX;dx=0});
+    caixa.addEventListener("pointermove",ev=>{if(x0===null)return;dx=ev.clientX-x0;if(Math.abs(dx)<6)return;if(!caixa.hasPointerCapture(ev.pointerId))try{caixa.setPointerCapture(ev.pointerId)}catch(e){}
+      const d=(at===0&&dx>0)||(at===N-1&&dx<0)?dx/3:dx;trilho.classList.remove("vs-anim");trilho.style.transform=`translateX(calc(${-100*at}% + ${d}px))`});
+    const solta=ev=>{if(x0===null)return;x0=null;const p=ev.type==="pointerup"&&Math.abs(dx)>Math.min(60,larg()*.18)?(dx<0?1:-1):0;vai(p,true)};
+    caixa.addEventListener("pointerup",solta);caixa.addEventListener("pointercancel",solta)}
+  pinta()}
+// todas as versões em grade, com busca pelo nome
+function todasAsVersoes(m,at,escolher){
+  const p=nspAbrir("vsPop","nsp-vs",nspCab("vsPop","photo","Todas as versões",`${m.vs.length} versões de ${escapeHtml(m.t)}.`)+`<div class="nsp-bd"><input type="search" class="vs-q" placeholder="Procurar versão…" aria-label="Procurar versão"><div class="vs-gr"></div><p class="vs-0" role="status" hidden>Nenhuma versão com esse nome.</p></div>`),g=p.querySelector(".vs-gr"),q=p.querySelector(".vs-q");
+  const pinta=()=>{const t=vSemAcento(q.value).trim(),L=m.vs.map((v,i)=>[v,i]).filter(([v])=>vSemAcento(v.nome).includes(t));
+    g.innerHTML=L.map(([v,i])=>`<button type="button" data-i="${i}"${i===at?' aria-current="true"':""}><img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${escapeHtml(v.nome)}</span></button>`).join("");p.querySelector(".vs-0").hidden=L.length>0};
+  q.addEventListener("input",pinta);g.addEventListener("click",ev=>{const b=ev.target.closest("[data-i]");if(b){nspFechar("vsPop");escolher(+b.dataset.i)}});pinta()}
+// "+ Mandar outra versão": o formulário só é baixado quando alguém toca no botão
+let VS_JS=null;
+function abrirNovaVersao(m){
+  if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para mandar uma versão.");return}
+  VS_JS=VS_JS||new Promise((ok,no)=>{const s=document.createElement("script");s.src="/versoes.js?v=1";s.onload=ok;s.onerror=()=>{VS_JS=null;s.remove();no()};document.head.appendChild(s)});
+  VS_JS.then(()=>formNovaVersao(m)).catch(()=>toast("Não consegui abrir agora. Tente de novo.",3200))}
+
 // ---- acervo do servidor: o banco é a fonte da verdade (edições do painel, memes novos pelo MCP, ocultos) ----
 // O data.js é só o ponto de partida (abre rápido e funciona sem API); quando /api/memes responde, ele é atualizado.
 const ytDaUrl=u=>{const x=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);return x?x[1]:null};
@@ -429,6 +502,9 @@ function memeDoServidor(m,s){
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;
     if(im.credito_por||im.credito_url)m.credit={by:im.credito_por||"",url:im.credito_url||""};else delete m.credit}
   else{delete m.img;delete m.srcImg;delete m.credit}
+  // versões (remixes) de um meme de imagem: as imagens dele, na ordem; a primeira é a original
+  const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
+  if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
   const vd=md.find(d=>d.tipo==="video_arquivo"&&d.caminho);if(vd)m.vid=vd.caminho;else delete m.vid;
   // post do X: a API lê o arquivo do vídeo (video.twimg.com) e a capa; o player toca só o vídeo, sem o card do post
   const arq=typeof s.video_arquivo==="string"&&/^https:\/\/video\.twimg\.com\//.test(s.video_arquivo)?s.video_arquivo:"",
@@ -501,7 +577,7 @@ function abrirEnvioAqui(){
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
-  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y),ti=vSemAcento(x.t);
+  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y+" "+(x.vs||[]).map(v=>v.nome).join(" ")),ti=vSemAcento(x.t);
     if(!ps.every(p=>h.includes(p)))return null;return {x,s:(ti.startsWith(t)?3:ti.includes(t)?2:1)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
 function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
   el.querySelectorAll("header .sr").forEach(sr=>{const i=sr.querySelector("input");if(!i)return;i.setAttribute("enterkeyhint","search");
@@ -509,10 +585,10 @@ function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
     const ir=ev=>{ev&&ev.preventDefault();mostrarBuscaPlayer(el,m,i.value)};
     i.addEventListener("keydown",ev=>{if(ev.key==="Enter")ir(ev);if(ev.key==="Escape"&&el.querySelector(".vsr")){ev.stopPropagation();fecharBuscaPlayer(el)}});
     const b=sr.querySelector("button");if(b){b.type="button";b.addEventListener("click",ir)}})}
-function fecharBuscaPlayer(el){const r=el.querySelector(".vsr");if(r)r.remove();const pg=el.querySelector(".vsr-on");if(pg)pg.classList.remove("vsr-on");if(VW&&VW.fit)VW.fit()}
+function fecharBuscaPlayer(el){VS_BUSCA="";const r=el.querySelector(".vsr");if(r)r.remove();const pg=el.querySelector(".vsr-on");if(pg)pg.classList.remove("vsr-on");if(VW&&VW.fit)VW.fit()}
 function mostrarBuscaPlayer(el,m,q){q=String(q||"").trim();const pg=el.querySelector(".vw-win>*");if(!pg)return;
   if(!q){fecharBuscaPlayer(el);return}
-  const foto=m.tipo==="foto",L=buscarNoAcervo(q,foto,m.id),tit=`${L.length?L.length:"Nenhum"} resultado${L.length===1?"":"s"} para “${q}”`;
+  VS_BUSCA=q;const foto=m.tipo==="foto",L=buscarNoAcervo(q,foto,m.id),tit=`${L.length?L.length:"Nenhum"} resultado${L.length===1?"":"s"} para “${q}”`;
   let corpo;
   if(!foto)corpo=L.length?relHTML(vEra(m.y)||1,L.map(r=>Object.assign({},r,{views:r.views||0})),tit):`<div class="rel${vEra(m.y)||1}"><h5>${escapeHtml(tit)}</h5><p class="vsr-0">Tente outra palavra. A busca daqui só acha vídeos.</p></div>`;
   else{const k=redeFoto(m);corpo=`<div class="vsr-f vsr-${k}"><h5>${escapeHtml(tit)}</h5>${L.length?`<div class="vsr-g">${L.map(r=>`<a class="ri" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b><small>${escapeHtml(String(r.y))}</small></a>`).join("")}</div>`:`<p class="vsr-0">Tente outra palavra. A busca daqui só acha fotos.</p>`}</div>`}
@@ -570,12 +646,15 @@ function openViewer(m,opt={}){
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
   el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
+  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA);VS_BUSCA="";
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
   el.querySelectorAll("img").forEach(i=>i.complete||i.addEventListener("load",()=>VW&&VW.fit&&VW.fit(),{once:true}));
-  VW={el,m,onClose:opt.onClose};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
-  VW.key=ev=>{if(ev.key==="Escape"&&!el.querySelector(".dial")&&!document.querySelector(".env-pop,#modal.open.sobre"))closeViewer()};document.addEventListener("keydown",VW.key);
+  VW={el,m,onClose:opt.onClose,vai:el._vai};VW.fit=()=>encaixarJanela(el);VW.rs=()=>VW&&VW.fit();addEventListener("resize",VW.rs);requestAnimationFrame(VW.fit);[250,800,1600].forEach(t=>setTimeout(()=>VW&&VW.el===el&&VW.fit(),t));
+  VW.key=ev=>{if(ev.key==="Escape"&&!el.querySelector(".dial")&&!document.querySelector(".env-pop,#modal.open.sobre"))closeViewer();
+    // versões: setas do teclado (fora de campo de texto e sem janela por cima)
+    else if(VW&&VW.vai&&(ev.key==="ArrowLeft"||ev.key==="ArrowRight")&&!ev.target.closest("input,textarea,select")&&!document.querySelector(".nsp-ov.open,.env-pop,#modal.open.sobre")){ev.preventDefault();VW.vai(ev.key==="ArrowLeft"?-1:1,true)}};document.addEventListener("keydown",VW.key);
   // ações que são <span> (visual de cada época) também funcionam pelo teclado
   el.addEventListener("keydown",ev=>{if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches&&ev.target.matches("[role=button][data-act]")){ev.preventDefault();ev.target.click()}});
   el.addEventListener("click",ev=>{if(ev.target===el){closeViewer();return}const a=ev.target.closest("[data-act],[data-id],[data-like],[data-star]");if(!a)return;

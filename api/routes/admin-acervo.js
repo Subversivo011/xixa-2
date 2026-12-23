@@ -47,7 +47,7 @@ const rejeitar = (res, { erros, desconhecidos }) => {
   return false;
 };
 
-const MIDIAS_DO_MEME = `COALESCE((SELECT json_agg(json_build_object('id', d.id, 'tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
+const MIDIAS_DO_MEME = `COALESCE((SELECT json_agg(json_build_object('id', d.id, 'tipo', d.tipo, 'caminho', d.caminho, 'nome', d.nome, 'origem_url', d.origem_url,
     'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
   FROM midias d WHERE d.meme_id = m.id), '[]'::json) AS midias`;
 
@@ -55,8 +55,8 @@ async function gravarMidias(cli, memeId, midias) {
   await cli.query('DELETE FROM midias WHERE meme_id = $1', [memeId]);
   for (const [i, m] of midias.entries()) {
     await cli.query(
-      'INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)',
-      [memeId, m.tipo, m.caminho, m.origem_url, m.credito_por, m.credito_url, m.largura, m.altura, i]);
+      'INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem, nome) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',
+      [memeId, m.tipo, m.caminho, m.origem_url, m.credito_por, m.credito_url, m.largura, m.altura, i, m.nome]);
   }
 }
 

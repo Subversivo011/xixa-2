@@ -195,8 +195,11 @@ export function lerCampos(corpo, esquema, obrigatorios = []) {
  * Vídeo só por link externo (youtube_id): NÃO se cria mídia nova do tipo 'video_arquivo'. As que já existem no meme
  * (legado estático) podem ser mantidas: passe os caminhos atuais em `videosExistentes`.
  */
+/** Imagens por meme (a original e as versões dela). */
+export const MAX_MIDIAS = 100;
+export const NOME_VERSAO_MAX = 40;
 export function lerMidias(lista, videosExistentes = []) {
-  if (!Array.isArray(lista) || lista.length > 20) return { erro: 'midias: lista de até 20 itens' };
+  if (!Array.isArray(lista) || lista.length > MAX_MIDIAS) return { erro: `midias: lista de até ${MAX_MIDIAS} itens` };
   const out = [];
   for (const [i, m] of lista.entries()) {
     if (!m || typeof m !== 'object') return { erro: `midias[${i}] inválida` };
@@ -204,6 +207,7 @@ export function lerMidias(lista, videosExistentes = []) {
       out.push({
         tipo: um(TIPOS_MIDIA)(m.tipo),
         caminho: caminhoDeMidia(m.caminho),
+        nome: textoOuNulo(NOME_VERSAO_MAX)(m.nome ?? null),
         origem_url: urlOuNula(m.origem_url ?? null),
         credito_por: textoOuNulo(120)(m.credito_por ?? null),
         credito_url: urlOuNula(m.credito_url ?? null),

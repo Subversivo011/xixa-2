@@ -40,7 +40,7 @@ const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade,
       SELECT 'copa:' || to_char(c.inicio + 13, 'YYYY') AS e FROM copas c WHERE c.campeao = m.id
       UNION SELECT 'juizo:' || to_char(j.dia + 6, 'YYYY') FROM juizo_memes j WHERE j.meme_id = m.id AND j.fechado_em IS NOT NULL AND j.salvo > j.nao_salvo) t), '[]'::json) AS etiquetas,
   COALESCE((SELECT json_agg(x.categoria ORDER BY x.categoria) FROM meme_categorias x WHERE x.meme_id = m.id), '[]'::json) AS categorias,
-  COALESCE((SELECT json_agg(json_build_object('tipo', d.tipo, 'caminho', d.caminho, 'origem_url', d.origem_url,
+  COALESCE((SELECT json_agg(json_build_object('tipo', d.tipo, 'caminho', d.caminho, 'nome', d.nome, 'origem_url', d.origem_url,
       'credito_por', d.credito_por, 'credito_url', d.credito_url, 'largura', d.largura, 'altura', d.altura) ORDER BY d.ordem, d.id)
     FROM midias d WHERE d.meme_id = m.id), '[]'::json) AS midias`;
 
