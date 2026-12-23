@@ -55,7 +55,7 @@ for (const [w, tema] of [[1280, "light"], [360, "dark"]]) test(`enviar meme ${w}
   await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 20, cy + 6, { steps: 4 }); await page.mouse.up();
   await page.focus(".rx-pega"); await page.keyboard.press("ArrowRight");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem rolagem lateral");
-  const alvos = await page.$$eval(".rx-f, .rx-b, .rx-z input", (l) => l.map((x) => x.getBoundingClientRect().height)); assert.ok(Math.min(...alvos) >= 44, "alvos de 44px " + alvos);
+  const alvos = await page.$$eval(".rx-f, .rx-b, .rx-k, .rx-z input", (l) => l.filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect().height)); assert.ok(Math.min(...alvos) >= 44, "alvos de 44px " + alvos);
   await page.fill("#sN", "Meme do X"); await page.selectOption("#sY", "2015"); await page.click("#sGo");
   await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
   const c = st.envio.video_corte; assert.strictEqual(st.envio.vertical, true);
