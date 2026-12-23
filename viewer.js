@@ -563,13 +563,14 @@ const perfTxt=d=>{const u=contaPlayer();return u?escapeHtml(u.apelido):d};
 // o perfil abre numa aba nova: o meme continua tocando nesta
 function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="function")openLogin("Entre para ver o seu perfil.");return}
   window.open("perfil.html?u="+encodeURIComponent(u.apelido),"_blank","noopener")}
-function abrirEnviarMeme(){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui()}
+// de: id da personalidade ou do programa que já vem escolhido (página dele na Memepédia)
+function abrirEnviarMeme(de){if(!contaPlayer()){if(typeof openLogin==="function")openLogin("Entre para enviar um meme.");return}abrirEnvioAqui(typeof de==="string"?de:"")}
 // o formulário de envio abre por cima do player, na mesma tela. Fora do início ele vem do próprio index.html, só com a janela do envio.
-function abrirEnvioAqui(){
-  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit();return}
+function abrirEnvioAqui(de){
+  if(typeof openSubmit==="function"&&document.getElementById("modal")){document.getElementById("modal").classList.add("sobre");openSubmit(null,de);return}
   if(document.querySelector(".env-pop"))return;
   const volta=document.activeElement,d=document.createElement("div");d.className="env-pop";d.setAttribute("role","dialog");d.setAttribute("aria-label","Enviar meme");
-  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#send" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
+  d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#send${de?"/"+encodeURIComponent(de):""}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
   const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
   const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
   addEventListener("message",ouve);d.querySelector(".env-popx").onclick=sai;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();sai()}});

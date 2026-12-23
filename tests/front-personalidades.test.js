@@ -138,6 +138,19 @@ test("Enviar meme pela página: a pessoa já vem escolhida; TV pede o programa e
   await ctx.close();
 });
 
+test("Memepédia: \"Enviar meme de\" abre o envio por cima da própria página, com a pessoa já escolhida; fechar volta para ela", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros, log } = await abrir("/memepedia.html#fulana", { largura }); await page.waitForSelector(".wk-pbox"); await page.waitForFunction(() => SESSAO && SESSAO.usuario);
+    await page.click(".wk-env"); await page.waitForSelector(".env-pop.ok");
+    assert.match(page.url(), /memepedia\.html#fulana$/, "não saiu da página");
+    const f = page.frameLocator(".env-pop iframe"); await f.locator("#envF").waitFor(); assert.match(await f.locator("#sPe .ps-esc").textContent(), /Fulana/);
+    await f.locator("#envF button:text-is('Cancelar')").click(); await page.waitForFunction(() => !document.querySelector(".env-pop")); assert.ok(await page.isVisible(".wk-pbox"));
+    await page.click(".wk-env"); await f.locator("#sU").fill("https://youtu.be/ZZZZZZZZZZ1"); await f.locator("#sN").fill("Coisa bem diferente xyz"); await f.locator("#sY").selectOption("2012"); await f.locator("#sGo").click();
+    await page.waitForFunction(() => !document.querySelector(".env-pop")); assert.match(await page.textContent("body"), /Envio recebido/);
+    assert.deepStrictEqual(log.find((l) => l.p === "/api/envios").c.personalidades, ["fulana"]); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
 test("painel: redes sociais da pessoa: cola o link, escolhe a rede, avisa link trocado, muda a ordem e tira; programa não tem", opts, async () => {
   const { ctx, page, erros, log } = await abrir("/seppzone/index.html#personalidades", { papel: "admin" });
   await page.fill(".filtros input[type=search]", "tevele"); await page.click(".ps-item button:text-is('Editar')");
