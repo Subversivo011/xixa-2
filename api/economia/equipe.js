@@ -33,6 +33,8 @@ const semDerrubar = async (nome, memeId, fn) => { try { return await fn(); } cat
 export const premiarMemeDireto = (pool, memeId) => semDerrubar('premiarMemeDireto', memeId, async () => {
   if (!(await pool.query("SELECT 1 FROM memes WHERE id = $1 AND status = 'publicado'", [memeId])).rowCount) return false;
   const dono = await criadorDo(pool, memeId);
+  // meme antigo que passou do teto do retroativo (migração 093): não paga nem se for publicado de novo
+  if (dono && (await pool.query('SELECT 1 FROM memes_diretos_sem_premio WHERE usuario_id = $1 AND ref = $2', [dono, 'meme:' + memeId])).rowCount) return false;
   return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({ xp: xpMemeAdmin(r), moedas: r.recompensa_moedas.envio_aprovado })) : false;
 });
 

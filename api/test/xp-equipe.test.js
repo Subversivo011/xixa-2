@@ -69,8 +69,10 @@ test('moderar: admin e quem chegou pela patente ganham os mesmos 15 XP; quem env
   assert.deepEqual(dif, [[15, 0], [15, 0], [50, 25]]);
 });
 
+// a migração já rodou no banco de teste (vazio de log): aqui ela roda de novo, sem recriar a tabela
+const SQL093 = fs.readFileSync(new URL('../migrations/093_xp_memes_diretos.sql', import.meta.url), 'utf8').replace('CREATE TABLE memes_diretos', 'CREATE TABLE IF NOT EXISTS memes_diretos');
+const retro = async () => { const c = await db.pool.connect(); try { await c.query('BEGIN'); await c.query(SQL093); await c.query('COMMIT'); } finally { c.release(); } };
 test('migração 093: paga os memes que a equipe já tinha posto direto, na data de cada um e uma vez só', { skip }, async () => {
-  const retro = async () => { const c = await db.pool.connect(); try { await c.query('BEGIN'); await c.query(fs.readFileSync(new URL('../migrations/093_xp_memes_diretos.sql', import.meta.url), 'utf8')); await c.query('COMMIT'); } finally { c.release(); } };
   await retro(); // zera o que os testes de cima deixaram pendente
   const velho = await pessoa('velha', 'admin');
   await novo('retro-1', 'velha')(); await novo('retro-2', 'velha')(); await novo('retro-3', 'velha', { status: 'oculto' })();
@@ -81,4 +83,18 @@ test('migração 093: paga os memes que a equipe já tinha posto direto, na data
   assert.deepEqual(await ganho(velho, retro), [0, 0], 'rodar de novo não paga outra vez');
   assert.deepEqual(await ganho(velho, () => premiarMemeDireto(db.pool, 'retro-1')), [0, 0]);
   assert.equal((await q("SELECT count(*)::int AS n FROM eventos_xp e JOIN log_auditoria l ON l.acao = 'meme.criar' AND 'meme:' || substr(l.alvo, 7) = e.ref AND l.criado_em = e.criado_em WHERE e.usuario_id = $1 AND e.motivo = 'meme_direto'", [velho]))[0].n, 2);
+});
+
+test('migração 093: teto de 1.000 XP por pessoa; o que passou não paga depois, e meme novo continua pagando', { skip }, async () => {
+  const muito = await pessoa('muitos', 'admin'), pouco = await pessoa('poucos', 'admin');
+  const antigo = async (dono, id) => { await q("INSERT INTO memes (id, titulo, ano, categoria, status) VALUES ($1, $1, 2010, 'TV', 'publicado')", [id]); await q("INSERT INTO log_auditoria (usuario_id, acao, alvo) VALUES ($1, 'meme.criar', $2)", [dono, 'memes:' + id]); };
+  for (let i = 1; i <= 43; i++) await antigo(muito, 'teto-' + i);
+  for (let i = 1; i <= 3; i++) await antigo(pouco, 'baixo-' + i);
+  const antes = await saldo(pouco);
+  assert.deepEqual(await ganho(muito, retro), [1000, 1000], '40 dos 43');
+  const depois = await saldo(pouco); assert.deepEqual([depois[0] - antes[0], depois[1] - antes[1]], [75, 75], 'o teto é de cada um');
+  assert.deepEqual(await ganho(muito, retro), [0, 0]);
+  for (const { ref } of await q('SELECT ref FROM memes_diretos_sem_premio WHERE usuario_id = $1', [muito])) assert.deepEqual(await ganho(muito, () => premiarMemeDireto(db.pool, ref.slice(5))), [0, 0], ref);
+  assert.equal((await q('SELECT count(*)::int AS n FROM memes_diretos_sem_premio WHERE usuario_id = $1', [muito]))[0].n, 3);
+  assert.deepEqual(await ganho(muito, novo('teto-novo', 'muitos')), [25, 25]);
 });
