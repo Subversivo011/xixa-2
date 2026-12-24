@@ -2,6 +2,7 @@
 // - .ceu: nuvens em quatro camadas andando para a esquerda, as da frente mais rápido, estrelas no modo noturno (brilham uma de cada vez) e os raios do logo (#rays);
 // - .meio: o céu descendo, atrás dos memes, até ficar laranja/vermelho (no noturno: estrelas soltas);
 // - .limiar: rochas com lava, fumaça subindo (canvas) e brasas, atrás dos "facts".
+// - .ceu-lista: na página de lista (categoria, busca…), um céu leve: sol ou lua atrás do cartão do título, nuvens só nas margens, pássaros de dia e estrelas à noite.
 // O fogo do rodapé vale para o site todo e fica no theme.css + renderFooter (common.js).
 (()=>{
 const T=1868,raiz=document.documentElement,rays=document.querySelector(".rays-wrap");
@@ -19,7 +20,7 @@ const ESTRELAS=[[40,112,1.1],[46,250,.7],[57,100,.55],[70,94,.9],[83,122,.5],[92
 function estrelas(){
   const R=sorteio(3),pontos=Array.from({length:110},()=>`<circle cx="${(R()*T).toFixed()}" cy="${(12+R()*R()*560).toFixed()}" r="${(.6+R()*1.1).toFixed(2)}" opacity="${(.25+R()*.6).toFixed(2)}"/>`).join("");
   return `<svg class="est" viewBox="0 0 ${T} 900" preserveAspectRatio="xMidYMin slice"><g fill="#cfe4ff">${pontos}</g></svg>`+
-    ESTRELAS.map(([x,y,s])=>`<svg class="pisca${y>260?" larga":""}" viewBox="-16 -16 32 32" style="left:${x}%;top:${y}px;--e:${(s*30).toFixed()}px"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg>`).join("");
+    ESTRELAS.map(([x,y,s])=>estrela(x,y,s,y>260?" larga":"")).join("");
 }
 // uma estrela por vez: acende, apaga e só então vem a próxima. Passa por todas as que estão à vista antes de repetir; parada fora da tela ou em outra aba
 let filaE=[],ultE=null,relE=0;
@@ -41,6 +42,40 @@ const canto=lado=>`<i class="canto ${lado}"><b></b><b></b></i>`;
 function brasas(){
   const R=sorteio(9);
   return Array.from({length:22},(_,i)=>`<b class="brasa" style="${i%2?"left":"right"}:${(R()*13).toFixed(1)}%;bottom:${(20+R()*30).toFixed()}%;--t:${(6+R()*7).toFixed(1)}s;--d:-${(R()*12).toFixed(1)}s;--x:${((R()-.4)*70).toFixed()}px;--s:${(.6+R()*.9).toFixed(2)}"></b>`).join("");
+}
+
+/* ---- página de lista: um trecho de céu a cada 900px, criado conforme a lista cresce. Os memes ficam na frente, então quase tudo mora nas margens ---- */
+const TRECHO=900,PASSAROS=`<svg class="passaros" viewBox="0 0 90 46"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20q9-9 16 1 7-10 16-1"/><path d="M46 9q7-7 12 1 5-8 12-1"/><path d="M52 36q7-7 12 1 5-8 12-1"/></g></svg>`;
+function trecho(i,N){
+  const R=sorteio(11+i*17),lado=i%2?"d":"e",outro=i%2?"e":"d",y=n=>`style="--y:${Math.round(n)}px"`;
+  const nuvem=(l,t,so)=>`<i class="canto ${l}${so?" uma":""}" ${y(t)}><b></b>${so?"":"<b></b>"}</i>`;
+  let h=nuvem(lado,(i?40:130)+R()*60)+nuvem(outro,i?500+R()*120:330,i>0);
+  if(N){
+    h+=`<svg class="pts" viewBox="0 0 ${T} ${TRECHO}" preserveAspectRatio="xMidYMin slice"><g fill="#cfe4ff">${Array.from({length:60},()=>`<circle cx="${(R()*T).toFixed()}" cy="${(R()*TRECHO).toFixed()}" r="${(.7+R()*1.1).toFixed(2)}" opacity="${(.25+R()*.5).toFixed(2)}"/>`).join("")}</g></svg>`;
+    // as que brilham (no alto da página, abaixo do "Página inicial"): nas duas margens e algumas nos vãos entre os memes
+    h+=Array.from({length:8},(_,k)=>{const m=1+R()*5.4,x=k<3?m:k<6?100-m:20+R()*60;return estrela(x,70+(k%4)*205+R()*150+(i||k%4?0:170),.42+R()*.42)}).join("");
+  }else if(i%2===0)h+=PASSAROS.replace("<svg",`<svg ${y(i?660:560)}`);
+  return h;
+}
+const estrela=(x,y,s,c="")=>`<svg class="pisca${c}" viewBox="-16 -16 32 32" style="left:${x.toFixed(1)}%;top:${y.toFixed()}px;--e:${(s*30).toFixed()}px"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg>`;
+let lista,relL=0;
+function montarLista(){
+  const N=raiz.dataset.theme==="dark";document.body.prepend(rays);lista?.remove();
+  lista=novo("ceu-lista",`<i class="astro"></i>`);document.body.prepend(lista);lista.prepend(rays);posLista();
+  clearInterval(relL);if(N&&!parado.matches)relL=setInterval(brilharLista,700);
+}
+function posLista(){
+  const fim=topo(".ft-band"),cartao=document.querySelector(".ltp"),N=raiz.dataset.theme==="dark";if(fim===null)return;
+  lista.style.height=fim+"px";
+  if(cartao){const b=cartao.getBoundingClientRect();lista.style.setProperty("--ax",b.right-Math.min(150,b.width*.2)+"px");lista.style.setProperty("--ay",b.top+scrollY+"px")}
+  const falta=Math.ceil(fim/TRECHO);
+  for(let i=lista.querySelectorAll(".trecho").length;i<falta;i++){const t=novo("trecho",trecho(i,N));t.style.top=i*TRECHO+"px";lista.append(t)}
+}
+// só acende estrela que está na tela; no máximo duas por vez
+function brilharLista(){
+  if(document.hidden)return;const V=[...lista.querySelectorAll(".pisca")];if(V.filter(e=>e.classList.contains("brilha")).length>1)return;
+  const L=V.filter(e=>{if(e.classList.contains("brilha"))return false;const b=e.getBoundingClientRect();return b.bottom>60&&b.top<innerHeight}),e=L[Math.random()*L.length|0];if(!e)return;
+  e.classList.add("brilha");e.addEventListener("animationend",()=>e.classList.remove("brilha"),{once:true});
 }
 
 /* ---- monta tudo (de novo quando muda o tema ou a largura da tela) ---- */
@@ -130,6 +165,9 @@ function fumaca(caixa){
   caixa.ligarFumaca=v=>{clearTimeout(relogioFum);if(v)passo()};
   }
 
+if(raiz.classList.contains("modo-lista")){
+  montarLista();new ResizeObserver(posLista).observe(document.body);new MutationObserver(montarLista).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});addEventListener("load",posLista);
+  return}
 montar();
 new ResizeObserver(()=>{if(Math.abs(raiz.clientWidth-larg)>1)montar();else{posicionar();limiar.medirFumaca()}}).observe(document.body);
 new MutationObserver(montar).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});

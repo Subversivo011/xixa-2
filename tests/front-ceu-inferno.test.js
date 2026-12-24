@@ -264,3 +264,20 @@ test("nuvens dos cantos dos memes: a mesma arte das do topo, um lado mais alto q
     assert.ok(r.d[0].t - r.e[0].t >= 40, "o lado direito fica mais para baixo"); assert.ok(r.sobra <= 0); assert.deepStrictEqual(erros, []); await fechar();
   }
 });
+
+test("página de categoria: céu leve atrás da lista (sol e pássaros de dia; lua e estrelas à noite), sem clique e sem rolagem para o lado", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [1440, "dark"], [360, "light"], [360, "dark"]]) {
+    const ctx = await nav.newContext({ viewport: { width: w, height: 850 } }); await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); } catch { /* sem storage */ } }, tema);
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort()); const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(`${base}/index.html?categoria=zoeira`); await page.waitForSelector(".ltp"); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); await page.waitForTimeout(400);
+    const r = await page.evaluate(() => { const c = document.querySelector(".ceu-lista"), n = (s) => c.querySelectorAll(s).length, b = (s) => document.querySelector(s).getBoundingClientRect(), a = b(".ceu-lista .astro"), k = b(".ltp"), v = b(".lt-volta");
+      return { clique: getComputedStyle(c).pointerEvents, oculto: c.getAttribute("aria-hidden"), nuvens: n(".canto"), pass: n(".passaros"), est: n(".pisca"), pesado: document.querySelectorAll(".ceu,.meio,.limiar,.fumaca").length, alt: Math.abs(c.getBoundingClientRect().bottom - b(".ft-band").top), trechos: n(".trecho"), precisa: Math.ceil(c.offsetHeight / 900),
+        astro: a.top < k.top && a.bottom > k.top && a.right <= k.right, sobra: document.documentElement.scrollWidth - innerWidth,
+        volta: [...c.querySelectorAll(".pisca")].some((e) => { const x = e.getBoundingClientRect(); return x.right > v.left && x.left < v.right && x.bottom > v.top && x.top < v.bottom; }) }; });
+    assert.strictEqual(r.clique, "none"); assert.strictEqual(r.oculto, "true"); assert.strictEqual(r.pesado, 0, "nada das rochas nem da fumaça aqui"); assert.ok(r.nuvens >= 2); assert.ok(r.alt <= 1, "vai até o rodapé"); assert.strictEqual(r.trechos, r.precisa);
+    assert.ok(r.astro, "o sol ou a lua surge atrás do cartão"); assert.ok(r.sobra <= 0); assert.strictEqual(r.volta, false, "nenhuma estrela em cima do link");
+    if (tema === "dark") { assert.ok(r.est >= 8); assert.strictEqual(r.pass, 0); await page.waitForSelector(".ceu-lista .pisca.brilha", { state: "attached", timeout: 5000 }); } else { assert.strictEqual(r.est, 0); assert.ok(r.pass >= 1); }
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema === "dark" ? "light" : "dark"); await page.waitForFunction((d) => !!document.querySelector(".ceu-lista .pisca") === d, tema !== "dark"); assert.strictEqual(await page.$$eval(".ceu-lista", (l) => l.length), 1);
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
