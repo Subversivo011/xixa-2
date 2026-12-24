@@ -10,8 +10,8 @@
   "use strict";
   const RAR=["comum","rara","epica","lendaria","mitica"];
   const NOME_RAR={comum:"Comum",rara:"Rara",epica:"Épica",lendaria:"Lendária",mitica:"Mítica"};
-  const GRUPO={album:"Álbum e pacotes",envios:"Memes aprovados",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",jogos:"Jogos",datas:"Datas especiais",patentes:"Patentes e moderação",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
-  const ORDEM_GRUPO=["especial","envios","album","trocas","comunidade","exploracao","frequencia","jogos","datas","patentes","pixelmeme","secretas"];
+  const GRUPO={album:"Álbum e pacotes",envios:"Memes aprovados",trocas:"Trocas",comunidade:"Perfil e comunidade",exploracao:"Exploração",frequencia:"Frequência",jogos:"Jogos",patentes:"Patentes e moderação",pixelmeme:"Pixel Meme (em breve)",secretas:"Secretas",especial:"O topo do museu"};
+  const ORDEM_GRUPO=["especial","envios","album","trocas","comunidade","exploracao","frequencia","jogos","patentes","pixelmeme","secretas"];
   // moldura (3 tons), miolo (2 tons) e brilho de cada raridade
   const COR={
     comum:{f:["#f4f7fb","#aeb9c7","#5d6878"],m:["#5f708a","#27303f"],g:"#9fb0c8"},
@@ -180,17 +180,10 @@
     carteira:p("M5 14H40V41H8A3 3 0 0 1 5 38Z")+p("M5 14C5 10 7 9 10 9H35V14")+p("M28 23H44V32H28A4.5 4.5 0 0 1 28 23Z")+cf(30.5,27.5,1.9),
     cartao:p("M4 11H44V37H4Z")+f("M4 16H44V22H4Z")+p("M9 30H20M34 30H39"),
     polemica:p("M4 7H30V26H18L10 33V26H4Z")+f("M19 9L12 18H17L15 24L23 15H18Z")+p("M35 17H44V35H39V42L31 35H22"),
-    zipe:c(24,24,18)+cf(17,19,2.4)+cf(31,19,2.4)+p("M13 31H35M17 28V34M21.5 28V34M26 28V34M30.5 28V34"),
     polegar_baixo:f("M4 7H12V28H4Z")+p("M15 8H34C38 8 39 12 37 14C40 15 40 19 38 20C40 22 39 26 36 26C38 28 36 31 33 31H26C28 36 28 42 24 43C21 43 22 37 15 28Z"),
-    arvore:p("M24 9L34 21H29L38 32H10L19 21H14Z")+f("M20 32H28V41H20Z")+est(24,7,5.5,2.4)+cf(20,27,1.8)+cf(28,26,1.8)+cf(24,19,1.8),
-    mascara:p("M4 16C14 11 19 17 24 17C29 17 34 11 44 16C45 28 38 35 31 34C27 33 26 29 24 29C22 29 21 33 17 34C10 35 3 28 4 16Z")+f("M10 22Q15 18 20 24Q14 28 10 22ZM38 22Q33 18 28 24Q34 28 38 22Z")+p("M24 12V5M18 12L15 6M30 12L33 6"),
-    vela:p("M17 20H31V42H17Z")+f("M24 4C28 8 29 11 28 14A4.3 4.3 0 0 1 20 14C19 11 21 8 24 4Z")+p("M24 17V20M11 42H37M22 20V27A2 2 0 0 0 26 27V20"),
-    bolo:p("M6 24H42V42H6Z")+p("M6 31C10 36 14 36 18 31C22 36 26 36 30 31C34 36 38 36 42 31")+p("M15 24V15M24 24V13M33 24V15")+f("M15 7L17.5 12H12.500ZM24 5L26.5 10H21.500ZM33 7L35.5 12H30.500Z"),
-    palhaco:c(24,26,14)+cf(24,27,3.6)+cf(18,21,1.9)+cf(30,21,1.9)+p("M16 32Q24 40 32 32")+f("M4 24A6 6 0 0 1 12 15L10 28ZM44 24A6 6 0 0 0 36 15L38 28Z")+f("M20 12L24 3L28 12Z"),
     quarenta_dois:p("M15 10L5 28H20M16 20V38")+p("M27 16A7.5 7.5 0 1 1 40 21L27 38H43"),
     lupa_vazia:c(20,20,14)+p("M30.5 30.500L43 43")+p("M15 15L25 25M25 15L15 25"),
-    tartaruga:p("M8 31A15 15 0 0 1 36 31Z")+p("M15 31L18 22H26L29 31M18 22L15 19M26 22L29 19")+p("M36 31C38 22 45 22 45 27C45 31 41 33 36 34H8L4 31")+f("M11 34H17V40H11ZM27 34H33V40H27Z"),
-    folhinha:p("M7 10H41V42H7Z")+f("M7 10H41V18H7Z")+p("M15 5V12M33 5V12")+p("M16 26L19.5 23V36M28 26L31.5 23V36")
+    tartaruga:p("M8 31A15 15 0 0 1 36 31Z")+p("M15 31L18 22H26L29 31M18 22L15 19M26 22L29 19")+p("M36 31C38 22 45 22 45 27C45 31 41 33 36 34H8L4 31")+f("M11 34H17V40H11ZM27 34H33V40H27Z")
   };
   // cada conquista com o seu desenho (as que vierem depois sem desenho usam a estrela)
   const ICO_ID={"primeiro-pacote":"pacote","pacotes-25":"ratoeira","pacotes-100":"caca","pacotes-250":"tenda","figurinhas-50":"halter","figurinhas-150":"chapeu",
@@ -204,7 +197,7 @@
     "pagina-404":"porta_nada","pixel-1":"raio_x","pixel-partidas-10":"fliper","pixel-zerou":"chapeu_burro","pixel-sem-zoom":"lupa_pixel","pixel-acertos-100":"grafico","pixel-perfeita":"mira","pixel-top10":"podio","ala-lgbt":"arco_iris","categorias-5":"dois_botoes",compartilhou:"aviao",madrugada:"lua","jujubas-10":"bala","jujuba-1":"morango",konami:"controle","todas-raridades":"ovo",noturno:"pata","todos-anos":"microfone","memes-anos-15":"bebe","memes-anos-todos":"disco","todos-anos-fim":"loja",
     "juizo-1":"tridente","ano-1":"pergunta","copa-1":"passaro","jogos-todos":"fichas","juizo-completo":"aureola","ano-10":"luva","copa-fases":"gol","juizo-30":"balanca","copa-campeao":"cambalhota","ano-25":"tesouro",
     "patente-colaborador":"fones","patente-moderador":"escudo","patente-zap":"fogao","patente-viral":"globo","patente-lenda":"carro","mod-1":"carimbo","mod-25":"mao","mod-100":"jornal",
-    "tv-1":"remoto","tv-canais":"banheira","tv-30":"olheiras","juizo-7":"placar","ano-zero":"borboleta","ano-dias-7":"cerebro","copa-campeoes-3":"confete","pessoas-10":"multidao","pessoas-50":"poltronas","verbetes-decadas":"ladeira","fontes-5":"aspas","arte-aprovada":"paleta","gastou-1000":"carteira","deu-rara":"cartao","comentou-memes-25":"polemica","conversa-10":"zipe","feedback-1":"et","notas-baixas-10":"polegar_baixo","data-natal":"arvore","data-carnaval":"mascara","data-finados":"vela","data-aniversario":"bolo","ceu-inferno":"palhaco","memes-42":"quarenta_dois","busca-vazia":"lupa_vazia","parado-10":"tartaruga","data-11-setembro":"folhinha",platina:"diamante"};
+    "tv-1":"remoto","tv-canais":"banheira","tv-30":"olheiras","juizo-7":"placar","ano-zero":"borboleta","ano-dias-7":"cerebro","copa-campeoes-3":"confete","pessoas-10":"multidao","pessoas-50":"poltronas","verbetes-decadas":"ladeira","fontes-5":"aspas","arte-aprovada":"paleta","gastou-1000":"carteira","deu-rara":"cartao","comentou-memes-25":"polemica","notas-baixas-10":"polegar_baixo","memes-42":"quarenta_dois","busca-vazia":"lupa_vazia","parado-10":"tartaruga",platina:"diamante"};
   const icone=(x,bloq)=>G[bloq?(x.secreta?"interroga":"cadeado"):(ICO_ID[x.id]||"estrela")];
   // ícone solto (lista, abas, avisos): o mesmo traço dos emblemas, na cor do texto ao lado
   const ico=(nome,tam,cls)=>`<svg class="cq-ico-s${cls?" "+cls:""}" viewBox="0 0 48 48" width="${tam||16}" height="${tam||16}" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${G[nome]||G.estrela}</svg>`;
@@ -445,7 +438,7 @@
 
   // ---------- lista completa (diálogo) ----------
   // ícone de cada grupo e "moldura" de cada rede na lista completa (texto da barra de janela/site; sem logos)
-  const IC_GRUPO_N={especial:"coroa",envios:"vhs",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",jogos:"tridente",datas:"bolo",patentes:"escudo",pixelmeme:"pixel",secretas:"interroga"};
+  const IC_GRUPO_N={especial:"coroa",envios:"vhs",album:"cartas",trocas:"troca",comunidade:"balao",exploracao:"mapa",frequencia:"calendario",jogos:"tridente",patentes:"escudo",pixelmeme:"pixel",secretas:"interroga"};
   const icGrupo=(gk,tam)=>ico(IC_GRUPO_N[gk]||"estrela",tam||18);
   const JANELA={homepage:a=>`conquistas.htm - Netscape Navigator`,icq:a=>`Conquistas de ${a} · Online`,msn:a=>`Conquistas — ${a} (Online)`,winamp:()=>`CONQUISTAS.M3U · PLAYLIST EDITOR`,
     kazaa:()=>`Meus arquivos compartilhados › Conquistas`,batepapo:a=>`Sala: Conquistas de ${a}`,orkut:a=>`Início › ${a} › conquistas`,fotolog:a=>`${a} › conquistas`,

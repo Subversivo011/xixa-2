@@ -3,20 +3,18 @@
 // linha do tempo, perfis visitados, página 404 e código secreto) vêm de marcas que o site manda (POST /api/conquistas/evento),
 // validadas no servidor; como não dão prêmio, não há o que ganhar trapaceando.
 //  raridade: comum < rara < épica < lendária < mítica (quanto mais rara, mais bonita e mais longa a animação)
-//  grupo: album | envios | trocas | comunidade | exploracao | frequencia | jogos | datas | patentes | pixelmeme | secretas | especial
+//  grupo: album | envios | trocas | comunidade | exploracao | frequencia | jogos | patentes | pixelmeme | secretas | especial
 //  meme: id do verbete da Memepédia que deu nome à conquista
 //  secreta: até ganhar, aparece como "???"
 //  em_breve: aparece na lista, bloqueada para todos, e ninguém ganha ainda (a métrica não existe). Fica de fora da platina.
-//  fora_platina: vale como as outras, mas a platina não pede (datas especiais, que só voltam uma vez por ano)
-//    Para lançar uma em_breve: tire o em_breve e passe a contar a métrica em servico.js.
+//    Para lançar: tire o em_breve e passe a contar a métrica em servico.js.
 // Nunca reaproveite um id: ele fica gravado em conquistas_usuario.
 export const RARIDADES = ['comum', 'rara', 'epica', 'lendaria', 'mitica'];
-export const GRUPOS = ['album', 'envios', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'jogos', 'datas', 'patentes', 'pixelmeme', 'secretas', 'especial'];
+export const GRUPOS = ['album', 'envios', 'trocas', 'comunidade', 'exploracao', 'frequencia', 'jogos', 'patentes', 'pixelmeme', 'secretas', 'especial'];
 
 const c = (id, nome, desc, emoji, raridade, grupo, meme, metrica, meta = 1, extra = {}) => ({ id, nome, desc, emoji, raridade, grupo, meme, metrica, meta, ...extra });
 const S = { secreta: true };
 const EB = { em_breve: true };
-const FP = { fora_platina: true };
 
 export const CONQUISTAS = [
   // ---- álbum ----
@@ -109,7 +107,7 @@ export const CONQUISTAS = [
   c('juizo-30', 'Aceita Que Dói Menos', 'Ficou do lado do veredito final em 30 memes do Juízo Final.', '⚖️', 'epica', 'jogos', 'aceita-que-doi-menos', 'juizo_acertos', 30),
   c('copa-campeao', 'A Cambalhota do Vampeta', 'Votou no meme campeão na final da Copa.', '🤸', 'epica', 'jogos', 'galvao-e-penta', 'copa_campeao', 1),
   c('ano-25', 'Eu Zerei Todos!', 'Acertou 25 anos em uma só partida de Que ano foi isso?', '🏴‍☠️', 'lendaria', 'jogos', 'davy-jones-eu-zerei-todos', 'ano_acertos', 25),
-  // ---- lote de dez/2026: Zapeando, jogos, personalidades, comunidade e datas especiais (nomes do acervo novo) ----
+  // ---- lote de dez/2026: Zapeando, jogos, personalidades e comunidade (nomes do acervo novo) ----
   c('tv-1', 'Corta pra Mim!', 'Ligou a TV do Zapeando pela primeira vez.', '📺', 'comum', 'jogos', 'marcelo-rezende-corta-pra-mim', 'tv', 1),
   c('tv-canais', 'Banheira do Gugu', 'Passou por todas as categorias do controle do Zapeando.', '🛁', 'rara', 'jogos', 'banheira-do-gugu', 'tv_todas', 1),
   c('tv-30', 'Bob Esponja Cansado', 'Assistiu 30 minutos de Zapeando sem desligar a TV.', '🥱', 'epica', 'jogos', 'bob-esponja-cansado', 'tv_30', 1),
@@ -125,14 +123,7 @@ export const CONQUISTAS = [
   c('gastou-1000', 'Mil Reais ou Show do Raça Negra?', 'Gastou 1.000 moedas em pacotes de figurinhas.', '💸', 'rara', 'album', 'mil-reais-raca-negra', 'gasto', 1000),
   c('deu-rara', 'Tô Pagando!', 'Deu uma figurinha Rara ou melhor numa troca.', '💳', 'rara', 'trocas', 'lady-kate-to-pagando', 'deu_rara', 1),
   c('comentou-memes-25', 'Mamilos São Muito Polêmicos', 'Comentou em 25 memes diferentes.', '🌶️', 'rara', 'comunidade', 'mamilos-polemicos', 'memes_comentados', 25),
-  c('conversa-10', 'Cala Boca Galvão', 'Rendeu assunto: outras pessoas fizeram 10 comentários depois dos seus.', '🤐', 'epica', 'comunidade', 'cala-boca-galvao', 'conversa', 10),
-  c('feedback-1', 'ET Bilu', 'Mandou o primeiro feedback pelo site. Busquem conhecimento!', '👽', 'comum', 'comunidade', 'et-bilu', 'feedbacks', 1),
   c('notas-baixas-10', 'Que Deselegante!', 'Deu nota baixa para 10 memes.', '👎', 'comum', 'comunidade', 'que-deselegante', 'notas_baixas', 10),
-  // datas especiais: voltam todo ano (a data vem das visitas do dia, então vale para trás) e não contam para a platina
-  c('data-natal', 'Valeu, Natalina!', 'Entrou no museu no Natal (24 ou 25 de dezembro).', '🎄', 'rara', 'datas', 'valeu-natalina', 'data_natal', 1, FP),
-  c('data-carnaval', 'Dança do Quadrado', 'Entrou no museu no Carnaval (de sábado a terça).', '🎭', 'rara', 'datas', 'danca-do-quadrado', 'data_carnaval', 1, FP),
-  c('data-finados', 'Coffin Dance', 'Entrou no museu no Dia de Finados (2 de novembro).', '⚰️', 'rara', 'datas', 'coffin-dance', 'data_finados', 1, FP),
-  c('data-aniversario', 'Sanfoneiro Não Sabe Cantar Parabéns', 'Entrou no museu em novembro, o mês em que o Não Salvo nasceu.', '🎂', 'epica', 'datas', 'sanfoneiro-parabens', 'data_aniversario', 1, FP),
   // ---- patentes e moderação (a meta é o XP da patente: igual a PATENTES em seed/acervo.js) ----
   c('patente-colaborador', 'Doidão do Napster', 'Chegou à patente Colaborador.', '🔗', 'comum', 'patentes', 'doidao-do-napster', 'xp', 500),
   c('patente-moderador', 'Estou Sentindo uma Treta', 'Chegou à patente Moderador e abriu a Moderação.', '🛡️', 'rara', 'patentes', 'estou-sentindo-uma-treta', 'xp', 2500),
@@ -151,11 +142,9 @@ export const CONQUISTAS = [
   c('todas-raridades', 'Eu Vou Matar o Picomon', 'Tem ao mesmo tempo figurinhas das 6 raridades.', '🐉', 'lendaria', 'secretas', 'eu-vou-matar-o-pokemon', 'raridades', 6, S),
   c('jujuba-1', 'Morango do Amor', 'Achou a jujuba escondida pela primeira vez.', '🍓', 'comum', 'secretas', 'morango-do-amor', 'jujubas', 1, S),
   c('noturno', 'O Lobisomem de Joanópolis', 'Apagou a luz: ligou o modo noturno.', '🐺', 'comum', 'secretas', 'lobisomem-de-joanopolis', 'noturno', 1, S),
-  c('ceu-inferno', 'Os Falsos Patati Patatá', 'Mandou um meme para o céu e outro para o inferno no mesmo dia, no Juízo Final.', '🤡', 'rara', 'secretas', 'falsos-patati-patata', 'ceu_inferno', 1, S),
   c('memes-42', '42', 'Assistiu 42 memes novos num dia só. É a resposta para tudo.', '🌌', 'epica', 'secretas', 'meme-42', 'memes_dia', 42, S),
   c('busca-vazia', 'Cadê o Richard?', 'Procurou uma coisa que não existe no acervo.', '🔍', 'comum', 'secretas', 'cade-o-richard', 'busca_vazia', 1, S),
   c('parado-10', 'Tartaruga da Brahma', 'Ficou 10 minutos parado na mesma página, sem mexer em nada.', '🐢', 'rara', 'secretas', 'tartaruga-da-brahma', 'parado', 1, S),
-  c('data-11-setembro', 'Celso Portiolli e o 11 de Setembro', 'Entrou no museu num 11 de setembro.', '🗓️', 'rara', 'secretas', 'celso-portiolli-11-setembro', 'data_11_setembro', 1, { ...S, ...FP }),
   // ---- Pixel Meme (o jogo de adivinhar o meme pelos pixels, que vai entrar na Memepédia): EM BREVE, bloqueadas para todos ----
   c('pixel-1', 'Raio X Scanner', 'Acertou o primeiro meme no Pixel Meme.', '🩻', 'comum', 'pixelmeme', 'raio-x-scanner', 'pixel_acertos', 1, EB),
   c('pixel-partidas-10', 'Tá Tranquilo, Tá Favorável', 'Jogou 10 partidas do Pixel Meme.', '🕹️', 'rara', 'pixelmeme', 'ta-tranquilo-ta-favoravel', 'pixel_partidas', 10, EB),
@@ -165,11 +154,10 @@ export const CONQUISTAS = [
   c('pixel-perfeita', 'Que Tiro Foi Esse?', 'Acertou as 7 rodadas de uma partida do Pixel Meme.', '🎯', 'lendaria', 'pixelmeme', 'que-tiro-foi-esse', 'pixel_perfeitas', 1, EB),
   c('pixel-top10', 'O Pai Tá On', 'Entrou no top 10 do ranking do Pixel Meme.', '🏅', 'mitica', 'pixelmeme', 'o-pai-ta-on', 'pixel_top10', 1, EB),
   // ---- o topo: todas as outras ----
-  c('platina', 'Cid Cidoso', 'Desbloqueou todas as outras conquistas do museu (as de datas especiais não precisam).', '💎', 'mitica', 'especial', 'mauricio-cid-nao-salvo-jornal-da-globo', 'outras', 0)
+  c('platina', 'Cid Cidoso', 'Desbloqueou todas as outras conquistas do museu.', '💎', 'mitica', 'especial', 'mauricio-cid-nao-salvo-jornal-da-globo', 'outras', 0)
 ];
-// a platina pede todas as outras (menos as que ainda estão em breve e as de datas especiais)
-export const contaPlatina = (x) => x.id !== 'platina' && !x.em_breve && !x.fora_platina;
-CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.filter(contaPlatina).length;
+// a platina pede todas as outras (menos as que ainda estão em breve)
+CONQUISTAS.find((x) => x.id === 'platina').meta = CONQUISTAS.filter((x) => x.id !== 'platina' && !x.em_breve).length;
 
 export const POR_ID = new Map(CONQUISTAS.map((x) => [x.id, x]));
 export const cumpre = (x, m) => !x.em_breve && Number(m[x.metrica] || 0) >= x.meta;
