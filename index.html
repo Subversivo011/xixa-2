@@ -254,6 +254,12 @@ main{display:flex;flex-direction:column}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
 /* Hoje na história: todo slide tem a mesma altura (título de 1 ou 2 linhas ocupa o mesmo espaço), para o resto da página não pular na troca */
 .hj-txt{min-height:calc(var(--hj-l) * 2 + 22px);--hj-l:25.3px}.hoje-top .hj-txt h3{color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* brilho em volta do meme: sol (dourado) de dia, luar (prateado) à noite, pulsando de leve. Só a opacidade anima; a luz fica atrás dos textos e do papiro */
+.hoje-top{--br-l:#fffbe9;--br-1:#ffe79ac8;--br-2:#ffd86a78}:root[data-theme="dark"] .hoje-top{--br-l:#eef4ffd9;--br-1:#dfe9ff7a;--br-2:#b9caff4a}
+.hj:not(.hj-esq) .hj-corpo{position:relative;isolation:isolate}.hj:not(.hj-esq) .hj-corpo .tthumb{box-shadow:0 0 0 2px var(--br-l)}
+.hj:not(.hj-esq) .hj-corpo::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;padding-top:56.25%;border-radius:14px;pointer-events:none;box-shadow:0 0 13px 3px var(--br-1),0 0 32px 8px var(--br-2);animation:hjBrilho 2s ease-in-out infinite alternate}
+.hoje-top :is(.sec-title,.folha){position:relative;z-index:1}
+@keyframes hjBrilho{from{opacity:.5}to{opacity:1}}@media(prefers-reduced-motion:reduce){.hj:not(.hj-esq) .hj-corpo::before{animation:none;opacity:.8}}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>

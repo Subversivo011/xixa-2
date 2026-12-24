@@ -241,6 +241,18 @@ for (const w of [1900, 1280, 1000, 768, 390, 320]) test(`Hoje na história ${w}p
   await ctx.close();
 });
 
+test("Hoje na história: brilho em volta do meme pulsa, muda de cor com o tema, acompanha a imagem e fica parado com menos movimento", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide .hj-txt" });
+  const luz = () => page.evaluate(() => { const c = document.querySelector("#today .hj-corpo"), s = getComputedStyle(c, "::before"), t = c.querySelector(".tthumb").getBoundingClientRect(); return { anima: s.animationName, cor: s.boxShadow, dif: Math.abs(parseFloat(s.paddingTop) - t.height), clique: s.pointerEvents }; });
+  const tema = (t) => page.evaluate((t) => { document.documentElement.dataset.theme = t; }, t);
+  await page.emulateMedia({ reducedMotion: "no-preference" }); await tema("light"); const dia = await luz();
+  assert.strictEqual(dia.anima, "hjBrilho"); assert.strictEqual(dia.clique, "none"); assert.ok(dia.dif < 1, "do tamanho da imagem: " + dia.dif);
+  await tema("dark"); assert.notStrictEqual((await luz()).cor, dia.cor, "sol de dia, luar à noite");
+  await page.emulateMedia({ reducedMotion: "reduce" }); assert.strictEqual((await luz()).anima, "none");
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
 test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
