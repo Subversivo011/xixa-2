@@ -44,6 +44,8 @@ a{color:inherit}
 .btn:disabled{opacity:.45;cursor:default;transform:none}
 
 /* ---------- cabeçalho ---------- */
+/* o menu do topo é criado pelo common.js: até ele chegar, a página guarda o lugar dele, para não descer de uma vez */
+html.sem-menu body{padding-top:57px}@media(min-width:1200px){html.sem-menu body{padding-top:65px}}@media print{html.sem-menu body{padding-top:0}}
 .hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 24px;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:1px solid var(--line)}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;flex:none}
 .brand img{height:38px;width:auto;display:block;filter:drop-shadow(0 2px 3px #05566930);transition:filter .3s}
@@ -345,6 +347,7 @@ body.home::before{background:radial-gradient(1200px 620px at 50% -20%,var(--bg-g
 .rays{position:absolute;z-index:-1;pointer-events:none;width:2600px;height:2600px;margin:-1300px 0 0 -1300px;left:50%;top:420px;color:var(--ray-c);
   animation:raysSpin 120s linear infinite;will-change:transform}
 @keyframes raysSpin{to{transform:rotate(360deg)}}
+html.leve .rays{animation-play-state:paused} /* aparelho fraco (common.js mede a fluidez): os raios ficam parados onde estavam */
 :root,:root[data-theme="light"]{--ray-c:#25aae324}
 :root[data-theme="dark"]{--ray-c:#4fc3f42e}
 @media(max-width:760px){.rays{width:1700px;height:1700px;margin:-850px 0 0 -850px}}
