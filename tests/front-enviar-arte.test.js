@@ -153,9 +153,9 @@ test("cliente-economia: Blob vai como corpo binário com o próprio Content-Type
   for (const m of ["arteCartas", "arteMeus", "arteFila", "arteAprovar", "arteRejeitar"]) assert.match(c, new RegExp(m + ": function"));
 });
 
-test("seppzone: seção 'Artes de cartas' na moderação, com prévia, aprovar, rejeitar com motivo e versões novas", () => {
+test("seppzone: seção 'Artes de figurinhas' na moderação, com prévia, aprovar, rejeitar com motivo e versões novas", () => {
   const a = ler("seppzone/admin.js");
-  assert.match(a, /sec\("Artes de cartas", artes/);
+  assert.match(a, /sec\("Artes de figurinhas", artes/);
   assert.match(a, /\/api\/mod\/arte\/envios\?status=pendente/);
   assert.match(a, /\/aprovar/); assert.match(a, /\/rejeitar/);
   assert.match(a, /motivo: \{ rotulo: "Motivo \(3 a 300 caracteres\)"/);

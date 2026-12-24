@@ -3,6 +3,9 @@
 .mod .mod-sec{counter-increment:modsec;margin-bottom:32px}
 .mod .mod-sec>h2{font:700 13px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--brand-ink);padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .mod .mod-sec>h2::before{content:"0" counter(modsec) " //";color:var(--mut-strong)}
+/* "Seus envios" é só consulta: não conta na ordem de trabalho */
+.mod .mod-meus-s{counter-increment:none}.mod .mod-meus-s>h2::before{content:none}
+.mod .mod-recs-s>div>div{margin-top:14px}
 .mod .mod-cont{letter-spacing:.4px;text-transform:none}
 .mod .mod-sec>.estado{background:var(--panel2)}
 
@@ -21,6 +24,7 @@
 .mod .mod-capa-r,.mod .mod-capa-a{position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:8px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);font:700 12px/1.5 Inter,sans-serif}
 .mod .mod-capa-a{top:auto;bottom:10px;left:auto;right:10px;color:var(--brand-ink)}
 .mod .mod-capa:not(:has(img)) .mod-capa-r{inset:0;margin:auto;width:max-content;height:max-content;font-size:16px;padding:8px 16px}
+.mod .mod-link .mod-capa{position:relative;display:block;margin:0 0 12px;aspect-ratio:16/9;background:var(--sunk);border:1px solid var(--line);border-radius:12px;text-decoration:none;overflow:hidden}
 .mod .mod-capa:focus-visible{outline:3px solid var(--brand);outline-offset:-3px}
 .mod .mod-fila h3{font-size:18px;line-height:1.25;min-height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .mod .mod-fila h3:focus{outline:none}
