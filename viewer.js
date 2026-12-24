@@ -405,14 +405,14 @@ function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof re
 var VS_BUSCA=""; // o que a pessoa procurou: se for o nome de uma versão, o player já abre nela
 function versaoDaBusca(m,q){const t=vSemAcento(q).trim();if(!t||!m.vs||vSemAcento(m.t).includes(t))return 0;
   const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));return Math.max(0,i)}
-function montarVersoes(el,m,q){
+function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do meme)
   const im=el.querySelector("img.pimg");if(!im)return;const k=redeFoto(m),V=m.vs||[],N=V.length,um=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
   const barra=um(`<div class="vs-bar"><b aria-live="polite"></b><small></small><span class="vs-bts">${N>6?`<button type="button" data-vs-todas>Ver todas (${N})</button>`:""}<button type="button" data-vs-nova>+ Mandar outra versão</button></span></div>`);
   barra.querySelector("[data-vs-nova]").onclick=()=>abrirNovaVersao(m);
   const cred=im.nextElementSibling&&im.nextElementSibling.matches(".pcred")?im.nextElementSibling:null;
   const fora=k==="flickr"?el.querySelector(".fks"):k==="orkut"?el.querySelector(".okf"):k==="flogao"?el.querySelector(".fgf"):k==="fotolog"?el.querySelector(".fr"):cred||im;
   if(N<2){barra.classList.add("so");fora.after(barra);return}
-  const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=versaoDaBusca(m,q);
+  const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=ini>0&&ini<N?ini:versaoDaBusca(m,q);
   const mini=`<div class="vs-mini" role="group" aria-label="Versões">${V.map((v,i)=>`<button type="button" data-vs="${i}"><img src="${src(i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${nome(i)}</span></button>`).join("")}</div>`;
   let caixa,trilho=null,tira=null,pontos=null,num=null;
   let mos=null;
@@ -702,7 +702,7 @@ function openViewer(m,opt={}){
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
   el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
-  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA);VS_BUSCA="";montarFamilia(el,m);
+  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA,opt.versao);VS_BUSCA="";montarFamilia(el,m);
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");
