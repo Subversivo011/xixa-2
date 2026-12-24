@@ -1,4 +1,4 @@
-// Aba "Moderação" do seppzone (conversão Stitch): seções numeradas com contagem, cartões em grade, "Seus envios" em linhas,
+// Aba "Moderação" do seppzone (conversão Stitch): seções numeradas com contagem, cartões em grade,
 // sem rolagem lateral a 360/768/1280 em claro e escuro, só tokens do tema. API mockada via page.route.
 // Roda com: node --test tests/front-admin-moderacao.test.js  (PLAYWRIGHT_MODULE=/caminho/node_modules/playwright)
 const test = require("node:test");
@@ -24,7 +24,7 @@ test("admin.js: a aba Moderação segue sem innerHTML e mantém as rotas", () =>
   const b = js.slice(i, f);
   assert.ok(i > 0 && f > i);
   assert.ok(!/innerHTML|outerHTML|insertAdjacentHTML/.test(b));
-  for (const r of ["/api/mod/fila", "/api/mod/remocoes", "/api/mod/arte/envios", "/api/envios/meus"]) assert.ok(b.includes(r), r);
+  for (const r of ["/api/mod/fila", "/api/mod/remocoes", "/api/mod/arte/envios"]) assert.ok(b.includes(r), r);
 });
 
 let chromium = null;
@@ -52,7 +52,6 @@ const agora = Date.now();
 const DADOS = {
   fila: [1, 2, 3].map((n) => ({ id: n, titulo: "Envio número " + n + " com um título bem comprido para quebrar linha", ano: 2012, categoria: "Memes", url: "https://exemplo.com/" + n, descricao: "desc " + n, criado_em: "2026-11-20T10:00:00Z", autor: "Carla", meu_voto: null, votos: n - 1 })),
   artes: [{ id: "a1", carta_nome: "Carta Rara", colecao_nome: "Clássicos", raridade: "Raro", autor: "Zé", criado_em: "2026-11-20T10:00:00Z", largura: 600, altura: 800, bytes: 20480, outros_pendentes: 1, carta_ja_tem_arte: false }],
-  meus: [{ id: 7, titulo: "Meu envio", ano: 2012, categoria: "Vídeos", status: "aberto", motivo: null, criado_em: "2026-11-20T10:00:00Z", decidido_em: null }, { id: 6, titulo: "Outro", ano: 2010, categoria: "TV", status: "aprovado", motivo: "ok", criado_em: "2026-11-19T10:00:00Z", decidido_em: "2026-11-19T12:00:00Z" }],
   remocoes: [
     { id: 1, meme_id: "nyan", meme_titulo: "Nyan Cat", status: "aberta", solicitante: "Maria", contato: "m@x.com", motivo: "É meu", criado_em: "2026-11-20T10:00:00Z", prazo_em: new Date(agora + 36e5 * 40).toISOString(), atrasada: false },
     { id: 2, meme_id: "velho", meme_titulo: "Velho", status: "aberta", solicitante: "João", contato: null, motivo: null, criado_em: "2026-11-10T10:00:00Z", prazo_em: new Date(agora - 36e5).toISOString(), atrasada: true }
@@ -69,7 +68,6 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
     if (p === "/api/mod/arte/envios/a1/arquivo") return route.fulfill({ status: 200, contentType: "image/png", body: PNG });
     if (p === "/api/mod/fila") return json(route, 200, { itens: DADOS.fila });
     if (p === "/api/mod/arte/envios") return json(route, 200, { itens: DADOS.artes, total: DADOS.artes.length });
-    if (p === "/api/envios/meus") return json(route, 200, { itens: DADOS.meus });
     if (p === "/api/mod/remocoes") return json(route, 200, { itens: DADOS.remocoes });
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "Ana" }, papel: "admin", csrf: "tok", moedas: 1, xp: 1 });
     if (p === "/api/mod/memepedia/pendentes") return json(route, 200, { itens: [{ id: 9, meme_id: "nyan", titulo: "Nyan", ano: 2011, campo: "origem", texto: "Um texto novo.", fonte: null, autor: "bia", criado_em: "2026-11-21T10:00:00Z", texto_atual: null }] });
@@ -86,14 +84,11 @@ async function abrir({ largura = 1280, tema = "light" } = {}) {
 test("moderação: seções numeradas com contagem, mesma informação e ações", opts, async () => {
   const { ctx, page, erros } = await abrir();
   assert.deepStrictEqual(await page.$$eval("#p-moderacao .mod-sec>h2", (n) => n.map((x) => x.textContent.trim())),
-    ["Fila de envios3 para você votar", "Edições da Memepédia1 pendente", "Sugestões de link2 pendentes", "Artes de figurinhas1 pendente", "Pedidos de remoção2 abertas", "Seus envios2 registros", "Recusados"]);
-  // números: 1 a 6 na ordem de trabalho; "Seus envios" fica sem número
-  assert.strictEqual(await page.$eval(".mod-meus-s>h2", (e) => getComputedStyle(e, "::before").content), "none");
+    ["Fila de envios3 para você votar", "Edições da Memepédia1 pendente", "Sugestões de link2 pendentes", "Artes de figurinhas1 pendente", "Pedidos de remoção2 abertas", "Recusados"]);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item", (n) => n.length), 3);
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-fila .item button", (n) => n.length), 12, "4 votos por envio");
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-artes .item button", (n) => n.map((b) => b.textContent).join()), "Aprovar,Rejeitar");
   assert.strictEqual(await page.$$eval("#p-moderacao .mod-rem-s .item.atrasada", (n) => n.length), 1);
-  assert.match(await page.textContent("#p-moderacao .mod-meus"), /Meu envio.*Aguardando moderação/);
   assert.deepStrictEqual(erros, []);
   await ctx.close();
 });
@@ -136,7 +131,7 @@ test("moderação: semelhantes com porcentagem, top 4, link do meme e voto de du
 
 for (const tema of ["light", "dark"]) {
   for (const largura of [360, 768, 1280]) {
-    test(`moderação ${largura}px ${tema}: sem rolagem lateral, alvos >= 44px (celular), colunas da grade e linhas de Seus envios`, opts, async () => {
+    test(`moderação ${largura}px ${tema}: sem rolagem lateral, alvos >= 44px (celular), colunas da grade`, opts, async () => {
       const { ctx, page } = await abrir({ largura, tema });
       assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "rolagem horizontal");
       const col = await page.$eval("#p-moderacao .mod-fila .mod-grade", (g) => getComputedStyle(g).gridTemplateColumns.split(" ").length);
@@ -147,7 +142,6 @@ for (const tema of ["light", "dark"]) {
         const peq = await page.$$eval("#p-moderacao button, #p-moderacao select, #p-moderacao textarea", (n) => n.filter((e) => e.getBoundingClientRect().height && e.getBoundingClientRect().height < 43.5).length);
         assert.strictEqual(peq, 0);
       }
-      if (largura >= 900) assert.strictEqual(await page.$eval("#p-moderacao .mod-meu", (e) => getComputedStyle(e).display), "grid");
       assert.notStrictEqual(await page.$eval("#p-moderacao .mod-item", (e) => getComputedStyle(e).backgroundColor), "rgba(0, 0, 0, 0)");
       await ctx.close();
     });

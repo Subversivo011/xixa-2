@@ -159,7 +159,7 @@ test("seppzone: seção 'Artes de figurinhas' na moderação, com prévia, aprov
   assert.match(a, /\/api\/mod\/arte\/envios\?status=pendente/);
   assert.match(a, /\/aprovar/); assert.match(a, /\/rejeitar/);
   assert.match(a, /motivo: \{ rotulo: "Motivo \(3 a 300 caracteres\)"/);
-  assert.ok(!/innerHTML/.test(a.slice(a.indexOf("async function carregarArtes"), a.indexOf("async function carregarMeusEnvios") > 0 ? a.indexOf("async function carregarMeusEnvios") : undefined)));
+  assert.ok(!/innerHTML/.test(a.slice(a.indexOf("async function carregarArtes"), a.indexOf("// mensagens de recusa: toda a equipe"))));
   const i = ler("seppzone/index.html");
   // a versão exata muda a cada PR que mexe no painel: só confere que há ?v= (o aviso de ?v= do CI cobre a coerência)
   assert.match(i, /admin\.js\?v=\d+/); assert.match(i, /admin\.css\?v=\d+/);

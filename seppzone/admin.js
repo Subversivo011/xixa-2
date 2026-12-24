@@ -929,21 +929,21 @@ function contaMod(box, n, sing, plur) {
 }
 function abaMod(p) {
   contadores = [];
-  const fila = h("div"), meus = h("div"), rem = h("div"), artes = h("div"), recs = h("div"), mp = h("div"), links = h("div");
+  const fila = h("div"), rem = h("div"), artes = h("div"), recs = h("div"), mp = h("div"), links = h("div");
   const sec = (tit, box, cls) => h("div", { class: "sec mod-sec " + cls }, h("h2", null, tit, h("span", { class: "chip info mod-cont", hidden: true })), box);
   p.classList.add("mod");
   if (ehPatente()) {
     const nome = (eu.patente && eu.patente.nome) || "Moderador";
     trocar(p, h("div", { class: "mod-pat" }, h("b", null, "Você modera pela patente " + nome), h("p", null, "Aqui chegam os memes enviados e as edições da Memepédia de quem tem patente menor que a sua. Cada decisão certa em um meme vale 15 XP." + (eu.moderacao.desempata ? " A sua patente também desempata votos divididos." : ""))),
-      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Seus envios", meus, "mod-meus-s"), sec("Recusados", recs, "mod-recs-s"));
-    carregarFila(fila); carregarEdicoesMp(mp); carregarMeusEnvios(meus); recusadosFechados(recs);
+      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"));
+    carregarFila(fila); carregarEdicoesMp(mp); recusadosFechados(recs);
     return;
   }
-  // a ordem é a de trabalho: o que chega mais fica em cima, os recusados (só consulta) por último. "Seus envios" não é tarefa: fica sem número
+  // a ordem é a de trabalho: o que chega mais fica em cima, os recusados (só consulta) por último.
   const admin = eu.papel === "admin"; // as sugestões de link são decididas só por admin (a rota é /api/admin/links)
   trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), admin ? sec("Sugestões de link", links, "mod-links") : null, sec("Artes de figurinhas", artes, "mod-artes"),
-    sec("Pedidos de remoção", rem, "mod-rem-s"), sec("Seus envios", meus, "mod-meus-s"), sec("Recusados", recs, "mod-recs-s"));
-  carregarFila(fila); carregarEdicoesMp(mp); if (admin) carregarLinksMod(links); carregarArtes(artes); carregarRemocoes(rem); carregarMeusEnvios(meus); recusadosFechados(recs);
+    sec("Pedidos de remoção", rem, "mod-rem-s"), sec("Recusados", recs, "mod-recs-s"));
+  carregarFila(fila); carregarEdicoesMp(mp); if (admin) carregarLinksMod(links); carregarArtes(artes); carregarRemocoes(rem); recusadosFechados(recs);
 }
 
 /** Recusados: ficam fechados e só são buscados quando alguém clica para ver. */
@@ -1061,21 +1061,6 @@ function cartaoArte(i, box) {
     h("div", { class: "acts" }, botoes));
 }
 
-const SITUACAO_ENVIO = { aberto: "Aguardando moderação", aprovado: "Aprovado", rejeitado: "Rejeitado", ajuste: "Ajuste pedido", duplicado: "Duplicado" };
-// os envios de quem está logado: a fila acima nunca mostra os próprios (quem envia não vota no próprio envio)
-async function carregarMeusEnvios(box) {
-  trocar(box, carregando("Carregando seus envios…")); contaMod(box, 0);
-  const r = await api("GET", "/api/envios/meus");
-  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarMeusEnvios(box)));
-  const itens = r.data.itens || [];
-  if (!itens.length) return trocar(box, vazio("Você ainda não enviou nada por esta conta."));
-  contaMod(box, itens.length, "registro", "registros");
-  trocar(box, h("p", { class: "mini" }, "Quem envia não vota no próprio envio: outra pessoa da moderação precisa votar. Por isso estes envios não aparecem na fila acima."),
-    h("ul", { class: "lista mod-meus" }, itens.map((i) => h("li", { class: "item mod-meu" },
-      h("b", { class: "mod-meu-t" }, i.titulo), h("span", { class: "mod-meu-m" }, i.ano + " · " + i.categoria), h("strong", { class: "mod-meu-s mod-st-" + i.status }, SITUACAO_ENVIO[i.status] || i.status),
-      h("div", { class: "mini mod-meu-d" }, "Enviado em ", quando(i.criado_em), i.decidido_em ? " · decidido em " + quando(i.decidido_em) : "", i.motivo ? " · " + i.motivo : "")))));
-}
-
 // mensagens de recusa: toda a equipe lê o que foi escrito (o resto do voto continua secreto até o envio fechar)
 const linhaRecusa = (x) => h("p", { class: "mod-rec" }, h("b", null, x.quem || "moderação"), h("span", { class: "mini" }, " · " + (VOTO_PASSADO[x.voto] || x.voto) + " · " + quando(x.em)), h("span", { class: "mod-rec-t" }, x.motivo || "Sem mensagem."));
 async function carregarRecusados(box) {
@@ -1104,7 +1089,7 @@ async function carregarFila(box) {
     resumo.textContent = votei ? votei + (votei === 1 ? " envio já tem o seu voto e espera os outros." : " envios já têm o seu voto e esperam os outros.") : ""; resumo.hidden = !votei;
     window.dispatchEvent(new CustomEvent("fila-mudou", { detail: faltam }));
   };
-  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (veja \"Seus envios\" abaixo).");
+  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (acompanhe em \"Meus envios\", no menu da sua conta no site).");
   const lista = h("ul", { class: "lista mod-grade" });
   // votou: o cartão sai na hora, sem recarregar a fila (o que você escreveu nos outros cartões continua lá)
   const saiu = (li, decidido) => {
