@@ -146,3 +146,20 @@ test("painel: versões no Editar meme (várias de uma vez, nome, ordem, tirar) s
   await f.page.fill("dialog input >> nth=0", "Espumante"); await f.page.click("dialog button[type=submit]"); await f.page.waitForFunction(() => !document.querySelector("dialog[open]"));
   assert.deepStrictEqual(f.log.find((l) => l.m === "PATCH").c, { titulo: "Espumante" }); assert.deepStrictEqual(f.erros, []); await f.ctx.close();
 });
+
+test("compartilhar funciona em todas as redes de foto, e no Instagram e no Tumblr os ícones têm o tamanho do coração", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros } = await abrir("/", { largura }); await pronto(page);
+    for (const rede of ["fotolog", "flogao", "orkut", "flickr", "weheartit", "tumblr", "ig15", "ig", "pinterest"]) {
+      await ver(page, "sozinha", rede); await page.waitForSelector(".vw [data-like-photo] .ico"); await page.evaluate(() => Promise.all(document.querySelector(".vw-win").getAnimations().map((a) => a.finished)));
+      assert.strictEqual(await page.$$eval(".vw [data-act=share]", (l) => l.length), 1, rede);
+      if (["ig15", "ig", "tumblr"].includes(rede)) { const t = await page.$$eval(".vw :is(.igb,.ti) .ico", (l) => l.map((x) => { const b = x.getBoundingClientRect(); return Math.round(b.width) + "x" + Math.round(b.height); })); assert.ok(t.length >= 3 && new Set(t).size === 1, rede + " " + t); }
+      await page.click(".vw [data-act=share]"); await page.waitForSelector(".vsh"); assert.match(await page.textContent(".vsh"), /No meu perfil.*Copiar o link/s, rede);
+      const c = await page.$eval(".vsh", (e) => { const b = e.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.top >= 0 && b.bottom <= innerHeight; }); assert.ok(c, rede + ": menu dentro da tela");
+      if (process.env.SHOT && largura === 1280) await (await page.$(".vw-win")).screenshot({ path: `${process.env.SHOT}-${rede}.png` });
+      await page.keyboard.press("Escape"); await page.waitForSelector(".vsh", { state: "detached" }); assert.ok(await page.$(".vw"), "Esc fecha só o menu");
+      await page.focus(".vw [data-act=share]"); await page.keyboard.press("Enter"); await page.waitForSelector(".vsh"); await page.evaluate(() => closeViewer());
+    }
+    assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

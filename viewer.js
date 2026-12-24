@@ -242,7 +242,9 @@ function shortPage(m){
 }
 
 // ícone de comentar das redes de foto: leva para a caixa de comentário
-const coment=()=>`<i data-act="coment" role="button" tabindex="0" title="Comentar" aria-label="Comentar">${icon("comment","in")}</i>`;
+const coment=()=>`<i data-act="coment" role="button" tabindex="0" title="Comentar" aria-label="Comentar">${icon("comment")}</i>`;
+// compartilhar nas redes de foto (abre o mesmo menu dos vídeos): só o ícone, ou o ícone com o nome no estilo do botão de curtir da rede
+const compart=txt=>txt?`<button type="button" class="plk psh" data-act="share">${icon("share")}${txt}</button>`:`<i class="psh" data-act="share" role="button" tabindex="0" title="Compartilhar" aria-label="Compartilhar">${icon("share")}</i>`;
 // ---- página da foto por rede social ----
 function photoPage(m,rel){
   const k=redeFoto(m),T=escapeHtml(m.t);
@@ -251,35 +253,35 @@ function photoPage(m,rel){
   const x=`<button class="vx" data-act="close" title="Fechar (Esc)">${icon("xmark")}</button>`;
   if(k==="fotolog")return`<div class="pg fotolog"><header><b class="fl">nãotolog</b><span>${CANAL.toLowerCase().replace(" ","")}</span>${x}</header>
     <div class="flw"><main><div class="fr">${img}</div><h2>${T}</h2><p class="fx">${descTxt(m)}<br><i>~*~ postado em ${dNum(m)} ~*~ flash no espelho não ~*~</i></p>
-      <div class="gb"><h4>livro de visitas</h4><div data-like-photo></div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
+      <div class="gb"><h4>livro de visitas</h4><div class="pac"><div data-like-photo></div>${compart("Compartilhar este flog")}</div><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="orkut")return`<div class="pg orkut"><header><b class="ok">nãorkut</b><nav><a>Início</a><a href="#" data-act="perf">Perfil</a><a>Recados</a><a>Amigos</a><a>Comunidades</a></nav>${x}</header>
     <div class="okw"><aside class="okp"><img src="${AV}" alt=""><b>${CANAL}</b><small>masculino, enrolado, Brasil</small><a>recados</a><a>fotos</a><a>vídeos</a><a>depoimentos</a></aside>
-    <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a data-vs-ant>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a data-vs-prox>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div data-like-photo></div>
+    <main><div class="okb">Início › ${CANAL} › Álbuns › Memes ${m.y}</div><h2>${T}</h2><div class="okn"><a data-vs-ant>« anterior</a><span>foto 1 de ${relList(rel,12).length+1}</span><a data-vs-prox>próxima »</a></div><div class="okf">${img}</div><p>${descTxt(m)}</p><div class="pac"><div data-like-photo></div>${compart("Compartilhar")}</div>
       <div class="okc"><h4>comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main></div></div>`;
   if(k==="tumblr")return`<div class="pg tumblr"><header><b class="tl">t</b><div class="sr"><input placeholder="Pesquisar no Tumblr"></div>${x}</header>
     <div class="tw"><main><div class="tpost"><img class="tav" src="${AV}" alt=""><div class="tc"><div class="tth"><b>naosalvo</b><span>Seguindo</span></div>${img}<div class="tcap"><b>${T}</b><p>${descTxt(m)}</p><small>#meme #${m.y} #brasil #naosalvo</small></div>
-      <div class="tf"><span data-notes></span><div class="ti"><i>${icon("share","in")}</i>${coment()}<i>${icon("reblog","in")}</i><div data-like-photo></div></div></div><div class="cmt" data-cmts></div></div></div>${btns(m.y)}</main></div></div>`;
+      <div class="tf"><span data-notes></span><div class="ti">${compart()}${coment()}<i>${icon("reblog")}</i><div data-like-photo></div></div></div><div class="cmt" data-cmts></div></div></div>${btns(m.y)}</main></div></div>`;
   const RL=(n,c)=>relList(rel,n).map(r=>`<a class="ri ${c}" href="#" data-id="${escapeHtml(r.id)}" title="${escapeHtml(r.t)}">${thumb(r,"pth")}<b>${escapeHtml(r.t)}</b></a>`).join("");
   const nv=Math.max(12,Math.round((m.saves||100)*4.2));
   if(k==="flogao")return`<div class="pg flogao"><header><b class="fgl">flog<span>não</span></b><span class="fgu">flognao.com.br/naosalvo</span><span class="fgp">PLUS</span>${x}</header>
-    <div class="fgw"><main><div class="fgd">${dNum(m)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div data-like-photo></div></div>
+    <div class="fgw"><main><div class="fgd">${dNum(m)} · foto do dia</div><div class="fgf">${img}</div><h2>${T}</h2><p>${descTxt(m)}</p><div class="fgv"><span>${fmt(nv)} visitas hoje</span><div class="pac"><div data-like-photo></div>${compart("Compartilhar")}</div></div>
       <div class="fgr"><h4>recados</h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><img src="${AV}" alt=""><b>naosalvo</b><small>Brasil · online agora</small><h5>flogs favoritos</h5><div class="fgg">${RL(6,"fgi")}</div></aside></div></div>`;
   if(k==="flickr")return`<div class="pg flickr"><header><b class="fkl"><svg viewBox="0 0 46 28" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="#ffb01f"/><path d="M27 3l3 4M34 1v5" stroke="#8fd3e8" stroke-width="2" stroke-linecap="round"/><circle cx="33" cy="18" r="8.5" fill="#2bb3d6"/></svg>flicou</b><nav><a href="#" data-act="perf">Você</a><a>Explorar</a><a>Grupos</a></nav><div class="sr"><input placeholder="Pesquisar fotos"></div>${x}</header>
     <div class="fks">${img}</div>
     <div class="fkw"><main><div class="fka"><img src="${AV}" alt=""><div><b>${T}</b><small>por <u>${CANAL}</u></small></div></div><p>${descTxt(m)}</p>
-      <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div data-like-photo></div><span>Tirada em ${dNum(m)}</span></div>
+      <div class="fkn"><span><b>${fmt(nv)}</b> visualizações</span><div class="pac"><div data-like-photo></div>${compart("Compartilhar")}</div><span>Tirada em ${dNum(m)}</span></div>
       <div class="fkt"><h4>Tags</h4><span>meme</span><span>${m.y}</span><span>brasil</span><span>${escapeHtml((m.c||"humor").toLowerCase())}</span></div>
       <div class="fkc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</main>
       <aside><h5>Mais fotos de ${CANAL}</h5><div class="fkg">${RL(9,"fki")}</div></aside></div></div>`;
   if(k==="weheartit")return`<div class="pg weheartit"><header><b class="whl">we lost <svg viewBox="0 0 30 26" role="img" aria-label="coração partido"><path d="M14 24C6 18 1 13.5 1 8a6.5 6.5 0 0 1 12-3.5l-2.5 5 4 4-3 4.5z"/><path transform="translate(2.5 1.5) rotate(7 20 12)" d="M15 24c8-6 13-10.5 13-16A6.5 6.5 0 0 0 15.5 4.500l-2.5 5 4 4-3 4.5z"/></svg> it</b><div class="sr"><input placeholder="Buscar imagens"></div><nav><a>Início</a><a>Coleções</a></nav>${x}</header>
-    <div class="whw"><main><div class="whc">${img}<div class="whb"><div data-like-photo></div><span>${icon("share","in")}</span></div></div>
+    <div class="whw"><main><div class="whc">${img}<div class="whb"><div data-like-photo></div>${compart()}</div></div>
       <div class="whx"><div class="wha"><img src="${AV}" alt=""><div><b>naosalvo</b><small>postou em ${dNum(m)}</small></div></div><h2>${T}</h2><p>${descTxt(m)}</p>
       <div class="wht"><span>#meme</span><span>#brasil</span><span>#${m.y}</span><span>#lol</span></div>
       <div class="whm"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></main>
       <aside><h5>Mais imagens como esta</h5><div class="whg">${RL(8,"whi")}</div></aside></div></div>`;
   if(k==="pinterest")return`<div class="pg pinterest"><header><b class="pnl"><i>${icon("bookmark","in")}</i></b><nav><a class="on">Início</a><a>Explorar</a></nav><div class="sr"><input placeholder="Pesquisar"></div>${x}</header>
-    <div class="pnw"><article><div class="pni">${img}</div><div class="pnx"><div class="pnt"><span>${icon("share","in")}</span><span>${icon("more","in")}</span><b class="pns">Salvar</b></div>
+    <div class="pnw"><article><div class="pni">${img}</div><div class="pnx"><div class="pnt">${compart()}<span>${icon("more","in")}</span><b class="pns">Salvar</b></div>
       <h2>${T}</h2><p>${descTxt(m)}</p><div class="pna"><img src="${AV}" alt=""><div><b>${CANAL}</b><small>${fmt(nv)} seguidores</small></div><span class="pnf">Seguir</span></div>
       <div class="pnr"><div data-like-photo></div><span>Salvo na pasta <b>Memes BR ${m.y}</b></span></div>
       <div class="pnc"><h4>Comentários <span data-ncm></span></h4><div class="cmt" data-cmts></div></div>${btns(m.y)}</div></article>
@@ -287,7 +289,7 @@ function photoPage(m,rel){
   const old=k==="ig15";
   return`<div class="pg ig ${old?"ig15":"ig16"}"><header><b class="igl">Nãostagram</b><div class="sr"><input placeholder="Pesquisar"></div><div class="lk">${icon("heart","in")}<i class="pfi" data-act="perf" role="button" tabindex="0" title="${perfTxt("Entrar")}">${icon("user","in")}</i>${x}</div></header>
     <div class="igw"><article><div class="igh"><img src="${AV}" alt=""><b>naosalvo</b>${old?`<span class="igt">${ago(m.y).replace("há ","")}</span>`:`<i>${icon("more","in")}</i>`}</div>${img}
-      <div class="igb"><div data-like-photo></div>${coment()}${old?"":`<i>${icon("share","in")}</i><i class="bm">${icon("bookmark","in")}</i>`}</div>
+      <div class="igb"><div data-like-photo></div>${coment()}${compart()}${old?"":`<i class="bm">${icon("bookmark")}</i>`}</div>
       <div class="igc"><b data-likes></b><p><b>naosalvo</b> ${T} — ${descTxt(m)}</p><div class="cmt" data-cmts></div><small>${old?"":ago(m.y).toUpperCase()}</small></div>${btns(m.y)}</article></div></div>`;
 }
 
