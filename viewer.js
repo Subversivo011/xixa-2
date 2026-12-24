@@ -98,13 +98,13 @@ const headBar=(e,m)=>{
   if(e===4)return`<header class="yh4"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Enviar vídeo">${icon("upload")}</i>${snd}${x}</div></header>`;
   return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Criar">${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}${x}</div></header>`;
 };
+// X, Instagram, TikTok e Facebook não dizem por que o vídeo não abriu: quem está vendo avisa, e a equipe confere no painel
+const naoAbre=m=>!m.yt&&(m.rede||m.fb)?`<div class="vna"><button type="button" data-act="naoabre">O vídeo não abre? Avise a gente</button></div>`:"";
 const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y}</button><button class="vb mp" data-act="wiki">${icon("book","in")}Memepédia</button><button class="vb sec" data-act="close">Fechar</button></div>`;
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
 const linkBox=m=>xAviso(m)+linkBox0(m)+xAjuste(m);
-// X, Instagram, TikTok e Facebook não dizem por que o vídeo não abriu: quem está vendo avisa, e a equipe confere no painel
-const naoAbre=m=>!m.yt&&(m.rede||m.fb)?`<div class="vna"><button type="button" data-act="naoabre">O vídeo não abre? Avise a gente</button></div>`:"";
 const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
   :m.yt?"":m.fb||m.rede?naoAbre(m):`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
 // vídeo do X recortado do post (o X não entrega mais o arquivo do vídeo desde 12/2026)
