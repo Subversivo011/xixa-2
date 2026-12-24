@@ -31,15 +31,15 @@ before(async () => {
 });
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 
-test('meme adicionado direto: 25 XP e nenhuma moeda, uma vez só', { skip }, async () => {
-  assert.deepEqual(await ganho(dona, novo('xe-1', 'dona')), [25, 0]);
+test('meme adicionado direto: 25 XP e 25 moedas, uma vez só', { skip }, async () => {
+  assert.deepEqual(await ganho(dona, novo('xe-1', 'dona')), [25, 25]);
   assert.deepEqual(await ganho(dona, async () => { await muda('xe-1', { status: 'oculto' }, 'dona')(); await muda('xe-1', { status: 'publicado' }, 'dona')(); await Promise.all([premiarMemeDireto(db.pool, 'xe-1'), premiarMemeDireto(db.pool, 'xe-1')]); }), [0, 0]);
 });
 
 test('rascunho só paga quando vai para o ar, para quem criou', { skip }, async () => {
   assert.deepEqual(await ganho(dona, novo('xe-2', 'dona', { status: 'oculto' })), [0, 0]);
   const o = await saldo(outra);
-  assert.deepEqual(await ganho(dona, muda('xe-2', { status: 'publicado' }, 'outra')), [25, 0]);
+  assert.deepEqual(await ganho(dona, muda('xe-2', { status: 'publicado' }, 'outra')), [25, 25]);
   assert.deepEqual(await saldo(outra), o, 'quem só publicou não ganha');
 });
 

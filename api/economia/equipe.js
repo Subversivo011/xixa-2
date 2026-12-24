@@ -1,5 +1,5 @@
 // O que a equipe ganha pelo que põe DIRETO no site (sem passar pela fila): vai para o mesmo razão de XP e moedas de todo mundo.
-//  - meme no ar: 25 XP, sem moedas (o usuário ganha 50 por envio aprovado). Admin que manda pela fila também ganha 25 XP. Rascunho só paga quando for publicado, para quem criou.
+//  - meme no ar: 25 XP (o usuário ganha 50 por envio aprovado) e as mesmas moedas de um envio aprovado. Admin que manda pela fila também ganha 25 XP. Rascunho só paga quando for publicado, para quem criou.
 //  - link de vídeo em meme que já existia: igual a um link sugerido e aprovado.
 // Uma vez por pessoa e por meme (ocultar e publicar de novo, ou trocar o link outra vez, não paga de novo).
 // Ação pelo token de emergência não tem dono: não paga. Falha aqui não derruba a ação já feita.
@@ -33,7 +33,7 @@ const semDerrubar = async (nome, memeId, fn) => { try { return await fn(); } cat
 export const premiarMemeDireto = (pool, memeId) => semDerrubar('premiarMemeDireto', memeId, async () => {
   if (!(await pool.query("SELECT 1 FROM memes WHERE id = $1 AND status = 'publicado'", [memeId])).rowCount) return false;
   const dono = await criadorDo(pool, memeId);
-  return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({ xp: xpMemeAdmin(r), moedas: 0 })) : false;
+  return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({ xp: xpMemeAdmin(r), moedas: r.recompensa_moedas.envio_aprovado })) : false;
 });
 
 /** Chamar depois de pôr ou trocar o link de vídeo de um meme. No meme que a própria pessoa criou não paga: já está no prêmio do meme. */
