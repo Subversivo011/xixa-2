@@ -63,7 +63,7 @@ test("cache-bust: todas as páginas usam o mesmo ?v= nos arquivos compartilhados
 
 test("página: noindex, idioma, rótulos ligados aos campos, só imagem png/jpeg/webp no input, sem SVG aceito", () => {
   const h = ler("enviar-arte.html");
-  assert.match(h, /<html lang="pt-BR">/);
+  assert.match(h, /<html lang="pt-BR"[ >]/);
   assert.match(h, /<meta name="robots" content="noindex, nofollow">/);
   assert.match(h, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
   for (const m of h.matchAll(/<label for="([^"]+)"/g)) assert.match(h, new RegExp(`id="${m[1]}"`), "label sem campo: " + m[1]);

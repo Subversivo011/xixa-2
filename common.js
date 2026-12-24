@@ -1105,7 +1105,9 @@ function renderHeader(page,opt={}){
   hd.innerHTML=`<a class="brand" href="index.html" aria-label="Não Salvo — início"><img src="logo-word.png" alt="Não Salvo" width="380" height="73"><small>Museu da internet brasileira</small></a>
    <div class="tools">${opt.search?`<label class="srch">${icon("search","s-ic")}<input id="q" type="search" placeholder="Buscar memes, anos, categorias…" aria-label="Buscar"></label>`:""}
    <div id="wallet"></div><div id="acct"></div><button class="tsw" id="themeB" role="switch" aria-label="Modo escuro" onclick="toggleTheme()">${icon("sun","t-l")}${icon("moon","t-d")}</button></div>`;
-  document.body.prepend(hd);document.documentElement.classList.remove("sem-menu"); // o theme.css guardava o lugar do menu
+  document.body.prepend(hd);
+  // o theme.css guardava o lugar do menu: sai na hora, sem transição (com "menos movimento" ela atrasava um quadro e os raios eram medidos no lugar errado)
+  {const st=document.body.style;st.setProperty("transition","none","important");document.documentElement.classList.remove("sem-menu");document.body.offsetHeight;st.removeProperty("transition")}
   pularParaConteudo();
   const tools=hd.querySelector(".tools");
   tools.insertAdjacentHTML("beforebegin",`<button type="button" class="hd-icon menu-toggle" aria-label="Menu principal" aria-expanded="false" aria-controls="header-menu">${icon("menu")}</button>

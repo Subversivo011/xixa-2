@@ -14,8 +14,8 @@ test.before(async () => {
   await new Promise((ok) => srv.listen(0, "127.0.0.1", ok)); base = `http://127.0.0.1:${srv.address().port}`; nav = await chromium.launch();
 });
 test.after(async () => { await nav?.close(); srv?.close(); });
-async function abrir(url, { quadro, w = 1280, antes } = {}) {
-  const ctx = await nav.newContext({ viewport: { width: w, height: 900 } });
+async function abrir(url, { quadro, w = 1280, antes, calmo } = {}) {
+  const ctx = await nav.newContext({ viewport: { width: w, height: 900 }, reducedMotion: calmo ? "reduce" : "no-preference" });
   await ctx.addInitScript((ms) => { // relógio de quadros de mentira: o aparelho "faz" um quadro a cada ms
     localStorage.setItem("ns_convidado", "1"); if (!ms) return; let t = 1000; window.requestAnimationFrame = (f) => setTimeout(() => f(t += ms), 1);
   }, quadro);
@@ -42,5 +42,12 @@ for (const w of [1280, 390]) test(`menu do topo ${w}px: o lugar já está guarda
     const { ctx, page } = await abrir(`/${p}.html`, { w, antes: () => { document.addEventListener("DOMContentLoaded", () => {}); new MutationObserver((l, o) => { const m = document.querySelector("main"); if (m && window.__y === undefined && m.getBoundingClientRect().height) window.__y = m.getBoundingClientRect().top; if (document.querySelector(".hd")) o.disconnect(); }).observe(document, { childList: true, subtree: true }); } });
     await page.waitForSelector(".hd"); const r = await page.evaluate(() => ({ antes: window.__y, depois: document.querySelector("main").getBoundingClientRect().top, resto: document.documentElement.classList.contains("sem-menu"), pad: getComputedStyle(document.body).paddingTop }));
     assert.ok(Math.abs(r.antes - r.depois) < 1.5, `${p}: ${r.antes} -> ${r.depois}`); assert.strictEqual(r.resto, false); assert.strictEqual(r.pad, "0px"); await ctx.close();
+  }
+});
+test("menos movimento: o lugar do menu sai na hora e os raios nascem atrás do logo", opts, async () => {
+  for (const url of ["/index.html", "/index.html?ala=lgbt"]) {
+    const { ctx, page } = await abrir(url, { calmo: true }); await page.waitForTimeout(1200);
+    const r = await page.evaluate(() => { const b = document.querySelector(".hero .sun img").getBoundingClientRect(); return { quer: b.top + b.height * 0.42 + scrollY, top: parseFloat(document.querySelector(".rays").style.top) }; });
+    assert.ok(Math.abs(r.quer - r.top) < 2, `${url}: raios em ${r.top}, logo em ${r.quer}`); await ctx.close();
   }
 });
