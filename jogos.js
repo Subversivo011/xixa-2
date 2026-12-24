@@ -269,8 +269,11 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     if(this.r&&!this.r.ouviu){this.tirar(this.r);this.r=null}const a=this.sortear(L);if(!a||a===this.a)return;
     if(!this.r){this.r=this.quadro(a,true);return}
     Object.assign(this.r,{a,pronto:false,ct:null});this.envia("mute",[],this.r);this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}],this.r)},
-  liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
-  desliga(){if(this.ligada)som("desliga");this.ligada=false;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
+  // conquistas: ligou a TV, passou por todas as categorias do controle (guarda neste navegador) e 30 min no ar sem desligar
+  premios(){if(!window.Conquistas)return;Conquistas.evento("tv");const L=[...this.el.querySelectorAll("[data-c]")].map(b=>b.dataset.c),v=new Set([].concat(memo.ler("ns_tv_cats",[])));v.add(this.cat);memo.por("ns_tv_cats",[...v]);if(L.length>1&&L.every(c=>v.has(c)))Conquistas.evento("tvtodas");
+    if(!this.rel)this.rel=setInterval(()=>{if(this.toca&&!this.pausada&&!document.hidden&&(this.seg+=5)>=1800&&window.Conquistas)Conquistas.evento("tv30")},5000)},
+  liga(){if(this.ligada)return;pararVideo();this.ligada=true;this.seg=0;this.pausada=false;this.erros=0;this.pinta();som("liga");this.canal(1,true);const b=this.$(".jg-pw");b.focus({preventScroll:true})},
+  desliga(){if(this.ligada)som("desliga");this.ligada=false;clearInterval(this.rel);this.rel=0;clearTimeout(this.tm);clearTimeout(this.tc);this.tirar(this.f);this.tirar(this.r);this.f=this.r=null;this.$(".jg-som")?.remove();this.$(".jg-chuva").classList.remove("on");this.pinta()},
   // canal +: um vídeo novo da categoria (sem repetir até acabar); canal −: volta para o anterior e, quando não há mais para trás,
   // também traz um novo (que entra no começo da lista, senão ficaria alternando com o primeiro). Cada categoria começa a lista do zero
   hist:[],pos:-1,
@@ -280,7 +283,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     else if(s<0){a=this.reservado(L)||this.sortear(L);this.hist.unshift(a.id);this.pos=0}
     else{a=this.reservado(L)||this.sortear(L);this.hist=this.hist.slice(0,this.pos+1).concat(a.id);this.pos=this.hist.length-1}
     if(!a)return;if(!quieto)som("canal");this.vistos.add(a.id);this.a=a;this.n=(this.n+(s<0?97:0))%99+1;this.pausada=false;
-    this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta()},
+    this.$(".jg-chuva").classList.add("on");this.passar(a);this.pinta();this.premios()},
   passar(a){clearTimeout(this.tm);clearTimeout(this.tc);this.toca=false;this.t0=performance.now();const r=this.r,v=this.f;
     if(r&&r.a===a&&r.ouviu){this.f=r;this.r=v;r.el.classList.remove("res");if(v){v.el.classList.add("res");v.a=null;v.pronto=false;this.envia("mute",[],v);this.envia("pauseVideo",[],v)}this.som(true);this.envia("playVideo")}
     else if(v&&v.ouviu){v.a=a;v.ct=null;this.envia("loadVideoById",[{videoId:a.yt,startSeconds:a.ini||0,...(a.fim>(a.ini||0)?{endSeconds:a.fim}:{})}]);this.som(true)}
