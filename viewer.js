@@ -459,7 +459,7 @@ function montarVersoes(el,m,q){
   pinta()}
 // ---- versões que são memes próprios (funk, remix, paródia… de um vídeo): cada uma tem a página dela e aponta para o original ----
 const TIPO_VERSAO={funk:"Funk",remix:"Remix",parodia:"Paródia",dublagem:"Dublagem",cover:"Cover",montagem:"Montagem",outra:"Versão"};
-let VV_MAPA=null;
+let VV_MAPA=null;const VV_MAX=10;
 function versoesLigadas(id){if(typeof MEMES==="undefined")return[];
   if(!VV_MAPA||Date.now()-VV_MAPA.t>1500){const f={};for(const x of MEMES)if(x.vde)(f[x.vde]=f[x.vde]||[]).push(x);for(const l of Object.values(f))l.sort((a,b)=>a.y-b.y||String(a.date||"").localeCompare(String(b.date||"")));VV_MAPA={t:Date.now(),f}}
   return VV_MAPA.f[id]||[]}
@@ -474,11 +474,13 @@ function montarFamilia(el,m){
   const w=el.querySelector(".vw-win"),foto=m.tipo==="foto",F=familiaDe(m),o=F[0],outras=F.length-1,capa=x=>x.img?`url('${escapeHtml(x.img)}')`:x.yt?`url(https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg)`:vpGrad(x.t),tipo=x=>x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão";
   if(foto&&!F.length)return;
   const mandar=foto?"":`<button type="button" class="vv-nova">+ Mandar outra versão</button>`,volta=F.length&&m.vde?`<button type="button" class="vv-de" data-id="${escapeHtml(o.id)}"><span style="background-image:${capa(o)}"></span><span><small>${m.vtp&&m.vtp!=="outra"?`Versão (${TIPO_VERSAO[m.vtp].toLowerCase()}) de`:"Versão de"}</small><b>${escapeHtml(o.t)}</b></span><i>Ver o original ›</i></button>`:"";
-  const lista=F.map(x=>`<button type="button" class="vv-i" ${x.id===m.id?'aria-current="true"':`data-id="${escapeHtml(x.id)}"`}><span class="vv-c" style="background-image:${capa(x)}"><em>${tipo(x)}</em>${x.id===m.id?`<i>${foto?"VENDO":"TOCANDO"}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(String(x.y))}</small></button>`).join("");
+  // muitas versões: o original, a que está aberta e as primeiras; o resto fica na página do meme, para não baixar dezenas de capas de uma vez
+  const mostra=F.length>VV_MAX+1?F.filter((x,i)=>i<VV_MAX||x.id===m.id):F;
+  const lista=mostra.map(x=>`<button type="button" class="vv-i" ${x.id===m.id?'aria-current="true"':`data-id="${escapeHtml(x.id)}"`}><span class="vv-c" style="background-image:${capa(x)}"><em>${tipo(x)}</em>${x.id===m.id?`<i>${foto?"VENDO":"TOCANDO"}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(String(x.y))}</small></button>`).join("")+(mostra.length<F.length?`<a class="vv-i vv-todas" href="/meme/${encodeURIComponent(o.id)}#versoes"><span class="vv-c"><strong>+${F.length-mostra.length}</strong></span><b>Ver todas as ${outras} versões</b></a>`:"");
   const box=document.createElement("section");box.setAttribute("aria-label","Versões deste meme");
   if(m.vert&&!foto){
-    // vídeo em pé: a lista sobe por cima do vídeo, como os comentários do app; na coluna de informações fica só o "mandar outra"
-    box.className="vv vv-pe";box.innerHTML=volta+mandar;const alvo=w.querySelector(".vbs");if(alvo)alvo.before(box);
+    // vídeo em pé: a lista fica na coluna de informações e também sobe por cima do vídeo, como os comentários do app
+    box.className="vv vv-pe";box.innerHTML=volta+(F.length?`<div class="vv-h"><h5>${m.vde?"Todas as versões":"Versões deste meme"} (${outras})</h5>${mandar}</div><div class="vv-l">${lista}</div>`:mandar);const alvo=w.querySelector(".vbs");if(alvo)alvo.before(box);
     const tr=w.querySelector(".tkr"),tv=w.querySelector(".tkv");
     if(F.length&&tr&&tv){
       const b=document.createElement("button");b.type="button";b.className="tki vv-abre";b.setAttribute("aria-expanded","false");b.innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2.5"/><path d="M16 20H5a2 2 0 0 1-2-2V8"/></svg><small>${outras} ${outras===1?"versão":"versões"}</small>`;tr.append(b);tr.classList.add("vv-rail");
