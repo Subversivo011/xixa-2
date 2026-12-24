@@ -30,7 +30,7 @@ for (const w of [1280, 390]) test(`painel ${w}px: o link do sino abre a lista; t
   const { ctx, page, pedidos, erros } = await abrir("/seppzone/#videos-caidos", { w, logado: true });
   await page.waitForSelector(".vt-lista .item"); assert.strictEqual(await page.locator(".vt-lista .item").count(), 2);
   assert.match(await page.textContent(".vt-lista .item >> nth=0"), /Caiu hoje/); assert.strictEqual(await page.getAttribute(".vt-lista .item >> nth=0 >> a", "href"), TK); assert.match(await page.textContent(".vt-lista .item >> nth=0 >> .meta a"), /Abrir no TikTok/);
-  const topo = await page.$eval(".vt-lista", (e) => e.getBoundingClientRect().top); assert.ok(topo > 0 && topo < 700, "a lista já aparece na tela: " + topo);
+  await page.waitForTimeout(700); const topo = await page.$eval(".vt-lista", (e) => e.getBoundingClientRect().top), rolou = await page.evaluate(() => scrollY); assert.ok(topo > 0 && topo < 560, `a lista já aparece na tela: ${topo}, rolou ${rolou}`);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "sem rolagem lateral");
   const l0 = page.locator(".vt-lista .item").nth(0), trocar = async (v) => { await l0.locator("input").fill(v); await l0.getByRole("button", { name: "Trocar" }).click(); };
   await trocar(""); assert.match(await l0.locator(".erro").textContent(), /Cole o link/); await trocar(TK); assert.match(await l0.locator(".erro").textContent(), /não está abrindo/); assert.strictEqual(pedidos.length, 0);
