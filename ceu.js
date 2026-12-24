@@ -13,10 +13,6 @@ const novo=(classe,html)=>{const e=document.createElement("div");e.className=cla
 
 /* ---- nuvens: quatro camadas desenhadas (tema/nuvem-*.webp), da mais longe para a mais perto. O tamanho e a velocidade ficam no ceu.css ---- */
 const NUVENS=["soltas","longe","perto","frente"].map(n=>`<div class="cm ${n}"></div>`).join("");
-// cor dos tufos nos cantos dos memes
-const CORES={
-  escuro:{canto:[["#1f3148","#1a293f"],["#2c425c","#243750"]],cantoAla:[["#33285e","#2a2350"],["#43347a","#362c66"]]},
-  claro:{canto:[["#eef0e6","#f6f2de"],["#ffffff","#fffdf0"]],cantoAla:[["#f3e4fb","#fdf1fb"],["#ffffff","#fff6fb"]]}};
 // estrelas: 110 pontinhos parados e 12 maiores que brilham uma de cada vez, em ordem sorteada (brilhar)
 // [x em %, y em px, tamanho]; ficam nos vãos do topo, fora dos textos. As de baixo (y > 260) só aparecem em tela larga
 const ESTRELAS=[[40,112,1.1],[46,250,.7],[57,100,.55],[70,94,.9],[83,122,.5],[92,98,.7],[97.4,230,.8],[97,340,.5],[2.2,130,.6],[2.6,236,.45],[3,340,.5],[41.5,330,.45]];
@@ -40,10 +36,8 @@ function noite(){
   const R=sorteio(5),p=Array.from({length:9},(_,i)=>`<circle cx="${(560+i*52+R()*30).toFixed()}" cy="${(14+R()*60).toFixed()}" r="${(.8+R()*.8).toFixed(2)}" opacity="${(.4+R()*.4).toFixed(2)}"/>`).join("");
   return `<svg class="noite" viewBox="0 0 1476 100" preserveAspectRatio="xMidYMin slice"><g fill="#dcebff">${p}</g><path d="M1000 50L1042 24" stroke="url(#met)" stroke-width="1.8" stroke-linecap="round"/><defs><linearGradient id="met" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>`;
 }
-function canto(cor,lado){
-  const L=[[[0,40,58],[52,30,38],[84,52,34],[30,95,60]],[[-5,92,60],[45,105,46],[78,118,34]]];
-  return `<svg class="canto ${lado}" viewBox="0 0 150 230">${L.map((b,i)=>`<g fill="${cor[1][i]}">${b.map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g><g fill="${cor[0][i]}">${b.map(([x,y,r])=>`<circle cx="${x-4}" cy="${y+5}" r="${r-3}"/>`).join("")}</g>`).join("")}</svg>`;
-}
+// nuvens nos cantos dos memes: duas da folha de nuvens soltas do topo (o recorte e a altura de cada lado ficam no ceu.css)
+const canto=lado=>`<i class="canto ${lado}"><b></b><b></b></i>`;
 function brasas(){
   const R=sorteio(9);
   return Array.from({length:22},(_,i)=>`<b class="brasa" style="${i%2?"left":"right"}:${(R()*13).toFixed(1)}%;bottom:${(20+R()*30).toFixed()}%;--t:${(6+R()*7).toFixed(1)}s;--d:-${(R()*12).toFixed(1)}s;--x:${((R()-.4)*70).toFixed()}px;--s:${(.6+R()*.9).toFixed(2)}"></b>`).join("");
@@ -53,11 +47,10 @@ function brasas(){
 let ceu,meio,limiar,larg=0;
 const obs=new IntersectionObserver(l=>l.forEach(e=>{e.target.classList.toggle("fora",!e.isIntersecting);e.target.ligarFumaca?.(e.isIntersecting)}),{rootMargin:"200px"});
 function montar(){
-  const N=raiz.dataset.theme==="dark",C=CORES[N?"escuro":"claro"],ala=typeof ALA!=="undefined"&&!!ALA,W=raiz.clientWidth;
+  const N=raiz.dataset.theme==="dark",W=raiz.clientWidth;
   larg=W;document.body.prepend(rays);[ceu,meio,limiar].forEach(e=>{if(e){obs.unobserve(e);e.remove()}});
   ceu=novo("ceu",(N?estrelas():"")+NUVENS);
-  const cc=ala?C.cantoAla:C.canto;
-  meio=novo("meio",canto(cc,"e")+canto(cc,"d")+(N?noite():""));
+  meio=novo("meio",canto("e")+canto("d")+(N?noite():""));
   limiar=novo("limiar",`<canvas class="fumaca e"></canvas><canvas class="fumaca d"></canvas><i class="rochas e"></i><i class="rochas d"></i>${brasas()}`);
   document.body.prepend(ceu,meio,limiar);
   ceu.insertBefore(rays,ceu.querySelector(".cm"));

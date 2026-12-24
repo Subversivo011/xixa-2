@@ -252,3 +252,15 @@ test("veias de lava: o clarão laranja pulsa e, com menos movimento, fica parado
     assert.deepStrictEqual(r, [reducedMotion === "reduce" ? "none" : "ceuBrasa", true]); await ctx.close();
   }
 });
+
+test("nuvens dos cantos dos memes: a mesma arte das do topo, um lado mais alto que o outro, sem rolagem para o lado", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [360, "dark"]]) {
+    const { page, erros, fechar } = await abrir({ w, tema }); await page.waitForSelector(".meio .canto b");
+    const r = await page.evaluate(() => { const q = (s) => [...document.querySelectorAll(s)].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, w: b.width, h: b.height, bg: getComputedStyle(e).backgroundImage }; });
+      return { e: q(".meio .canto.e b"), d: q(".meio .canto.d b"), velhas: document.querySelectorAll(".meio svg.canto").length, sobra: document.documentElement.scrollWidth - innerWidth, W: innerWidth }; });
+    assert.strictEqual(r.velhas, 0); assert.strictEqual(r.e.length + r.d.length, 4);
+    for (const n of [...r.e, ...r.d]) { assert.match(n.bg, tema === "dark" ? /nuvem-soltas-escuro/ : /nuvem-soltas-claro/); assert.ok(n.w > 60 && n.h > 30); }
+    assert.ok(r.e.every((n) => n.l < 0 && n.r > 0) && r.d.every((n) => n.r > r.W && n.l < r.W), "saem de cada borda da tela");
+    assert.ok(r.d[0].t - r.e[0].t >= 40, "o lado direito fica mais para baixo"); assert.ok(r.sobra <= 0); assert.deepStrictEqual(erros, []); await fechar();
+  }
+});

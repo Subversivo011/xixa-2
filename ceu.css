@@ -49,9 +49,18 @@ body.home #today .lnk{color:#085a84}body.ala.home #today .lnk{color:#074b6f}:roo
 :root[data-theme="dark"] .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#101727 40%,#101628 100%)}
 .ala .meio{background:linear-gradient(180deg,#e6f5fc 0,#e2f0fd 8%,#e6e6fd 22%,#efe0fb 38%,#fbdcef 54%,#fbd3cf 66%,#eeae8f 76%,#cf7452 84%,#a34a36 91%,#7a3029 96%,#5e2222 100%)}
 :root[data-theme="dark"] .ala .meio{background:linear-gradient(180deg,#0c1421 0,#101a2e 6%,#171a3a 38%,#1e1a42 66%,#1a1633 84%,#101628 100%)}
-.meio .canto{position:absolute;top:40px;width:150px;overflow:visible}
-.meio .canto.e{left:-46px}
-.meio .canto.d{right:-46px;transform:scaleX(-1)}
+/* nuvens dos cantos: recortes da folha de nuvens soltas (--rx --ry --rw --rh, em px da folha com 1640 de largura; --l é a largura na tela). Um lado fica mais alto que o outro */
+.meio .canto{--u:1px;position:absolute;left:0;top:calc(22*var(--u));width:0;height:0}
+.meio .canto.d{left:auto;right:0;top:calc(104*var(--u));transform:scaleX(-1)}
+.meio .canto b{--n:url(/tema/nuvem-soltas-claro.webp);--z:calc(var(--l)/var(--rw));--pos:calc(var(--rx)*var(--z)*-1*var(--u)) calc(var(--ry)*var(--z)*-1*var(--u))/calc(1640*var(--z)*var(--u)) auto no-repeat;position:absolute;width:calc(var(--l)*var(--u));height:calc(var(--rh)*var(--z)*var(--u));background:var(--n) var(--pos);filter:saturate(.6) sepia(.06) brightness(1.03);-webkit-mask:linear-gradient(#000 70%,#0006);mask:linear-gradient(#000 70%,#0006)}
+.meio .canto b:first-child{--rx:1192;--ry:44;--rw:210;--rh:120;--l:214;left:calc(-112*var(--u));top:0}
+.meio .canto b:last-child{--rx:574;--ry:9;--rw:133;--rh:68;--l:142;left:calc(-48*var(--u));top:calc(104*var(--u));transform:scaleX(-1)}
+:root[data-theme="dark"] .meio .canto b{--n:url(/tema/nuvem-soltas-escuro.webp);filter:none}
+/* ala LGBTQIAPN+: tingidas como as do topo */
+.ala .meio .canto b{filter:none}
+.ala .meio .canto b::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ffd3e4,#ffe0c4,#cbe6ff,#e2d4ff);mix-blend-mode:multiply;opacity:.78;-webkit-mask:var(--n) var(--pos);mask:var(--n) var(--pos)}
+:root[data-theme="dark"] .ala .meio .canto b::after{background-image:linear-gradient(90deg,#ff3d9a,#ff8a3d,#2f8cff,#9a4dff);mix-blend-mode:color;opacity:.62}
+@media(max-width:760px){.meio .canto{--u:.62px}}
 .meio .noite{position:absolute;top:0;left:0;width:100%;height:110px;overflow:visible}
 
 /* rochas, lava, fumaça e brasas, atrás dos "facts" */
