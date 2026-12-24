@@ -412,20 +412,22 @@ async function novidadesEscolher(){
     if(telas.length)return{tipo:"volta",telas:[...telas,...fim],marcar:["volta-"+ult,...mudou],dados:{...d,desde:ult,total:n}}}
   const L=abre(d&&d.tem).map(x=>x[0]).slice(0,NOV_MAX);
   return L.length?{tipo:"novas",telas:L,marcar:L,dados:d}:null}
-// sozinho: só na página inicial e nunca por cima de outra janela, de um vídeo ou de quem está digitando
+// sozinho: só na página inicial e nunca por cima de outra janela, de um vídeo, de quem está digitando, jogando (os jogos no meio da tela) ou clicando
 let novEspera=0;
 function novidadesAuto(){
   novidadesBolinha();
   if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
   if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
-  const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
+  const noJogo=()=>{const j=document.getElementById("jogos"),b=j&&j.getBoundingClientRect();return !!b&&b.height>0&&b.top<innerHeight/2&&b.bottom>innerHeight/2};
+  const ocupado=()=>document.hidden||noJogo()||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
     [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
   novEspera=-1;novidadesEscolher().then(o=>{
     if(!o){novEspera=0;return}
-    let livre=0,vezes=0;
-    novEspera=setInterval(()=>{if(++vezes>240){clearInterval(novEspera);novEspera=0;return}
+    let livre=0,vezes=0;const mexeu=()=>{livre=0};["pointerdown","keydown"].forEach(k=>addEventListener(k,mexeu,true));
+    const para=()=>{clearInterval(novEspera);["pointerdown","keydown"].forEach(k=>removeEventListener(k,mexeu,true))};
+    novEspera=setInterval(()=>{if(++vezes>240){para();novEspera=0;return}
       livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
-      clearInterval(novEspera);carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
+      para();carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
 
 
 // ---- UI compartilhada ----

@@ -87,3 +87,8 @@ test('cabe na tela, com botões grandes, teclado e toque, no computador e no cel
       if(x==='#bnPop'){await p.keyboard.press('ArrowRight');assert.equal(await tit(p),'Quem é quem nos memes');await p.keyboard.press('ArrowLeft');assert.equal(await tit(p),'Agora os memes têm versões')}}
     assert.deepEqual(p.er,[]);await fim(p)}
 });
+test('não abre por cima de quem está nos jogos nem de quem está clicando; espera e abre depois',async()=>{
+  const p=await abrir();await p.waitForSelector('#jogos');const ir=y=>p.evaluate(y=>scrollTo({top:y?document.querySelector('#jogos').getBoundingClientRect().top+scrollY-70:0,behavior:'instant'}),y);
+  await ir(1);await naoAbre(p,'está nos jogos');await ir(0);for(let i=0;i<4;i++){await p.keyboard.press('Shift');await p.waitForTimeout(1000)}assert.equal(await pop(p).count(),0,'está mexendo');
+  await aparece(p);assert.deepEqual(p.er,[]);await fim(p)
+});
