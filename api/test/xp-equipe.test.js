@@ -1,4 +1,5 @@
 // XP e moedas de quem põe meme ou link direto no site (equipe) e o mesmo XP de moderação para admin, moderador e patente.
+import fs from 'node:fs';
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
@@ -66,4 +67,18 @@ test('moderar: admin e quem chegou pela patente ganham os mesmos 15 XP; quem env
   for (const u of ['patx', 'dona']) { const r = await POST(`/api/mod/fila/${id}/voto`, { voto: 'aprovado' }, u); assert.equal(r.status, 200, JSON.stringify(r.json)); }
   const dif = (await Promise.all([dona, pat, autor].map(saldo))).map((x, i) => [x[0] - antes[i][0], x[1] - antes[i][1]]);
   assert.deepEqual(dif, [[15, 0], [15, 0], [50, 25]]);
+});
+
+test('migração 093: paga os memes que a equipe já tinha posto direto, na data de cada um e uma vez só', { skip }, async () => {
+  const retro = async () => { const c = await db.pool.connect(); try { await c.query('BEGIN'); await c.query(fs.readFileSync(new URL('../migrations/093_xp_memes_diretos.sql', import.meta.url), 'utf8')); await c.query('COMMIT'); } finally { c.release(); } };
+  await retro(); // zera o que os testes de cima deixaram pendente
+  const velho = await pessoa('velha', 'admin');
+  await novo('retro-1', 'velha')(); await novo('retro-2', 'velha')(); await novo('retro-3', 'velha', { status: 'oculto' })();
+  // como era antes: os memes existem, mas ninguém tinha recebido nada
+  await q("DELETE FROM eventos_xp WHERE usuario_id = $1 AND motivo = 'meme_direto'", [velho]); await q("DELETE FROM movimentos_moeda WHERE usuario_id = $1 AND motivo = 'meme_direto'", [velho]);
+  await q('UPDATE usuarios SET xp = xp - 50, moedas = moedas - 50 WHERE id = $1', [velho]);
+  assert.deepEqual(await ganho(velho, retro), [50, 50], 'dois no ar; o rascunho não conta');
+  assert.deepEqual(await ganho(velho, retro), [0, 0], 'rodar de novo não paga outra vez');
+  assert.deepEqual(await ganho(velho, () => premiarMemeDireto(db.pool, 'retro-1')), [0, 0]);
+  assert.equal((await q("SELECT count(*)::int AS n FROM eventos_xp e JOIN log_auditoria l ON l.acao = 'meme.criar' AND 'meme:' || substr(l.alvo, 7) = e.ref AND l.criado_em = e.criado_em WHERE e.usuario_id = $1 AND e.motivo = 'meme_direto'", [velho]))[0].n, 2);
 });
