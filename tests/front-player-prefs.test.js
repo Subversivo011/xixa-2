@@ -226,6 +226,21 @@ test("página inicial: 'Hoje na história' só com memes do dia exato, um por sl
   await ctx.close();
 });
 
+for (const w of [1900, 1280, 1000, 768, 390, 320]) test(`Hoje na história ${w}px: sem o contexto do meme, e nem o contexto nem o tamanho do título empurram o resto da página`, opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html", { espera: "#today .hj-slide .hj-txt" });
+  await page.setViewportSize({ width: w, height: 900 });
+  const alturas = await page.evaluate(() => {
+    const [a, b, c] = ALL.filter((m) => m.date), y = a.date;
+    HJ.livre = false; HJ.L = [{ ...a, t: "Curto", d: "" }, { ...b, date: y, t: "Curto", d: "Contexto grande do meme. ".repeat(6) }, { ...c, date: y, t: "Um título de meme bem comprido que ocupa mais de uma linha do cartão", d: "Outro contexto." }, { ...c, date: y, t: "Título gigante ".repeat(20) }, { ...c, date: y, t: "K".repeat(150) }];
+    return HJ.L.map((_, i) => { HJ.i = i; pintarHoje(); const t = document.querySelector("#today"); return { h: t.getBoundingClientRect().height, topo: t.getBoundingClientRect().top + scrollY, linha: document.querySelector("#tl").getBoundingClientRect().top + scrollY, texto: t.innerText, p: t.querySelectorAll(".hj-corpo p").length }; });
+  });
+  assert.ok(alturas.every((x) => x.p === 0 && !/contexto/i.test(x.texto)), "sem contexto");
+  assert.ok(Math.max(...alturas.map((x) => x.h)) - Math.min(...alturas.map((x) => x.h)) < 1, "mesma altura: " + alturas.map((x) => x.h).join(", "));
+  for (const k of ["topo", "linha"]) assert.ok(Math.max(...alturas.map((x) => x[k])) - Math.min(...alturas.map((x) => x[k])) < 1, `${k} não sai do lugar: ` + alturas.map((x) => x[k]).join(", "));
+  assert.deepStrictEqual(erros, []);
+  await ctx.close();
+});
+
 test("linha do tempo imersiva: ligada por padrão; troca o cenário com a década; a chave desliga, salva na conta e liga de novo", opts, async () => {
   const { ctx, page, erros, patches } = await abrir("/index.html", { espera: "#imvBtn" });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO);
