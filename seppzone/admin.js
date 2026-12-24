@@ -1986,7 +1986,7 @@ async function videosQueNaoTocam(box, voltar) {
   }
   function linha(x) {
     const li = h("li", { class: "item" + (x.hoje ? " vt-hoje" : "") },
-      h("div", { class: "item-h" }, h("h3", null, x.titulo), x.hoje ? chip("Caiu hoje", "bad") : null, chip(x.motivo, x.rede === "youtube" ? "bad" : "warn")),
+      h("div", { class: "item-h" }, h("h3", null, x.titulo), x.hoje ? chip("Caiu hoje", "bad") : null, chip(x.motivo, x.rede === "youtube" && !/^pode ser/.test(x.motivo) ? "bad" : "warn")),
       h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
         seguro(x.url) ? h("a", { href: seguro(x.url), target: "_blank", rel: "noopener noreferrer" }, "Abrir no " + (NOME_REDE[x.rede] || NOME_REDE.outra) + " ↗") : null));
     li.append(trocarNaHora(x, li), h("div", { class: "acts" },
@@ -2004,7 +2004,7 @@ async function videosQueNaoTocam(box, voltar) {
     const it = r.data.itens || [];
     trocar(box, h("div", { class: "sec" },
       h("h2", null, "Vídeos que não tocam no site"),
-      h("p", { class: "mini" }, "Cole o link de outro upload do mesmo vídeo e toque em Trocar. No YouTube o motivo é certo. No X, Instagram, TikTok e Facebook os avisos vêm dos visitantes: abra o vídeo antes e, se estiver funcionando, toque em Está tocando."),
+      h("p", { class: "mini" }, "Cole o link de outro upload do mesmo vídeo e toque em Trocar. Vídeo só com restrição de idade não entra aqui. No X, Instagram, TikTok e Facebook os avisos vêm dos visitantes: abra o vídeo antes e, se estiver funcionando, toque em Está tocando."),
       r.data.erro ? h("p", { class: "mini aviso-txt", role: "status" }, r.data.erro) : r.data.conferido ? h("p", { class: "mini", role: "status" }, "Conferido agora no YouTube.") : null,
       h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
         h("button", { class: "b", type: "button", on: { click: voltar } }, "Voltar à lista de memes")),

@@ -13,5 +13,8 @@ CREATE TABLE IF NOT EXISTS videos_rede_avisos (
   PRIMARY KEY (meme_id, video_url)
 );
 ALTER TABLE videos_bloqueados ADD COLUMN IF NOT EXISTS avisado_em TIMESTAMPTZ;
+-- o player manda o mesmo código (101/150) para "bloqueado fora do YouTube" e "restrição de idade": aqui fica o que o YouTube respondeu.
+-- Só idade não é vídeo caído (não vai para o sino nem para a lista), mas a linha fica: os jogos usam para não sortear vídeo que não toca.
+ALTER TABLE videos_bloqueados ADD COLUMN IF NOT EXISTS motivo TEXT;
 -- os que já estavam na lista não viram "caiu hoje"
 UPDATE videos_bloqueados SET avisado_em = primeira_em WHERE avisado_em IS NULL;
