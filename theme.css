@@ -1103,6 +1103,7 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .ns-topo:hover{filter:brightness(1.1)}.ns-topo:focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
 .vw-open .ns-topo{display:none}
 @media print{.ns-topo{display:none}}
+.ft-legal small button.ft-nov.tem::after{content:"";display:inline-block;width:9px;height:9px;margin-left:5px;border-radius:50%;background:#ffbf00;vertical-align:1px}
 .ft-legal small button.ft-nov{padding:0;border:0;background:none;color:#fff;font:inherit;font-weight:600;text-decoration:underline;cursor:pointer}
 
 /* etiquetas ganhas nos jogos (Copa dos Memes e Juízo Final): só na página do meme (/meme/...) */

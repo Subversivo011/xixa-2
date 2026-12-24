@@ -350,34 +350,82 @@ async function iniciarEconomia(){
   }finally{economiaEmCurso=false;novidadesAuto()}
 }
 
-// ---- "Boas novas!": pop-up que mostra o que mudou e onde fica (boas-novas.js + .css, carregados só na hora) ----
-// Para anunciar algo novo: ponha a chave nova aqui e a tela dela em boas-novas.js. Cada pessoa vê só as que ainda não viu.
-const NOVIDADES=[["envios",1],["progresso",1],["sininho",1],["jogos",0]]; // [chave, só para quem tem conta]
-const NOV_CHAVE="ns_novidades";
-const novidadesVistas=()=>{let l=[];try{l=JSON.parse(localStorage.getItem(NOV_CHAVE))||[]}catch(e){}return new Set([...(Array.isArray(l)?l:[]),...((SESSAO&&SESSAO.usuario&&SESSAO.usuario.novidades_vistas)||[])])};
-const novidadesDaPessoa=()=>NOVIDADES.filter(([,conta])=>!conta||SESSAO&&SESSAO.usuario).map(([k])=>k);
-function marcarNovidades(ks){const t=novidadesVistas(),u=SESSAO&&SESSAO.usuario,novas=ks.filter(k=>!((u&&u.novidades_vistas)||[]).includes(k));ks.forEach(k=>t.add(k));
+// ---- "Boas novas" (pop-up) e "Novidades" (lista do rodapé): boas-novas.js + .css, carregados só na hora ----
+// Para anunciar algo: ponha a linha aqui (a mais nova em cima) e o texto com o desenho em boas-novas.js. Vale para o pop-up e para a lista.
+// [chave, dia em que saiu, grande, só para quem tem conta, só se o servidor disser que já existe (tem.<nome> de GET /api/novidades)]
+// grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
+const NOVIDADES=[
+  ["conquistas-19","2026-12-24",1,1,"conquistas"],["redes","2026-12-24",0,0,"redes"],
+  ["versoes","2026-12-23",1,0],["pessoas","2026-12-23",1,0],
+  ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
+  ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
+const NOV_TOUR=["bem","linha","wiki","busca","jogos0","conta"],NOV_TOUR_CONTA=["beml","linha","wiki","jogos0","album","premios","perfil"]; // primeira visita, sem e com conta
+const NOV_CHAVE="ns_novidades",NOV_ESTADO="ns_nov_visita",NOV_VOLTA=5,NOV_MAX=6; // volta: dias fora; máximo de telas
+const NOV_ESTREIA="2026-12-24",NOV_DESDE="2026-12-22"; // tour só para conta criada da estreia em diante; novidade mais velha que isso não abre sozinha
+const hojeBR=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const diasEntre=(a,b)=>Math.round((Date.parse(b+"T00:00:00Z")-Date.parse(a+"T00:00:00Z"))/864e5);
+// O que este navegador lembra: ult = último dia de visita; volta = o dia da visita antes de uma ausência longa; novo = nunca tinha entrado;
+// pop = dia em que o pop-up abriu (no máximo um por dia); off = "não mostrar novamente"; offEnv = essa escolha já foi para a conta
+const NOVV=(()=>{const h=hojeBR();let v=null;try{v=JSON.parse(localStorage.getItem(NOV_ESTADO)||"null")}catch(e){}
+  if(!v||typeof v!=="object"||!/^\d{4}-\d\d-\d\d$/.test(v.ult||"")){let usou=false;try{usou=Object.keys(localStorage).some(k=>/^(ns|naosalvo)/.test(k)&&!["ns_convidado","ns_theme","ns_gate_ok","ns_personalidades"].includes(k))}catch(e){}
+    v={ult:h,novo:usou?0:1}}
+  else if(v.ult<h){if(diasEntre(v.ult,h)>=NOV_VOLTA)v.volta=v.ult;v.ult=h}
+  return v})();
+const novvSave=()=>{try{localStorage.setItem(NOV_ESTADO,JSON.stringify(NOVV))}catch(e){}};novvSave();
+const novUsuario=()=>SESSAO&&SESSAO.usuario||null;
+const novidadesVistas=()=>{let l=[];try{l=JSON.parse(localStorage.getItem(NOV_CHAVE))||[]}catch(e){}return new Set([...(Array.isArray(l)?l:[]),...((novUsuario()||{}).novidades_vistas||[])])};
+const novidadesDaPessoa=tem=>NOVIDADES.filter(([,dia,,conta,pede])=>dia<=hojeBR()&&(!conta||novUsuario())&&(!pede||tem&&tem[pede]));
+const novidadesDesligadas=()=>{const u=novUsuario();return !!(u?u.novidades_desligadas:NOVV.off)};
+function marcarNovidades(ks){const t=novidadesVistas(),u=novUsuario(),novas=ks.filter(k=>!((u&&u.novidades_vistas)||[]).includes(k)).slice(0,50);ks.forEach(k=>t.add(k));
   try{localStorage.setItem(NOV_CHAVE,JSON.stringify([...t]))}catch(e){}
-  if(u&&novas.length){u.novidades_vistas=[...t];Api.perfil({novidades_vistas:novas},{silencioso:true}).catch(()=>{})}}
+  if(u&&novas.length){u.novidades_vistas=[...t];Api.perfil({novidades_vistas:novas},{silencioso:true}).catch(()=>{})}
+  novidadesBolinha()}
+// "Não mostrar novamente as novidades": na conta (vale em todo aparelho) ou, sem conta, neste navegador
+function desligarNovidades(off){const u=novUsuario();NOVV.off=off?1:0;NOVV.offEnv=off&&u?1:0;novvSave();
+  if(u){u.novidades_desligadas=off;Api.perfil({novidades_desligadas:off},{silencioso:true}).catch(()=>{NOVV.offEnv=0;novvSave()})}
+  novidadesBolinha()}
+// bolinha no "Novidades" do rodapé: tem coisa que a pessoa ainda não viu
+function novidadesBolinha(){const b=document.querySelector(".ft-nov");if(!b)return;const v=novidadesVistas(),tem=!novidadesDesligadas()&&novidadesDaPessoa().some(([k,dia])=>dia>=NOV_DESDE&&!v.has(k));
+  b.classList.toggle("tem",tem);if(tem)b.setAttribute("aria-label","Novidades (tem coisa nova)");else b.removeAttribute("aria-label")}
 let NOV_PRONTO=null;
 function carregarBoasNovas(){if(window.BoasNovas)return Promise.resolve(window.BoasNovas);if(NOV_PRONTO)return NOV_PRONTO;
   const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
   return NOV_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{NOV_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/boas-novas.css?v="+v;l.onerror=falhou;
     l.onload=()=>{const s=document.createElement("script");s.src="/boas-novas.js?v="+v;s.onload=()=>ok(window.BoasNovas);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
-// link "Novidades" do rodapé: mostra todas de novo
-function abrirNovidades(){carregarBoasNovas().then(b=>b.abrir(novidadesDaPessoa())).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
-// sozinho: só na página inicial, uma vez por pessoa, e nunca por cima de outra janela, de um vídeo ou de quem está digitando
+// link "Novidades" do rodapé: a lista com tudo desde 1º de dezembro
+function abrirNovidades(){carregarBoasNovas().then(b=>b.lista()).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
+// O que mostrar para esta pessoa agora: { tipo: tour | volta | novas, telas, marcar, dados } ou null
+async function novidadesEscolher(){
+  const u=novUsuario(),h=hojeBR(),v=NOVV,vistas=novidadesVistas();
+  if(u&&v.off&&!v.offEnv)desligarNovidades(true); // desligou sem conta e depois entrou: a escolha vai junto
+  if(novidadesDesligadas()||v.pop===h)return null;
+  const abre=tem=>novidadesDaPessoa(tem).filter(([k,dia,grande])=>grande&&!vistas.has(k)&&dia>=NOV_DESDE&&diasEntre(dia,h)<=30);
+  const talvez=NOVIDADES.some(([k,,grande,conta,pede])=>grande&&pede&&(!conta||u)&&!vistas.has(k)),chk=u&&u.id+":"+h;
+  let d=null;if(u&&v.chk!==chk||v.novo&&!vistas.has("tour")||v.volta||talvez||abre().length){try{d=await Api.novidades({silencioso:true});if(u){v.chk=chk;novvSave()}}catch(e){}}
+  const c=u&&d&&d.conta,todas=NOVIDADES.map(x=>x[0]);
+  if(u?c&&c.criada>=NOV_ESTREIA&&!vistas.has("tour-conta"):v.novo&&!vistas.has("tour"))
+    return{tipo:"tour",telas:!u?NOV_TOUR:vistas.has("tour")?NOV_TOUR_CONTA.filter(k=>!NOV_TOUR.includes(k)):NOV_TOUR_CONTA,marcar:[u?"tour-conta":"tour",...todas],dados:d};
+  const ult=u?c&&c.ultima_visita:v.volta;
+  if(ult&&diasEntre(ult,h)>=NOV_VOLTA&&!vistas.has("volta-"+ult)){
+    const n=(d&&d.dias||[]).filter(x=>x.dia>ult).reduce((t,x)=>t+x.n,0),antes=[...(c&&c.avisos&&c.avisos.length?["fora"]:[]),...(n?["novos"]:[])],fim=u?[]:["volta"];
+    const mudou=novidadesDaPessoa(d&&d.tem).filter(([k,dia])=>dia>=ult&&!vistas.has(k)).sort((a,b)=>b[2]-a[2]||(a[1]<b[1]?1:-1)).map(x=>x[0]),telas=[...antes,...mudou.slice(0,NOV_MAX-antes.length-fim.length)];
+    if(telas.length)return{tipo:"volta",telas:[...telas,...fim],marcar:["volta-"+ult,...mudou],dados:{...d,desde:ult,total:n}}}
+  const L=abre(d&&d.tem).map(x=>x[0]).slice(0,NOV_MAX);
+  return L.length?{tipo:"novas",telas:L,marcar:L,dados:d}:null}
+// sozinho: só na página inicial e nunca por cima de outra janela, de um vídeo ou de quem está digitando
 let novEspera=0;
 function novidadesAuto(){
+  novidadesBolinha();
   if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
   if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
   const ocupado=()=>document.hidden||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
     [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
-  let livre=0,vezes=0;
-  novEspera=setInterval(()=>{const vistas=novidadesVistas(),L=novidadesDaPessoa().filter(k=>!vistas.has(k));
-    if(!L.length||++vezes>240)return clearInterval(novEspera);
-    livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
-    clearInterval(novEspera);carregarBoasNovas().then(b=>{if(!ocupado())b.abrir(L)}).catch(()=>{})},750)}
+  novEspera=-1;novidadesEscolher().then(o=>{
+    if(!o){novEspera=0;return}
+    let livre=0,vezes=0;
+    novEspera=setInterval(()=>{if(++vezes>240){clearInterval(novEspera);novEspera=0;return}
+      livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
+      clearInterval(novEspera);carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
 
 
 // ---- UI compartilhada ----
