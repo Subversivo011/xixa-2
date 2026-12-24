@@ -47,21 +47,22 @@ function brasas(){
 /* ---- página de lista: um trecho de céu a cada 900px, criado conforme a lista cresce. Os memes ficam na frente, então quase tudo mora nas margens ---- */
 const TRECHO=900,PASSAROS=`<svg class="passaros" viewBox="0 0 90 46"><g fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20q9-9 16 1 7-10 16-1"/><path d="M46 9q7-7 12 1 5-8 12-1"/><path d="M52 36q7-7 12 1 5-8 12-1"/></g></svg>`;
 function trecho(i,N){
-  const R=sorteio(11+i*17),lado=i%2?"d":"e",outro=i%2?"e":"d",y=n=>`style="--y:${Math.round(n)}px"`;
-  const nuvem=(l,t,so)=>`<i class="canto ${l}${so?" uma":""}" ${y(t)}><b></b>${so?"":"<b></b>"}</i>`;
-  let h=nuvem(lado,(i?40:130)+R()*60)+nuvem(outro,i?500+R()*120:330,i>0);
+  const R=sorteio(11+i*17),y=n=>`style="--y:${Math.round(n)}px"`;
+  const nuvem=(l,t,tipo)=>`<i class="canto ${l}${tipo?" "+tipo:""}" ${y(t)}><b></b>${tipo?"":"<b></b>"}</i>`;
+  // no alto da página, um grupo de cada lado; descendo, uma nuvem sozinha de vez em quando (um trecho sim, outro não), trocando de lado e de tamanho
+  let h=i?i%2?"":nuvem(i%4?"d":"e",120+R()*560,["nv-l","nv-m","","nv-p"][i/2%4]):nuvem("e",130)+nuvem("d",380,"nv-m");
   if(N){
     h+=`<svg class="pts" viewBox="0 0 ${T} ${TRECHO}" preserveAspectRatio="xMidYMin slice"><g fill="#cfe4ff">${Array.from({length:60},()=>`<circle cx="${(R()*T).toFixed()}" cy="${(R()*TRECHO).toFixed()}" r="${(.7+R()*1.1).toFixed(2)}" opacity="${(.25+R()*.5).toFixed(2)}"/>`).join("")}</g></svg>`;
     // as que brilham (no alto da página, abaixo do "Página inicial"): nas duas margens e algumas nos vãos entre os memes
     h+=Array.from({length:8},(_,k)=>{const m=1+R()*5.4,x=k<3?m:k<6?100-m:20+R()*60;return estrela(x,70+(k%4)*205+R()*150+(i||k%4?0:170),.42+R()*.42)}).join("");
-  }else if(i%2===0)h+=PASSAROS.replace("<svg",`<svg ${y(i?660:560)}`);
+  }else if(i%4===1)h+=PASSAROS.replace("<svg",`<svg ${y(150)}`);
   return h;
 }
 const estrela=(x,y,s,c="")=>`<svg class="pisca${c}" viewBox="-16 -16 32 32" style="left:${x.toFixed(1)}%;top:${y.toFixed()}px;--e:${(s*30).toFixed()}px"><circle r="7" fill="#9fd0ff" opacity=".25"/><path d="M0-16Q.9-.9 16 0 .9.9 0 16-.9.9-16 0-.9-.9 0-16Z" fill="#e6f3ff"/></svg>`;
 let lista,relL=0;
 function montarLista(){
   const N=raiz.dataset.theme==="dark";document.body.prepend(rays);lista?.remove();
-  lista=novo("ceu-lista",`<i class="astro"></i>`);document.body.prepend(lista);lista.prepend(rays);posLista();
+  lista=novo("ceu-lista",`<i class="astro"><i class="canto nv-m" style="--nx:-6%;--ny:36"><b></b></i><i class="canto nv-p" style="--nx:68%;--ny:24"><b></b></i></i>`);document.body.prepend(lista);lista.prepend(rays);posLista();
   clearInterval(relL);if(N&&!parado.matches)relL=setInterval(brilharLista,700);
 }
 function posLista(){
