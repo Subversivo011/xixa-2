@@ -4,7 +4,7 @@ const root=path.join(__dirname,'..'),TIPO={'.html':'text/html','.js':'text/javas
 before(async()=>{srv=http.createServer((q,r)=>{let u=decodeURIComponent(q.url.split('?')[0]);if(u.endsWith('/'))u+='index.html';const f=path.join(root,u);if(!f.startsWith(root)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':TIPO[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});await new Promise(r=>srv.listen(0,'127.0.0.1',r));base='http://127.0.0.1:'+srv.address().port;b=await chromium.launch()});
 after(async()=>{await b.close();srv.close()});
 // data fixa (26/12/2026, meio-dia no Brasil): as novidades têm data, e o teste não pode mudar de resultado com o passar dos dias
-const NOVAS=['versoes','pessoas','jogos','todos'],CONTA={criada:'2026-12-01',ultima_visita:'2026-12-25',avisos:[]};
+const NOVAS=['app','versoes','pessoas','jogos','todos'],CONTA={criada:'2026-12-01',ultima_visita:'2026-12-25',avisos:[]};
 async function abrir({logado=true,vistas=[],w=1280,h=900,url='/',robo=false,local,visita={ult:'2026-12-26'},conta=CONTA,desligadas=false,tem={}}={}){
   const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'}),env=[],u={id:1,apelido:'ana',cadastro_completo:true,papel:'usuario',novidades_vistas:vistas,novidades_desligadas:desligadas};
   await c.addInitScript(({robo,local,visita})=>{localStorage.setItem('ns_convidado','1');if(!localStorage.semeado){localStorage.semeado=1;if(local)localStorage.ns_novidades=JSON.stringify(local);if(visita)localStorage.ns_nov_visita=JSON.stringify(visita)}if(!robo)Object.defineProperty(Navigator.prototype,'webdriver',{get:()=>false})},{robo,local,visita});
@@ -34,7 +34,7 @@ test('conta nova: 7 telas; quem já viu o passeio sem conta só vê as da conta;
   const v=await abrir({visita:null,local:NOVAS});await naoAbre(v);await fim(v)
 });
 test('quem entra sempre: novidades grandes juntas, uma vez, e no máximo um pop-up por dia',async()=>{
-  const p=await abrir();await aparece(p);assert.deepEqual(await todas(p),['Agora os memes têm versões','Quem é quem nos memes','Quatro jogos novos','Todos os memes numa página só']);assert.deepEqual(guardadas(p),NOVAS);
+  const p=await abrir();await aparece(p);assert.deepEqual(await todas(p),['O Não Salvo virou app','Agora os memes têm versões','Quem é quem nos memes','Quatro jogos novos','Todos os memes numa página só']);assert.deepEqual(guardadas(p),NOVAS);
   await p.reload();await naoAbre(p);assert.deepEqual(p.er,[]);await fim(p);
   const h=await abrir({visita:{ult:'2026-12-26',pop:'2026-12-26'}});await naoAbre(h,'já abriu hoje');await fim(h);
   const s=await abrir({vistas:NOVAS});await naoAbre(s,'nada grande');assert.ok(await s.locator('.ft-nov.tem').count(),'a pequena só acende a bolinha');await fim(s)
@@ -67,7 +67,7 @@ test('lista do rodapé: datas, memes por dia, filtro, novidade que ainda não ch
   const v=await abrir({robo:true,logado:false,tem:{redes:true,conquistas:true}});await v.locator('.ft-nov').click();await v.waitForSelector('[data-ir=redes]');assert.equal(await v.locator('[data-ir=perfis]').innerText(),'Entrar');assert.match(await v.locator('.nv-i',{has:v.locator('[data-ir=perfis]')}).innerText(),/Precisa de conta/);await fim(v)
 });
 test('versões: Desumano e Tapa na Pantera, com imagens que existem, e o botão leva até o meme',async()=>{
-  const p=await abrir();await aparece(p);const t=await p.locator('.bn-vs').innerText();for(const x of ['Desumano','Ema','Mano','Espumano','Tapa na Pantera','Versões deste meme','Funk'])assert.ok(t.includes(x),x);
+  const p=await abrir({local:['app']});await aparece(p);const t=await p.locator('.bn-vs').innerText();for(const x of ['Desumano','Ema','Mano','Espumano','Tapa na Pantera','Versões deste meme','Funk'])assert.ok(t.includes(x),x);
   assert.deepEqual(await p.evaluate(()=>Promise.all([...document.querySelectorAll('.bn-vs img')].map(i=>i.decode().then(()=>i.naturalWidth>0))).then(l=>l.filter(x=>!x))),[]);
   await p.locator('[data-bn-ir]').click();await p.waitForURL('**/meme/juliette-bbb-desumano');await fim(p)
 });
@@ -84,11 +84,17 @@ test('cabe na tela, com botões grandes, teclado e toque, no computador e no cel
     for(const x of ['#bnPop','#nvPop']){if(x==='#nvPop'){await p.keyboard.press('Escape');await p.evaluate(()=>abrirNovidades());await p.waitForSelector('#nvPop.open .nv-i')}
       assert.deepEqual(await p.evaluate(x=>{const c=document.querySelector(x+' .bn'),r=c.getBoundingClientRect();return [r.left>=0,r.right<=innerWidth,r.top>=0,r.bottom<=innerHeight+1,c.scrollWidth<=c.clientWidth]},x),[true,true,true,true,true],`${w} ${x}`);
       assert.deepEqual(await p.evaluate(x=>[...document.querySelectorAll(x+' button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility!=='hidden').map(b=>b.className+b.getBoundingClientRect().height).filter(s=>+s.match(/[\d.]+$/)[0]<39.9),x),[],`${w} ${x}: botões`);
-      if(x==='#bnPop'){await p.keyboard.press('ArrowRight');assert.equal(await tit(p),'Quem é quem nos memes');await p.keyboard.press('ArrowLeft');assert.equal(await tit(p),'Agora os memes têm versões')}}
+      if(x==='#bnPop'){await p.keyboard.press('ArrowRight');assert.equal(await tit(p),'Agora os memes têm versões');await p.keyboard.press('ArrowLeft');assert.equal(await tit(p),'O Não Salvo virou app')}}
     assert.deepEqual(p.er,[]);await fim(p)}
 });
 test('não abre por cima de quem está nos jogos nem de quem está clicando; espera e abre depois',async()=>{
   const p=await abrir();await p.waitForSelector('#jogos');const ir=y=>p.evaluate(y=>scrollTo({top:y?document.querySelector('#jogos').getBoundingClientRect().top+scrollY-70:0,behavior:'instant'}),y);
   await ir(1);await naoAbre(p,'está nos jogos');await ir(0);for(let i=0;i<4;i++){await p.keyboard.press('Shift');await p.waitForTimeout(1000)}assert.equal(await pop(p).count(),0,'está mexendo');
   await aparece(p);assert.deepEqual(p.er,[]);await fim(p)
+});
+test('app: dois celulares e o ícone, com imagens que existem; no computador explica como instalar e o texto manda para o celular',async()=>{
+  const p=await abrir();await aparece(p);assert.equal(await tit(p),'O Não Salvo virou app');
+  assert.deepEqual(await p.evaluate(()=>Promise.all([...document.querySelectorAll('.bn-ap img')].map(i=>i.decode().then(()=>i.naturalWidth>0)))),[true,true,true]);
+  assert.match(await p.locator('[data-bn-ir]').innerText(),/Como instalar/);await p.locator('[data-bn-ir]').click();assert.match(await p.locator('#toast').innerText(),/no navegador do celular/);await fim(p);
+  const v=await abrir({robo:true});await v.locator('.ft-nov').click();await v.waitForSelector('.nv-i');await v.locator('[data-g=Celular]').click();assert.deepEqual(await v.locator('.nv-i h3').allInnerTexts(),['O Não Salvo virou app','O site ficou mais leve']);await fim(v)
 });

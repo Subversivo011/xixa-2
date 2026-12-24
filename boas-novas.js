@@ -23,6 +23,11 @@ const pessoas=()=>{const l=gente().slice(0,24);return l.length<6?`<div class="bn
 const vs=(n,t)=>`<figure><img src="/novidades/versao-${n}.webp" alt=""><figcaption>${t}</figcaption></figure>`;
 const versoes=()=>`<div class="bn-vs"><div class="bn-v1"><b>Desumano</b><div>${vs("original","Original")}${vs("ema","Ema")}${vs("mano","Mano")}${vs("espumano","Espumano")}</div><u>+ Mandar outra versão</u></div>
   <div class="bn-v2"><b>Tapa na Pantera</b><span><img src="/memes/tapa-na-pantera.webp" alt=""><i></i></span><b>Versões deste meme</b><div><figure><img src="/memes/tapa-na-pantera.webp" alt=""><figcaption>Original</figcaption></figure>${vs("funk","Funk").replace("<figure>",'<figure class="on">')}</div></div></div>`;
+// o site como app: a TV e o álbum em tela cheia, cada um num celular deitado, e o ícone que fica na tela inicial
+const fone=(k,c)=>`<span class="${c}"><img src="${print(k)}" alt=""></span>`;
+const celulares=()=>`<div class="bn-ap">${fone("app-album","f1")}${fone("app-tv","f2")}<b><img src="/novidades/app-icone.webp" alt="">Não Salvo</b></div>`;
+const noApp=()=>typeof APP!=="undefined"&&APP.dentro,podeApp=()=>typeof APP!=="undefined"&&APP.pode();
+const instalar=()=>noApp()?vaiPara("/album.html")():podeApp()?abrirConviteApp():toast("Abra o Não Salvo no navegador do celular e toque em Menu › Instalar o app.",6000);
 const buscar=()=>{const b=document.querySelector('header [aria-label="Buscar no acervo"]');if(b){scrollTo(0,0);b.click()}else location.href="/"};
 const conquistas=vaiPara("/perfil.html#conquistas"),jogar=rolar("#jogos","/#jogos"),sininho=()=>{const b=document.querySelector("header .nt-b");if(b){scrollTo(0,0);setTimeout(()=>b.click(),60)}};
 const COR_AVISO={envio_aprovado:["#1a7f4b","check"],envio_recusado:["#b3261e","xmark"],recado:["#0b72b0","comment"],conquista:["#a85d00","star"]};
@@ -46,6 +51,9 @@ const TELAS={
     cena:d=>`${(d.memes||[]).map((m,i)=>`<span class="bn-m m${i}">${capa(m)}</span>`).join("")}<div class="bn-pp">${d.total===1?"Chegou":"Chegaram"}<b>${fmt(d.total)}</b>${d.total===1?"meme":"memes"}</div>`,ic:"home",bt:"Ver os recém-chegados",cam:()=>"Página inicial › Recém-chegados ao céu",vai:rolar(".pn-ceu","/")},
   volta:{t:"Crie sua conta e guarde tudo",p:"Com ela você joga valendo XP, coleciona figurinhas e ainda ganha um pacote ao entrar.",cena:conta,ic:"login",bt:"Entrar com o Discord",vai:()=>openLogin(),fim:"Agora não"},
   // ---- novidades (as chaves são as do common.js) ----
+  app:{g:"Celular",t:"O Não Salvo virou app",p:"É o melhor jeito de usar o museu no celular: a TV do Zapeando e o álbum abrem em tela cheia, sem a barra do navegador.",r:"O melhor jeito de usar no celular: Zapeando e álbum em tela cheia, sem a barra do navegador.",
+    cena:celulares,mini:()=>`<img class="nv-ap" src="/novidades/app-icone.webp" alt="" loading="lazy">`,ic:"phone",bt:()=>noApp()?"Abrir o álbum":podeApp()?"Instalar o app":"Como instalar",cam:()=>noApp()?"Você já está no app":"No celular: Menu › Instalar o app",vai:instalar},
+  leve:{g:"Celular",t:"O site ficou mais leve",p:"A página do álbum vira sem travar, e celular mais simples desliga sozinho os efeitos pesados.",cena:()=>quadro("album"),mini:"album",ic:"album",bt:"Abrir o álbum",cam:()=>menu("Álbum de figurinhas"),vai:vaiPara("/album.html")},
   "conquistas-19":{g:"Conta",t:"19 conquistas novas",p:"Tem para quem liga a TV, joga e comenta. Algumas você já pode ter ganhado!",r:"Para quem liga a TV, joga, comenta e explora.",cena:emblemas([["tv-canais","rara","Banheira do Gugu"],["copa-campeoes-3","lendaria","Aí Sim, Fomos Surpreendidos"],["ano-dias-7","epica","O Miserável É um Gênio"]]),mini:()=>window.Conquistas?Conquistas.emblema({id:"copa-campeoes-3",raridade:"lendaria"},{tam:74}):I("star"),ic:"star",bt:"Ver as conquistas",cam:()=>"No seu perfil",vai:conquistas},
   redes:{g:"Memepédia",t:"Redes sociais das personalidades",p:"A página de cada pessoa agora mostra os perfis oficiais dela.",cena:pessoas,mini:()=>I("link"),ic:"book",bt:"Conhecer as pessoas",cam:()=>"Memepédia › Pessoas",vai:vaiPara("/memepedia.html#pessoas")},
   pessoas:{g:"Memepédia",t:"Quem é quem nos memes",p:"Cada pessoa ganhou página própria, com todos os memes dela num lugar só.",cena:pessoas,mini:()=>{const l=gente().slice(0,3);return l.length?`<span class="nv-ps">${l.map(p=>Pers.avatar(p)).join("")}</span>`:I("user")},ic:"book",bt:"Conhecer as pessoas",cam:()=>"Memepédia › Pessoas",vai:vaiPara("/memepedia.html#pessoas")},
@@ -79,7 +87,7 @@ function abrir(o){
     ${tour?"":`<div class="bn-mais"><button type="button" class="bn-lk" data-todas>Ver todas as novidades</button><button type="button" class="bn-lk" data-off>Não mostrar novamente as novidades</button></div>`}`);
   const $=s=>m.querySelector(s),tela=$(".bn-tela"),px=$(".bn-px"),vo=$(".bn-vo");
   const pintar=()=>{const k=L[i],t=TELAS[k],ult=i===L.length-1,cam=val(t.cam);
-    tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${t.bt}</button><small class="bn-cam">${cam}</small></div>`;
+    tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${val(t.bt)}</button><small class="bn-cam">${cam}</small></div>`;
     m.querySelectorAll(".bn-pts i").forEach((e,j)=>e.classList.toggle("on",j===i));$(".bn-pts").hidden=L.length<2;
     px.textContent=ult?t.fim||"Entendi!":"Próxima";vo.textContent=i?"Voltar":"Pular";vo.style.visibility=!i&&L.length<2?"hidden":"";
     if(!tour)$("[data-todas]").hidden=!ult;
@@ -98,7 +106,7 @@ function combinado(){document.querySelector(".bn-ok")?.remove();const e=document
   const t=setTimeout(()=>e.remove(),9000);e.querySelector("button").onclick=()=>{clearTimeout(t);e.remove();desligarNovidades(false);toast("Pronto, as novidades voltam a aparecer.")};document.body.appendChild(e)}
 
 const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"],MESG=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-const GRUPOS=["Todas","Jogos","Memes","Memepédia","Álbum","Conta"];
+const GRUPOS=["Todas","Jogos","Memes","Memepédia","Álbum","Conta","Celular"];
 /** A lista do rodapé: tudo desde 1º de dezembro de 2026, do mais novo para o mais antigo, com os memes que entraram em cada dia. */
 async function lista(){
   let g="Todas",d=null;const vistas=novidadesVistas(),temConta=!!(SESSAO&&SESSAO.usuario);
