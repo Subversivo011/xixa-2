@@ -49,8 +49,10 @@ test("painel: YouTube trocado por link de rede limpa o começo e o fim do vídeo
 const abrirMeme = (page, rede, vert) => page.evaluate(([rede, vert]) => { const m = { ...MEMES.find((x) => x.yt) }; delete m.yt; delete m.ini; delete m.fim; Object.assign(m, { id: "teste-" + rede.tipo, y: "2023", t: "Teste", rede, vert, vertFixo: true }); openViewer(m, { related: [] }); }, [rede, vert]);
 test("visitante: X, Instagram e TikTok têm 'O vídeo não abre?'; avisa uma vez só e agradece; YouTube não mostra", opts, async () => {
   const { ctx, page, pedidos, erros } = await abrir("/memepedia.html", { w: 390 }); await page.waitForFunction(() => typeof openViewer === "function" && typeof MEMES !== "undefined");
+  await page.addStyleTag({ content: "#ecooff{display:none!important}" }); // sem servidor no teste, o aviso de conexão fica por cima do rodapé
   for (const [rede, vert] of [[{ tipo: "tiktok", url: TK }, true], [{ tipo: "instagram", url: "https://www.instagram.com/reel/abc/" }, true], [{ tipo: "x", url: "https://x.com/a/status/1" }, false]]) {
-    await abrirMeme(page, rede, vert); const b = page.locator(".vw .vna button"); await page.waitForTimeout(350); assert.ok(await b.evaluate((e) => e.offsetHeight) >= 44); await b.click();
+    await abrirMeme(page, rede, vert); const b = page.locator(".vw .vna button"); await page.waitForTimeout(350); const r = await b.evaluate((e) => { const v = e.closest(".vna"), q = e.getBoundingClientRect(), bts = [...v.parentElement.querySelectorAll(".vb")].map((x) => x.getBoundingClientRect().bottom); return { h: e.offsetHeight, espaco: v.offsetHeight, encosta: Math.max(...bts) > q.top + 0.5, letra: parseFloat(getComputedStyle(e).fontSize) }; });
+    assert.ok(r.h >= 44 && r.espaco <= 20 && !r.encosta && r.letra <= 11, "toque de 44 px sem ocupar espaço nem encostar nos botões: " + JSON.stringify(r)); await b.click();
     assert.match(await page.textContent(".vw .vna"), /Obrigado/); assert.strictEqual(await b.count(), 0); assert.deepStrictEqual(pedidos.at(-1), ["POST", "/api/videos-bloqueados", { meme_id: "teste-" + rede.tipo, motivo: "visitante" }]);
   }
   await abrirMeme(page, { tipo: "tiktok", url: TK }, true); await page.click(".vw .vna button"); assert.strictEqual(pedidos.filter((p) => p[2].meme_id === "teste-tiktok").length, 1, "não repete");

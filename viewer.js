@@ -99,14 +99,14 @@ const headBar=(e,m)=>{
   return`<header class="yh5"><i class="mn">${icon("menu")}</i>${logo}<div class="sr"><input placeholder="Pesquisar" aria-label="Pesquisar vídeos"><button aria-label="Pesquisar">${icon("search")}</button><i class="mc">${icon("mic")}</i></div><div class="lk"><i data-act="env" role="button" tabindex="0" title="Criar">${icon("upload")}</i>${sndBtn()}${alrBtn(m,true)}${x}</div></header>`;
 };
 // X, Instagram, TikTok e Facebook não dizem por que o vídeo não abriu: quem está vendo avisa, e a equipe confere no painel
-const naoAbre=m=>!m.yt&&(m.rede||m.fb)?`<div class="vna"><button type="button" data-act="naoabre">O vídeo não abre? Avise a gente</button></div>`:"";
+const naoAbre=m=>!m.yt&&(m.rede||m.fb)?`<div class="vna"><button type="button" data-act="naoabre">O vídeo não abre?</button></div>`:"";
 const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y}</button><button class="vb mp" data-act="wiki">${icon("book","in")}Memepédia</button><button class="vb sec" data-act="close">Fechar</button></div>`;
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
 const linkBox=m=>xAviso(m)+linkBox0(m)+xAjuste(m);
 const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
-  :m.yt?"":m.fb||m.rede?naoAbre(m):`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
+  :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
 // vídeo do X recortado do post (o X não entrega mais o arquivo do vídeo desde 12/2026)
 const xRecortado=m=>!!(m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt);
 // para todo mundo: por que este vídeo aparece diferente (e o que fazer se não carregar)
@@ -171,7 +171,7 @@ function videoPage(m,rel){
       <div class="xmn"><span>Arquivo</span><span>Exibir</span><span>Reproduzir</span><span>Ferramentas</span><span>Ajuda</span><span class="xctl">${ctlBtns(m)}</span></div>
       <div class="xbody">${pl}</div>
       <div class="xinfo"><h2>${T}</h2><p>${descTxt(m)}</p><div class="xmeta">Recebido por e-mail em ${dNum(m)} · ${escapeHtml(m.c)} · ${vw}</div>
-        <div class="xrt"><b>Gostou? Dê sua nota antes de encaminhar para 10 amigos:</b><div data-rt></div><button class="xsh" data-act="share">${icon("mail","in")}Encaminhar link</button></div>${linkBox(m)}${btns(m.y)}</div></div>
+        <div class="xrt"><b>Gostou? Dê sua nota antes de encaminhar para 10 amigos:</b><div data-rt></div><button class="xsh" data-act="share">${icon("mail","in")}Encaminhar link</button></div>${linkBox(m)}${btns(m.y)}${naoAbre(m)}</div></div>
     <div class="xtask"><span class="xstart">iniciar</span><span class="xt on">${icon("video","xi")}Reprodutor de Mídia Perdida</span><span class="xtray">${icon("culture","xi")}Conectado a 52,0 Kbps <b data-clock></b></span></div></div>`;
   const chan=(k)=>{
     if(k===1)return`<div class="cb1"><img src="${avSrc(m)}" alt=""><div><small>De:</small> <a>${canal(m)}</a><br><small>Adicionado: ${dExt(m)}</small><br><span class="vs1">${icon("check","in")}Inscrito</span></div><p>${descTxt(m)}</p><dl><dt>Categoria:</dt><dd><a>${escapeHtml(m.c)}</a></dd><dt>Tags:</dt><dd><a>meme</a> <a>${m.y}</a> <a>viral</a> <a>naosalvo</a></dd></dl></div>`;
@@ -179,21 +179,21 @@ function videoPage(m,rel){
   };
   if(e===1)return`<div class="ytp e1">${headBar(1,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub1"><div data-rt></div><div class="vw1">Exibições: <b>${vw}</b></div></div>
-    <div class="tabs1"><a href="#" data-act="share">Compartilhar</a><a>Favoritos</a><a>Adicionar a listas</a><a>Sinalizar</a></div>${chan(1)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="tabs1"><a href="#" data-act="share">Compartilhar</a><a>Favoritos</a><a>Adicionar a listas</a><a>Sinalizar</a></div>${chan(1)}${linkBox(m)}${btns(m.y)}${naoAbre(m)}</main></div></div>`;
   if(e===2)return`<div class="ytp e2">${headBar(2,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub2"><div data-rt></div><div class="vw2">${vw}</div></div>
-    <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a href="#" data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="tabs2"><a>${icon("heart","in")}Favorito</a><a href="#" data-act="share">${icon("share","in")}Compartilhar</a><a>Listas de reprodução</a><a>Sinalizar</a></div>${chan(2)}${linkBox(m)}${btns(m.y)}${naoAbre(m)}</main></div></div>`;
   if(e===3)return`<div class="ytp e3">${headBar(3,m)}<div class="yc"><main><h1>${T}</h1>${pl}
     <div class="ub3"><div class="cr"><img src="${avSrc(m)}" alt=""><a>${canal(m)}</a><span class="vs3">${icon("check","in")}Inscrito</span></div><div class="vw3">${vw}</div></div>
     <div class="ac3"><div data-rt></div><span class="a">Adicionar a</span><span class="a" data-act="share" role="button" tabindex="0">Compartilhar</span></div>
-    <div class="ds3"><b>Enviado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="ds3"><b>Enviado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria: <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}${naoAbre(m)}</main></div></div>`;
   if(e===4)return`<div class="ytp e4">${headBar(4,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub4"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)}</a></div><span class="vs4">${icon("check","in")}Inscrito</span></div><div class="vw4">${vw}</div></div>
     <div class="ac4"><span data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span>${icon("more","in")}Mais</span><div data-rt></div></div>
-    <div class="ds4"><b>Publicado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="ds4"><b>Publicado em ${dExt(m)}</b><p>${descTxt(m)}</p><small>Categoria <a>${escapeHtml(m.c)}</a></small></div>${linkBox(m)}${btns(m.y)}${naoAbre(m)}</main></div></div>`;
   return`<div class="ytp e5">${headBar(5,m)}<div class="yc"><main>${pl}<h1>${T}</h1>
     <div class="ub5"><div class="cr"><img src="${avSrc(m)}" alt=""><div><a>${canal(m)} ${icon("check","vf")}</a></div><span class="vs5">${icon("bell","in")}Inscrito</span></div><div class="ac5"><div data-rt></div><span class="p" data-act="share" role="button" tabindex="0">${icon("share","in")}Compartilhar</span><span class="p">${icon("more","in")}</span></div></div>
-    <div class="ds5"><b>${vw} ${ago(m.y)}</b> <span class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y}</span><p>${descTxt(m)}</p></div>${linkBox(m)}${btns(m.y)}</main></div></div>`;
+    <div class="ds5"><b>${vw} ${ago(m.y)}</b> <span class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y}</span><p>${descTxt(m)}</p></div>${linkBox(m)}${btns(m.y)}${naoAbre(m)}</main></div></div>`;
 }
 
 // ---- vídeos verticais (2020+): visual de app de vídeo curto ----
@@ -240,7 +240,7 @@ function shortPage(m){
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
       <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
       <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m)}</small></div><span class="tkf">${A.seguir}</span></div>
-        <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${naoAbre(m)}${btns(m.y)}</div></div></div>`;
+        <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${btns(m.y)}${naoAbre(m)}</div></div></div>`;
 }
 
 // ícone de comentar das redes de foto: leva para a caixa de comentário
@@ -728,7 +728,7 @@ function openViewer(m,opt={}){
       if(f&&!temConta()){needAccount("comentar");return}
       b.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(f)f.focus({preventScroll:true});else avisoCuidadoOff()}
     else if(act==="srx")fecharBuscaPlayer(el);
-    else if(act==="naoabre"){avisarRede(m,"visitante");const d=a.parentElement;d.setAttribute("role","status");d.textContent="Obrigado! A equipe vai conferir este vídeo."}
+    else if(act==="naoabre"){avisarRede(m,"visitante");const d=a.parentElement;d.setAttribute("role","status");d.textContent="Obrigado! Vamos conferir."}
     else if(act==="reveal"){const c=el.querySelector(".cdo");if(c)c.classList.add("ok");sndClick()}
     else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
     else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}

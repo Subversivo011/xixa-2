@@ -27,9 +27,9 @@ body.vw-open{overflow:hidden}
 .vw .lbx .in{display:flex;gap:6px;margin-top:6px}.vw .lbx input{flex:1;padding:5px 7px;border:1px solid #aaa;font:inherit;font-size:12px}
 .vw .lbx button{padding:5px 12px;border:1px solid #999;background:#eee;cursor:pointer;font-size:12px}
 .vw .lbx .chk{margin-top:6px;font-size:12px}
-/* vídeo de rede que não abre: link discreto embaixo do vídeo */
-.vw .vna{margin-top:8px;font-size:12px;line-height:1.5}.vw .vna button{min-height:32px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.85;cursor:pointer}.vw .vna button:hover{opacity:1}.vw .vna button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px;border-radius:4px}
-@media(max-width:760px){.vw .vna button{min-height:44px}}
+/* vídeo de rede que não abre: a última coisinha da janela, bem discreta. No celular a área de toque é de 44 px, mas a margem negativa não deixa ocupar espaço */
+.vw .vna{margin-top:6px;font-size:11px;line-height:20px;opacity:.72}.vw .vna button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}.vw .vna button:hover{text-decoration:underline;text-underline-offset:2px}.vw .vna:hover{opacity:1}.vw .vna button:focus-visible{outline:2px solid #ffbf00;outline-offset:2px;border-radius:3px}
+@media(max-width:760px){.vw .vna{margin-top:13px}.vw .vna button{min-height:44px;margin:-12px 0;padding-right:14px}}
 .vw .stars{display:flex;align-items:center;gap:1px}
 .vw .stars button{width:20px;height:20px;padding:0;color:#ccc;cursor:pointer;background:none;border:0}
 .vw .stars button .ico{width:20px;height:20px;fill:currentColor;stroke:#b8860b;stroke-width:1}
