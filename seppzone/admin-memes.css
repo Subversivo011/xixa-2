@@ -57,3 +57,7 @@
 /* celular: o código do meme quebra a linha em vez de alargar a tela */
 #p-memes .meme-lin .meta .cod{white-space:normal;overflow-wrap:anywhere;min-width:0}
 #p-memes .mem-link{text-decoration:none}#p-memes .mem-link:hover{text-decoration:underline}#p-memes .mem-link:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+/* vídeos que não tocam: trocar o link na própria linha */
+.vt-lista{margin-top:14px}#p-memes>div:last-child{scroll-margin-top:84px}
+.vt-form{display:grid;gap:5px;margin:10px 0 2px;max-width:640px}.vt-form label{font-size:13px;font-weight:600}.vt-l{display:flex;gap:8px}.vt-l input{flex:1;min-width:0}.vt-form .erro:empty{display:none}.vt-hoje{border-left:4px solid var(--bad,#c33)}
+@media(max-width:520px){.vt-l{flex-direction:column}.vt-l .b{min-height:44px}}

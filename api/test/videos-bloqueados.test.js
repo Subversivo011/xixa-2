@@ -2,6 +2,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
+import { avisoRepetido, redeDoLink, conferirSino } from '../lib/videos-caidos.js';
+import { listar } from '../lib/notificacoes.js';
 
 const skip = semBanco();
 let db, s, s2;
@@ -48,4 +50,45 @@ test('conferir no YouTube: sem chave avisa; com chave lista removidos, sem incor
   assert.equal(r.itens.find((x) => x.id === b.id).motivo, 'removido ou privado');
   assert.equal(r.itens.find((x) => x.id === c.id).motivo, 'o dono desligou a incorporação');
   assert.equal(r.itens.find((x) => x.id === c.id).fonte, 'YouTube');
+});
+
+test('rede do link e a mesma pessoa contando uma vez por dia', () => {
+  assert.deepEqual(['https://x.com/a/status/1', 'https://www.instagram.com/reel/a/', 'https://www.tiktok.com/@a/video/1', 'https://www.facebook.com/a/videos/1', 'https://naox.com/', 'lixo'].map(redeDoLink), ['x', 'instagram', 'tiktok', 'facebook', 'outra', 'outra']);
+  const t = Date.now(); assert.equal(avisoRepetido('1.1.1.1', 'm', t), false); assert.equal(avisoRepetido('1.1.1.1', 'm', t + 1000), true); assert.equal(avisoRepetido('2.2.2.2', 'm', t), false); assert.equal(avisoRepetido('1.1.1.1', 'm', t + 864e5 + 1), false);
+});
+
+test('sino dos admins: uma notificação por dia que sobe de número; redes só com 2 pessoas; moderador e usuário não recebem; "está tocando" tira da lista', { skip }, async () => {
+  const q = async (sql, v) => (await db.pool.query(sql, v)).rows;
+  await q('DELETE FROM videos_bloqueados');
+  const pessoa = async (nome, papel) => (await q("INSERT INTO usuarios (apelido, papel) VALUES ($1, $2) RETURNING id", [nome, papel]))[0].id;
+  const adm = await pessoa('chefevid', 'admin'), mod = await pessoa('modervid1', 'moderador'), comum = await pessoa('comumvid12', 'usuario');
+  const sino = async (id) => (await listar(db.pool, id)).itens.filter((x) => x.tipo === 'video_caido');
+  const [a, b, c] = await umMeme();
+  // YouTube: conta na hora
+  await s.post('/api/videos-bloqueados', { meme_id: a.id, codigo: 100 });
+  let l = await sino(adm); assert.equal(l.length, 1); assert.match(l[0].texto, /^1 vídeo caiu hoje: “/); assert.equal(l[0].link, '/seppzone/#videos-caidos'); assert.equal(l[0].lida, false);
+  assert.equal((await sino(mod)).length + (await sino(comum)).length, 0);
+  await q('UPDATE notificacoes SET lida_em = now() WHERE usuario_id = $1', [adm]);
+  await s.post('/api/videos-bloqueados', { meme_id: a.id, codigo: 100 }); assert.equal((await sino(adm))[0].lida, true, 'o mesmo vídeo não avisa de novo');
+  await s.post('/api/videos-bloqueados', { meme_id: b.id, codigo: 5 }); assert.equal((await sino(adm))[0].lida, true, 'problema do navegador sozinho não toca o sino');
+  // rede: a 1ª pessoa entra na lista, a 2ª toca o sino
+  const url = 'https://www.tiktok.com/@fulano/video/7000000000000000001'; await q('UPDATE memes SET youtube_id = NULL, video_url = $2 WHERE id = $1', [c.id, url]);
+  for (const ruim of [{ meme_id: c.id, motivo: 'toString' }, { meme_id: 'X Y', motivo: 'player' }]) assert.equal((await s.post('/api/videos-bloqueados', ruim)).status, 400);
+  assert.equal((await s.post('/api/videos-bloqueados', { meme_id: a.id, motivo: 'visitante' })).json.ok, false, 'meme do YouTube não entra por aqui');
+  assert.equal((await s.post('/api/videos-bloqueados', { meme_id: c.id, motivo: 'visitante' })).json.ok, true);
+  await s.post('/api/videos-bloqueados', { meme_id: c.id, motivo: 'visitante' }); // a mesma pessoa
+  let it = (await s.get('/api/admin/videos-bloqueados', T)).json.itens.find((x) => x.id === c.id);
+  assert.deepEqual([it.rede, it.url, it.avisos, it.hoje], ['tiktok', url, 1, false]); assert.equal((await sino(adm))[0].lida, true);
+  await q('UPDATE videos_rede_avisos SET vezes = 2 WHERE meme_id = $1', [c.id]); await Promise.all([conferirSino(db.pool), conferirSino(db.pool)]);
+  l = await sino(adm); assert.equal(l.length, 1, 'continua uma só'); assert.match(l[0].texto, /^2 vídeos caíram hoje/); assert.equal(l[0].lida, false, 'volta a ficar não lida');
+  const lista = (await s.get('/api/admin/videos-bloqueados', T)).json.itens; assert.equal(lista[0].hoje, true, 'os de hoje primeiro'); assert.equal(lista.find((x) => x.id === a.id).url, 'https://www.youtube.com/watch?v=' + a.youtube_id);
+  // conferiu: está tocando
+  const ok = (id, t = T) => s.post('/api/admin/videos-bloqueados/tocando', { meme_id: id }, t);
+  assert.equal((await ok(c.id, {})).status, 401); assert.equal((await ok(c.id)).status, 200); assert.equal((await ok(c.id)).status, 404); assert.equal((await ok(a.id)).status, 200);
+  assert.ok(!(await s.get('/api/admin/videos-bloqueados', T)).json.itens.some((x) => x.id === c.id || x.id === a.id));
+  assert.equal((await q('SELECT ok_em FROM videos_rede_avisos WHERE meme_id = $1', [c.id]))[0].ok_em !== null, true);
+  // trocar o link: a lista não mostra mais o antigo
+  await q('UPDATE videos_rede_avisos SET ok_em = NULL'); await q('UPDATE memes SET video_url = $2 WHERE id = $1', [c.id, url + '2']);
+  assert.ok(!(await s.get('/api/admin/videos-bloqueados', T)).json.itens.some((x) => x.id === c.id));
+  await q('UPDATE memes SET youtube_id = $2, video_url = NULL WHERE id = $1', [c.id, c.youtube_id]);
 });

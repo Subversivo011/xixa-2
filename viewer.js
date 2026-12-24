@@ -103,8 +103,10 @@ const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
 const linkBox=m=>xAviso(m)+linkBox0(m)+xAjuste(m);
+// X, Instagram, TikTok e Facebook não dizem por que o vídeo não abriu: quem está vendo avisa, e a equipe confere no painel
+const naoAbre=m=>!m.yt&&(m.rede||m.fb)?`<div class="vna"><button type="button" data-act="naoabre">O vídeo não abre? Avise a gente</button></div>`:"";
 const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
-  :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
+  :m.yt?"":m.fb||m.rede?naoAbre(m):`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
 // vídeo do X recortado do post (o X não entrega mais o arquivo do vídeo desde 12/2026)
 const xRecortado=m=>!!(m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt);
 // para todo mundo: por que este vídeo aparece diferente (e o que fazer se não carregar)
@@ -238,7 +240,7 @@ function shortPage(m){
       <div class="tko"><b>${escapeHtml(h)}</b><p>${T}</p><small>♫ som original · ${c}</small></div>
       <div class="tkr"><span class="tka"><img src="${avSrc(m)}" alt=""><i>+</i></span><div data-rt></div><span class="tki">${icon("comment")}<small>${short(Math.round((m.saves||100)*1.3))}</small></span><span class="tki" data-act="share" role="button" tabindex="0">${icon("share")}<small>Compartilhar</small></span></div></div>
       <div class="tkd"><div class="tkc"><img src="${avSrc(m)}" alt=""><div><b>${c}</b><small>${escapeHtml(h)} · ${dNum(m)}</small></div><span class="tkf">${A.seguir}</span></div>
-        <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${btns(m.y)}</div></div></div>`;
+        <h1>${T}</h1><p>${descTxt(m)}</p><div class="tg">#${escapeHtml(m.c.toLowerCase())} #meme #${m.y} ${A.tag}</div><div class="vwc5"><span data-views></span></div>${naoAbre(m)}${btns(m.y)}</div></div></div>`;
 }
 
 // ícone de comentar das redes de foto: leva para a caixa de comentário
@@ -726,6 +728,7 @@ function openViewer(m,opt={}){
       if(f&&!temConta()){needAccount("comentar");return}
       b.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});if(f)f.focus({preventScroll:true});else avisoCuidadoOff()}
     else if(act==="srx")fecharBuscaPlayer(el);
+    else if(act==="naoabre"){avisarRede(m,"visitante");const d=a.parentElement;d.setAttribute("role","status");d.textContent="Obrigado! A equipe vai conferir este vídeo."}
     else if(act==="reveal"){const c=el.querySelector(".cdo");if(c)c.classList.add("ok");sndClick()}
     else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
     else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}
