@@ -74,6 +74,23 @@ test('redes oficiais da 089: toda lista passa na mesma conferência do painel, s
   await q('UPDATE personalidades SET redes = $2 WHERE id = $1', [id, JSON.stringify(redes)]);
 });
 
+test('redes da 095 (páginas criadas no painel): links válidos, junta só a rede que falta e rodar de novo não repete', { skip }, async () => {
+  const sql = readFileSync(new URL('../migrations/095_redes_paginas_novas.sql', import.meta.url), 'utf8'), linhas = [...sql.matchAll(/^ {2}\('([a-z0-9-]+)', '(.*)'\),?$/gm)].map(([, id, j]) => [id, JSON.parse(j)]);
+  assert.ok(linhas.length >= 12); assert.equal(new Set(linhas.map(([id]) => id)).size, linhas.length, 'sem página repetida');
+  for (const [id, redes] of linhas) assert.deepEqual(lerRedes(redes), { redes }, id);
+  const daEquipe = [{ rede: 'instagram', url: 'https://www.instagram.com/karolconka/?hl=pt-br' }], daLista = new Map(linhas), redesDe = async (id) => (await q('SELECT redes FROM personalidades WHERE id = $1', [id]))[0].redes;
+  const jaTinha = await q("SELECT id, tipo, redes FROM personalidades WHERE id = ANY($1)", [linhas.map(([id]) => id)]);
+  const novas = ['karol-conka', 'tv-fama'].filter((id) => !jaTinha.some((p) => p.id === id));
+  for (const id of novas) await q("INSERT INTO personalidades (id, nome, tipo, redes) VALUES ($1, $1, $2, $3)", [id, id === 'tv-fama' ? 'programa' : 'pessoa', JSON.stringify(id === 'karol-conka' ? daEquipe : [])]);
+  for (let i = 0; i < 2; i++) {
+    await db.pool.query(sql);
+    assert.deepEqual(await redesDe('karol-conka'), [...daEquipe, ...daLista.get('karol-conka')]);
+    assert.deepEqual(await redesDe('tv-fama'), daLista.get('tv-fama'));
+  }
+  await q('DELETE FROM personalidades WHERE id = ANY($1)', [novas]);
+  for (const p of jaTinha) await q('UPDATE personalidades SET redes = $2 WHERE id = $1', [p.id, JSON.stringify(p.redes)]);
+});
+
 test('cadastro inicial: os nomes pedidos já vêm e os memes do acervo entram sozinhos', { skip }, async () => {
   const d = await lista();
   assert.ok(d.itens.length >= 138);
