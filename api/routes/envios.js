@@ -24,6 +24,7 @@ import { transacao, ErroNegocio, criarRazao, carregarRegras, travarUsuario } fro
 import { VOTOS, decidir, normalizarUrl, slugDe, urlValida, youtubeId, inicioDoLinkYoutube, segundosDoTempo, videoDeRede, semCapsLock } from '../lib/envios.js';
 import { corteXOuNulo, TEMAS_CUIDADO, MAX_MIDIAS, NOME_VERSAO_MAX, ID_MEME, memeOuNulo, tipoVersaoOuNulo, Erro422 } from '../lib/acervo-validacao.js';
 import { originalDe } from '../lib/versoes.js';
+import { xpMemeAdmin } from '../economia/equipe.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { VOTE_ID } from './votos.js';
@@ -125,7 +126,8 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const premios = new Map(); // usuario_id -> { xp: [[valor, motivo]], moedas: [[valor, motivo]] }
     const dar = (id, tipo, valor, mot) => { const p = premios.get(id) || { xp: [], moedas: [] }; p[tipo].push([valor, mot]); premios.set(id, p); };
     if (resultado === 'aprovado') {
-      dar(envio.usuario_id, 'xp', regras.xp_ganho.envio_aprovado, 'envio_aprovado');
+      const { rows: [quem] } = await cli.query('SELECT papel FROM usuarios WHERE id = $1', [envio.usuario_id]);
+      dar(envio.usuario_id, 'xp', quem?.papel === 'admin' ? xpMemeAdmin(regras) : regras.xp_ganho.envio_aprovado, 'envio_aprovado'); // admin: o mesmo do meme posto direto
       dar(envio.usuario_id, 'moedas', regras.recompensa_moedas.envio_aprovado, 'envio_aprovado');
     }
     for (const v of votos.filter((x) => x.voto === resultado && x.moderador_id !== envio.usuario_id)) dar(v.moderador_id, 'xp', xpAlinhado, 'mod_alinhado');

@@ -31,15 +31,15 @@ before(async () => {
 });
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
 
-test('meme adicionado direto: 25 XP e 25 moedas, uma vez só', { skip }, async () => {
-  assert.deepEqual(await ganho(dona, novo('xe-1', 'dona')), [25, 25]);
+test('meme adicionado direto: 25 XP e nenhuma moeda, uma vez só', { skip }, async () => {
+  assert.deepEqual(await ganho(dona, novo('xe-1', 'dona')), [25, 0]);
   assert.deepEqual(await ganho(dona, async () => { await muda('xe-1', { status: 'oculto' }, 'dona')(); await muda('xe-1', { status: 'publicado' }, 'dona')(); await Promise.all([premiarMemeDireto(db.pool, 'xe-1'), premiarMemeDireto(db.pool, 'xe-1')]); }), [0, 0]);
 });
 
 test('rascunho só paga quando vai para o ar, para quem criou', { skip }, async () => {
   assert.deepEqual(await ganho(dona, novo('xe-2', 'dona', { status: 'oculto' })), [0, 0]);
   const o = await saldo(outra);
-  assert.deepEqual(await ganho(dona, muda('xe-2', { status: 'publicado' }, 'outra')), [25, 25]);
+  assert.deepEqual(await ganho(dona, muda('xe-2', { status: 'publicado' }, 'outra')), [25, 0]);
   assert.deepEqual(await saldo(outra), o, 'quem só publicou não ganha');
 });
 
@@ -49,6 +49,13 @@ test('link direto em meme que já existia: 10 XP e 5 moedas por meme; no própri
   assert.deepEqual(await ganho(outra, muda('xe-2', { youtube_id: 'AAAAAAAAAA4' }, 'outra')), [10, 5], 'pelo painel também');
   assert.deepEqual(await ganho(outra, muda('xe-2', { titulo: 'Só o título' }, 'outra')), [0, 0]);
   assert.deepEqual(await ganho(dona, muda('xe-1', { youtube_id: 'AAAAAAAAAA5' }, 'dona')), [0, 0]);
+});
+
+test('pela fila: envio aprovado de admin também vale 25 XP', { skip }, async () => {
+  await pessoa('moda1', 'moderador'); await pessoa('modb1', 'moderador');
+  const [{ id }] = await q("INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, status) VALUES ($1,'Envio de admin',2010,'TV','https://youtu.be/DDDDDDDDDD1','yt:DDDDDDDDDD1','aberto') RETURNING id", [dona]);
+  const [xp] = await ganho(dona, async () => { for (const u of ['moda1', 'modb1']) assert.equal((await POST(`/api/mod/fila/${id}/voto`, { voto: 'aprovado' }, u)).status, 200); });
+  assert.equal(xp, 25);
 });
 
 test('moderar: admin e quem chegou pela patente ganham os mesmos 15 XP; quem enviou ganha 50', { skip }, async () => {

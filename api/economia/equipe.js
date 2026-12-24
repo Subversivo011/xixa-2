@@ -1,11 +1,13 @@
 // O que a equipe ganha pelo que põe DIRETO no site (sem passar pela fila): vai para o mesmo razão de XP e moedas de todo mundo.
-//  - meme no ar: metade do XP de um envio aprovado e as mesmas moedas. Rascunho só paga quando for publicado, para quem criou.
+//  - meme no ar: 25 XP, sem moedas (o usuário ganha 50 por envio aprovado). Admin que manda pela fila também ganha 25 XP. Rascunho só paga quando for publicado, para quem criou.
 //  - link de vídeo em meme que já existia: igual a um link sugerido e aprovado.
 // Uma vez por pessoa e por meme (ocultar e publicar de novo, ou trocar o link outra vez, não paga de novo).
 // Ação pelo token de emergência não tem dono: não paga. Falha aqui não derruba a ação já feita.
 import { transacao, travarUsuario, criarRazao, carregarRegras } from './servico.js';
 
-export const XP_MEME_DIRETO_PADRAO = 25; // se regras_economia.xp_ganho não tiver "meme_direto"
+const XP_MEME_ADMIN_PADRAO = 25; // se regras_economia.xp_ganho não tiver "meme_direto"
+/** XP do admin por meme no acervo, direto ou pela fila. */
+export const xpMemeAdmin = (regras) => (Number.isInteger(regras.xp_ganho.meme_direto) ? regras.xp_ganho.meme_direto : XP_MEME_ADMIN_PADRAO);
 
 /** Quem pôs o meme direto no acervo (painel ou chave MCP), pelo log de auditoria; null se veio de envio ou de antes do log. */
 async function criadorDo(db, memeId) {
@@ -31,8 +33,7 @@ const semDerrubar = async (nome, memeId, fn) => { try { return await fn(); } cat
 export const premiarMemeDireto = (pool, memeId) => semDerrubar('premiarMemeDireto', memeId, async () => {
   if (!(await pool.query("SELECT 1 FROM memes WHERE id = $1 AND status = 'publicado'", [memeId])).rowCount) return false;
   const dono = await criadorDo(pool, memeId);
-  return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({
-    xp: Number.isInteger(r.xp_ganho.meme_direto) ? r.xp_ganho.meme_direto : XP_MEME_DIRETO_PADRAO, moedas: r.recompensa_moedas.envio_aprovado })) : false;
+  return dono ? pagarUmaVez(pool, dono, 'meme_direto', memeId, (r) => ({ xp: xpMemeAdmin(r), moedas: 0 })) : false;
 });
 
 /** Chamar depois de pôr ou trocar o link de vídeo de um meme. No meme que a própria pessoa criou não paga: já está no prêmio do meme. */
