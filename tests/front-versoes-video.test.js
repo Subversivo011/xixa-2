@@ -134,7 +134,7 @@ test("versões não aparecem na linha do tempo nem nas categorias, continuam na 
 
 test("página do meme mostra as versões; na página da versão, o original vem primeiro", opts, async () => {
   const { ctx, page, erros } = await abrir("/meme/tapa"); await page.waitForSelector(".mm-vers"); const it = () => page.$$eval("#mmVersL .mm-it", (l) => l.map((x) => x.querySelector("em").textContent + ": " + x.querySelector("b").textContent));
-  assert.match(await page.textContent(".mm-vers"), /2 versões feitas/); assert.deepStrictEqual(await it(), ["Funk: Funk do Teste", "Remix: Remix do Teste"]); assert.strictEqual(await page.locator("#mmVersT2").count(), 0);
+  assert.match(await page.textContent(".mm-vers"), /2 versões deste meme/); assert.deepStrictEqual(await it(), ["Funk: Funk do Teste", "Remix: Remix do Teste"]); assert.strictEqual(await page.locator("#mmVersT2").count(), 0);
   await page.goto(base + "/meme/funk"); await page.waitForSelector(".mm-vers"); assert.deepStrictEqual(await it(), ["Original: Tapa no Teste", "Remix: Remix do Teste"]);
   await page.goto(base + "/meme/outro"); await page.waitForSelector(".mm-rel"); assert.strictEqual(await page.locator(".mm-vers").count(), 0); assert.deepStrictEqual(erros, []); await ctx.close();
 });
@@ -143,7 +143,7 @@ test("muitas versões: o player mostra 10 e leva para todas; a página abre o re
   const antes = ACERVO.length; for (let i = 1; i <= 30; i++) ACERVO.push(meme("m" + i, "Montagem número " + i, 2021, { versao_de: "outro", versao_tipo: "montagem", vertical: true }));
   try { for (const largura of [1280, 390]) {
     const { ctx, page, erros } = await abrir("/meme/outro", { largura }); await page.waitForSelector(".mm-vers"); const n = () => page.locator("#mmVersL .mm-it").count();
-    assert.strictEqual(await n(), 8); assert.strictEqual(await page.isVisible("#mmVersQ"), false); await page.click("#mmVersT2"); assert.strictEqual(await n(), 30);
+    assert.strictEqual(await n(), 6); assert.strictEqual(await page.isVisible("#mmVersQ"), false); await page.click("#mmVersT2"); assert.strictEqual(await n(), 30);
     await page.fill("#mmVersQ", "numero 27"); assert.strictEqual(await n(), 1); await page.fill("#mmVersQ", "zzz"); assert.match(await page.textContent("#mmVersL"), /Nenhuma versão/);
     for (const vert of [false, true]) {
       await page.evaluate((v) => { const m = MEMES.find((x) => x.id === "outro"); m.vert = v; openViewer(m, { related: [] }); }, vert); await page.waitForSelector(".vv .vv-l");
