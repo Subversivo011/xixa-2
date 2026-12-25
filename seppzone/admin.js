@@ -934,21 +934,63 @@ function contaMod(box, n, sing, plur) {
 }
 function abaMod(p) {
   contadores = [];
-  const fila = h("div"), meus = h("div"), rem = h("div"), artes = h("div"), recs = h("div");
+  const fila = h("div"), rem = h("div"), artes = h("div"), recs = h("div"), mp = h("div"), links = h("div");
   const sec = (tit, box, cls) => h("div", { class: "sec mod-sec " + cls }, h("h2", null, tit, h("span", { class: "chip info mod-cont", hidden: true })), box);
   p.classList.add("mod");
   if (ehPatente()) {
-    const mp = h("div"), nome = (eu.patente && eu.patente.nome) || "Moderador";
+    const nome = (eu.patente && eu.patente.nome) || "Moderador";
     trocar(p, h("div", { class: "mod-pat" }, h("b", null, "Você modera pela patente " + nome), h("p", null, "Aqui chegam os memes enviados e as edições da Memepédia de quem tem patente menor que a sua. Cada decisão certa em um meme vale 15 XP." + (eu.moderacao.desempata ? " A sua patente também desempata votos divididos." : ""))),
-      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"), sec("Seus envios", meus, "mod-meus-s"));
-    carregarFila(fila); carregarEdicoesMp(mp); carregarRecusados(recs); carregarMeusEnvios(meus);
+      sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), sec("Recusados", recs, "mod-recs-s"));
+    carregarFila(fila); carregarEdicoesMp(mp); recusadosFechados(recs);
     return;
   }
-  trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Recusados", recs, "mod-recs-s"), sec("Artes de cartas", artes, "mod-artes"), sec("Seus envios", meus, "mod-meus-s"), sec("Pedidos de remoção", rem, "mod-rem-s"));
-  carregarFila(fila); carregarRecusados(recs); carregarArtes(artes); carregarMeusEnvios(meus); carregarRemocoes(rem);
+  // a ordem é a de trabalho: o que chega mais fica em cima, os recusados (só consulta) por último.
+  const admin = eu.papel === "admin"; // as sugestões de link são decididas só por admin (a rota é /api/admin/links)
+  trocar(p, sec("Fila de envios", fila, "mod-fila"), sec("Edições da Memepédia", mp, "mod-mp"), admin ? sec("Sugestões de link", links, "mod-links") : null, sec("Artes de figurinhas", artes, "mod-artes"),
+    sec("Pedidos de remoção", rem, "mod-rem-s"), sec("Recusados", recs, "mod-recs-s"));
+  carregarFila(fila); carregarEdicoesMp(mp); if (admin) carregarLinksMod(links); carregarArtes(artes); carregarRemocoes(rem); recusadosFechados(recs);
 }
 
-// ---------- edições da Memepédia, para quem modera pela patente (a equipe usa a aba Memepédia) ----------
+/** Recusados: ficam fechados e só são buscados quando alguém clica para ver. */
+function recusadosFechados(box) {
+  const id = uid("recs"), area = h("div", { id, hidden: true }); let lido = false;
+  const b = h("button", { class: "b", type: "button", "aria-expanded": "false", "aria-controls": id, on: { click: () => {
+    const abrir = area.hidden; area.hidden = !abrir; b.setAttribute("aria-expanded", String(abrir)); b.textContent = abrir ? "Esconder recusados" : "Ver recusados";
+    if (abrir && !lido) { lido = true; carregarRecusados(area); } } } }, "Ver recusados");
+  trocar(box, b, area);
+}
+
+// ---------- sugestões de link: quem visita manda outro link para o vídeo de um meme (as já decididas ficam em Comunidade → Links sugeridos) ----------
+async function carregarLinksMod(box) {
+  trocar(box, carregando("Carregando as sugestões…")); contaMod(box, 0);
+  const r = await api("GET", "/api/admin/links");
+  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarLinksMod(box)));
+  const itens = (r.data.items || []).filter((i) => i.status === "pendente"); let faltam = itens.length;
+  const lista = h("ul", { class: "lista mod-grade" }), pintar = () => { contaMod(box, faltam, "pendente", "pendentes"); if (!faltam) trocar(box, vazio("Nenhuma sugestão de link esperando decisão.")); };
+  itens.forEach((i) => {
+    const yt = "https://www.youtube.com/watch?v=" + encodeURIComponent(i.yt), botoes = [];
+    const decidir = async (status) => {
+      botoes.forEach((b) => (b.disabled = true));
+      const d = await api("POST", "/api/admin/links/" + encodeURIComponent(i.id), { status });
+      if (!d.ok) { aviso(msgErro(d), "erro"); botoes.forEach((b) => (b.disabled = false)); return; }
+      aviso(status === "aprovado" ? "Link aprovado: já é o vídeo do meme." : "Sugestão recusada.", "ok");
+      const prox = li.nextElementSibling || li.previousElementSibling; li.remove(); faltam--; pintar();
+      if (prox) { const t = $("h3", prox); t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    };
+    botoes.push(h("button", { class: "b ok", type: "button", on: { click: () => decidir("aprovado") } }, "Aprovar"), h("button", { class: "b bad", type: "button", on: { click: () => decidir("recusado") } }, "Recusar"));
+    const li = h("li", { class: "item mod-item mod-link" },
+      h("a", { class: "mod-capa", href: yt, target: "_blank", rel: "noopener noreferrer", "aria-label": "Ver o vídeo sugerido para " + i.meme_id }, h("img", { src: "https://i.ytimg.com/vi/" + encodeURIComponent(i.yt) + "/mqdefault.jpg", alt: "", loading: "lazy", referrerpolicy: "no-referrer", on: { error: (e) => e.target.remove() } }),
+        h("span", { class: "mod-capa-r" }, "YouTube"), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, "Ver vídeo ↗")),
+      h("div", { class: "item-h" }, h("h3", null, i.meme_id)),
+      h("p", { class: "mini" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · ", h("a", { href: "/meme/" + encodeURIComponent(i.meme_id), target: "_blank", rel: "noopener" }, "ver como está hoje")),
+      h("div", { class: "acts" }, botoes));
+    lista.append(li);
+  });
+  if (itens.length) trocar(box, h("p", { class: "mini" }, "Aprovar troca o vídeo do meme na hora."), lista);
+  pintar();
+}
+
+// ---------- edições da Memepédia esperando decisão (equipe e quem modera pela patente) ----------
 async function carregarEdicoesMp(box) {
   trocar(box, carregando("Carregando as edições…")); contaMod(box, 0);
   const r = await api("GET", "/api/mod/memepedia/pendentes");
@@ -1024,21 +1066,6 @@ function cartaoArte(i, box) {
     h("div", { class: "acts" }, botoes));
 }
 
-const SITUACAO_ENVIO = { aberto: "Aguardando moderação", aprovado: "Aprovado", rejeitado: "Rejeitado", ajuste: "Ajuste pedido", duplicado: "Duplicado" };
-// os envios de quem está logado: a fila acima nunca mostra os próprios (quem envia não vota no próprio envio)
-async function carregarMeusEnvios(box) {
-  trocar(box, carregando("Carregando seus envios…")); contaMod(box, 0);
-  const r = await api("GET", "/api/envios/meus");
-  if (!r.ok) return trocar(box, erroEstado(msgErro(r), () => carregarMeusEnvios(box)));
-  const itens = r.data.itens || [];
-  if (!itens.length) return trocar(box, vazio("Você ainda não enviou nada por esta conta."));
-  contaMod(box, itens.length, "registro", "registros");
-  trocar(box, h("p", { class: "mini" }, "Quem envia não vota no próprio envio: outra pessoa da moderação precisa votar. Por isso estes envios não aparecem na fila acima."),
-    h("ul", { class: "lista mod-meus" }, itens.map((i) => h("li", { class: "item mod-meu" },
-      h("b", { class: "mod-meu-t" }, i.titulo), h("span", { class: "mod-meu-m" }, i.ano + " · " + i.categoria), h("strong", { class: "mod-meu-s mod-st-" + i.status }, SITUACAO_ENVIO[i.status] || i.status),
-      h("div", { class: "mini mod-meu-d" }, "Enviado em ", quando(i.criado_em), i.decidido_em ? " · decidido em " + quando(i.decidido_em) : "", i.motivo ? " · " + i.motivo : "")))));
-}
-
 // mensagens de recusa: toda a equipe lê o que foi escrito (o resto do voto continua secreto até o envio fechar)
 const linhaRecusa = (x) => h("p", { class: "mod-rec" }, h("b", null, x.quem || "moderação"), h("span", { class: "mini" }, " · " + (VOTO_PASSADO[x.voto] || x.voto) + " · " + quando(x.em)), h("span", { class: "mod-rec-t" }, x.motivo || "Sem mensagem."));
 async function carregarRecusados(box) {
@@ -1067,7 +1094,7 @@ async function carregarFila(box) {
     resumo.textContent = votei ? votei + (votei === 1 ? " envio já tem o seu voto e espera os outros." : " envios já têm o seu voto e esperam os outros.") : ""; resumo.hidden = !votei;
     window.dispatchEvent(new CustomEvent("fila-mudou", { detail: faltam }));
   };
-  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (veja \"Seus envios\" abaixo).");
+  const nada = () => vazio(votei ? "Você já votou em tudo. Nada esperando o seu voto agora." : "Nenhum envio esperando o seu voto. Seus próprios envios não entram aqui (acompanhe em \"Meus envios\", no menu da sua conta no site).");
   const lista = h("ul", { class: "lista mod-grade" });
   // votou: o cartão sai na hora, sem recarregar a fila (o que você escreveu nos outros cartões continua lá)
   const saiu = (li, decidido) => {
@@ -2469,6 +2496,10 @@ function listaMemepedia(raiz) {
     h("div", { class: "filtros" }, h("div", { class: "campo larg" }, h("label", { for: idB }, "Buscar meme"), inBusca), h("div", { class: "campo" }, h("label", { for: idF }, "Mostrar"), selF)),
     info, ul, h("div", { class: "pager" }, mais));
 
+  // os números do resumo são atalhos do filtro "Mostrar"; clicar no que já está ligado volta para todos
+  let focar = null;
+  const numero = (f, n, rot, cls) => h("li", { class: cls || null }, h("button", { type: "button", "data-filtro": f, "aria-pressed": String(filtro === f),
+    on: { click: () => { filtro = filtro === f ? "todos" : f; selF.value = filtro; focar = f; carregar(true); } } }, h("b", null, n), rot));
   function desenharResumo(r) {
     const total = r.resumo.campos_total;
     const pct = total ? Math.round(r.resumo.campos_preenchidos / total * 100) : 0;
@@ -2479,10 +2510,9 @@ function listaMemepedia(raiz) {
       h("p", { class: "mp-cobertura" }, h("b", null, r.resumo.campos_preenchidos + " de " + total), " campos com texto aprovado (", total ? Math.round(r.resumo.campos_preenchidos / total * 100) : 0, "%) em ", r.resumo.memes, " memes"),
       barraCobertura(r.resumo.campos_preenchidos, total, "Cobertura da Memepédia"),
       h("ul", { class: "mp-numeros" },
-        h("li", null, h("b", null, r.resumo.sem_nenhum), " sem nenhum texto"),
-        h("li", null, h("b", null, r.resumo.incompletos), " com texto incompleto"),
-        h("li", null, h("b", null, r.resumo.completos), " completos"),
-        h("li", { class: r.resumo.pendentes ? "mp-num-pend" : null }, h("b", null, r.resumo.pendentes), " edições esperando moderação"))));
+        numero("sem", r.resumo.sem_nenhum, " sem nenhum texto"), numero("incompletos", r.resumo.incompletos, " com texto incompleto"), numero("completos", r.resumo.completos, " completos"),
+        numero("pendentes", r.resumo.pendentes, " edições esperando moderação", r.resumo.pendentes ? "mp-num-pend" : null))));
+    if (focar) { const b = $('[data-filtro="' + focar + '"]', resumoEl); if (b) b.focus({ preventScroll: true }); focar = null; }
   }
 
   function cartao(i) {

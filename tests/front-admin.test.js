@@ -247,21 +247,11 @@ test("moderação: voto manda CSRF e mostra o resultado; remoção atrasada em d
   await ctx.close();
 });
 
-test("moderação: 'Seus envios' mostra os envios da própria conta (a fila nunca mostra) e trata texto como texto", opts, async () => {
-  const meus = [
-    { id: 7, titulo: "Meu envio <img src=x onerror=window.__xss=1>", ano: 2012, categoria: "Vídeos", status: "aberto", motivo: null, criado_em: "2026-11-20T10:00:00Z", decidido_em: null },
-    { id: 6, titulo: "Outro", ano: 2010, categoria: "TV", status: "rejeitado", motivo: "já existe", criado_em: "2026-11-19T10:00:00Z", decidido_em: "2026-11-19T12:00:00Z" }
-  ];
-  const { ctx, page, erros } = await abrir({ meus, fila: [] }, { hash: "#moderacao" });
-  await page.waitForSelector("text=Seus envios");
-  await page.waitForSelector("text=Aguardando moderação");
-  const txt = await page.textContent("#p-moderacao");
-  assert.match(txt, /Meu envio <img src=x onerror=window.__xss=1>/, "o título aparece como texto");
-  assert.match(txt, /Rejeitado/); assert.match(txt, /já existe/);
-  assert.match(txt, /outra pessoa da moderação precisa votar/);
-  assert.strictEqual(await page.evaluate(() => window.__xss), undefined);
-  assert.deepStrictEqual(erros, []);
-  await ctx.close();
+test("moderação: não lista os envios da própria conta; a fila vazia diz onde acompanhar", opts, async () => {
+  const { ctx, page, erros } = await abrir({ fila: [] }, { hash: "#moderacao" });
+  await page.waitForSelector("text=acompanhe em"); assert.match(await page.textContent("#p-moderacao .mod-fila"), /Meus envios/);
+  assert.doesNotMatch(await page.textContent("#p-moderacao"), /Seus envios/i);
+  assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
 test("memes: meme com HTML no título é texto; criar com slug inválido mostra o erro junto do campo; editar manda só o que mudou", opts, async () => {
