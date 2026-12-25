@@ -376,14 +376,14 @@ function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof re
 var VS_BUSCA=""; // o que a pessoa procurou: se for o nome de uma versão, o player já abre nela
 function versaoDaBusca(m,q){const t=vSemAcento(q).trim();if(!t||!m.vs||vSemAcento(m.t).includes(t))return 0;
   const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));return Math.max(0,i)}
-function montarVersoes(el,m,q){
+function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do meme)
   const im=el.querySelector("img.pimg");if(!im)return;const k=redeFoto(m),V=m.vs||[],N=V.length,um=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
   const barra=um(`<div class="vs-bar"><b aria-live="polite"></b><small></small><span class="vs-bts">${N>6?`<button type="button" data-vs-todas>Ver todas (${N})</button>`:""}<button type="button" data-vs-nova>+ Mandar outra versão</button></span></div>`);
   barra.querySelector("[data-vs-nova]").onclick=()=>abrirNovaVersao(m);
   const cred=im.nextElementSibling&&im.nextElementSibling.matches(".pcred")?im.nextElementSibling:null;
   const fora=k==="flickr"?el.querySelector(".fks"):k==="orkut"?el.querySelector(".okf"):k==="flogao"?el.querySelector(".fgf"):k==="fotolog"?el.querySelector(".fr"):cred||im;
   if(N<2){barra.classList.add("so");fora.after(barra);return}
-  const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=versaoDaBusca(m,q);
+  const src=i=>escapeHtml(V[i].src),nome=i=>escapeHtml(V[i].nome),carr=["ig","ig15","pinterest"].includes(k);let at=ini>0&&ini<N?ini:versaoDaBusca(m,q);
   const mini=`<div class="vs-mini" role="group" aria-label="Versões">${V.map((v,i)=>`<button type="button" data-vs="${i}"><img src="${src(i)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${nome(i)}</span></button>`).join("")}</div>`;
   let caixa,trilho=null,tira=null,pontos=null,num=null;
   let mos=null;
@@ -430,7 +430,7 @@ function montarVersoes(el,m,q){
   pinta()}
 // ---- versões que são memes próprios (funk, remix, paródia… de um vídeo): cada uma tem a página dela e aponta para o original ----
 const TIPO_VERSAO={funk:"Funk",remix:"Remix",parodia:"Paródia",dublagem:"Dublagem",cover:"Cover",montagem:"Montagem",outra:"Versão"};
-let VV_MAPA=null;
+let VV_MAPA=null;const VV_MAX=10;
 function versoesLigadas(id){if(typeof MEMES==="undefined")return[];
   if(!VV_MAPA||Date.now()-VV_MAPA.t>1500){const f={};for(const x of MEMES)if(x.vde)(f[x.vde]=f[x.vde]||[]).push(x);for(const l of Object.values(f))l.sort((a,b)=>a.y-b.y||String(a.date||"").localeCompare(String(b.date||"")));VV_MAPA={t:Date.now(),f}}
   return VV_MAPA.f[id]||[]}
@@ -445,11 +445,13 @@ function montarFamilia(el,m){
   const w=el.querySelector(".vw-win"),foto=m.tipo==="foto",F=familiaDe(m),o=F[0],outras=F.length-1,capa=x=>x.img?`url('${escapeHtml(x.img)}')`:x.yt?`url(https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg)`:vpGrad(x.t),tipo=x=>x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão";
   if(foto&&!F.length)return;
   const mandar=foto?"":`<button type="button" class="vv-nova">+ Mandar outra versão</button>`,volta=F.length&&m.vde?`<button type="button" class="vv-de" data-id="${escapeHtml(o.id)}"><span style="background-image:${capa(o)}"></span><span><small>${m.vtp&&m.vtp!=="outra"?`Versão (${TIPO_VERSAO[m.vtp].toLowerCase()}) de`:"Versão de"}</small><b>${escapeHtml(o.t)}</b></span><i>Ver o original ›</i></button>`:"";
-  const lista=F.map(x=>`<button type="button" class="vv-i" ${x.id===m.id?'aria-current="true"':`data-id="${escapeHtml(x.id)}"`}><span class="vv-c" style="background-image:${capa(x)}"><em>${tipo(x)}</em>${x.id===m.id?`<i>${foto?"VENDO":"TOCANDO"}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(String(x.y))}</small></button>`).join("");
+  // muitas versões: o original, a que está aberta e as primeiras; o resto fica na página do meme, para não baixar dezenas de capas de uma vez
+  const mostra=F.length>VV_MAX+1?F.filter((x,i)=>i<VV_MAX||x.id===m.id):F;
+  const lista=mostra.map(x=>`<button type="button" class="vv-i" ${x.id===m.id?'aria-current="true"':`data-id="${escapeHtml(x.id)}"`}><span class="vv-c" style="background-image:${capa(x)}"><em>${tipo(x)}</em>${x.id===m.id?`<i>${foto?"VENDO":"TOCANDO"}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(String(x.y))}</small></button>`).join("")+(mostra.length<F.length?`<a class="vv-i vv-todas" href="/meme/${encodeURIComponent(o.id)}#versoes"><span class="vv-c"><strong>+${F.length-mostra.length}</strong></span><b>Ver todas as ${outras} versões</b></a>`:"");
   const box=document.createElement("section");box.setAttribute("aria-label","Versões deste meme");
   if(m.vert&&!foto){
-    // vídeo em pé: a lista sobe por cima do vídeo, como os comentários do app; na coluna de informações fica só o "mandar outra"
-    box.className="vv vv-pe";box.innerHTML=volta+mandar;const alvo=w.querySelector(".vbs");if(alvo)alvo.before(box);
+    // vídeo em pé: a lista fica na coluna de informações e também sobe por cima do vídeo, como os comentários do app
+    box.className="vv vv-pe";box.innerHTML=volta+(F.length?`<div class="vv-h"><h5>${m.vde?"Todas as versões":"Versões deste meme"} (${outras})</h5>${mandar}</div><div class="vv-l">${lista}</div>`:mandar);const alvo=w.querySelector(".vbs");if(alvo)alvo.before(box);
     const tr=w.querySelector(".tkr"),tv=w.querySelector(".tkv");
     if(F.length&&tr&&tv){
       const b=document.createElement("button");b.type="button";b.className="tki vv-abre";b.setAttribute("aria-expanded","false");b.innerHTML=`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="2.5"/><path d="M16 20H5a2 2 0 0 1-2-2V8"/></svg><small>${outras} ${outras===1?"versão":"versões"}</small>`;tr.append(b);tr.classList.add("vv-rail");
@@ -673,7 +675,7 @@ function openViewer(m,opt={}){
   const el=document.createElement("div");el.className="vw "+cls;el.setAttribute("role","dialog");el.setAttribute("aria-label",m.t);
   el.innerHTML=`<div class="vw-win ${cls}">${isPhoto?photoPage(m,rel):m.vert?shortPage(m):videoPage(m,rel)}</div>`;
   document.body.appendChild(el);document.body.classList.add("vw-open");el.firstElementChild.scrollTop=0;
-  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA);VS_BUSCA="";montarFamilia(el,m);
+  if(isPhoto&&m.img)montarVersoes(el,m,opt.busca||VS_BUSCA,opt.versao);VS_BUSCA="";montarFamilia(el,m);
   if(m.cuidado)montarCuidado(el,m);
   ligarBuscaPlayer(el,m);
   if(typeof registrarEvento==="function")registrarEvento(m.id,"visita");

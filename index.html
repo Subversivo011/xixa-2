@@ -455,11 +455,11 @@ function lerLista(){
   if(view==="cat"&&LISTA_CQ!==cat){LISTA_CQ=cat;conquistaCat(cat)}
   renderNav();renderGrid(true)}
 // o topo da página de lista: ícone, nome e quantos memes
-function pintarListaTopo(tit,base){
+function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p></div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -590,7 +590,7 @@ function renderYears(){
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
 let PREV_SEED=Math.random();const PREV_SEED2=()=>{PREV_SEED=Math.random()};const PREV_CACHE={};
 function prevDoAno(k){
-  const L=ALL.filter(a=>yKey(a.y)===k&&!a.mine);
+  const L=semVersoes(ALL.filter(a=>yKey(a.y)===k&&!a.mine));
   // a prévia fica guardada para não trocar a cada clique; mas se o acervo do banco chegou depois (ex.: na ala, o data.js só tinha
   // alguns memes daquele ano) e agora há mais memes do que a prévia mostra, ela é refeita
   if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
@@ -623,7 +623,8 @@ function renderGrid(doEndereco){
   if(query){if(typeof buscarMemes==="function"){const R=buscarMemes(query);RELEV=new Map(R.map((x,i)=>[x.a,i]));list=R.map(x=>x.a);title=`Busca: “${query}”`+(R.length&&R.every(x=>x.parecido)?" · resultados parecidos":"")}
     else{const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}}
   if(cat!=="Todas"){list=list.filter(a=>temCat(a,cat));if(!query&&view!=="ano"&&view!=="pessoa")title=cat}
-  const base=list;
+  // versões ficam dentro do meme original: na busca e na página de uma pessoa aparecem; nas categorias e na lista completa, só entram na conta do topo
+  const base=list;if(!query&&view!=="pessoa")list=semVersoes(list);const guardadas=base.length-list.length;
   // formato: só vídeos / só imagens (conta sobre a lista antes de filtrar o formato)
   const nImg=list.filter(ehImagem).length,nVid=list.length-nImg;
   list=list.filter(a=>doFormato(a,formato));
@@ -634,7 +635,7 @@ function renderGrid(doEndereco){
   if(DEC_F&&view!=="ano")title+=" · "+(DECADAS.find(x=>x[0]===DEC_F)||["",""])[1].toLowerCase();
   if(formato!=="todos"&&view!=="pessoa")title+=formato==="video"?" · só vídeos":" · só imagens";
   $("browseTitle").textContent=title;
-  if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
+  if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base,formato!=="todos"&&cat==="Todas"&&!query?0:guardadas);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
   marcaTodosAnos(!ALA&&LISTA&&view==="todos"&&cat==="Todas"&&formato==="todos"&&!query&&!DEC_F&&list.length>0);
   const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
   $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
@@ -653,7 +654,7 @@ function renderGrid(doEndereco){
 // a cada 9 s troca a prévia do ano (se o ano tiver mais de 3 memes); pausa com o mouse em cima ou fora da tela
 setInterval(()=>{const el=document.querySelector("#cur .mini");if(!el||el.matches(":hover")||document.hidden)return;
   const r=$("tl").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
-  if(ALL.filter(a=>yKey(a.y)===cur&&!a.mine).length<=3)return;
+  if(semVersoes(ALL.filter(a=>yKey(a.y)===cur&&!a.mine)).length<=3)return;
   const old=PREV_CACHE[cur]||[];let tries=0;do{delete PREV_CACHE[cur];PREV_SEED2();}while(tries++<4&&prevDoAno(cur).map(a=>a.id).join()===old.join());
   el.classList.add("swap");setTimeout(()=>{el.innerHTML=prevDoAno(cur).map(a=>card(a)).join("");el.classList.remove("swap")},260)},9000);
 function go(y,scroll){CUR_SORTEADO=false;cur=String(y);marcarAnoVisto(cur);view="ano";query="";$("q").value="";cat="Todas";formato="todos";renderNav();renderYears();renderCur();renderGrid();if(scroll)$("tl").scrollIntoView({behavior:"smooth"})}

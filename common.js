@@ -810,6 +810,9 @@ const ALA=(()=>{if(ALA_FORA)return false;try{const q=new URLSearchParams(locatio
   if(q==="lgbt")sessionStorage.setItem("ns_ala","lgbt");else if(q==="0")sessionStorage.removeItem("ns_ala");
   return sessionStorage.getItem("ns_ala")==="lgbt"}catch(e){return new URLSearchParams(location.search).get("ala")==="lgbt"}})();
 const naAla=m=>temCat(m,ALA_CAT)&&!m.cuidado;
+/** Lista sem as versões (funk, remix…): elas ficam dentro do meme original, no player e na página dele. Continuam na conta do acervo e na busca.
+    Versão cujo original não está à mostra (oculto, ou fora da ala) aparece normalmente, senão ninguém a encontraria. */
+function semVersoes(L){if(typeof MEMES==="undefined"||!L.some(m=>m.vde))return L;const ids=new Set(MEMES.map(m=>m.id));return L.filter(m=>!m.vde||!ids.has(m.vde))}
 // selo nas miniaturas: +18 tem o próprio selo; os outros temas usam o "Selo de cuidado"
 const ehMais18=m=>!!(m&&m.cuidado&&m.cuidado.tipo==="adulto");
 const seloIc=m=>ehMais18(m)?'<i class="cdo-18b" aria-hidden="true">+18</i>':icon("care","in");

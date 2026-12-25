@@ -77,6 +77,20 @@ test("carrossel (Instagram, Pinterest): setas, teclado, arrastar, contador, boli
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("página do meme de imagem: mostra as versões, abre o player na escolhida e, com muitas, tem Ver todas e busca", opts, async () => {
+  for (const largura of [1280, 360]) {
+    const { ctx, page, erros } = await abrir("/meme/desumano", { largura }); await page.waitForSelector(".mm-vers"); const nomes = () => page.$$eval("#mmVersL b", (l) => l.map((x) => x.textContent));
+    assert.match(await page.textContent(".mm-vers"), /5 versões feitas/); assert.deepStrictEqual(await nomes(), ["Mano", "Uno", "Emo", "Demo", "Espumano"]); assert.match(await page.textContent("#mmVersL"), /por @fulana/); assert.strictEqual(await page.locator("#mmVersT2").count(), 0);
+    if (process.env.SHOT) await page.screenshot({ path: `${process.env.SHOT}-pag-${largura}.png`, fullPage: true });
+    await page.click('#mmVersL [data-vs="4"]'); await page.waitForSelector(".vs-bar"); assert.strictEqual(await nome(page), "Demo"); await page.evaluate(() => closeViewer());
+    await page.click("#mmVer"); await page.waitForSelector(".vs-bar"); assert.notStrictEqual(await nome(page), "Demo", "o botão principal abre no original"); await page.evaluate(() => closeViewer());
+    await page.goto(base + "/meme/muitas"); await page.waitForSelector("#mmVersT2"); assert.strictEqual((await nomes()).length, 8); await page.click("#mmVersT2"); assert.strictEqual((await nomes()).length, 47);
+    await page.fill("#mmVersQ", "versao 33"); assert.deepStrictEqual(await nomes(), ["Versão 33"]); await page.click("#mmVersL [data-vs]"); await page.waitForSelector(".vs-bar"); assert.strictEqual(await nome(page), "Versão 33"); await page.evaluate(() => closeViewer());
+    await page.goto(base + "/meme/sozinha"); await page.waitForSelector(".mm-rel"); assert.strictEqual(await page.locator(".mm-vers").count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});
+
 test("cada rede no seu jeito: Orkut (foto 2 de 6), Tumblr (mosaico), miniaturas no Flickr, Fotolog, Flogão e We Heart It; cabe no celular", opts, async () => {
   for (const largura of [1280, 360]) {
     const { ctx, page, erros } = await abrir("/index.html", { largura }); await pronto(page);

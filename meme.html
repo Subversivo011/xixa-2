@@ -62,11 +62,16 @@
 .mm-rel h2{margin:0 0 4px;font:800 26px "Baloo 2",Inter,sans-serif}
 .mm-rel>p{margin:0 0 16px;color:var(--mut-strong)}
 .mm-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
-.mm-it a{display:block;color:var(--txt);text-decoration:none;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
-.mm-it a:hover,.mm-it a:focus-visible{transform:translateY(-3px);box-shadow:0 0 0 2px var(--brand),0 12px 26px var(--glow)}
+.mm-it :is(a,button){display:block;width:100%;padding:0;border:0;font:inherit;text-align:left;cursor:pointer;color:var(--txt);text-decoration:none;border-radius:16px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s}
+.mm-it :is(a,button):is(:hover,:focus-visible){transform:translateY(-3px);box-shadow:0 0 0 2px var(--brand),0 12px 26px var(--glow)}
 .mm-it .th{position:relative;display:block;aspect-ratio:16/9;background:#0d1520;overflow:hidden}
 .mm-it .th img{width:100%;height:100%;object-fit:cover;display:block}
+.mm-it button .th img{object-fit:contain}
 .mm-it .th i{position:absolute;right:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font:700 12px Inter,sans-serif;font-style:normal}
+.mm-it .th em{position:absolute;left:8px;top:8px;padding:4px 9px;border-radius:99px;background:rgba(0,0,0,.76);color:#fff;font:800 12px Inter,sans-serif}
+.mm-vq{display:block;box-sizing:border-box;width:min(420px,100%);min-height:44px;margin:0 0 16px;padding:0 16px;border:1px solid var(--line2);border-radius:99px;background:var(--panel);color:var(--txt);font:500 16px Inter,sans-serif}.mm-vq[hidden]{display:none}
+.mm-vt{display:flex;min-height:44px;margin:18px auto 0}.mm-nada{color:var(--mut-strong)}.mm-vers{scroll-margin-top:80px}
+.mm-vers>p a{color:var(--brand-text);font-weight:700}
 .mm-it b{display:block;padding:10px 12px 2px;font:700 15px/1.3 Inter,sans-serif}
 .mm-it small{display:block;padding:0 12px 12px;color:var(--mut-strong);font:600 13px Inter,sans-serif}
 .mm-vazio{padding:60px 24px;text-align:center;border-radius:28px;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
@@ -117,13 +122,35 @@ function seo(m){
   ld.textContent=JSON.stringify(ehFoto(m)?{...base,"@type":"ImageObject",contentUrl:base.thumbnailUrl,dateCreated:m.date||String(m.y)}
     :{...base,"@type":"VideoObject",uploadDate:m.date||`${m.y}-01-01`,...(m.yt?{embedUrl:"https://www.youtube.com/embed/"+m.yt}:{}),...(m.dur?{duration:`PT${Math.floor(m.dur/60)}M${m.dur%60}S`}:{})})}
 function relacionados(m){
-  return MEMES.filter(x=>x.id!==m.id&&!x.oculto).map(x=>({x,p:Math.abs((parseInt(x.y)||0)-(parseInt(m.y)||0))*3+(x.c===m.c?0:2)}))
+  return semVersoes(MEMES.filter(x=>x.id!==m.id&&x.id!==m.vde&&!x.oculto)).map(x=>({x,p:Math.abs((parseInt(x.y)||0)-(parseInt(m.y)||0))*3+(x.c===m.c?0:2)}))
     .sort((a,b)=>a.p-b.p||(b.x.views||0)-(a.x.views||0)).slice(0,8).map(o=>o.x)}
-function cardRel(x){const c=capaDe(x);
-  return `<li class="mm-it"><a href="${linkMeme(x.id)}"><span class="th">${c&&!x.cuidado?`<img src="${escapeHtml(c)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${!ehFoto(x)&&x.dur?`<i>${dur(x.dur)}</i>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(anoTxt(x.y))} · ${escapeHtml(ehFoto(x)?"Imagem":x.vert?"Vídeo vertical":"Vídeo")}</small></a></li>`}
-function abrir(m){
+function cardRel(x,selo){const c=capaDe(x);
+  return `<li class="mm-it"><a href="${linkMeme(x.id)}"><span class="th">${c&&!x.cuidado?`<img src="${escapeHtml(c)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}${!ehFoto(x)&&x.dur?`<i>${dur(x.dur)}</i>`:""}${typeof selo==="string"?`<em>${escapeHtml(selo)}</em>`:""}</span><b>${escapeHtml(x.t)}</b><small>${escapeHtml(anoTxt(x.y))} · ${escapeHtml(ehFoto(x)?"Imagem":x.vert?"Vídeo vertical":"Vídeo")}</small></a></li>`}
+// versões que são memes próprios (funk, remix…): na página do original, todas; na página de uma versão, o original vem primeiro.
+// Muitas: aparecem as primeiras e o botão abre o resto ali mesmo, com busca pelo nome
+const VERS_MAX=10,VERS_INI=8;let VERS_TODAS=location.hash==="#versoes",VERS_Q="";
+const foldV=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+// as imagens que são versões dentro do próprio meme (Desumano: Ema, Mano…) abrem no player; as que são memes próprios têm página
+function versoesDo(m){const F=familiaDe(m),o=F[0];
+  return [...(ehFoto(m)&&m.vs||[]).map((v,i)=>({t:v.nome,h:()=>cardImagem(m,v,i)})).slice(1),...F.filter(x=>x.id!==m.id).map(x=>({t:x.t,h:()=>cardRel(x,x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão")}))]}
+const cardImagem=(m,v,i)=>`<li class="mm-it"><button type="button" data-vs="${i}" aria-label="Ver a versão ${escapeHtml(v.nome)}"><span class="th">${m.cuidado?"":`<img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`}</span><b>${escapeHtml(v.nome)}</b><small>${v.por?`por ${escapeHtml(v.por)}`:"Imagem"}</small></button></li>`;
+function versoesLista(m){const q=foldV(VERS_Q.trim());let L=versoesDo(m);if(q)L=L.filter(x=>foldV(x.t).includes(q));else if(!VERS_TODAS)L=L.length>VERS_MAX?L.slice(0,VERS_INI):L;
+  return L.map(x=>x.h()).join("")||`<li class="mm-nada">Nenhuma versão com esse nome.</li>`}
+function versoesHTML(m){
+  const n=versoesDo(m).length;if(!n)return"";const o=m.vde&&familiaDe(m)[0],muitas=n>VERS_MAX;
+  return `<section class="mm-rel mm-vers" id="versoes" aria-labelledby="mmVersT"><h2 id="mmVersT">${o?"Original e outras versões":"Versões deste meme"}</h2><p>${o?`Este é uma versão de <a href="${linkMeme(o.id)}">${escapeHtml(o.t)}</a>.`:`${n===1?"1 versão feita":`${n} versões feitas`} a partir deste.`}</p>
+      ${muitas?`<input type="search" id="mmVersQ" class="mm-vq" placeholder="Buscar entre as ${n} versões" aria-label="Buscar entre as versões" autocomplete="off"${VERS_TODAS?"":" hidden"}>`:""}
+      <ul class="mm-grade" id="mmVersL">${versoesLista(m)}</ul>${muitas&&!VERS_TODAS?`<button type="button" class="btn ghost mm-vt" id="mmVersT2">Ver todas as ${n} versões</button>`:""}</section>`}
+function ligarVersoes(m){const q=document.getElementById("mmVersQ"),l=document.getElementById("mmVersL"),b=document.getElementById("mmVersT2");
+  if(l)l.addEventListener("click",e=>{const c=e.target.closest("[data-vs]");if(c)abrir(m,+c.dataset.vs)});
+  if(q)q.oninput=()=>{VERS_Q=q.value;l.innerHTML=versoesLista(m)};
+  const todas=()=>{VERS_TODAS=true;b&&b.remove();q&&(q.hidden=false);l.innerHTML=versoesLista(m)};
+  if(b)b.onclick=()=>{todas();const a=l.querySelectorAll("a,button")[VERS_INI];a&&a.focus({preventScroll:true})};
+  window.onhashchange=()=>{if(location.hash==="#versoes"){if(typeof closeViewer==="function")closeViewer();todas();document.getElementById("versoes")?.scrollIntoView()}};
+  if(location.hash==="#versoes"&&l&&!ligarVersoes.foi){ligarVersoes.foi=true;requestAnimationFrame(()=>document.getElementById("versoes").scrollIntoView())}}
+function abrir(m,versao){
   const rel=MEMES.filter(x=>x.id!==m.id).sort((p,q)=>Math.abs(p.y-m.y)-Math.abs(q.y-m.y));
-  openViewer(m,{related:rel,onPick:id=>{location.href=linkMeme(id)},onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKeyM(y))}})}
+  openViewer(m,{related:rel,versao,onPick:id=>{location.href=linkMeme(id)},onYear:y=>{location.href="linha-do-tempo.html#"+encodeURIComponent(yKeyM(y))}})}
 let PINTADO="";
 function pintar(){
   const el=document.getElementById("mm"),m=ID&&MEMES.find(x=>x.id===ID);
@@ -131,7 +158,7 @@ function pintar(){
     if(PINTADO==="vazio")return;PINTADO="vazio";meta('meta[name="robots"]',"content","noindex");document.title="Meme não encontrado · NÃO SALVO";
     el.innerHTML=`<div class="mm-vazio"><h1>Meme não encontrado</h1><p>Esse endereço não leva a nenhum meme do acervo. Ele pode ter mudado de nome ou saído do museu.</p>
       <div class="mm-acoes" style="justify-content:center"><a class="btn" href="index.html">${icon("home")}Ir para o início</a><a class="btn ghost" href="linha-do-tempo.html">${icon("timeline")}Explorar por ano</a></div></div>`;return}
-  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde]);if(PINTADO===chave)return;PINTADO=chave;
+  const chave=JSON.stringify([m.t,m.y,m.d,m.img,m.yt,m.vert,m.tipo,m.cuidado,m.etq,m.vs,m.vde,familiaDe(m).map(x=>x.id)]);if(PINTADO===chave)return;PINTADO=chave;
   seo(m);
   const foto=ehFoto(m),c=capaGrande(m),rc=RAR[m.r]||RAR.Comum,tipo=foto?"Imagem":m.vert?"Vídeo vertical":"Vídeo";
   const ficha=[["Ano",anoTxt(m.y)],["Categoria",m.c],m.date&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&+m.date.slice(0,4)===+m.y?["Data",new Date(m.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"long",year:"numeric"})]:null,
@@ -158,10 +185,12 @@ function pintar(){
         </div>
       </div>
     </article>
+    ${versoesHTML(m)}
     <section class="mm-rel" aria-labelledby="mmRelT"><h2 id="mmRelT">Da mesma época</h2><p>Outros memes de ${escapeHtml(anoTxt(m.y))} e dos anos vizinhos.</p>
-      <ul class="mm-grade">${relacionados(m).map(cardRel).join("")}</ul></section>`;
+      <ul class="mm-grade">${relacionados(m).map(x=>cardRel(x)).join("")}</ul></section>`;
   document.getElementById("mmCapa").onclick=()=>abrir(m);
   document.getElementById("mmVer").onclick=()=>abrir(m);
+  ligarVersoes(m);
   const bl=document.getElementById("mmLink");if(bl)bl.onclick=async()=>{
     // com vídeo no YouTube: copia o link do próprio vídeo (no minuto certo, se o link aprovado tiver); sem vídeo: o link do meme aqui
     const ini=typeof LINKS_OK!=="undefined"&&LINKS_OK[m.id]&&LINKS_OK[m.id].ini||0;
