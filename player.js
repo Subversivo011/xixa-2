@@ -120,7 +120,7 @@ function initPlayer(root,m,related,onPick,hooks){
   muted=vol===0;
   // meme com fim marcado (m.fim): só o trecho dele existe no player. A barra e o tempo contam do começo ao fim do trecho, e ali ele para
   const clip=!!m.yt&&m.fim>(m.ini||0),de=clip?m.ini||0:0,ate=()=>clip?(dur>de?Math.min(dur,m.fim):m.fim):dur;let indo=false,fechou=false,tFim=0;
-  const draw=()=>{const D=ate()-de,x=clip?Math.max(0,Math.min(D,t-de)):t,p=D?x/D*100:0;prog.style.width=p+"%";knob.style.left=p+"%";time.textContent=mmss(x)+" / "+(D?mmss(D):"--:--")};
+  const draw=()=>{const D=ate()-de,x=clip?Math.max(0,Math.min(D,t-de)):t,p=D?x/D*100:0;prog.style.width=p+"%";knob.style.left=p+"%";if(D>0&&!m.dur&&!clip&&dur){m.dur=Math.round(D);document.dispatchEvent(new CustomEvent("ns-duracao",{detail:{id:m.id}}))}time.textContent=mmss(x)+" / "+(D?mmss(D):"--:--")};
   const setPlaying=v=>{playing=v;scr.classList.toggle("playing",v);const k=v?"pause":(scr.classList.contains("ended")?"replay":"play");pp.innerHTML=VPI[k];pp.setAttribute("aria-label",v?"Pausar":k==="replay"?"Assistir de novo":"Assistir")};
   function endScreen(){setPlaying(false);scr.classList.add("ended");if(hooks.onEnd&&!scr.classList.contains("ytfail"))try{hooks.onEnd()}catch(e){}pp.innerHTML=VPI.replay;pp.setAttribute("aria-label","Assistir de novo");
     const rel=(related||[]).slice(0,4);

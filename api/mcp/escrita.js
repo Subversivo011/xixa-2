@@ -9,6 +9,7 @@ import {
 import { COLUNAS_MEME, inserirMeme } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
 import { conferir_duplicado, ErroArgumento, validarChavesConhecidas } from './ferramentas.js';
+import { soltarDuracao } from '../lib/memes-db.js';
 
 
 async function emTransacao(pool, fn) {
@@ -145,6 +146,7 @@ export async function editar_meme(pool, args = {}, ctx = {}) {
 
       try { await conferirVersao(cli, id, lido.dados); conferirCorte(lido.dados, antes); } catch (e) { if (e instanceof Erro422) throw new ErroArgumento('campo "' + (e.campo || 'versao_de') + '" inválido: ' + e.message); throw e; }
       antes.data = ehoDia(antes.data);
+      soltarDuracao(lido.dados, antes);
       const campos = Object.keys(lido.dados);
       let novo = antes;
 
