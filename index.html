@@ -702,7 +702,9 @@ let ENV_INI="";
 /** o que está preenchido agora (o que já vem pronto ao abrir, como o ano da página, fica guardado em ENV_INI) */
 function envPreenchido(){const L=[...$("envF").elements].filter(e=>e.name!=="sT"&&e.type!=="file"&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&(/radio|checkbox/.test(e.type)?e.checked&&e.value:e.value.trim())).map(e=>[e.id||e.name,e.value.trim()]);
   return JSON.stringify([L,ENV_IMG&&ENV_IMG.caminho,typeof ENV_MINI==="object"&&ENV_MINI.img&&ENV_MINI.img.caminho||null,ENV_PE&&ENV_PE.ler(),ENV_PR&&[ENV_PR.ler(),ENV_PR.novo()],ENV_VO&&ENV_VO.id])}
-function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if($("envSair"))return;
+// depois do close() a pergunta ainda fica na página até o próximo quadro; só conta se estiver aberta
+const saindo=()=>!!$("envSair")?.open;
+function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if(saindo())return;$("envSair")?.remove();
   const d=document.createElement("dialog");d.id="envSair";d.className="env-sair";d.setAttribute("aria-labelledby","envSairT");d.setAttribute("aria-describedby","envSairD");
   d.innerHTML=`<h3 id="envSairT">Sair sem enviar o meme?</h3><p id="envSairD">Tudo o que você já preencheu vai ser perdido.</p><div><button type="button" class="btn" data-fica autofocus>Continuar preenchendo</button><button type="button" class="btn ghost" data-sai>Sair sem enviar</button></div>`;
   const volta=document.activeElement;d.addEventListener("close",()=>{d.remove();if(envAberto()&&volta&&volta.isConnected)volta.focus({preventScroll:true})});
@@ -1135,7 +1137,7 @@ document.addEventListener("ns:prefs",()=>renderRankHome());
 // busca: as sugestões enquanto digita ficam no busca.js (a página não rola nem muda até a pessoa escolher)
 document.addEventListener("keydown",e=>{
   if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
-  if(e.key==="Escape"&&!$("envSair")){if(envAberto())e.preventDefault();sairM()} // sem o preventDefault, o mesmo Esc fecharia a pergunta
+  if(e.key==="Escape"&&!saindo()){if(envAberto())e.preventDefault();sairM()} // sem o preventDefault, o mesmo Esc fecharia a pergunta
   if($("modal").classList.contains("open"))return;
   if(LISTA||e.target.closest&&e.target.closest("#jogos"))return;
   const i=KEYS.indexOf(cur);
