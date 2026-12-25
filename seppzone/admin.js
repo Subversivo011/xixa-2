@@ -257,9 +257,13 @@ function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa
   // meme do X de antes de dez/2026: o arquivo do vídeo já está guardado e toca direto; o recorte só vale se ele parar de funcionar
   const nota = h("p", { class: "dica", hidden: true }, "Este meme ainda toca o vídeo direto, sem o post do X. O recorte abaixo só vale se um dia o vídeo direto parar.");
   // o X não entrega mais a miniatura (dez/2026): sem uma imagem, o cartão do meme fica só com o ícone
-  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " O X não manda mais a imagem do vídeo. Tire um print do vídeo e coloque como imagem."),
-    h("button", { class: "b peq", type: "button", on: { click: () => { refMidias().entrada.querySelector(":scope > div:last-child > button").click(); refMidias().entrada.lastElementChild.previousElementSibling.scrollIntoView({ block: "start" }); } } }, "Pôr a miniatura"));
-  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, caixa); let ctl = null, idIni = null;
+  // a imagem posta aqui entra na lista de imagens do meme (o campo de mídias) e só vale depois de salvar; é opcional
+  const capaVer = h("div", { class: "rx-capa-v", hidden: true });
+  const porCapa = (d) => { refMidias().entrada.porImagem(d); trocar(capaVer, h("img", { src: "/" + d.caminho, alt: "Miniatura escolhida" }), h("p", { role: "status" }, h("b", null, "Miniatura pronta."), " Falta salvar o meme.")); capaVer.hidden = false; semCapa.hidden = true; };
+  const envCapa = botaoEnviarImagem({ perfil: "meme", rotulo: "Escolher imagem", classe: "b peq", aoEnviar: porCapa });
+  const semCapa = h("div", { class: "rx-capa", hidden: true }, h("p", null, h("b", null, "Este meme está sem miniatura."), " A miniatura dos vídeos do X não carrega sozinha: o X não manda mais a imagem. Tire um print do vídeo e coloque aqui, ou aperte Ctrl + V com o print copiado."), envCapa.el);
+  const colar = (e) => { const f = !semCapa.hidden && [...((e.clipboardData && e.clipboardData.files) || [])].find((x) => /^image\//.test(x.type)); if (f) { e.preventDefault(); envCapa.enviar(f); } };
+  const caixa = h("div"), el = h("div", { role: "group" }, nota, semCapa, capaVer, caixa); let ctl = null, idIni = null;
   const ligar = () => {
     const link = refLink() && refLink().entrada; if (!link || !window.RecorteX) return;
     idIni = window.RecorteX.idDoPost(link.value);
@@ -272,8 +276,8 @@ function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa
       if (id) ctl = window.RecorteX.montar(caixa, { url: link.value, valor: id === idIni ? inicial || null : null,
         aoMudar: (v, f) => { const s = f && refVertical() && refVertical().entrada; if (s) s.value = f === "9:16" ? "true" : "false"; } });
     };
-    link.addEventListener("input", conferir); conferir();
-    el.closest(".corpo").addEventListener("fim", () => { if (ctl) ctl.destruir(); });
+    link.addEventListener("input", conferir); conferir(); document.addEventListener("paste", colar);
+    el.closest(".corpo").addEventListener("fim", () => { document.removeEventListener("paste", colar); if (ctl) ctl.destruir(); });
   };
   return { el, ligar, ler: () => (ctl ? ctl.ler() : null) };
 }
@@ -485,6 +489,7 @@ function editorMidias(inicial, id, desc) {
     linhas.push(l); lista.append(el); return l;
   }
   inicial.forEach(nova);
+  raiz.porImagem = (d) => nova({ tipo: "imagem", caminho: d.caminho, largura: d.largura, altura: d.altura }); // miniatura posta na caixa do vídeo do X
   raiz.append(lista, h("div", null, h("button", { class: "b peq", type: "button", on: { click: () => nova().el.querySelector("input").focus() } }, "Adicionar mídia")));
   return { el: raiz, ler: () => linhas.map((l) => l.ler()) };
 }
@@ -526,17 +531,17 @@ function botaoEnviarImagem({ perfil, rotulo, aoEnviar, classe }) {
   const entrada = h("input", { id, type: "file", accept: "image/*", class: "so-leitor", tabindex: "-1", "aria-hidden": "true" });
   const estado = h("span", { class: "mini", role: "status" });
   const botao = h("button", { class: classe || "b peq", type: "button", on: { click: () => entrada.click() } }, rotulo || "Enviar imagem");
-  entrada.addEventListener("change", async () => {
-    const arq = entrada.files && entrada.files[0]; entrada.value = "";
-    if (!arq) return;
+  const enviar = async (arq) => {
+    if (!arq || botao.disabled) return;
     botao.disabled = true; estado.textContent = "Enviando e otimizando…";
     const r = await enviarImagem(arq, perfil);
     botao.disabled = false;
     if (!r.ok) { estado.textContent = ""; aviso(msgErro(r), "erro"); return; }
     estado.textContent = "Pronta: " + kb(r.data.bytes) + " (original " + kb(r.data.bytes_original) + ")";
     aoEnviar(r.data);
-  });
-  return { el: h("span", { class: "up-linha" }, botao, entrada, estado), botao };
+  };
+  entrada.addEventListener("change", () => { const arq = entrada.files && entrada.files[0]; entrada.value = ""; enviar(arq); });
+  return { el: h("span", { class: "up-linha" }, botao, entrada, estado), botao, enviar };
 }
 
 /** Campo de imagem da carta: mostra a arte atual, envia outra ou remove. ler() devolve o caminho (midias/...) ou null. */
@@ -1079,7 +1084,7 @@ async function carregarFila(box) {
 function capaEnvio(i, url) {
   const yt = url && /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(url);
   const rede = !url ? "Sem link" : /tiktok\.com/i.test(url) ? "TikTok" : /instagram\.com/i.test(url) ? "Instagram" : /(?:\/\/|\.)(?:x|twitter)\.com/i.test(url) ? "X (Twitter)" : "Link do vídeo";
-  const src = i.tipo === "imagem" ? (i.imagem ? "/" + i.imagem : null) : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
+  const src = i.imagem ? "/" + i.imagem : i.tipo === "imagem" ? null : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : null;
   const href = i.tipo === "imagem" ? src : url;
   const dentro = [src ? h("img", { src, alt: "", loading: "lazy", referrerpolicy: "no-referrer", on: { error: (e) => e.target.remove() } }) : null,
     h("span", { class: "mod-capa-r" }, i.tipo === "imagem" ? "Imagem" : yt ? "YouTube" : rede), h("span", { class: "mod-capa-a", "aria-hidden": "true" }, i.tipo === "imagem" ? "Ver imagem ↗" : "Ver vídeo ↗")];

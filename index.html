@@ -736,6 +736,7 @@ async function openSubmit(y,de,vde){
     <label for="sU">Link do vídeo ${req}</label>
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
     <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
+    <div id="sMi" hidden></div>
     <div id="sXr"></div>
     <div class="two"><div><span class="env-lb" id="sIl0">Começar em</span><div class="env-ms" id="sI" role="group" aria-labelledby="sIl0" aria-describedby="sIh sIe">
       <span><input id="sIm" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="8" aria-label="Minutos"><small aria-hidden="true">min</small></span>
@@ -776,7 +777,7 @@ async function openSubmit(y,de,vde){
    <div id="dup" aria-live="polite"></div>
    <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="closeM()">Cancelar</button></div></form>`;
   envCats();envDias();envVersao(vde);await envDonos(de);
-  ENV_RX=null;CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
+  ENV_RX=null;ENV_MINI={id:null,img:null,vez:0,indo:null};CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
   if(window.TituloDica){const d=TituloDica.montar("sN");$("sNt").firstElementChild.append(d.botao);$("sNt").append(d.painel)}
   $("sD").addEventListener("input",confAgendar);$("sI").addEventListener("input",()=>{envMinSeg();confAgendar()});$("sI").addEventListener("change",()=>envMinSeg(true));$("sK").addEventListener("input",()=>{envErro("sK","");envMinSeg(false,"sK")});$("sK").addEventListener("change",()=>envMinSeg(true,"sK"));
@@ -845,8 +846,32 @@ function envLink(){const u=$("sU").value.trim(),r=redeDoLink(u),b=$("sUr");envEr
   b.className="env-rede"+(r?" ok r-"+r.rede:u?" ruim":"");b.textContent=r?r.nome:u?"Link não reconhecido":"";
   const yt=!u||(r&&r.rede==="youtube");["sI","sK"].forEach(k=>{$(k+"m").disabled=$(k+"s").disabled=!yt;if(!yt){inicioPor("",k);envErro(k,"")}});
   if(yt&&!inicioTxt()){const t=tempoDoLink(u);if(t)inicioPor(t)}
-  envRecorteX(r&&r.rede==="x"?u:"");
+  envMini(r&&r.rede==="x"?u:"");envRecorteX(r&&r.rede==="x"?u:"");
   $("sVh").textContent=r&&r.curto?"Automático: abre em pé, como no app.":"O site descobre sozinho."}
+// vídeo do X: a miniatura não vem sozinha (o X não entrega mais). A pessoa pode colocar um print: arquivo, arrastar ou Ctrl+V. É opcional.
+let ENV_MINI={id:null,img:null,vez:0,indo:null};
+function envMini(u){const box=$("sMi");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;box.hidden=!id;
+  if(ENV_MINI.id===id)return;ENV_MINI={id,img:null,vez:ENV_MINI.vez+1,indo:null};if(id)envMiniTela()} // outro vídeo: a miniatura do anterior não serve
+function envMiniTela(msg,erro,foco){const box=$("sMi"),d=ENV_MINI.img,toque=matchMedia("(pointer:coarse)").matches;if(!box)return;
+  box.innerHTML=`<div class="xm${d?" ok":""}" role="group" aria-labelledby="sMt"><div class="xm-t">${icon(d?"check":"alert")}<b id="sMt">${d?"Miniatura pronta":"Coloque a miniatura do vídeo"}</b>${d?"":`<span class="xm-op">Opcional</span>`}</div>
+   <p>${d?"É essa imagem que vai aparecer no cartão do meme.":"A miniatura dos vídeos do X não carrega sozinha: o X não manda mais a imagem para outros sites. Se puder, tire um print do vídeo e coloque aqui. Sem ela, o cartão do meme fica sem imagem."}</p>
+   <div class="xm-c"><div class="xm-p" aria-hidden="true">${d?`<img src="/${escapeHtml(d.caminho)}" alt="">`:icon("photo")}</div>
+    <div class="xm-a"><input type="file" id="sMf" accept="image/*" class="env-file" tabindex="-1" aria-hidden="true"><button type="button" class="btn${d?" ghost":""}" id="sMb">${icon("photo")}${d?"Trocar imagem":toque?"Escolher da galeria":"Escolher imagem"}</button>
+     ${d?`<button type="button" class="btn ghost" id="sMx">Tirar imagem</button>`:`<small>${toque?"Print de tela ou foto salva no celular.":"Ou tire o print e aperte <kbd>Ctrl</kbd> + <kbd>V</kbd> aqui. Também dá para arrastar a imagem."}</small>`}</div></div>
+   <p class="xm-e${erro?" ruim":""}" id="sMe" role="status">${escapeHtml(msg||"")}</p></div>`;
+  $("sMb").addEventListener("click",()=>$("sMf").click());$("sMf").addEventListener("change",()=>{const f=$("sMf").files[0];if(f)envMiniArquivo(f)});
+  if(d)$("sMx").addEventListener("click",()=>{ENV_MINI.img=null;envMiniTela("","",true)});
+  const c=box.firstElementChild;["dragenter","dragover"].forEach(k=>c.addEventListener(k,e=>{e.preventDefault();c.classList.add("on")}));["dragleave","drop"].forEach(k=>c.addEventListener(k,e=>{e.preventDefault();c.classList.remove("on")}));
+  c.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)envMiniArquivo(f)});
+  if(foco)$("sMb").focus({preventScroll:true})}
+function envMiniArquivo(f){const eu=ENV_MINI,vez=++eu.vez,vale=()=>ENV_MINI===eu&&eu.vez===vez,diz=(t,ruim)=>{const e=$("sMe");if(e){e.textContent=t;e.classList.toggle("ruim",!!ruim)}};
+  if(!/^image\//.test(f.type||"")&&!/\.(heic|heif|avif|jxl|bmp|tiff?)$/i.test(f.name||""))return diz("Esse arquivo não é uma imagem.",true);
+  diz("Enviando a imagem…");$("sMb").disabled=true;
+  eu.indo=(async()=>{try{const d=await Api.enviarImagem(await paraWebp(f),{silencioso:true});if(vale()){eu.img=d;envMiniTela("","",true)}}
+    catch(e){if(vale()){$("sMb").disabled=false;$("sMf").value="";diz((e&&(e.erro||e.message))||"Não consegui enviar a imagem. Tente de novo.",true)}}})();return eu.indo}
+// Ctrl+V com um print copiado, em qualquer lugar do formulário aberto; texto colado segue normal
+document.addEventListener("paste",e=>{if(!$("sMi")||$("sMi").hidden||!$("modal").classList.contains("open")||envTipoAtual()!=="video")return;
+  const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(f){e.preventDefault();envMiniArquivo(f)}});
 // vídeo do X: explica por que ele aparece diferente e a pessoa centraliza o vídeo na caixa do formato (recorte-x.js)
 let ENV_RX=null;
 async function envRecorteX(u){const box=$("sXr");if(!box)return;const m=/\/status\/(\d+)/.exec(u||""),id=m?m[1]:null;
@@ -966,6 +991,7 @@ async function sendSub(){
   envMinSeg(true,"sK");const ate=img?"":inicioTxt("sK");if(ate){if(!/^\d{1,3}:\d{2}(:\d{2})?$/.test(ate))marca("sK","Use só números: minutos e segundos.");else if(inicioSeg(ate)<=inicioSeg(ini))marca("sK","O fim precisa ser depois do começo.")}
   if(ENV_VO&&ENV_VO.id&&!ENV_VO.tipo){$("sVoe").textContent="Escolha o tipo de versão.";erro=erro||"sVt"}
   if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"||erro==="sK"?erro+"m":erro);el&&el.focus();return}
+  if(!img&&ENV_MINI.indo)await ENV_MINI.indo; // a miniatura ainda estava subindo
   if(CONF){clearTimeout(CONF.t);await confBuscar()}
   liveCheck();
   if(lastDup&&lastDup.lvl==="bad"&&!(CONF&&CONF.dados&&lastDup.why!=="link"))return;
@@ -980,6 +1006,7 @@ async function sendSub(){
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
       credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
     :{...base,url,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
+  const mini=!img&&r.rede==="x"&&ENV_MINI.img;if(mini)Object.assign(corpo,{imagem:mini.caminho,imagem_largura:mini.largura,imagem_altura:mini.altura});
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
@@ -987,7 +1014,7 @@ async function sendSub(){
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
-    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:"sIfe"};
+    const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",origem_url:"sIfe",imagem:img?"sIfe":"sMb"};
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
     campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");

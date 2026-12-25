@@ -102,52 +102,21 @@ const btns=y=>`<div class="vbs"><button class="vb" data-act="year">Ver o ano ${y
 // equipe/moderação (editaDireto): adiciona ou troca o link de qualquer meme, publicado na hora
 const linkEquipe=()=>typeof editaDireto==="function"&&editaDireto();
 // meme com vídeo de rede (X, Instagram, TikTok) já tem vídeo: não pede link do YouTube ao público
-const linkBox=m=>xAviso(m)+linkBox0(m)+xAjuste(m);
+const linkBox=m=>xAviso(m)+linkBox0(m);
 const linkBox0=m=>linkEquipe()?`<div class="lbx"><b>${m.yt||m.fb||m.rede?"Trocar o link do vídeo":"Vídeo original não encontrado."}</b> Você é da equipe: o link entra direto, sem moderação.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">${m.yt?"Trocar link":"Publicar link"}</button></div><div class="olm"></div></div>`
   :m.yt||m.fb||m.rede?"":`<div class="lbx"><b>Vídeo original não encontrado.</b> Conhece o link no YouTube? Envie para a moderação conferir.<div class="in"><input class="ol" placeholder="https://youtube.com/watch?v=…"><button data-act="savelink">Enviar para a moderação</button></div><div class="olm"></div></div>`;
 // vídeo do X recortado do post (o X não entrega mais o arquivo do vídeo desde 12/2026)
 const xRecortado=m=>!!(m.rede&&m.rede.tipo==="x"&&!m.mp4&&!m.yt);
-// para todo mundo: por que este vídeo aparece diferente (e o que fazer se não carregar)
+// para todo mundo: por que este vídeo aparece diferente; a resposta vem sempre fechada e só abre com o clique (o recorte se ajusta no painel, em Editar)
 const xAviso=m=>xRecortado(m)?`<details class="xav"><summary>${icon("alert","in")}Por que este vídeo aparece assim?</summary>
   <p>Este vídeo é de um post do X (antigo Twitter). Desde dezembro de 2026, o X não deixa mais outros sites tocarem só o arquivo do vídeo: ele só libera o post completo. Por isso o museu mostra o post oficial do X atrás do player, com o texto e as bordas escondidos, e você vê apenas o vídeo.</p>
   <p>O play, o volume e a barra de tempo são os do próprio X. Se o vídeo não aparecer, o post pode ter sido apagado ou estar fora do ar: <a href="${escapeHtml(m.rede.url)}" target="_blank" rel="noopener">ver o post no X ↗</a></p></details>`:"";
-// equipe: a mesma explicação, com o que fazer quando o recorte não bate; só o admin grava o ajuste
-const xAjuste=m=>{if(!xRecortado(m)||typeof SESSAO==="undefined"||!SESSAO)return"";
-  const adm=SESSAO.papel==="admin",eq=adm||SESSAO.papel==="moderador"||linkEquipe();if(!eq)return"";
-  return`<div class="lbx xaj-b"><b>Vídeo do X ${m.xcorte?"com recorte ajustado":"com recorte automático"}.</b>
-  <p class="xaj-ex">Desde dezembro de 2026 o X não entrega mais o arquivo do vídeo para outros sites, só o post completo. Os memes do X adicionados antes disso continuam com o vídeo direto; os novos mostram o post oficial recortado só na área do vídeo. O recorte automático supõe um vídeo deitado (16:9) logo acima do rodapé do post, então pode errar em vídeo em pé ou em post que cita outro post.</p>
-  ${adm?`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, ajuste o recorte: ele vale para todo mundo.</p><div class="in"><button data-act="xcorte">${icon("edit","in")}Ajustar recorte do vídeo</button></div>`
-    :`<p class="xaj-ex">Se aparecer texto do post ou o vídeo estiver cortado, avise um admin: só o admin ajusta o recorte. Outra saída é achar o mesmo vídeo no YouTube e trocar o link.</p>`}</div>`};
 // o recortador (recorte-x.js) só é baixado quando alguém vai usar; mesma versão (?v=) deste arquivo
 let recorteXPronto=null;
 function carregarRecorteX(){if(window.RecorteX)return Promise.resolve();
   return recorteXPronto=recorteXPronto||new Promise((ok,erro)=>{const eu=document.querySelector('script[src*="viewer.js"]'),q=eu&&eu.src.includes("?")?"?"+eu.src.split("?")[1]:"";
     const l=document.createElement("link");l.rel="stylesheet";l.href="/recorte-x.css"+q;document.head.append(l);
     const s=document.createElement("script");s.src="/recorte-x.js"+q;s.onload=ok;s.onerror=()=>{recorteXPronto=null;s.remove();erro(new Error("não carregou"))};document.head.append(s)})}
-async function abrirAjusteX(m,depois){
-  if(!m.rede||!/\/status\/(\d+)/.test(m.rede.url))return;
-  try{await carregarRecorteX()}catch(e){return toast("Sem conexão: tente de novo.")}
-  document.getElementById("xajPop")?.remove();
-  const o=document.createElement("div");o.id="xajPop";o.className="xaj-ov";
-  o.innerHTML=`<div class="xaj" role="dialog" aria-modal="true" aria-labelledby="xajT"><div class="xaj-h"><h2 id="xajT">Ajustar recorte do vídeo do X</h2><button type="button" class="xaj-x" data-x aria-label="Fechar">×</button></div>
-    <p class="xaj-d">Escolha o formato e centralize o vídeo na caixa. O que ficar fora dela some do player.</p>
-    <div data-rx></div>
-    <div class="xaj-bts"><button type="button" class="btn" data-salvar>Salvar recorte</button><button type="button" class="btn ghost" data-auto>Voltar ao automático</button></div><div class="xaj-m" aria-live="polite"></div></div>`;
-  document.body.appendChild(o);
-  const msg=o.querySelector(".xaj-m"),rx=RecorteX.montar(o.querySelector("[data-rx]"),{url:m.rede.url,valor:m.xcorte||null,explicar:false,aoMudar:()=>{msg.textContent=""}});
-  const fechar=()=>{rx&&rx.destruir();o.remove()};
-  const salvar=async corte=>{msg.textContent="Salvando…";
-    try{const rq=await fetch("/api/admin/memes/"+encodeURIComponent(m.id),{method:"PATCH",credentials:"same-origin",headers:{"content-type":"application/json","X-CSRF":(SESSAO&&SESSAO.csrf)||""},body:JSON.stringify({video_corte:corte})});
-      if(!rq.ok){const j=await rq.json().catch(()=>null);throw new Error(j&&j.erro?(typeof j.erro==="string"?j.erro:"dados inválidos"):"HTTP "+rq.status)}
-      if(corte)m.xcorte=corte;else delete m.xcorte;fechar();toast(corte?"Recorte salvo: já vale para todo mundo.":"Voltou ao recorte automático.",3600);depois&&depois()}
-    catch(e){msg.textContent="Não salvou: "+e.message}};
-  o.addEventListener("click",e=>{const t=e.target;
-    if(t===o||t.closest("[data-x]"))return fechar();
-    if(t.closest("[data-salvar]")){const c=rx&&rx.ler();if(!c){msg.textContent="Mova o post ou escolha um formato antes de salvar.";return}salvar(c)}
-    if(t.closest("[data-auto]"))salvar(null)});
-  o.addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
-  o.querySelector("[data-x]").focus();
-}
 const descTxt=m=>escapeHtml(m.d||"");
 
 // ---- notas: estrelas (2004–2009) ou curtidas (2010+) ----
@@ -730,7 +699,6 @@ function openViewer(m,opt={}){
     else if(act==="snd"){SND.on=!SND.on;if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({sons_epoca:SND.on});else try{localStorage.setItem("ns_snd",SND.on?"1":"0")}catch(e){}a.outerHTML=sndBtn();const nb=el.querySelector('[data-act="snd"]');nb&&nb.focus()}
     else if(act==="alr"){const on=!alertasLigados(m);if(typeof salvarPrefPlayer==="function")salvarPrefPlayer({alertas_epoca:on});else try{localStorage.setItem("ns_alertas",on?"1":"0")}catch(e){}
       if(!on)el.querySelectorAll(".etoast").forEach(t=>t.remove());a.outerHTML=alrBtn(m,a.classList.contains("nat"));const nb=el.querySelector('[data-act="alr"]');nb&&nb.focus()}
-    else if(act==="xcorte")abrirAjusteX(m,()=>openViewer(m));
     else if(act==="savelink"){const u=el.querySelector(".ol").value.trim(),out=el.querySelector(".olm");const r=enviarLinkSugerido(m,u);
       if(r&&r.then){out.innerHTML='<div class="chk">Enviando…</div>';r.then(h=>{out.innerHTML=h||"";if(h&&h.includes("chk ok"))el.querySelector(".ol").value=""})}else out.innerHTML=r||""}
     else if(a.dataset.like){vote(+a.dataset.like)}
