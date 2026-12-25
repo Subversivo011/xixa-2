@@ -281,3 +281,16 @@ test("página de categoria: céu leve atrás da lista (sol e pássaros de dia; l
     assert.deepStrictEqual(erros, []); await ctx.close();
   }
 });
+
+test("linha do tempo: o céu aparece só com a imersão desligada, liga e desliga na hora e não fica em cima de nada", opts, async () => {
+  for (const [w, tema] of [[1440, "light"], [1440, "dark"], [360, "light"], [360, "dark"]]) {
+    const ctx = await nav.newContext({ viewport: { width: w, height: 850 } }); await ctx.addInitScript((t) => { try { localStorage.setItem("ns_theme", t); if (!localStorage.getItem("ns_imersiva")) localStorage.setItem("ns_imersiva", "0"); } catch { /* sem storage */ } }, tema);
+    await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort()); const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message));
+    await page.goto(`${base}/linha-do-tempo.html#2016`); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); await page.waitForTimeout(400);
+    const r = await page.evaluate(() => { const c = document.querySelector(".ceu-lista"), b = (s) => document.querySelector(s).getBoundingClientRect(); return { clique: getComputedStyle(c).pointerEvents, oculto: c.getAttribute("aria-hidden"), raios: !!c.querySelector("#rays path"), alt: Math.abs(c.getBoundingClientRect().bottom - b(".ft-band").top), sobra: document.documentElement.scrollWidth - innerWidth, est: c.querySelectorAll(".pisca").length, fundo: getComputedStyle(document.body, "::before").display }; });
+    assert.strictEqual(r.clique, "none"); assert.strictEqual(r.oculto, "true"); assert.ok(r.raios); assert.ok(r.alt <= 1, "vai até o rodapé"); assert.ok(r.sobra <= 0); assert.strictEqual(r.fundo, "none"); assert.strictEqual(r.est > 0, tema === "dark");
+    await page.click("#imvBtn"); await page.waitForFunction(() => !document.querySelector(".ceu-lista") && !document.documentElement.classList.contains("linha-ceu"));
+    assert.ok(await page.$eval(".rays-wrap", (e) => e.hidden), "com a imersão ligada fica só o fundo da rede do ano");
+    await page.click("#imvBtn"); await page.waitForSelector(".ceu-lista .trecho", { state: "attached" }); assert.strictEqual(await page.$$eval(".ceu-lista", (l) => l.length), 1); assert.deepStrictEqual(erros, []); await ctx.close();
+  }
+});

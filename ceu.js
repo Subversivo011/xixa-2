@@ -2,11 +2,12 @@
 // - .ceu: nuvens em quatro camadas andando para a esquerda, as da frente mais rápido, estrelas no modo noturno (brilham uma de cada vez) e os raios do logo (#rays);
 // - .meio: o céu descendo, atrás dos memes, até ficar laranja/vermelho (no noturno: estrelas soltas);
 // - .limiar: rochas com lava, fumaça subindo (canvas) e brasas, atrás dos "facts".
-// - .ceu-lista: na página de lista (categoria, busca…), um céu leve: sol ou lua atrás do cartão do título, nuvens só nas margens, pássaros de dia e estrelas à noite.
+// - .ceu-lista: na página de lista (categoria, busca…) e na linha do tempo com a imersão desligada, um céu leve: sol ou lua atrás do cartão do título, nuvens só nas margens, pássaros de dia e estrelas à noite.
 // O fogo do rodapé vale para o site todo e fica no theme.css + renderFooter (common.js).
 (()=>{
-const T=1868,raiz=document.documentElement,rays=document.querySelector(".rays-wrap");
-if(!rays||!document.body.classList.contains("home"))return;
+const T=1868,raiz=document.documentElement,linha=document.querySelector(".lt-wrap");
+let rays=document.querySelector(".rays-wrap");
+if(!linha&&(!rays||!document.body.classList.contains("home")))return;
 const parado=matchMedia("(prefers-reduced-motion:reduce)");
 const topo=s=>{const e=document.querySelector(s);return e&&e.offsetParent!==null?e.getBoundingClientRect().top+scrollY:null};
 const sorteio=s=>()=>(s=s*16807%2147483647)/2147483647; // sempre o mesmo desenho
@@ -66,11 +67,13 @@ function montarLista(){
   clearInterval(relL);if(N&&!parado.matches)relL=setInterval(brilharLista,700);
 }
 function posLista(){
-  const fim=topo(".ft-band"),cartao=document.querySelector(".ltp"),N=raiz.dataset.theme==="dark";if(fim===null)return;
+  const fim=topo(".ft-band"),cartao=document.querySelector(linha?".lt-rail":".ltp"),N=raiz.dataset.theme==="dark";if(fim===null)return;
   lista.style.height=fim+"px";
-  if(cartao){const b=cartao.getBoundingClientRect();lista.style.setProperty("--ax",b.right-Math.min(150,b.width*.2)+"px");lista.style.setProperty("--ay",b.top+scrollY+"px")}
+  // na linha do tempo os botões ficam acima da régua: o sol (ou a lua) sai de trás da ponta direita dela e, no celular, fica ao lado do título
+  if(linha){const cel=innerWidth<=760,b=(cel?linha.querySelector("h1"):cartao).getBoundingClientRect();lista.style.setProperty("--ax",cel?raiz.clientWidth-58+"px":b.right+Math.min(24,(raiz.clientWidth-b.right)/3)+"px");lista.style.setProperty("--ay",b.top+scrollY+(cel?20:70)+"px")}
+  else if(cartao){const b=cartao.getBoundingClientRect();lista.style.setProperty("--ax",b.right-Math.min(150,b.width*.2)+"px");lista.style.setProperty("--ay",b.top+scrollY+"px")}
   const falta=Math.ceil(fim/TRECHO);
-  for(let i=lista.querySelectorAll(".trecho").length;i<falta;i++){const t=novo("trecho",trecho(i,N));t.style.top=i*TRECHO+"px";lista.append(t)}
+  for(let i=lista.querySelectorAll(".trecho").length;i<falta;i++){const t=novo("trecho"+(i?"":" alto"),trecho(i,N));t.style.top=i*TRECHO+"px";lista.append(t)}
 }
 // só acende estrela que está na tela; no máximo duas por vez
 function brilharLista(){
@@ -166,6 +169,18 @@ function fumaca(caixa){
   caixa.ligarFumaca=v=>{clearTimeout(relogioFum);if(v)passo()};
   }
 
+// linha do tempo: o céu só existe com a imersão desligada (body.ep-ns); ligada, cada ano tem o fundo da sua rede
+if(linha){
+  // os mesmos raios da página inicial (na ala LGBTQIAPN+, o common.js pinta estes também)
+  const G=Array.from({length:26},(_,i)=>{const p=g=>`${(1310*Math.cos(g*Math.PI/180)).toFixed(1)} ${(1310*Math.sin(g*Math.PI/180)).toFixed(1)}`,a=i*360/26;return `M0 0L${p(a)}L${p(a+7)}Z`}).join("");
+  rays=novo("rays-wrap",`<svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="${G}"/></svg>`);
+  rays.hidden=true;document.body.prepend(rays);
+  const ver=()=>{const on=document.body.classList.contains("ep-ns");if(on===raiz.classList.contains("linha-ceu"))return;
+    raiz.classList.toggle("linha-ceu",on);rays.hidden=!on;if(on)montarLista();else{clearInterval(relL);document.body.prepend(rays);lista?.remove();lista=null}};
+  new MutationObserver(ver).observe(document.body,{attributes:true,attributeFilter:["class"]});ver();
+  new ResizeObserver(()=>lista&&posLista()).observe(document.body);addEventListener("load",()=>lista&&posLista());
+  new MutationObserver(()=>lista&&montarLista()).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});
+  return}
 if(raiz.classList.contains("modo-lista")){
   montarLista();new ResizeObserver(posLista).observe(document.body);new MutationObserver(montarLista).observe(raiz,{attributes:true,attributeFilter:["data-theme"]});addEventListener("load",posLista);
   return}

@@ -89,6 +89,14 @@ body.home #today .lnk{color:#085a84}body.ala.home #today .lnk{color:#074b6f}:roo
 @media(max-width:760px){.ceu-lista .astro{--d:172px;top:calc(var(--ay,150px) - 14px)}.modo-lista .lt-volta{margin-bottom:22px}}
 @media(prefers-reduced-motion:reduce){.ceu-lista :is(.canto,.passaros){animation:none}}
 
+/* linha do tempo com a imersão desligada (ceu.js põe .linha-ceu no html): o mesmo céu da página de lista */
+.linha-ceu body{isolation:isolate;background:#e6f5fc}
+:root[data-theme="dark"].linha-ceu body{background:#0c1421}
+.linha-ceu body::before{display:none}
+.linha-ceu .hd{background:var(--bg)}
+.linha-ceu .ceu-lista .astro{--d:210px}
+@media(max-width:760px){.linha-ceu .ceu-lista .astro{--d:132px}.linha-ceu .trecho.alto :is(.canto.e,.pisca){display:none}}
+
 /* rochas, lava, fumaça e brasas, atrás dos "facts" */
 .limiar::before{content:"";position:absolute;inset:0;background:url(/tema/ceu-claro.webp) 50% 100%/cover no-repeat;-webkit-mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat;mask:linear-gradient(#0000 0,#00000014 35px,#0000004d 75px,#000000a6 115px,#000000e6 150px,#000 185px) no-repeat}
 :root[data-theme="dark"] .limiar::before{background-image:url(/tema/ceu-escuro.webp)}
