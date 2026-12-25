@@ -85,6 +85,9 @@ test("Memepédia: a página da pessoa junta os memes; o verbete antigo de cada u
   await page.waitForFunction(() => /moderador vai revisar/.test(document.getElementById("toast")?.textContent || ""));
   assert.deepStrictEqual(log.find((l) => l.p === "/api/personalidades/texto").c, { id: "fulana", campo: "origem", texto: "Quem é a Fulana, afinal.", fonte: "" });
   assert.deepStrictEqual(erros, []);
+  // conquista de visitar personalidades
+  await page.evaluate(() => { window.EV = []; Conquistas.evento = (t, r) => EV.push(t + ":" + r); location.hash = "#tevele"; });
+  await page.waitForFunction(() => EV.includes("pessoa:tevele"));
   await ctx.close();
 });
 
