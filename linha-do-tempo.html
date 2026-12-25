@@ -576,6 +576,7 @@ body.ep-ns .lt-marcas{display:none}
   .th-vine .lt-th{max-width:320px;width:100%}
 }
 </style>
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemc">
 </head>
 <body>
 <main class="lt-wrap">
@@ -810,6 +811,7 @@ anos();palco();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a régua e o palco no mesmo ano
 document.addEventListener("ns:acervo",()=>{ALL=MEMES.slice();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
 </script>
+<script src="ceu.js?v=20261231zzzzzzemc"></script>
 <script src="/nav.js?v=20261129a"></script>
 </body>
 </html>
