@@ -1127,7 +1127,13 @@ body.vw-open{overflow:hidden}
 .env-pop p{color:#fff;font:700 16px Inter,sans-serif}
 .env-popx{position:absolute;top:12px;right:12px;z-index:2;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#0b1420;border:0;cursor:pointer;box-shadow:0 4px 14px #0006}
 .env-popx .ico{width:20px;height:20px}
-.igb i[data-act=coment],.ti i[data-act=coment]{cursor:pointer}
+.igb i[data-act=coment],.ti i[data-act=coment],i.psh{cursor:pointer}
+/* redes de foto: comentar, compartilhar e salvar do mesmo tamanho do coração, com área de toque de 44px sem empurrar os vizinhos */
+.igb>i,.ti>i,i.psh{position:relative;display:inline-grid;place-items:center}
+.igb i[role=button]::after,.ti i[role=button]::after,i.psh::after{content:"";position:absolute;top:50%;left:50%;width:44px;height:44px;translate:-50% -50%}
+.whb i.psh .ico,.pnt i.psh .ico{width:24px;height:24px}
+i.psh:focus-visible{outline:2px solid currentColor;outline-offset:4px;border-radius:4px}
+.pac{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}.gb .pac{margin-bottom:8px}.gb .pac .plk{margin-bottom:0}
 
 /* ---------- versões de um meme de imagem (viewer.js, montarVersoes) ---------- */
 .vs-cx{position:relative;overflow:hidden;max-width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.vw-win img.vs-base{visibility:hidden}.fks .vs-cx{width:fit-content}.whc .vs-cx{border-radius:4px}
