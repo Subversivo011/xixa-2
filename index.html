@@ -406,12 +406,12 @@ const SUB_ITEMS=[
   {k:"send",ic:"send",label:"Enviar meme",cta:1,fn:()=>openSubmit()}
 ];
 function renderNav(){setSubOn(view==="todos"?"cat":view)}
-// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todas", com a bandeira, e leva para a ala (o site temático)
-// "Todas" tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto)
+// menu Categorias: "LGBTQIAPN+" vem logo depois de "Todos memes", com a bandeira, e leva para a ala (o site temático)
+// "Todos memes" (por dentro, a categoria "Todas") tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto)
 function menuCategorias(){
   const cats=[...new Set(ALL.flatMap(catsDo))].filter(c=>c!==ALA_CAT&&ehCategoria(c));
   const nImg=ALL.filter(ehImagem).length,nVid=ALL.length-nImg;
-  const itens=[{ic:"all",label:"Todas",fn:()=>pickCat("Todas")},
+  const itens=[{ic:"all",label:"Todos memes",fn:()=>pickCat("Todas")},
     {cls:"pop-sub",ic:"video",label:"Vídeos",note:nVid+"",fn:()=>pickCat("Todas","video")},
     {cls:"pop-sub",ic:"photo",label:"Imagens",note:nImg+"",fn:()=>pickCat("Todas","imagem")}];
   const nAla=ALL.filter(naAla).length;
@@ -638,7 +638,7 @@ function renderGrid(doEndereco){
   if(LISTA){pintarListaTopo(title,formato!=="todos"&&cat==="Todas"&&!query?list:base,formato!=="todos"&&cat==="Todas"&&!query?0:guardadas);if(!doEndereco){const u=urlAtual();if(u!==location.pathname+location.search)history.replaceState(null,"",u)}}
   marcaTodosAnos(!ALA&&LISTA&&view==="todos"&&cat==="Todas"&&formato==="todos"&&!query&&!DEC_F&&list.length>0);
   const cats=["Todas",...new Set(ALL.flatMap(catsDo))].filter(c=>ehCategoria(c)&&!(ALA&&c===ALA_CAT)); // na ala o filtro dela é redundante
-  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+c:icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
+  $("chips").innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="chipCat('${c}')">${c==="Todas"?icon("all","in")+"Todos memes":icon(CAT_IC[c]||"video","in")+c}</button>`).join("");
   // escolheu uma categoria (ou já filtrou o formato): aparece o seletor de formato, se a lista tiver os dois
   const fs=$("fmtSeg"),mostra=(cat!=="Todas"||formato!=="todos"||query)&&view!=="pessoa"&&nImg+nVid>0;
   if(fs){fs.hidden=!mostra;fs.innerHTML=mostra?[["todos","Os dois","all",nImg+nVid],["video","Só vídeos","video",nVid],["imagem","Só imagens","photo",nImg]].map(([f,l,ic,n])=>`<button type="button" class="${formato===f?"on":""}" aria-pressed="${formato===f}"${n?"":" disabled"} onclick="formato='${f}';renderGrid()">${icon(ic,"in")}${l}<small>${n}</small></button>`).join(""):""}
