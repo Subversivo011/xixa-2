@@ -243,6 +243,8 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 | `GET /api/memes` (campo `etiquetas`) | `copa:2026` = campeão da Copa dos Memes 2026; `juizo:2026` = sobreviveu ao Juízo Final 2026 (mais votos SALVO). |
 | `GET /api/jogos/ano` 🔒 | Que ano foi isso?: só o recorde e o melhor de cada dia da própria pessoa. |
 | `POST /api/jogos/ano` 🔒 (`X-CSRF`) | `{ pontos, acertos }` de uma partida terminada. Uma por dia: a segunda do mesmo dia não entra e volta com `ja_jogou: true`. Não paga XP. |
+| `GET /api/novidades` | Números das “Boas novas” e da lista “Novidades”: `dias` (memes por dia desde 01/12/2026, no fuso do Brasil), os 3 mais novos, `tem` (novidades que já existem neste ambiente) e, com login, `conta` (criação, última visita antes de hoje e até 3 avisos não lidos desde então). |
+| `GET /api/novidades/memes?dia=AAAA-MM-DD` | Os memes que entraram naquele dia (até 300). Dia inválido = `400`. |
 
 ## Página de cada meme e mapa do site
 
