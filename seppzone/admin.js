@@ -759,14 +759,16 @@ function painel() {
   }
   window.addEventListener("fila-mudou", (e) => { if (mapa.moderacao) pintarSelo(e.detail); });
   function ativar(id) {
+    const caidos = id === "videos-caidos" && !!mapa.memes; if (caidos) id = "memes"; // link do sino: direto na lista de vídeos caídos
     if (!mapa[id]) id = visiveis[0].id;
     for (const [k, t] of Object.entries(mapa)) { const on = k === id; t.b.setAttribute("aria-selected", on); t.b.tabIndex = on ? 0 : -1; t.p.hidden = !on; }
     const t = mapa[id];
     titulo(t.a.nome);
     if (!t.montado || t.a.sempre) { t.montado = true; trocar(t.p); t.a.montar(t.p); }
+    else if (caidos) window.dispatchEvent(new Event("ver-videos-caidos"));
     contarFila();
   }
-  window.addEventListener("hashchange", () => { if ($("#p-" + (location.hash.slice(1) || "x")) || !location.hash) ativar(location.hash.slice(1)); });
+  window.addEventListener("hashchange", () => { if ($("#p-" + (location.hash.slice(1) || "x")) || !location.hash || location.hash === "#videos-caidos") ativar(location.hash.slice(1)); });
   trocar($("#nav"), tabs);
   trocar(app, paineis);
   ativar(location.hash.slice(1));
@@ -1868,7 +1870,9 @@ function abaMemes(p) {
     h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   [link, ordem].forEach((s) => s.addEventListener("change", filtrar));
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
-  filtrar();
+  const verCaidos = () => videosQueNaoTocam(box, () => { if (location.hash === "#videos-caidos") history.replaceState(null, "", "#memes"); filtrar(); });
+  window.addEventListener("ver-videos-caidos", verCaidos);
+  if (location.hash === "#videos-caidos") verCaidos(); else filtrar();
 }
 
 // ---------- Personalidades e programas ----------
@@ -1986,8 +1990,45 @@ function abaPersonalidades(p) {
   carregarTextos(); if (ehAdmin) carregar();
 }
 
-/** Memes cujo vídeo do YouTube não toca no site (avisos do player e, se pedir, conferência na API do YouTube). */
+/** Memes cujo vídeo não toca no site: avisos do player e dos visitantes (YouTube, X, Instagram, TikTok, Facebook) e, se pedir, conferência na API do YouTube. */
+const NOME_REDE = { youtube: "YouTube", x: "X (Twitter)", instagram: "Instagram", tiktok: "TikTok", facebook: "Facebook", outra: "site de origem" };
 async function videosQueNaoTocam(box, voltar) {
+  // troca o link sem sair da lista: YouTube vai num campo e as redes em outro; o corte do vídeo antigo não vale para o novo
+  function trocarNaHora(x, li) {
+    const id = uid("vt"), campo = h("input", { id, type: "url", maxLength: 300, autocomplete: "off", placeholder: "Cole o link novo", "aria-describedby": id + "e" });
+    const erro = h("p", { class: "erro", id: id + "e", role: "alert" }), bt = h("button", { class: "b pri", type: "submit" }, "Trocar");
+    const falha = (t) => { erro.textContent = t; campo.setAttribute("aria-invalid", "true"); campo.focus(); };
+    return h("form", { class: "vt-form", novalidate: true, on: { submit: async (e) => {
+      e.preventDefault(); erro.textContent = ""; campo.removeAttribute("aria-invalid");
+      const u = campo.value.trim(); if (!u) return falha("Cole o link do vídeo novo.");
+      if (u === x.url) return falha("Este é o link que não está abrindo. Cole outro.");
+      const rede = /(^|[/.])(x|twitter|instagram|tiktok|facebook)\.com\/|fb\.watch\//i.test(u);
+      bt.disabled = true;
+      const minuto = !rede && /[?&#](t|start)=/i.test(u); // com o minuto no link, o servidor já preenche o começo
+      const r = await api("PATCH", "/api/admin/memes/" + encodeURIComponent(x.id), { youtube_id: rede ? null : u, video_url: rede ? u : null, fim: null, ...(minuto ? {} : { inicio: null }) });
+      bt.disabled = false;
+      if (!r.ok) { const c = (r.data && r.data.campos) || {}; return falha(c.youtube_id || c.video_url || msgErro(r)); }
+      aviso("Link trocado: " + x.titulo + ".", "ok"); sair(li);
+    } } }, h("label", { for: id }, "Link novo de " + x.titulo), h("div", { class: "vt-l" }, campo, bt), erro);
+  }
+  function sair(li) {
+    const viz = li.nextElementSibling || li.previousElementSibling; li.remove();
+    const b = viz ? $("input", viz) : $("h2", box); if (b) b.focus();
+    if (!viz) { const u = $("ul.lista", box); if (u) u.replaceWith(vazio("Nenhum vídeo com problema.")); }
+  }
+  function linha(x) {
+    const li = h("li", { class: "item" + (x.hoje ? " vt-hoje" : "") },
+      h("div", { class: "item-h" }, h("h3", null, x.titulo), x.hoje ? chip("Caiu hoje", "bad") : null, chip(x.motivo, x.rede === "youtube" && !/^pode ser/.test(x.motivo) ? "bad" : "warn")),
+      h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
+        seguro(x.url) ? h("a", { href: seguro(x.url), target: "_blank", rel: "noopener noreferrer" }, "Abrir no " + (NOME_REDE[x.rede] || NOME_REDE.outra) + " ↗") : null));
+    li.append(trocarNaHora(x, li), h("div", { class: "acts" },
+      x.fonte !== "YouTube" ? h("button", { class: "b", type: "button", "aria-label": "Está tocando: " + x.titulo, on: { click: async () => {
+        const r = await api("POST", "/api/admin/videos-bloqueados/tocando", { meme_id: x.id });
+        if (!r.ok && r.status !== 404) return aviso(msgErro(r), "erro"); aviso("Tirado da lista: " + x.titulo + ".", "ok"); sair(li);
+      } } }, "Está tocando") : null,
+      h("button", { class: "b", type: "button", "aria-label": "Editar o meme " + x.titulo, on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Editar o meme")));
+    return li;
+  }
   async function carregar(conferir) {
     trocar(box, carregando(conferir ? "Conferindo todos os vídeos no YouTube…" : "Carregando…"));
     const r = await api("GET", "/api/admin/videos-bloqueados" + (conferir ? "?conferir=1" : ""));
@@ -1995,16 +2036,12 @@ async function videosQueNaoTocam(box, voltar) {
     const it = r.data.itens || [];
     trocar(box, h("div", { class: "sec" },
       h("h2", null, "Vídeos que não tocam no site"),
-      h("p", { class: "mini" }, "O YouTube recusa estes vídeos fora do site dele: removidos, privados, com a incorporação desligada pelo dono ou com restrição de idade. Troque o link por outro upload do mesmo vídeo que toque."),
+      h("p", { class: "mini" }, "Cole o link de outro upload do mesmo vídeo e toque em Trocar. Vídeo só com restrição de idade não entra aqui. No X, Instagram, TikTok e Facebook os avisos vêm dos visitantes: abra o vídeo antes e, se estiver funcionando, toque em Está tocando."),
       r.data.erro ? h("p", { class: "mini aviso-txt", role: "status" }, r.data.erro) : r.data.conferido ? h("p", { class: "mini", role: "status" }, "Conferido agora no YouTube.") : null,
-      h("div", { class: "acts" }, h("button", { class: "b pri", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
+      h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => carregar(true) } }, "Conferir todos no YouTube"),
         h("button", { class: "b", type: "button", on: { click: voltar } }, "Voltar à lista de memes")),
-      it.length ? h("ul", { class: "lista" }, it.map((x) => h("li", { class: "item" },
-        h("div", { class: "item-h" }, h("h3", null, x.titulo), chip(x.motivo, "bad")),
-        h("div", { class: "meta" }, chip(x.ano), h("span", { class: "chip cod" }, x.id), chip(x.fonte === "site" ? x.avisos + (x.avisos === 1 ? " aviso do site" : " avisos do site") : x.fonte),
-          h("a", { href: "https://www.youtube.com/watch?v=" + encodeURIComponent(x.youtube_id), target: "_blank", rel: "noopener" }, "Abrir no YouTube ↗")),
-        h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirMeme({ id: x.id }, () => carregar(false)) } }, "Trocar o link"))))) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
-    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus(); }
+      it.length ? h("ul", { class: "lista vt-lista" }, it.map(linha)) : vazio("Nenhum vídeo com problema." + (r.data.conferido ? "" : " Use \"Conferir todos no YouTube\" para checar o acervo inteiro."))));
+    const t = $("h2", box); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); box.scrollIntoView({ block: "start" }); }
   }
   carregar(false);
 }
