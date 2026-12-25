@@ -431,6 +431,53 @@ function novidadesAuto(){
       para();carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
 
 
+// ---- o site como aplicativo no celular (manifest.json, /app/, sw.js; o convite fica em app-celular.js + .css, carregados só na hora) ----
+// dentro = aberto pelo ícone da tela inicial. O convite aparece sozinho só na página inicial, no celular, a partir do 3º dia de visita,
+// com a tela livre; fechou, volta depois de 30 dias; fechou duas vezes, nunca mais (o item "Instalar o app" do menu continua).
+const APP=(()=>{
+  const mm=q=>matchMedia(q).matches,ua=navigator.userAgent,CH="ns_app";
+  const toque=mm("(pointer:coarse)"),dentro=toque&&(mm("(display-mode:standalone)")||navigator.standalone===true);
+  const ios=/iPhone|iPod/.test(ua),celular=toque&&(ios||/Android/.test(ua)&&/Mobile/.test(ua));
+  const embutido=/FBAN|FBAV|Instagram|Discord|Line\/|MicroMessenger|TikTok|musical_ly|Snapchat|; wv\)/i.test(ua); // navegador dentro de outro app não instala
+  const hoje=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  let v={};try{v=JSON.parse(localStorage.getItem(CH)||"{}")||{}}catch(e){}if(typeof v!=="object")v={};
+  const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(v))}catch(e){}};
+  const a={dentro,ios,evento:null,
+    // dá para oferecer: celular, no navegador, ainda não instalado
+    pode:()=>celular&&!dentro&&!embutido&&!v.tem,
+    convida:()=>a.pode()&&(ios||!!a.evento)&&(v.dias||0)>=3&&(v.fechou||0)<2&&hoje()>=(v.ate||""),
+    dispensou(sozinho){if(!sozinho)return;v.fechou=(v.fechou||0)+1;const d=new Date(Date.now()+30*864e5);v.ate=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);salvar()},
+    instalou(){v.tem=1;salvar();a.evento=null;if(typeof renderSub==="function"&&SUB.length)renderSub()}};
+  if(celular&&!dentro&&v.ult!==hoje()){v.ult=hoje();v.dias=Math.min(99,(v.dias||0)+1);salvar()}
+  if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})}
+  // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
+  addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
+  addEventListener("appinstalled",()=>a.instalou());
+  return a})();
+let APP_PRONTO=null;
+function abrirConviteApp(sozinho){
+  if(!APP_PRONTO){const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+    APP_PRONTO=new Promise((ok,erro)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="/app-celular.css?v="+v;l.onerror=erro;
+      l.onload=()=>{const s=document.createElement("script");s.src="/app-celular.js?v="+v;s.onload=()=>ok(window.AppCelular);s.onerror=erro;document.head.appendChild(s)};document.head.appendChild(l)}).catch(()=>{APP_PRONTO=null})}
+  return APP_PRONTO.then(c=>{if(c)c.abrir(!!sozinho);else if(!sozinho)toast("Não deu para abrir agora. Tente de novo.")})}
+(function convidarApp(){
+  if(navigator.webdriver&&!window.__convite)return;
+  let livre=0,n=0;const t=setInterval(()=>{if(++n>240)return clearInterval(t);
+    if(!document.body||!document.body.classList.contains("home")||!APP.convida())return;
+    // as Boas novas têm a vez: no dia em que elas abriram, o convite fica para outro
+    let pop="";try{pop=(JSON.parse(localStorage.getItem("ns_nov_visita")||"{}")||{}).pop||""}catch(e){}if(document.getElementById("bnPop")||pop&&pop===new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo"}).format(new Date()))return clearInterval(t);
+    const ocupado=document.hidden||document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre,#ecooff")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||
+      [...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+    livre=ocupado?0:livre+1;if(livre<8)return;clearInterval(t);abrirConviteApp(true)},1000)})();
+/** Tela inteira de verdade (álbum expandido e TV): o fundo passa por baixo do recorte da câmera e, no app do Android, some a barra do sistema.
+ *  deitado = trava a tela na horizontal onde o aparelho deixa (no iPhone não deixa: quem gira é o CSS). */
+function telaInteira(on,deitado){
+  const m=document.querySelector('meta[name="viewport"]'),d=document,h=d.documentElement;
+  if(m){if(m._c===undefined)m._c=m.content;m.content=m._c+(on?", viewport-fit=cover":"")}
+  if(!APP.dentro)return;
+  try{if(on&&h.requestFullscreen&&!d.fullscreenElement)h.requestFullscreen({navigationUI:"hide"}).then(()=>deitado&&screen.orientation.lock("landscape")).catch(()=>{});
+    else if(!on&&d.fullscreenElement){try{screen.orientation.unlock()}catch(e){}d.exitFullscreen().catch(()=>{})}}catch(e){}}
+
 // ---- UI compartilhada ----
 function toast(m,ms){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";t.className="toast";document.body.appendChild(t)}
   t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",ms||2400)}
@@ -1251,7 +1298,10 @@ function menuSite(extra){return[
   {sp:1},
   {k:"send",ic:"send",label:"Enviar meme",cta:1,href:"index.html#send"}
 ]}
-function renderSub(items){if(items)SUB=items;aplicarGates();const n=document.getElementById("sub");if(!n)return;
+function renderSub(items){if(items)SUB=items;
+  // no celular, quem ainda não instalou tem o "Instalar o app" no menu
+  SUB=SUB.filter(x=>x.k!=="app");if(APP.pode()){const i=SUB.findIndex(x=>x.sp);SUB.splice(i<0?SUB.length:i,0,{k:"app",ic:"phone",label:"Instalar o app",fn:()=>abrirConviteApp()})}
+  aplicarGates();const n=document.getElementById("sub");if(!n)return;
   // índice original (data-i) preservado; separador só entre dois itens visíveis
   const vis=SUB.map(x=>subVisivel(x));
   const mostrar=SUB.map((x,i)=>x.sp?(SUB.slice(0,i).some((y,j)=>!y.sp&&vis[j])&&SUB.slice(i+1).some((y,j)=>!y.sp&&vis[i+1+j])):vis[i]);
