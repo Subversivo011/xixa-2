@@ -111,7 +111,10 @@ const caminho=i=>/^https?:\/\//i.test(String(i))?String(i):"/"+String(i).replace
 const capaDe=m=>m.img?miniImg(caminho(m.img)):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 const capaGrande=m=>m.img?caminho(m.img):m.yt?`https://i.ytimg.com/vi/${m.yt}/hqdefault.jpg`:"";
 const linkMeme=id=>"/meme/"+encodeURIComponent(id);
-const dur=s=>s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+const dur=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:s>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`:"";
+// meme sem a duração guardada: quando o player descobre, ela entra na ficha
+document.addEventListener("ns-duracao",e=>{const m=e.detail.id===ID&&MEMES.find(x=>x.id===ID),dl=document.querySelector("#mm .mm-meta");if(!m||!m.dur||!dl||[...dl.querySelectorAll("dt")].some(d=>d.textContent==="Duração"))return;
+  const t=document.createElement("dt"),d=document.createElement("dd"),cr=[...dl.querySelectorAll("dt")].find(x=>x.textContent==="Créditos")||null;t.textContent="Duração";d.textContent=dur(m.dur);dl.insertBefore(t,cr);dl.insertBefore(d,cr)});
 const ehFoto=m=>m.tipo==="foto";
 function meta(sel,attr,val){let e=document.head.querySelector(sel);if(!e){e=document.createElement(sel.startsWith("link")?"link":"meta");
   const m=/\[(\w+(?::\w+)?)="([^"]+)"\]/.exec(sel);if(m)e.setAttribute(m[1],m[2]);document.head.appendChild(e)}e.setAttribute(attr,val)}

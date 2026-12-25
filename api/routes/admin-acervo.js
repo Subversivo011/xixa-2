@@ -17,6 +17,7 @@ import { conferirVersao } from '../lib/versoes.js';
 import { lerIds, gravarDoMeme, doMeme, esquecerPersonalidades } from '../lib/personalidades.js';
 import { premiarMemeDireto, premiarLinkDireto } from '../economia/equipe.js';
 import { COLUNAS_MEME, CATEGORIAS_EXTRAS, inserirMeme, gravarCategorias } from '../lib/memes-db.js';
+import { soltarDuracao } from '../lib/memes-db.js';
 
 async function emTransacao(pool, fn) {
   const cli = await pool.connect();
@@ -157,6 +158,7 @@ export default function registrar(r) {
         antes.data = ehoDia(antes.data);
         // trocou o link do post: o recorte do post antigo não vale para o novo (o player volta a calcular sozinho)
         if ('video_url' in lido.dados && lido.dados.video_url !== antes.video_url && !('video_corte' in lido.dados) && antes.video_corte) lido.dados.video_corte = null;
+        soltarDuracao(lido.dados, antes);
         await conferirVersao(cli, params[0], lido.dados); conferirCorte(lido.dados, antes);
         const campos = Object.keys(lido.dados);
         let novo = antes;
