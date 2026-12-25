@@ -205,6 +205,7 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
       else if (c.t === "tempo") { entrada = h("input", { id, type: "text", maxLength: 9, placeholder: "ex.: 3:17", value: v0 == null || v0 === "" ? "" : tempoTexto(Number(v0)), "aria-describedby": desc }); ler = () => lerTempo(entrada.value, c.nulo); }
       else if (c.t === "imagemMeme") { const ed = campoImagemMeme(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "recorteX") { const ed = campoRecorteX(v0, () => refs[c.de], () => refs.vertical, !!valores.video_direto, () => refs.midias, !!valores.tem_capa); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
+      else if (c.t === "duracaoAuto") { const ed = campoDuracaoAuto(v0, () => refs[c.de]); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
       else if (c.t === "donos") { const ed = campoDonos(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "foto") { const ed = campoFoto(v0, id, desc); entrada = ed.el; ler = ed.ler; }
       else if (c.t === "encaixe") { const ed = campoEncaixe(v0, id, desc, () => refs[c.de], () => refs.tipo, valores.nome); entrada = ed.el; ler = ed.ler; ligarDepois.push(ed.ligar); }
@@ -252,6 +253,38 @@ function formulario({ titulo, intro, campos, valores, ok, salvar, extra }) {
   });
 }
 
+/** Duração do vídeo do YouTube, sem ninguém digitar: abre o vídeo mudo e fora da tela, pergunta o tempo ao player e fecha. null = não deu
+ *  (vídeo que não toca fora do YouTube, sem internet): o meme é salvo sem a duração e a página dele mostra quando o vídeo abrir. */
+const DURACAO_YT = new Map();
+function duracaoDoYoutube(id) {
+  if (DURACAO_YT.has(id)) return DURACAO_YT.get(id);
+  const p = new Promise((ok) => {
+    const f = h("iframe", { title: "Lendo a duração do vídeo", tabindex: "-1", "aria-hidden": "true", allow: "autoplay; encrypted-media", src: "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&autoplay=1&mute=1&controls=0&origin=" + encodeURIComponent(location.origin) });
+    f.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px;border:0";
+    const fim = (s) => { clearInterval(chama); clearTimeout(limite); removeEventListener("message", ouve); f.remove(); if (!s) DURACAO_YT.delete(id); ok(s); };
+    const ouve = (e) => { if (e.source !== f.contentWindow) return; let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch { return; }
+      if (d && d.event === "onError") return fim(null);
+      const s = d && d.info && Number(d.info.duration); if (s > 0 && s <= 86400) fim(Math.round(s)); };
+    const chama = setInterval(() => { try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id, channel: "widget" }), "*"); } catch { /* ainda não abriu */ } }, 250);
+    const limite = setTimeout(() => fim(null), 8000);
+    addEventListener("message", ouve); document.body.append(f);
+  });
+  DURACAO_YT.set(id, p); return p;
+}
+const idDoYoutube = (t) => { t = String(t || "").trim(); const m = /^[\w-]{11}$/.exec(t) || /(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live|v)\/)([\w-]{11})(?![\w-])/.exec(t); return m ? m[1] || m[0] : null; };
+/** Linha "Duração do vídeo: 3:17 (automática)" embaixo do link; ler() devolve uma promessa com os segundos, null ou undefined (não mexer). */
+function campoDuracaoAuto(v0, refLink) {
+  const el = h("p", { class: "dica", role: "status", hidden: true }); let ini = null, atual = null, espera = null, pronto = Promise.resolve(undefined);
+  const mostra = (t) => { el.textContent = t; el.hidden = !t; };
+  const ver = () => { const id = idDoYoutube(refLink().entrada.value); if (id === atual) return; atual = id;
+    if (!id) { pronto = Promise.resolve(ini ? null : undefined); return mostra(""); }
+    if (id === ini && v0 != null) { pronto = Promise.resolve(undefined); return mostra("Duração do vídeo: " + tempoTexto(Number(v0)) + " (automática)"); }
+    mostra("Lendo a duração do vídeo…");
+    pronto = duracaoDoYoutube(id).then((s) => { if (atual === id) mostra(s ? "Duração do vídeo: " + tempoTexto(s) + " (automática)" : "Não deu para ler a duração agora. Pode salvar assim: a página do meme mostra quando o vídeo abrir."); return s || (id === ini ? undefined : null); }); };
+  return { el, ler: () => { clearTimeout(espera); ver(); return pronto; },
+    ligar: () => { const l = el.parentElement.querySelector("label"); if (l) l.remove(); // é só um aviso, não um campo
+      ini = idDoYoutube(refLink().entrada.value); atual = undefined; ver(); refLink().entrada.addEventListener("input", () => { clearTimeout(espera); espera = setTimeout(ver, 400); }); } };
+}
 /** Recorte do vídeo do X (recorte-x.js): aparece sozinho quando o campo do link tem um post do X; em outro link, some e vale null. */
 function campoRecorteX(inicial, refLink, refVertical, direto, refMidias, temCapa) {
   // meme do X de antes de dez/2026: o arquivo do vídeo já está guardado e toca direto; o recorte só vale se ele parar de funcionar
@@ -1665,12 +1698,12 @@ function camposMeme(criando, tipo) {
     ...(video ? [
       { n: "_s2", t: "secao", r: "2. O vídeo" },
       { n: "youtube_id", r: "Link ou ID do YouTube", t: "texto", nulo: true, max: 200, dica: "Cole o link do YouTube. Link com o minuto (…?t=1m30s) já faz o vídeo começar ali." },
+      { n: "duracao", r: "", t: "duracaoAuto", de: "youtube_id" },
       { n: "inicio", r: "Começar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:30. Só para YouTube.", meia: true },
       { n: "fim", r: "Terminar em (opcional)", t: "tempo", nulo: true, dica: "Ex.: 1:45. O player para ali, e a barra mostra só o trecho do meme.", meia: true },
       { n: "video_url", r: "Ou: vídeo do X (Twitter), Instagram ou TikTok", t: "texto", nulo: true, max: 300,
         dica: "Link completo do post (x.com/…/status/…, instagram.com/reel/…, tiktok.com/@…/video/…). Toca no player da época e quem não tem conta na rede também assiste." },
       { n: "video_corte", r: "Recorte do vídeo do X", t: "recorteX", de: "video_url" },
-      { n: "duracao", r: "Duração do vídeo", t: "tempo", nulo: true, meia: true, dica: "Em tempo: 3:17 ou 1:02:03." },
       { n: "vertical", r: "Vídeo vertical?", t: "sel", meia: true, ops: [["", "Automático"], ["true", "Sim, vertical"], ["false", "Não, deitado"]],
         dica: "Sim: abre no visual de TikTok, Shorts, Reels ou Kwai da época. Automático: o site descobre." }
     ] : [
@@ -1736,6 +1769,7 @@ async function abrirMeme(m, aoSalvar) {
     valores: criando ? { tipo, status: "publicado", categoria: (tipo === "foto" && cats.includes("Imagens") ? "Imagens" : cats[0]) || "", midias: [], categorias: [], vertical: "", cuidado_tipo: "" } : orig,
     salvar: async (v) => {
       v.tipo = tipo;
+      if (v.duracao) { v.duracao = await v.duracao; if (v.duracao === undefined && orig) v.duracao = orig.duracao; }
       if (!v.versao_de) v.versao_tipo = "";
       else if (!v.versao_tipo) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { versao_tipo: "escolha o tipo de versão" } } };
       if (tipo === "foto") {
@@ -1743,7 +1777,7 @@ async function abrirMeme(m, aoSalvar) {
         const { id: _i, ...img } = v.imagem; v.midias = [img, ...v.versoes, ...(orig ? orig.midias.filter((x) => x.tipo !== "imagem").map(({ id, ...x }) => x) : [])];
         for (const k of ["youtube_id", "inicio", "fim", "video_url", "duracao"]) v[k] = criando ? undefined : orig && orig[k] != null ? null : undefined;
       }
-      for (const k of ["duracao", "inicio", "fim"]) if (Number.isNaN(v[k])) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { [k]: "use o tempo, como 3:17 ou 1:02:03" } } };
+      for (const k of ["inicio", "fim"]) if (Number.isNaN(v[k])) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { [k]: "use o tempo, como 3:17 ou 1:02:03" } } };
       if (v.fim && v.fim <= (v.inicio || 0)) return { ok: false, status: 422, data: { erro: "Corrija os campos marcados.", campos: { fim: "precisa ser depois do começo" } } };
       // sem selo, mas com palavras que costumam vir em meme preconceituoso: pergunta antes de salvar
       const pistas = !v.cuidado_tipo && (criando || orig.cuidado_tipo == null) && !(orig && orig._semSelo) ? pistasCuidado(v) : [];
