@@ -1,4 +1,4 @@
--- 090 · Memepédia das pessoas: data de falecimento. Com ela, a página mostra "Em memória" embaixo do nome. NULL = nada aparece.
+-- 097 · Memepédia das pessoas: data de falecimento. Com ela, a página mostra "Em memória" embaixo do nome. NULL = nada aparece.
 -- Editável no painel (Cadastro). Só preenche quem ainda está sem data. Datas conferidas em dezembro de 2026.
 ALTER TABLE personalidades ADD COLUMN IF NOT EXISTS faleceu_em DATE;
 UPDATE personalidades p SET faleceu_em = v.dia::date
