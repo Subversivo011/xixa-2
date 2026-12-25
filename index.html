@@ -252,6 +252,16 @@ main{display:flex;flex-direction:column}
 .timeline{padding:14px 12px 16px}.cur{padding:12px;gap:12px}.cur h2{font-size:40px}
 .top,.cur{grid-template-columns:1fr}.stage{grid-template-columns:1fr}.side{display:none}.rail{grid-template-columns:1fr 1fr}.rail .card:nth-child(3){display:none}main{padding:16px 16px 40px}}
 @media(max-width:600px){.f .two{grid-template-columns:1fr}.today{grid-template-columns:110px 1fr}.box .body{padding:16px}}
+/* Hoje na história: todo slide tem a mesma altura (título de 1 ou 2 linhas ocupa o mesmo espaço), para o resto da página não pular na troca */
+.hj-txt{min-height:calc(var(--hj-l) * 2 + 22px);--hj-l:25.3px}.hoje-top .hj-txt h3{color:var(--hj-t);text-shadow:0 0 4px var(--hj-h),0 0 10px var(--hj-h);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+/* brilho em volta do meme: sol (dourado) de dia, luar (prateado) à noite, pulsando de leve. Só a opacidade anima; a luz fica atrás dos textos e do papiro */
+.hoje-top{--br-l:#fffbe9;--br-1:#ffe79ac8;--br-2:#ffd86a78}:root[data-theme="dark"] .hoje-top{--br-l:#eef4ffd9;--br-1:#dfe9ff7a;--br-2:#b9caff4a}
+.hj:not(.hj-esq) .hj-corpo{position:relative;isolation:isolate}.hj:not(.hj-esq) .hj-corpo .tthumb{box-shadow:0 0 0 2px var(--br-l)}
+.hj:not(.hj-esq) .hj-corpo::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;padding-top:56.25%;border-radius:14px;pointer-events:none;box-shadow:0 0 13px 3px var(--br-1),0 0 32px 8px var(--br-2);animation:hjBrilho 2s ease-in-out infinite alternate}
+.hoje-top :is(.sec-title,.folha){position:relative;z-index:1}
+@keyframes hjBrilho{from{opacity:.5}to{opacity:1}}@media(prefers-reduced-motion:reduce){.hj:not(.hj-esq) .hj-corpo::before{animation:none;opacity:.8}}
+:root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
+@media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
 <link rel="stylesheet" href="home.css?v=20261231zzzzzzemc">
 <link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemc">
@@ -484,13 +494,13 @@ function montarHoje(){
 }
 const reduzMovHJ=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function slideHoje(a){
-  // folhinha de calendário (dia, mês, ano e "há N anos") ao lado do vídeo, título e texto
+  // folhinha de calendário (dia, mês, ano e "há N anos") ao lado do vídeo e do título (sem o contexto: só alguns memes têm e a página pulava a cada troca)
   const ty=+hojeLocal().slice(0,4),y=+(HJ.livre?a.y:a.date.slice(0,4)),ago=ty-y,dd=HJ.livre?null:new Date(a.date+"T12:00:00");
   const ha=ago<=0?"Hoje":"há "+ago+" ano"+(ago===1?"":"s");
   const folha=HJ.livre?`<div class="folha livre"><small>Do acervo</small><b class="a4">${y}</b><span class="ago-b">${ha}</span></div>`
     :`<div class="folha"><small>${MESES_HJ[dd.getMonth()]}</small><b>${dd.getDate()}</b><em>${y}</em><span class="ago-b">${ha}</span></div>`;
   return `${folha}<div class="hj-corpo"><button class="tthumb" onclick="openM('${a.id}')" style="background:${grad(a.t)}" aria-label="Assistir: ${escapeHtml(a.t)}">${art(a)}${PLAY}</button>
-    <h3>${escapeHtml(a.t)}</h3>${a.d?`<p>${escapeHtml(a.d).slice(0,110)}${a.d.length>110?"…":""}</p>`:""}<button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div>`;
+    <div class="hj-txt"><h3>${escapeHtml(a.t)}</h3><button class="lnk" onclick="openM('${a.id}')">Relembrar →</button></div></div>`;
 }
 // o acervo do servidor ainda não chegou (o viewer.js pode até nem ter rodado): nada de mostrar o data.js como se fosse de hoje
 const acervoVindo=()=>typeof ACERVO_ESTADO==="undefined"||ACERVO_ESTADO==="carregando",ESQ_LINHA='<span class="esq"></span>';
