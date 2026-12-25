@@ -345,13 +345,14 @@ function campoFoto(v0, id, desc) {
 /** Encaixe da foto na moldura da página: arrastar, zoom, setas. A imagem guardada não é cortada. ler() = { x, y, z } ou null (automático). */
 function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
   let a = v0 || null, tam = null, pega = null, prog = false;
-  const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova();
-  const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img), moldMini = h("span", { class: "ec-mini" }, mini);
+  const nova = () => h("img", { alt: "", draggable: "false" }), img = nova(), mini = nova(), fundo = nova(), fundoMini = nova(); // fundo: a mesma imagem borrada atrás do logo, como no site
+  fundo.className = fundoMini.className = "ps-bl";
+  const mold = h("div", { class: "ec-mold", tabindex: "0", role: "group", "aria-label": "Foto na moldura. Setas movem, mais e menos mudam o tamanho." }, img, fundo), moldMini = h("span", { class: "ec-mini" }, mini, fundoMini);
   const zoom = h("input", { type: "range", min: "0", max: "100", step: "0.5", "aria-label": "Tamanho da foto" }), nota = h("p", { class: "mini", role: "status" });
   // parte da moldura que a imagem ocupa quando cabe inteira
-  const parte = () => { const m = prog ? 220 / 140 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
+  const parte = () => { const m = prog ? 16 / 9 : 1, r = tam ? tam.w / tam.h : m; return { w: Math.min(1, r / m), h: Math.min(1, m / r) }; };
   const cheio = () => { const p = parte(); return Math.max(1 / p.w, 1 / p.h); }, menor = 0.5, maior = () => Math.min(40, cheio() * 5);
-  const agora = () => a || { x: 0, y: 0, z: prog ? 1 : cheio() };
+  const agora = () => a || { x: 0, y: 0, z: prog && !(tam && Pers.largo(tam.w, tam.h)) ? 1 : cheio() };
   const arr = (n) => Math.round(n * 100) / 100, preso = (n, l) => Math.max(-l, Math.min(l, n));
   function pinta() {
     const v = agora(), css = Pers.encaixe(v); for (const i of [img, mini]) i.style.cssText = css;
@@ -379,7 +380,7 @@ function campoEncaixe(v0, id, desc, refFoto, refTipo, nome) {
   const ligar = () => {
     const foto = refFoto(), tipo = refTipo().entrada;
     const forma = () => { prog = tipo.value === "programa"; for (const m of [mold, moldMini]) { m.classList.toggle("prog", prog); m.style.background = prog || !nome ? "" : Pers.cor(nome); } pinta(); }; // o mesmo fundo do site
-    const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = "/" + c; };
+    const abrir = () => { const c = foto.ler(); el.closest(".campo").hidden = !c; tam = null; if (c) img.src = mini.src = fundo.src = fundoMini.src = "/" + c; };
     img.addEventListener("load", () => { tam = { w: img.naturalWidth || 1, h: img.naturalHeight || 1 }; pinta(); });
     foto.entrada.addEventListener("trocou", () => { a = null; abrir(); }); tipo.addEventListener("change", () => { const era = prog; if (era !== (tipo.value === "programa")) a = null; forma(); }); abrir(); forma();
   };
