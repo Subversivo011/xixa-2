@@ -251,7 +251,9 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
       if(k==="v+"||k==="v-")this.volume(this.vol+(k==="v+"?10:-10));else if(k==="mudo"){this.mudo=!this.mudo;som("toque");this.som()}else this.canal(k==="c+"?1:-1)});
     if(APP.dentro){$(".jg-exp").onclick=()=>this.cheia(true);$(".jg-sai").onclick=()=>this.cheia(false);
       addEventListener("keydown",e=>{if(e.key==="Escape"&&this.grande)this.cheia(false)});
-      let foi=false;document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement)foi=true;else if(foi){foi=false;this.cheia(false)}})} // voltar do Android
+      let foi=false;document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement){foi=true;
+        // até o Chrome 153, a tela cheia que entra depois do popover põe a página por cima da TV: abre o popover de novo para ele voltar ao topo
+        const e=this.el;if(this.grande&&e.hasAttribute("popover")){try{e.hidePopover();e.showPopover()}catch(x){}const b=this.$(".jg-sai");if(b)b.focus({preventScroll:true})}}else if(foi){foi=false;this.cheia(false)}})} // voltar do Android
     addEventListener("message",e=>this.ouvir(e));this.pinta()},
   // tela cheia (só em quem abre pelo ícone do app): a sala inteira, TV e controle, deitada. O popover põe a TV por cima de tudo sem tirá-la do
   // lugar: mudar de lugar recarregaria o vídeo. Um espaço vazio guarda a vaga dela, senão a fila de jogos andava. Se o celular estiver em pé e a tela não girar sozinha, o CSS desenha a sala deitada.

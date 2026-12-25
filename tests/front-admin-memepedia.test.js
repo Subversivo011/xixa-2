@@ -237,7 +237,7 @@ test("pendentes dentro do editor: aprovar e recusar com um clique (X-CSRF), text
   await page.waitForFunction(() => /aprovado e publicado/.test(document.querySelector(".avisos").textContent));
   const post = api.n(/POST \/api\/mod\/memepedia\/edicoes\/5\/decidir/)[0];
   assert.ok(post); assert.strictEqual(post.csrf, "tok-csrf"); assert.deepStrictEqual(post.corpo, { status: "aprovado" });
-  assert.strictEqual(await page.$$eval(".mp-pend", (n) => n.length), 0, "saiu da fila");
+  await page.waitForFunction(() => !document.querySelector(".mp-pend") && document.querySelector("#mp-t-hoje"), null, { timeout: 5000 }); // saiu da fila: o aviso aparece antes de a lista recarregar
   assert.ok((await page.inputValue("#mp-t-hoje")).includes("sugestão com html"), "virou o texto publicado");
   assert.deepStrictEqual(erros, []);
   await ctx.close();
