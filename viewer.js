@@ -595,7 +595,9 @@ function abrirEnvioAqui(de,vde){
   d.innerHTML=`<p role="status">Abrindo o envio…</p><iframe src="/index.html?envio=1#${vde?"versao/"+encodeURIComponent(vde):"send"+(de?"/"+encodeURIComponent(de):"")}" title="Enviar meme" allow="clipboard-read; clipboard-write"></iframe><button type="button" class="env-popx" aria-label="Fechar o envio">${icon("xmark")}</button>`;
   const fr=d.querySelector("iframe"),sai=()=>{removeEventListener("message",ouve);d.remove();volta&&volta.focus&&volta.focus()};
   const ouve=ev=>{if(ev.source!==fr.contentWindow||ev.origin!==location.origin||!ev.data)return;if(ev.data.ns==="envio-pronto"){d.classList.add("ok");fr.focus()}else if(ev.data.ns==="envio-fim"){sai();if(ev.data.msg)toast(ev.data.msg,3600)}};
-  addEventListener("message",ouve);d.querySelector(".env-popx").onclick=sai;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();sai()}});
+  // com o formulário aberto, quem decide é ele (pergunta antes se já tem coisa preenchida); antes de carregar, fecha direto
+  const pede=()=>{if(d.classList.contains("ok")){fr.contentWindow.postMessage({ns:"envio-sair"},location.origin);fr.focus()}else sai()};
+  addEventListener("message",ouve);d.querySelector(".env-popx").onclick=pede;d.addEventListener("keydown",e=>{if(e.key==="Escape"){e.stopPropagation();pede()}});
   document.body.appendChild(d);d.querySelector(".env-popx").focus()}
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
