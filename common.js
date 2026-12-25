@@ -1160,6 +1160,8 @@ function renderHeader(page,opt={}){
    <div class="tools">${opt.search?`<label class="srch">${icon("search","s-ic")}<input id="q" type="search" placeholder="Buscar memes, anos, categorias…" aria-label="Buscar"></label>`:""}
    <div id="wallet"></div><div id="acct"></div><button class="tsw" id="themeB" role="switch" aria-label="Modo escuro" onclick="toggleTheme()">${icon("sun","t-l")}${icon("moon","t-d")}</button></div>`;
   document.body.prepend(hd);
+  // o theme.css guardava o lugar do menu: sai na hora, sem transição (com "menos movimento" ela atrasava um quadro e os raios eram medidos no lugar errado)
+  {const st=document.body.style;st.setProperty("transition","none","important");document.documentElement.classList.remove("sem-menu");document.body.offsetHeight;st.removeProperty("transition")}
   pularParaConteudo();
   const tools=hd.querySelector(".tools");
   tools.insertAdjacentHTML("beforebegin",`<button type="button" class="hd-icon menu-toggle" aria-label="Menu principal" aria-expanded="false" aria-controls="header-menu">${icon("menu")}</button>
@@ -1682,3 +1684,25 @@ function avisoCargoAuto(){
   _cargoAuto=true;setTimeout(()=>{window.__cgVolta=document.activeElement;abrirAvisoCargo()},pelaNotif?150:900);
 }
 window.addEventListener("hashchange",()=>{if(location.hash==="#cargo")avisoCargoAuto()});
+
+// ---- Aparelho fraco: os enfeites grandes e contínuos (raios de sol da página inicial, cenário do 404) ficam parados ----
+// Mede a fluidez de verdade depois que a página assentou; só conta como fraco se der ruim duas vezes seguidas. Lembra por 7 dias e depois mede de novo.
+(function(){
+  const raiz=document.documentElement,LEMBRA=7*864e5,RUIM=22.5; // média por quadro em ms (22,5 = uns 44 quadros por segundo)
+  if(!document.querySelector(".rays-wrap,#p4")||matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  try{if(Date.now()-(+localStorage.getItem("ns_leve")||0)<LEMBRA){raiz.classList.add("leve");return}}catch(e){}
+  let ruins=0;
+  const medir=()=>{
+    if(document.hidden){document.addEventListener("visibilitychange",()=>setTimeout(medir,2500),{once:true});return}
+    const q=[];let u=0;
+    requestAnimationFrame(function v(t){
+      if(document.hidden)return medir();
+      if(u)q.push(t-u);u=t;if(q.length<60)return requestAnimationFrame(v);
+      q.sort((a,b)=>a-b).length=54; // engasgo solto não conta
+      if(q.reduce((a,b)=>a+b)/54<RUIM)return;
+      if(++ruins<2)return setTimeout(medir,2500);
+      raiz.classList.add("leve");try{localStorage.setItem("ns_leve",Date.now())}catch(e){}
+    })};
+  const comecar=()=>setTimeout(medir,2500);
+  document.readyState==="complete"?comecar():addEventListener("load",comecar,{once:true});
+})();
