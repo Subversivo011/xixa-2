@@ -63,6 +63,11 @@ Natal chegando... gostaria que as pessoas boas fossem cada vez mais unidas contr
     ('1246316440283742209', 'link', 'RobertaMiranda1', 'Roberta Miranda', 'Quem achar ele lindo bate uma!!!!👏👏👏👏👏🏃‍♀️🏃‍♀️🏃‍♀️🏃‍♀️🏃‍♀️', '2020-04-04', 'dia', false, false, true, false, NULL, NULL, NULL, NULL, NULL),
     ('10036541359', 'link', 'narcisa', 'NARCISA', 'ouvindo claudinho e buceta e fazendo as coreografias', '2010-03-05', 'dia', false, false, false, false, NULL, NULL, 'narcisa', NULL, NULL),
     ('1012052267367845888', 'link', 'LucianaGimenez', 'Luciana Gimenez', 'Boraaaaaa dia de enfiar ou tomar', '2018-06-27', 'dia', false, false, false, false, NULL, NULL, 'luciana-gimenez', NULL, NULL),
+    ('2066910356681711893', 'link', 'mauriciojornal_', 'Maurício Mendes', 'URGENTE:
+
+Ancelotti disse a Endrick que ele será TITULAR contra o Haiti.
+
+Com isso, o trio de ataque do Brasil deve ser formado por Vini Jr, Raphinha e Ancelotti.', '2026-06-16', 'dia', false, false, true, false, NULL, NULL, NULL, NULL, NULL),
     ('1851023004496789695', 'link', 'vinijr', 'Vini Jr.', 'Eu farei 10x se for preciso. Eles não estão preparados.', '2024-10-28', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('10586334897', 'link', 'Dolly_Guarana', 'Dolly_Guarana', 'Dolly é BRASIL na Copa do Mundo. 100% Brasil. Acompanhem os jogos tomando Dolly.', '2010-03-16', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('21802612206', 'link', 'neymarjr', 'Neymar Jr', 'Triste e Carente de Carinho..Sinto aqui no peito um Vazio em Mim .....', '2010-08-22', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),

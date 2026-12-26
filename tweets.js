@@ -66,10 +66,28 @@ const eraDe=t=>t.data<"2012-06-01"?"antigo":t.data<"2015-11-01"?"estrela":"corac
 const TR=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={resp:TR('<path d="M10 8V4L3 11l7 7v-4c5 0 8 1.500 11 5-.5-6-4-11-11-11z"/>'),rt:TR('<path d="M4 9l3-3 3 3M7 6v9a2 2 0 0 0 2 2h5M20 15l-3 3-3-3M17 18V9a2 2 0 0 0-2-2h-5"/>'),
   estrela:TR('<path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6L3.400 9.800l6-.8z"/>'),coracao:TR('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.300 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>')};
-function cartaoGrande(t){const era=eraDe(t),corpo=coberto(t)?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,no=t.url&&!t.apagado;
-  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
-  const bt=(i,r)=>`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" aria-label="${r} no X" title="${r} no X">${IC[i]}</a>`;
-  return `<article class="nt-tw novo ${era}${t.data>="2017-06-15"?" redonda":""}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${no?`<div class="bts">${bt("resp","Responder")}${bt("rt","Retweetar")}${bt(era,era==="estrela"?"Favoritar":"Curtir")}</div>`:""}</article>`}
+// Curtir (estrela ou coração) é o voto do site, com a conta da pessoa: id "tweet-<id>" em /api/votos. Retweetar abre o compartilhar.
+// Responder só existe no tweet original. Até maio de 2012 os três eram links pequenos, escritos, no pé do tweet.
+const VOTO={};
+const votoDe=t=>VOTO[t.id]||(VOTO[t.id]={up:0,down:0,eu:0,veio:false});
+function acoes(t){const era=eraDe(t),v=votoDe(t),antigo=era==="antigo",on=v.eu===1,fav=era==="coracao"?["Curtir","Curtiu"]:["Favoritar","Favorito"],n=v.up>0?`<span class="n">${fmt(v.up)}</span>`:"";
+  const resp=t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" aria-label="Responder no X" title="Responder no X">${IC.resp}${antigo?"<span>Responder</span>":""}</a>`:"";
+  const rt=`<button type="button" data-comp="${t.id}" aria-haspopup="menu" aria-label="Retweetar: compartilhar este tweet" title="Retweetar">${IC.rt}${antigo?"<span>Retweetar</span>":""}</button>`;
+  const cur=`<button type="button" class="fav" data-fav="${t.id}" aria-pressed="${on}" aria-label="${fav[0]}${v.up?`, ${v.up} ${v.up===1?"pessoa":"pessoas"}`:""}" title="${on?"Desfazer":fav[0]}">${IC[era==="coracao"?"coracao":"estrela"]}${antigo?`<span>${fav[on?1:0]}</span>`:""}${n}</button>`;
+  return `<div class="bts">${antigo?cur+rt+resp:resp+rt+cur}</div>`}
+function pintarAcoes(t){const b=NT.querySelector(".nt-um .bts");if(!b||idDaPagina()!==t.id)return;const f=b.contains(document.activeElement)&&document.activeElement.matches(".fav");b.outerHTML=acoes(t);if(f)NT.querySelector(".nt-um .fav").focus({preventScroll:true})}
+async function lerVotos(t){const k="tweet-"+t.id,v=votoDe(t),seq=v.seq|0;const [a,b]=await Promise.all([fetch("/api/votos?ids="+k).then(r=>r.ok?r.json():null).catch(()=>null),SESSAO&&SESSAO.usuario?Api.meusVotos([k],{silencioso:true}).catch(()=>null):null]);
+  if((v.seq|0)!==seq)return; // votou enquanto carregava: vale a resposta do voto
+  if(a&&a[k]){v.up=a[k].up|0;v.down=a[k].down|0}if(b&&b[k])v.eu=b[k].v|0;pintarAcoes(t)}
+async function favoritar(t){if(needAccount("curtir o tweet"))return;const v=votoDe(t),antes={up:v.up,eu:v.eu};if(v.indo)return;v.indo=true;v.seq=(v.seq|0)+1;
+  v.eu=antes.eu===1?0:1;v.up=Math.max(0,v.up+(v.eu?1:-1));pintarAcoes(t);
+  try{const r=await Api.votar({id:"tweet-"+t.id,v:v.eu},{silencioso:true});v.up=r.up|0;if(r.meu)v.eu=r.meu.v|0;
+    if(r.moedas_ganhas>0){toast(`Voto contado · +${r.moedas_ganhas} moeda${r.moedas_ganhas>1?"s":""}`,2800);atualizarCarteira().then(()=>renderWallet()).catch(()=>{})}}
+  catch(e){Object.assign(v,antes);if(!e||e.status!==401)toast(e&&e.status===429?"Calma! Muitas ações seguidas. Tente daqui a pouco.":"Não consegui salvar a sua curtida agora.",3000)}
+  v.indo=false;pintarAcoes(t)}
+function cartaoGrande(t){const era=eraDe(t),cob=coberto(t),corpo=cob?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,bts=cob?"":acoes(t);
+  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${bts}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
+  return `<article class="nt-tw novo ${era}${t.data>="2017-06-15"?" redonda":""}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${bts}</article>`}
 function pintarTweet(t){
   const I=Tweets.itens,i=I.indexOf(t),novo=I[i-1],velho=I[i+1],p=t.pessoa&&Pers.achar(t.pessoa);
   document.title=(t.adulto?"Tweet":`“${Tweets.resumo(t,60)}”`)+` de @${t.usuario} · NÃO SALVO`;
@@ -80,12 +98,24 @@ function pintarTweet(t){
       <span class="nt-sep"></span><button type="button" data-comp="${t.id}">Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver no X</a>`:""}${p?`<a href="/memepedia.html#${esc(p.id)}">${esc(p.nome)} na Memepédia</a>`:""}${t.memes.map(m=>`<a href="/meme/${encodeURIComponent(m.id)}">Meme: ${esc(m.titulo)}</a>`).join("")}<button type="button" data-rem="${t.id}">Pedir remoção</button>
       ${ehAdm()?`<button type="button" data-editar="${t.id}">Corrigir</button><button type="button" data-esconder="${t.id}">Esconder</button>`:""}</nav><div id="ntForm"></div></div>`}
 function pintarVazio(){document.title="Tweet não encontrado · NÃO SALVO";NT.innerHTML=topo()+`<div class="nt-um"><article class="nt-tw antigo"><h1 class="gt">Esse tweet não está aqui.</h1><small>Ele pode ter saído do museu, ou o endereço está errado.</small></article><nav class="nt-faixa"><a href="${LISTA}">Todos os tweets</a></nav></div>`}
-function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t))doXNaPagina(t)}else if(Tweets.chegou)pintarVazio();
+function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNaPagina(t);lerVotos(t)}}else if(Tweets.chegou)pintarVazio();
   else NT.innerHTML=topo()+`<p class="nt-nada">Não deu para carregar o tweet agora. Recarregue a página.</p>`}
 
-async function compartilhar(t){const url=location.origin+Tweets.link(t);
-  if(navigator.share&&matchMedia("(pointer:coarse)").matches){try{await navigator.share({title:`Tweet de @${t.usuario} · NÃO SALVO`,url});return}catch(e){if(e&&e.name==="AbortError")return}}
-  try{await navigator.clipboard.writeText(url);toast("Link do tweet copiado: "+url,3200)}catch(e){prompt("Copie o link do tweet:",url)}}
+// retweetar / compartilhar: copiar o link, WhatsApp, X e, no celular, a lista de apps do aparelho
+let fecharComp=null;
+function compartilhar(t,bt){if(fecharComp){const era=fecharComp.bt;fecharComp();if(era===bt)return}
+  const url=location.origin+Tweets.link(t),tx=t.adulto?`Tweet de @${t.usuario}`:`“${Tweets.resumo(t,140)}” @${t.usuario}`,q=encodeURIComponent;
+  const d=document.createElement("div");d.className="nt-comp";d.setAttribute("role","menu");d.setAttribute("aria-label","Compartilhar o tweet");
+  d.innerHTML=`<p>Compartilhar</p><button type="button" role="menuitem" data-c="link">${icon("link","in")}Copiar o link</button><a role="menuitem" href="https://wa.me/?text=${q(tx+"\n"+url)}" target="_blank" rel="noopener">${icon("comment","in")}WhatsApp</a><a role="menuitem" href="https://x.com/intent/tweet?text=${q(tx)}&url=${q(url)}" target="_blank" rel="noopener">${IC.rt}Postar no X</a>${navigator.share?`<button type="button" role="menuitem" data-c="mais">${icon("share","in")}Mais opções</button>`:""}`;
+  document.body.append(d);const r=bt.getBoundingClientRect(),abaixo=r.bottom+6;d.style.left=Math.max(8,Math.min(r.left,document.documentElement.clientWidth-d.offsetWidth-8))+"px";d.style.top=Math.max(8,abaixo+d.offsetHeight>innerHeight-8?r.top-d.offsetHeight-6:abaixo)+"px";
+  const L=[...d.querySelectorAll("[role=menuitem]")],fora=e=>{if(!d.contains(e.target)&&!bt.contains(e.target))fecharComp&&fecharComp()},rolou=()=>fecharComp&&fecharComp();
+  fecharComp=()=>{d.remove();document.removeEventListener("pointerdown",fora,true);removeEventListener("scroll",rolou);removeEventListener("resize",rolou);bt.removeAttribute("aria-expanded");fecharComp=null};fecharComp.bt=bt;
+  document.addEventListener("pointerdown",fora,true);addEventListener("scroll",rolou,{passive:true});addEventListener("resize",rolou);bt.setAttribute("aria-expanded","true");
+  d.onkeydown=e=>{const i=L.indexOf(document.activeElement);if(e.key==="Escape"){e.stopPropagation();fecharComp();bt.focus({preventScroll:true})}else if(e.key==="Tab")fecharComp();else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();L[(i+(e.key==="ArrowDown"?1:L.length-1))%L.length].focus()}};
+  d.onclick=async e=>{const b=e.target.closest("[role=menuitem]");if(!b)return;fecharComp();
+    if(b.dataset.c==="link"){try{await navigator.clipboard.writeText(url);toast("Link do tweet copiado: "+url,3200)}catch(x){prompt("Copie o link do tweet:",url)}}
+    else if(b.dataset.c==="mais"){try{await navigator.share({title:`Tweet de @${t.usuario} · NÃO SALVO`,url})}catch(x){}}};
+  L[0].focus({preventScroll:true})}
 NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]");if(!b)return;const d=b.dataset;
   const lista=()=>{F.n=POR_VEZ;if(idDaPagina()){location.href=LISTA;return}pintarLista()};
   if("ir" in d&&!idDaPagina()){e.preventDefault();Object.assign(F,{ano:"",q:"",perfil:"",apagados:false});lista()}
@@ -97,7 +127,8 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
   else if(d.emb){const t=achar(+d.emb),x=doX(t);b.closest(".nt-falta").replaceWith(x);x.firstChild.focus({preventScroll:true})}
-  else if(d.comp)compartilhar(achar(+d.comp));
+  else if(d.comp)compartilhar(achar(+d.comp),b);
+  else if(d.fav)favoritar(achar(+d.fav));
   else if(d.rem){openFeedback("remocao");const m=document.getElementById("fbMsg");if(m&&!m.value)m.value=`Tweet: ${location.origin}/tweet/${d.rem}\nMotivo: `}
   else if(d.editar)abrirForm({editar:achar(+d.editar)});
   else if(d.esconder){if(b.dataset.certo){b.disabled=true;try{await Api.tweetCorrigir(+d.esconder,{status:"oculto"});toast("Tweet escondido.");await Tweets.carregar(true);location.href=LISTA}catch(x){b.disabled=false;toast((x&&x.erro)||"Não deu para esconder agora.")}}
