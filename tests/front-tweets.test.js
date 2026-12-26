@@ -109,7 +109,7 @@ test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar,
   await page.route("**/api/votos", (r) => { feitos.push(["VOTO", r.request().postDataJSON()]); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ up: 7, down: 0, meu: { v: 1, s: 0 }, moedas_ganhas: 0 }) }); });
   await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO && SESSAO.usuario);
   await page.click(".fav"); await page.waitForSelector('.fav[aria-pressed="true"] .n');
-  assert.deepStrictEqual(feitos.find((f) => f[0] === "VOTO")[1], { id: "tweet-1", v: 1 }); assert.match(await page.locator(".fav").innerText(), /Favorito\s*7/);
+  assert.deepStrictEqual(feitos.find((f) => f[0] === "VOTO")[1], { id: "tweet-1", v: 1 }); await page.waitForFunction(() => /Favorito\s*7/.test(document.querySelector(".fav").innerText)); // mostra 1 na hora e o total quando o servidor responde
   await page.click(".bts [data-comp]");
   const L = await page.locator(".nt-comp [role=menuitem]").allInnerTexts(); assert.deepStrictEqual(L.slice(0, 3), ["Copiar o link", "WhatsApp", "Postar no X"]);
   assert.ok(decodeURIComponent(await page.locator(".nt-comp a").first().getAttribute("href")).includes("/tweet/1"));
