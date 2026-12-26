@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS tweets (
   data             DATE NOT NULL CHECK (data >= '2006-03-21'),                        -- dia do primeiro tweet do mundo
   precisao         TEXT NOT NULL DEFAULT 'dia' CHECK (precisao IN ('dia', 'mes', 'ano')), -- print sem data: só o mês, ou por volta do ano
   citado           JSONB,                                                             -- tweet comentado dentro deste: { nome, usuario, texto }
+  contexto         TEXT CHECK (char_length(contexto) BETWEEN 1 AND 1500),              -- opcional: a história por trás, no botão "Ver contexto"
   apagado          BOOLEAN NOT NULL DEFAULT false,                                    -- carimbo "Apagado, mas não esquecido"
   conferido        BOOLEAN NOT NULL DEFAULT false,
   adulto           BOOLEAN NOT NULL DEFAULT false,                                    -- +18: fica coberto até a pessoa escolher ver

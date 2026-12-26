@@ -357,3 +357,11 @@ UPDATE tweets t SET categorias = v.categorias
 -- saíram do ar no X: texto e data conferidos em jornais e no Museu de Memes, não mais no próprio X
 UPDATE tweets SET apagado = true, conferido = false WHERE post_id IN ('29041140511', '1103270588850806787', '671028260118089729', '14759653422', '25892001366')
     OR (usuario = 'AbrahamWeint' AND data = '2020-01-08');
+
+-- contexto: a história por trás do perfil, a mesma em todos os tweets dele
+UPDATE tweets SET contexto = 'Em 2012, Cid Cidoso, do blog [Não Salvo](https://www.naosalvo.com.br), deu um computador ao pai, Ricardo, e criou este perfil dizendo a ele que o Twitter era o Google. Cada coisa que Ricardo "pesquisava" virava um tweet.
+
+Quem respondia eram os seguidores do blog, no papel do buscador, e ele acreditava que as respostas eram os resultados da pesquisa. Cid acompanhava tudo pelo acesso remoto ao computador e gravou as reações do pai pela webcam.
+
+Por isso os tweets deste perfil parecem buscas no Google. A história está no [post do Não Salvo](https://www.naosalvo.com.br/desafio-aceito-16-ser-o-google-do-meu-pai-conclusao/) e no [vídeo em que Cid conta tudo](https://youtu.be/uQzgFGyqmyY).'
+ WHERE usuario = 'MeuPaiNoGoogle' AND contexto IS NULL;

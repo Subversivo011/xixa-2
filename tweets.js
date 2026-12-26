@@ -17,6 +17,14 @@ const imagem=t=>t.imagem?`<a class="nt-im" href="/${esc(t.imagem)}" target="_bla
 const carimbo=t=>(t.apagado?`<em class="nt-car">Apagado, mas não esquecido</em>`:"")+(t.nao_oficial?`<p class="nt-nof">Perfil não oficial: não é a pessoa de verdade.</p>`:"");
 // resposta ou discussão: o print inteiro no lugar do texto (o texto vira a descrição da imagem)
 const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img data-pe src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
+// contexto (opcional): igual ao "Ver resumo" e ao "Ver conversa" do Twitter de 2012, um link que abre a explicação dentro do próprio tweet.
+// No texto, linha em branco separa parágrafos e [nome](https://…) vira link
+const ABERTOS=new Set();
+const LINK_CTX=/\[([^\]\n]{1,120})\]\((https:\/\/[^\s()<>"]+)\)/g;
+const textoCtx=s=>s.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(LINK_CTX,'<a href="$2" target="_blank" rel="noopener nofollow">$1</a>').replace(/\n/g,"<br>")}</p>`).join("");
+const botaoCtx=t=>t.contexto&&!coberto(t)?`<button type="button" class="nt-cxb" data-ctx="${t.id}" aria-expanded="${ABERTOS.has(t.id)}" aria-controls="ntCx${t.id}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h12v9H8l-3.500 3v-3H2z"/><path class="r" d="M4.500 5h7M4.500 8h5"/></svg><span>${ABERTOS.has(t.id)?"Ocultar contexto":"Ver contexto"}</span></button>`:"";
+const caixaCtx=t=>t.contexto&&!coberto(t)?`<div class="nt-ctx" id="ntCx${t.id}" role="region" aria-label="Contexto do tweet"${ABERTOS.has(t.id)?"":" hidden"}><div><h2>Contexto</h2>${textoCtx(t.contexto)}</div></div>`:"";
+function abrirCtx(b){const id=+b.dataset.ctx,on=!ABERTOS.has(id);ABERTOS[on?"add":"delete"](id);b.setAttribute("aria-expanded",on);b.lastElementChild.textContent=on?"Ocultar contexto":"Ver contexto";document.getElementById("ntCx"+id).hidden=!on}
 const citado=t=>t.citado?`<blockquote class="nt-cit"><p><b>${esc(t.citado.nome)}</b> <span>@${esc(t.citado.usuario)}</span></p><p>${txt(t.citado)}</p></blockquote>`:"";
 const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-emb="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
 // vídeo ou imagem que está no X e não aqui: o tweet oficial incorporado (de graça, sem chave). Na página do tweet ele vem sozinho e,
@@ -44,7 +52,7 @@ function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);return L}
 const linha=t=>`<li>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> ${coberto(t)||t.so_print?"":txt(t)}</p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t)}
-  <small><a href="${Tweets.link(t)}">${quando(t)}</a></small><span class="nt-ac"><button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span></div></li>`;
+  <small><a href="${Tweets.link(t)}">${quando(t)}</a></small><span class="nt-ac">${botaoCtx(t)}<button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
 function anosHTML(){const A=[...new Set(Tweets.itens.map(t=>t.data.slice(0,4)))].sort(),max=innerWidth<=760?3:7,v=A.slice(0,max),r=A.slice(max);
   if(F.ano&&r.includes(F.ano))v[v.length-1]=F.ano;const resto=A.filter(a=>!v.includes(a));
   return `<div class="nt-abas" role="group" aria-label="Ano do tweet"><button type="button" data-ano="" aria-pressed="${!F.ano}">Todos</button>${v.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${a===F.ano}">${a}</button>`).join("")}${resto.length?`<select id="ntMais" aria-label="Outros anos"><option value="">Mais</option>${resto.map(a=>`<option>${a}</option>`).join("")}</select>`:""}</div>`}
@@ -91,9 +99,9 @@ async function favoritar(t){if(needAccount("curtir o tweet"))return;const v=voto
     if(r.moedas_ganhas>0){toast(`Voto contado · +${r.moedas_ganhas} moeda${r.moedas_ganhas>1?"s":""}`,2800);atualizarCarteira().then(()=>renderWallet()).catch(()=>{})}}
   catch(e){Object.assign(v,antes);if(!e||e.status!==401)toast(e&&e.status===429?"Calma! Muitas ações seguidas. Tente daqui a pouco.":"Não consegui salvar a sua curtida agora.",3000)}
   v.indo=false;pintarAcoes(t)}
-function cartaoGrande(t){const era=eraDe(t),cob=coberto(t),corpo=cob?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,bts=cob?"":acoes(t);
-  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${bts}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
-  return `<article class="nt-tw novo ${era}${t.data>="2017-06-15"?" redonda":""}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${bts}</article>`}
+function cartaoGrande(t){const era=eraDe(t),cob=coberto(t),corpo=cob?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,bts=cob?"":acoes(t),ctx=t.contexto&&!cob?`<div class="nt-cxl">${botaoCtx(t)}</div>${caixaCtx(t)}`:"";
+  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${ctx}${bts}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
+  return `<article class="nt-tw novo ${era}${t.data>="2017-06-15"?" redonda":""}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${ctx}${bts}</article>`}
 function pintarTweet(t){
   const I=Tweets.itens,i=I.indexOf(t),novo=I[i-1],velho=I[i+1],p=t.pessoa&&Pers.achar(t.pessoa);
   document.title=(t.adulto?"Tweet":`“${Tweets.resumo(t,60)}”`)+` de @${t.usuario} · NÃO SALVO`;
@@ -133,6 +141,7 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
   else if(d.emb){const t=achar(+d.emb),x=doX(t);b.closest(".nt-falta").replaceWith(x);x.firstChild.focus({preventScroll:true})}
+  else if(d.ctx)abrirCtx(b);
   else if(d.comp)compartilhar(achar(+d.comp),b);
   else if(d.fav)favoritar(achar(+d.fav));
   else if(d.rem){openFeedback("remocao");const m=document.getElementById("fbMsg");if(m&&!m.value)m.value=`Tweet: ${location.origin}/tweet/${d.rem}\nMotivo: `}
@@ -189,7 +198,7 @@ async function abrirForm(o){
   const eu=FORM={raiz,modo,d:{foto:null,imagem:null,print:null,memes:[],categorias:[]}},d=eu.d;let x=null;
   await Pers.carregar();if(FORM!==eu)return;
   if(ed){let L=[];try{const r=await fetch("/api/admin/tweets",{credentials:"same-origin"});L=r.ok?(await r.json()).itens:[]}catch(e){}if(FORM!==eu)return;const t=L.find(y=>y.id===ed.id);if(!t){FORM=null;return toast("Não deu para abrir a correção agora.")}
-    x={ed:true,trava:t.conferido,nome:t.nome,usuario:t.usuario,texto:t.texto,data:t.data};Object.assign(d,{foto:t.foto_propria&&{caminho:t.foto_propria},imagem:t.imagem&&{caminho:t.imagem,largura:t.imagem_largura,altura:t.imagem_altura},print:t.print&&{caminho:t.print},memes:t.memes,categorias:t.categorias||[],pessoa:t.pessoa,apagado:t.apagado,adulto:t.adulto,precisao:t.precisao,so_print:t.so_print,citado:t.citado,nao_oficial:t.nao_oficial,tem_imagem:t.tem_imagem,lugar:t.lugar_de})}
+    x={ed:true,trava:t.conferido,nome:t.nome,usuario:t.usuario,texto:t.texto,data:t.data};Object.assign(d,{foto:t.foto_propria&&{caminho:t.foto_propria},imagem:t.imagem&&{caminho:t.imagem,largura:t.imagem_largura,altura:t.imagem_altura},print:t.print&&{caminho:t.print},memes:t.memes,categorias:t.categorias||[],pessoa:t.pessoa,apagado:t.apagado,adulto:t.adulto,precisao:t.precisao,so_print:t.so_print,citado:t.citado,contexto:t.contexto,nao_oficial:t.nao_oficial,tem_imagem:t.tem_imagem,lugar:t.lugar_de})}
   else if(o.link){
     raiz.innerHTML=`<div class="nt-fz"><p class="nt-av ind" role="status"><i class="nt-gira"></i>Buscando os dados do tweet…</p></div>`;
     try{x=await Api.tweetConsultar(o.link,{silencioso:true})}catch(e){if(FORM!==eu)return;if(e&&(e.status===429||e.status===403||e.status===401)){fechar();const er=document.getElementById("ntUe");if(er)er.textContent=e.erro;return}x={achou:false,motivo:"fora_do_ar",usuario:LINK_X.exec(o.link)[1]}}
@@ -208,6 +217,7 @@ async function abrirForm(o){
     ${campo("texto","Texto do tweet",x&&x.texto,(ro,v)=>`<textarea id="ntF-texto" name="texto" rows="3" maxlength="4000"${ro} placeholder="Do jeitinho que foi escrito" aria-describedby="ntE-texto">${v}</textarea>`,true)}
     ${achou&&!x.data?`<div class="nt-c"><label for="ntF-data">Data</label><div class="nt-in"><input id="ntF-data" name="data" type="date" min="2006-03-21"></div><p class="nt-err" id="ntE-data"></p></div>`:campo("data","Data",x&&x.data,inp("data",' type="date" min="2006-03-21"'))}
     <details class="nt-citf"${d.citado?" open":""}><summary>Este tweet comenta outro? Escreva o tweet citado</summary><div class="nt-2">${[["qnome","Nome",80,"nome"],["qusuario","@",16,"usuario"]].map(([k,r,m,c])=>`<div class="nt-c"><label for="ntF-${k}">${r}</label><input id="ntF-${k}" name="${k}" maxlength="${m}" autocomplete="off" value="${esc(d.citado?d.citado[c]:"")}"></div>`).join("")}</div><div class="nt-c"><label for="ntF-qtexto">Texto do tweet citado</label><textarea id="ntF-qtexto" name="qtexto" rows="2" maxlength="4000">${esc(d.citado?d.citado.texto:"")}</textarea></div><p class="nt-err" id="ntE-citado"></p></details>
+    <details class="nt-citf nt-ctxf"${d.contexto?" open":""}><summary>Precisa de contexto? Conte a história por trás (opcional)</summary><div class="nt-c"><label for="ntF-contexto">Contexto</label><textarea id="ntF-contexto" name="contexto" rows="5" maxlength="1500" aria-describedby="ntCxD ntE-contexto" placeholder="O que a pessoa precisa saber para entender o tweet">${esc(d.contexto||"")}</textarea><p class="nt-lk" id="ntCxD">Aparece no botão “Ver contexto”. Para pôr um link: [nome](https://endereço).</p><p id="ntCxR"></p><p class="nt-err" id="ntE-contexto"></p></div></details>
     ${modo==="print"&&!fixo?`<div class="nt-c"><label for="ntFp">O print mostra a data?</label><select id="ntFp" name="precisao">${[["dia","Sim, o dia certo"],["mes","Só sei o mês e o ano"],["ano","Só sei mais ou menos o ano"]].map(([v,n])=>`<option value="${v}"${(d.precisao||"dia")===v?" selected":""}>${n}</option>`).join("")}</select></div><label class="nt-ck"><input type="checkbox" name="so_print"${d.so_print?" checked":""}><span>É uma resposta ou discussão: mostrar o print inteiro no lugar do texto</span></label>`:""}
     <div data-img="foto"></div>${comImagem?`<div data-img="imagem"></div>`:""}
     <div id="ntPe"></div><p class="nt-err" id="ntE-personalidade_id"></p><div id="ntMe" class="nt-c"></div><div id="ntCa" class="nt-c"></div>
@@ -225,6 +235,10 @@ async function abrirForm(o){
   function pedeFoto(){if(!faltaFoto()){pedido.remove();return}if(pedido.isConnected)return;pedido.textContent="Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";cxF.before(pedido)}
   pronto=true;pedeFoto();f.elements.nao_oficial.addEventListener("change",pedeFoto);
   f.querySelectorAll("[data-corr]").forEach(b=>b.onclick=()=>{const i=f.elements[b.dataset.corr];i.readOnly=false;i.closest(".nt-in").classList.remove("tr");i.closest(".nt-in").querySelector(".nt-tr").remove();i.dataset.corrigido=1;b.remove();i.focus()});
+  // outro tweet do mesmo @ já tem contexto: oferece o mesmo
+  const cxT=f.elements.contexto,cxR=document.getElementById("ntCxR"),reusa=()=>{const u=f.elements.usuario.value.trim().replace(/^@/,"").toLowerCase(),o=u&&!cxT.value.trim()&&Tweets.itens.find(t=>t.contexto&&t.usuario.toLowerCase()===u);
+    cxR.innerHTML=o?`<button type="button" class="nt-corr">Usar o mesmo contexto dos outros tweets de @${esc(o.usuario)}</button>`:"";if(o)cxR.firstChild.onclick=()=>{cxT.value=o.contexto;cxT.focus();reusa()}};
+  cxT.addEventListener("input",reusa);f.elements.usuario.addEventListener("input",reusa);reusa();
   f.querySelector(".nt-canc").onclick=fechar;
   document.getElementById("ntFt").focus({preventScroll:true});raiz.scrollIntoView({block:"nearest"});
   function fechar(){FORM=null;if(idDaPagina())raiz.innerHTML="";else{raiz.innerHTML=caixaHTML();ligarCaixa()}}
@@ -234,7 +248,7 @@ async function abrirForm(o){
     const pess=pe.ler();if(pess.length>1)return pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");
     if(!ed&&!semFoto&&faltaFoto()){semFoto=true;pedeFoto();pedido.innerHTML='<span>Falta a foto do perfil. Coloque a foto que ele usa no Twitter. <button type="submit">Não tenho, enviar sem foto</button></span>';pedido.setAttribute("role","alert");pedido.scrollIntoView({block:"center"});cxF.querySelector("input").focus({preventScroll:true});return}
     const livre=k=>!E[k].readOnly&&(!achou||E[k].dataset.corrigido||k==="data");
-    const c={modo,citado:{nome:E.qnome.value,usuario:E.qusuario.value,texto:E.qtexto.value},adulto:E.adulto.checked,nao_oficial:E.nao_oficial.checked,...(E.precisao?{precisao:E.precisao.value,so_print:E.so_print.checked}:{}),apagado:!!(E.apagado&&E.apagado.checked),foto:d.foto?d.foto.caminho:null,imagem:d.imagem?d.imagem.caminho:null,imagem_largura:d.imagem&&d.imagem.largura||null,imagem_altura:d.imagem&&d.imagem.altura||null,personalidade_id:pess[0]||null,memes:d.memes.map(m=>m.id),categorias:d.categorias};
+    const c={modo,citado:{nome:E.qnome.value,usuario:E.qusuario.value,texto:E.qtexto.value},contexto:E.contexto.value,adulto:E.adulto.checked,nao_oficial:E.nao_oficial.checked,...(E.precisao?{precisao:E.precisao.value,so_print:E.so_print.checked}:{}),apagado:!!(E.apagado&&E.apagado.checked),foto:d.foto?d.foto.caminho:null,imagem:d.imagem?d.imagem.caminho:null,imagem_largura:d.imagem&&d.imagem.largura||null,imagem_altura:d.imagem&&d.imagem.altura||null,personalidade_id:pess[0]||null,memes:d.memes.map(m=>m.id),categorias:d.categorias};
     if(o.link)c.url=o.link;if(modo==="print")c.print=d.print&&d.print.caminho;if(adm)c.lugar_de=d.lugar||null;
     for(const k of["nome","usuario","texto","data"])if(livre(k)||!fixo)c[k]=E[k].value.trim();
     const b=f.querySelector("[type=submit]"),rot=b.textContent;b.disabled=true;b.textContent="enviando…";

@@ -5,6 +5,7 @@ import { ID_PERSONALIDADE } from './personalidades.js';
 
 const LINK = /^https?:\/\/(?:www\.|mobile\.|m\.)?(?:x|twitter)\.com\/(?:#!\/)?([A-Za-z0-9_]{1,15})\/status(?:es)?\/(\d{1,25})(?:[/?#].*)?$/i;
 export const MAX_TEXTO = 4000, MAX_MEMES = 6, PRIMEIRO_DIA = '2006-03-21';
+const MAX_CONTEXTO = 1500;
 const USUARIO = /^[A-Za-z0-9_]{1,15}$/;
 
 /** Link de um post do X/Twitter → { usuario, post_id, url } sem rastreio, ou null. */
@@ -100,9 +101,12 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
     citado = { nome: linha(q.nome, 80), usuario: linha(q.usuario, 20).replace(/^@/, ''), texto: typeof q.texto === 'string' ? q.texto.replace(/\r\n?/g, '\n').trim() : '' };
     if (!citado.nome || citado.nome.length > 80 || !USUARIO.test(citado.usuario) || !citado.texto || citado.texto.length > MAX_TEXTO) erros.citado = 'preencha o nome, o @ e o texto do tweet citado';
   }
+  // contexto: opcional, só para o tweet que precisa de explicação
+  const contexto = typeof b.contexto === 'string' ? b.contexto.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : '';
+  if (contexto.length > MAX_CONTEXTO) erros.contexto = `até ${MAX_CONTEXTO} letras`;
   const imagem = (k, rot) => { const v = b[k]; if (v == null || v === '') return null; if (typeof v === 'string' && (IMG_ENVIO.test(v) || (equipe && IMG_EQUIPE.test(v)))) return v; erros[k] = `mande ${rot} de novo`; return null; };
   const foto = imagem('foto', 'a foto'), img = imagem('imagem', 'a imagem'), print = modo === 'print' ? imagem('print', 'o print') : null;
-  if (modo === 'print' && !print && !erros.print) erros.print = 'coloque o print do tweet';
+  if (modo === 'print' && !print && !equipe && !erros.print) erros.print = 'coloque o print do tweet';
   if (!texto && !img && !erros.texto) erros.texto = 'escreva o texto do tweet';
   const pessoa = b.personalidade_id == null || b.personalidade_id === '' ? null : String(b.personalidade_id);
   if (pessoa && !ID_PERSONALIDADE.test(pessoa)) erros.personalidade_id = 'página da Memepédia inválida';
@@ -115,7 +119,7 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
   const cats = b.categorias == null ? [] : Array.isArray(b.categorias) && b.categorias.length <= 12 && b.categorias.every((c) => typeof c === 'string' && c.length <= 40) ? [...new Set(b.categorias.map((c) => categoriaCanonica(c)))].filter((c) => c && !FORA_DO_TWEET.includes(c)) : null;
   if (!cats || cats.length > 6) erros.categorias = 'até 6 categorias';
   if (Object.keys(erros).length) return { erros };
-  return { dados: { post_id: link ? link.post_id : null, url: link ? `https://x.com/${usuario}/status/${link.post_id}` : null, modo, usuario, nome, texto, data, apagado: b.apagado === true, adulto: b.adulto === true, precisao: veio ? 'dia' : b.precisao || 'dia', nao_oficial: b.nao_oficial === true, tem_imagem: veio ? veio.tem_imagem : b.tem_imagem === true, citado, so_print: !!print && b.so_print === true,
+  return { dados: { post_id: link ? link.post_id : null, url: link ? `https://x.com/${usuario}/status/${link.post_id}` : null, modo, usuario, nome, texto, data, apagado: b.apagado === true, adulto: b.adulto === true, precisao: veio ? 'dia' : b.precisao || 'dia', nao_oficial: b.nao_oficial === true, tem_imagem: veio ? veio.tem_imagem : b.tem_imagem === true, citado, contexto: contexto || null, so_print: !!print && b.so_print === true,
     conferido: !!veio, foto, imagem: img, imagem_largura: img ? lado(b.imagem_largura) : null, imagem_altura: img ? lado(b.imagem_altura) : null, print, personalidade_id: pessoa, memes, categorias: cats, lugar_de: lugar } };
 }
 
@@ -128,7 +132,7 @@ export async function conferirLigacoes(cli, d) {
   return erros;
 }
 
-export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'citado', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'categorias', 'lugar_de'];
+export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'citado', 'contexto', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'categorias', 'lugar_de'];
 /** Grava um tweet novo e devolve o id. Link repetido: erro 23505 do banco. */
 export async function criarTweet(cli, d, usuarioId = null) {
   const v = COLUNAS_TWEET.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c] ?? (c === 'categorias' ? [] : null)));

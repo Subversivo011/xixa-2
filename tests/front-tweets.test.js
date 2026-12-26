@@ -172,3 +172,20 @@ test("categorias: Tweets vem marcada e travada, dá para somar outras, e o tweet
     const d = await abrir("/linha-do-tempo.html#2022"); await d.page.click('.lt-chips [data-c="Esportes"]'); assert.strictEqual(await d.page.locator('.lt-list [data-id="tweet-5"]').count(), 1); await d.page.click('.lt-chips [data-c="Tweets"]'); assert.strictEqual(await d.page.locator('.lt-list [data-id="tweet-5"]').count(), 1); await d.ctx.close();
   } finally { TWEETS[0].categorias = antes; }
 });
+
+test("contexto: só aparece em quem tem, abre e fecha dentro do tweet, escapa o texto e entra pelo formulário", opts, async () => {
+  const antes = TWEETS.length; TWEETS.push(tw(8, { usuario: "gretchen_real", data: "2012-12-06", texto: "quero ver", contexto: "Conta tudo <img src=x onerror=alert(1)> no [post](https://a.com/b) e [ruim](javascript:alert(1)).\n\nSegundo parágrafo." }));
+  try {
+    for (const url of ["/tweets", "/tweet/8"]) { const { ctx, page, erros } = await abrir(url, { largura: 390 }); await page.waitForSelector(".nt-cxb");
+      assert.strictEqual(await page.locator(".nt-cxb").count(), 1); const b = page.locator(".nt-cxb"), cx = page.locator(".nt-ctx"); assert.strictEqual(await cx.isVisible(), false); assert.match(await b.innerText(), /Ver contexto/);
+      await b.click(); assert.ok(await cx.isVisible()); assert.match(await b.innerText(), /Ocultar contexto/); assert.strictEqual(await b.getAttribute("aria-expanded"), "true"); assert.strictEqual(await cx.locator("p").count(), 2);
+      assert.strictEqual(await cx.locator("img").count(), 0); assert.deepStrictEqual(await cx.locator("a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))), ["https://a.com/b"]); assert.ok(!(await vaza(page)));
+      await b.click(); assert.strictEqual(await cx.isVisible(), false); assert.deepStrictEqual(erros, []); await ctx.close(); }
+    const s = await abrir("/tweet/4", {}); await s.page.waitForSelector(".nt-tw"); assert.strictEqual(await s.page.locator(".nt-cxb").count(), 0); await s.ctx.close();
+    const consulta = { achou: true, nome: "Gretchen", usuario: "gretchen_real", texto: "Oi gente", data: "2012-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp", personalidade_id: "gretchen" } };
+    const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, consulta, largura: 390 }); await page.waitForSelector(".sg-acct", { state: "attached" }); await page.fill("#ntU", "x.com/gretchen_real/status/123"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntF");
+    await page.click(".nt-ctxf summary"); if (process.env.FOTO) { await page.locator(".nt-ctxf").scrollIntoViewIfNeeded(); await page.locator("#ntF").screenshot({ path: process.env.FOTO }); }
+    await page.click("#ntCxR button"); assert.match(await page.inputValue("#ntF-contexto"), /Conta tudo/); assert.strictEqual(await page.locator("#ntCxR button").count(), 0);
+    await page.click("#ntF [type=submit]"); await page.waitForSelector(".nt-fim"); assert.match(feitos.find((f) => f[1] === "/api/envios/tweet")[2].contexto, /Segundo parágrafo/); assert.deepStrictEqual(erros, []); await ctx.close();
+  } finally { TWEETS.length = antes; }
+});
