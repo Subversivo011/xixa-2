@@ -27,16 +27,22 @@ const PrintEscuro=(()=>{
       if(W>H*1.9&&H<44&&preto>m.n*.5)continue; // botão preto ("Seguir"): pode inverter
       R.push({x0:m.x0,y0:m.y0,x1:m.x1,y1:m.y1})}
     for(let mudou=true;mudou;){mudou=false;fora:for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.x0-5<b.x1&&b.x0-5<a.x1&&a.y0-5<b.y1&&b.y0-5<a.y1){R[i]={x0:Math.min(a.x0,b.x0),y0:Math.min(a.y0,b.y0),x1:Math.max(a.x1,b.x1),y1:Math.max(a.y1,b.y1)};R.splice(j,1);mudou=true;break fora}}}
-    // retrato: redondo se os cantos da caixa estão vazios; a coluna dos retratos tem o mesmo tamanho
-    const T=caixa(tinta,w,h);for(const r of R){const W=r.x1-r.x0,H=r.y1-r.y0;r.ret=W<w*.24&&W/H>.55&&W/H<1.7&&W>=24;const k=Math.max(2,Math.round(Math.min(W,H)*.1));
-      r.redonda=r.ret&&[[r.x0,r.y0],[r.x1-k,r.y0],[r.x0,r.y1-k],[r.x1-k,r.y1-k]].filter(([x,y])=>T(x,y,x+k,y+k)>k*k*.6).length<3}
-    for(const r of R)if(r.redonda){const l=Math.max(r.x1-r.x0,r.y1-r.y0),cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;Object.assign(r,{x0:cx-l/2,x1:cx+l/2,y0:cy-l/2,y1:cy+l/2})}
+    // retrato: apara a sujeira do contorno e olha os cantos. No redondo o canto fica vazio; no quadrado (Twitter até 2017), mesmo com
+    // a ponta arredondada, já tem foto logo ali dentro
+    const T=caixa(tinta,w,h);for(const r of R){let W=r.x1-r.x0,H=r.y1-r.y0;r.ret=W<w*.24&&W/H>.55&&W/H<1.7&&W>=24;if(!r.ret)continue;
+      while(W>20&&T(r.x0,r.y0,r.x0+1,r.y1)<H*.16){r.x0++;W--}while(W>20&&T(r.x1-1,r.y0,r.x1,r.y1)<H*.16){r.x1--;W--}while(H>20&&T(r.x0,r.y0,r.x1,r.y0+1)<W*.16){r.y0++;H--}while(H>20&&T(r.x0,r.y1-1,r.x1,r.y1)<W*.16){r.y1--;H--}
+      const k=Math.max(2,Math.round(Math.min(W,H)*.06)),m=Math.round(Math.min(W,H)*.055);
+      r.redonda=[[r.x0+m,r.y0+m],[r.x1-m-k,r.y0+m],[r.x0+m,r.y1-m-k],[r.x1-m-k,r.y1-m-k]].filter(([x,y])=>T(x,y,x+k,y+k)>k*k*.6).length<2}
+    for(const r of R)if(r.redonda){const l=Math.max(r.x1-r.x0,r.y1-r.y0)-2.4,cx=(r.x0+r.x1)/2,cy=(r.y0+r.y1)/2;Object.assign(r,{x0:cx-l/2,x1:cx+l/2,y0:cy-l/2,y1:cy+l/2})}
+    // quadrados na mesma coluna têm a mesma largura: a foto de fundo branco, que perde a beirada, segue a do vizinho
+    const Q=R.filter(r=>r.ret&&!r.redonda);for(const r of Q){const v=Q.filter(o=>Math.abs(o.x0+o.x1-r.x0-r.x1)<(r.x1-r.x0)*.4&&Math.abs((o.x1-o.x0)/(r.x1-r.x0)-1)<.25);r.nx=[Math.min(...v.map(o=>o.x0)),Math.max(...v.map(o=>o.x1))]}
+    for(const r of Q){r.x0=r.nx[0]+1.3;r.x1=r.nx[1]-1.3;r.y0+=1.3;r.y1-=1.3}
     // sobrou cor de foto fora das áreas achadas: melhor não arriscar
-    let sobra=0;const resto=cheias(cor,w,h,11,.8);for(let i=0;i<N;i++)if(resto[i]){const x=i%w,y=(i-x)/w;if(!R.some(r=>x>=r.x0-1&&x<=r.x1+1&&y>=r.y0-1&&y<=r.y1+1))sobra++}
+    let sobra=0;const resto=cheias(cor,w,h,11,.8);for(let i=0;i<N;i++)if(resto[i]){const x=i%w,y=(i-x)/w;if(!R.some(r=>x>=r.x0-3&&x<=r.x1+3&&y>=r.y0-3&&y<=r.y1+3))sobra++}
     if(sobra>N*.002)return false;
     // foto grande de fundo branco: não dá para saber onde ela termina
     const P=caixa(puro,w,h);for(const r of R)if(!r.ret&&r.x1-r.x0>w*.24){const W=r.x1-r.x0,H=r.y1-r.y0;if(P(r.x0,r.y0,r.x1,r.y0+3)+P(r.x0,r.y1-3,r.x1,r.y1)+P(r.x0,r.y0,r.x0+3,r.y1)+P(r.x1-3,r.y0,r.x1,r.y1)<(W+H)*6*.6)return false}
-    return R.map(r=>({x0:r.x0/w,y0:r.y0/h,x1:r.x1/w,y1:r.y1/h,redonda:r.redonda}))}
+    return R.map(r=>({x0:r.x0/w,y0:r.y0/h,x1:r.x1/w,y1:r.y1/h,redonda:!!r.redonda,ret:r.ret}))}
   // inverte só a claridade (o azul continua azul) e assenta o branco no fundo do cartão
   function inverter(d){for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],ma=Math.max(r,g,b),mi=Math.min(r,g,b);const k=255-ma-mi;if(ma+mi>494)d[i]=d[i+1]=d[i+2]=0;else{d[i]=r+k;d[i+1]=g+k;d[i+2]=b+k}
       for(let c=0;c<3;c++)d[i+c]=FUNDO[c]+d[i+c]*(1-FUNDO[c]/255)*.96}}
@@ -46,7 +52,7 @@ const PrintEscuro=(()=>{
     const w=LADO,h=Math.max(1,Math.round(H*LADO/W)),p=tela(w,h),px=p.getContext("2d",{willReadFrequently:true});px.imageSmoothingQuality="high";px.drawImage(img,0,0,w,h);
     const R=fotos(px.getImageData(0,0,w,h).data,w,h);if(!R)return R;
     const c=tela(W,H),x=c.getContext("2d");x.drawImage(img,0,0);const D=x.getImageData(0,0,W,H);inverter(D.data);x.putImageData(D,0,0);
-    for(const r of R){const a=r.x0*W,b=r.y0*H,l=(r.x1-r.x0)*W,t=(r.y1-r.y0)*H;x.save();x.beginPath();if(r.redonda)x.ellipse(a+l/2,b+t/2,l/2,t/2,0,0,7);else if(x.roundRect)x.roundRect(a,b,l,t,Math.min(l,t)*.04);else x.rect(a,b,l,t);x.clip();x.drawImage(img,0,0);x.restore()}
+    for(const r of R){const a=r.x0*W,b=r.y0*H,l=(r.x1-r.x0)*W,t=(r.y1-r.y0)*H;x.save();x.beginPath();if(r.redonda)x.ellipse(a+l/2,b+t/2,l/2,t/2,0,0,7);else if(x.roundRect)x.roundRect(a,b,l,t,Math.min(l,t)*(r.ret?.14:.04));else x.rect(a,b,l,t);x.clip();x.drawImage(img,0,0);x.restore()}
     return c}
   /** Deixa o <img> no tom da página, agora e quando a pessoa trocar o modo. O endereço original continua no link em volta. */
   const VIVOS=new Set();
