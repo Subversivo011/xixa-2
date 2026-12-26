@@ -509,7 +509,7 @@ function montarHoje(){
   // nenhum meme caiu neste dia: nunca mostra outro dia (confundia). Avisa e passa memes aleatórios do acervo, com o ano de cada um.
   HJ.livre=false;if(!L.length){L=ALL.filter(a=>!a.mine&&a.y).sort(()=>Math.random()-.5).slice(0,6);HJ.livre=L.length>0;exato=false}
   // tweets do mesmo dia entram junto com os memes (menos os +18 e os que já aparecem como meme)
-  if(typeof Tweets!=="undefined"&&!ALA){const TW=Tweets.itens.filter(t=>!t.adulto&&t.data.slice(5)===md&&+t.data.slice(0,4)<ty).map(t=>({tw:t,t:Tweets.resumo(t,70),date:t.data,y:t.data.slice(0,4)}));
+  if(typeof Tweets!=="undefined"&&!ALA){const TW=Tweets.itens.filter(t=>!t.adulto&&(t.precisao||"dia")==="dia"&&t.data.slice(5)===md&&+t.data.slice(0,4)<ty).map(t=>({tw:t,t:Tweets.resumo(t,70),date:t.data,y:t.data.slice(0,4)}));
     if(TW.length){const ids=new Set(TW.map(x=>x.tw.id));L=exato?L.filter(a=>!ids.has(a.tw)).concat(TW):TW;HJ.livre=false;exato=true}}
   L.sort((p,q)=>String(p.date||p.y).localeCompare(String(q.date||q.y))||(q.views||0)-(p.views||0));
   HJ.L=L;HJ.exato=exato;HJ.i=L.length?Math.floor(Math.random()*L.length):0;

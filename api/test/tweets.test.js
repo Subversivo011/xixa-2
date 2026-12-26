@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { lerLink, lerOembed, diaDoPost, validarTweet, usarBuscaTweet, consultarX } from '../lib/tweets.js';
+import { existsSync } from 'node:fs';
 import { htmlDoTweet, xmlDoMapa } from '../routes/og.js';
 
 const skip = semBanco();
@@ -96,6 +97,7 @@ test('admin: publica direto, troca o print do meme pelo tweet, corrige, esconde;
 
 test('os tweets que já vêm no site: entram, ligados ao que existir, sem repetir', { skip }, async () => {
   const L = await q("SELECT post_id, usuario, adulto FROM tweets WHERE conferido AND post_id IN ('17029418162','1342622242329526277') ORDER BY post_id"); assert.deepEqual(L.map((x) => [x.usuario, x.adulto]), [['BezerroZs', true], ['neymarjr', false]]);
+  const P = await q("SELECT foto, print FROM tweets WHERE foto LIKE 'tweets/%' OR print LIKE 'tweets/%'"); assert.ok(P.length >= 9); for (const x of P) for (const c of [x.foto, x.print]) if (c && c.startsWith('tweets/print')) assert.ok(existsSync(new URL('../../' + c, import.meta.url)), c);
 });
 
 test('prévia: escapa o texto, não mostra o +18, e o mapa do site ganha os tweets', () => {

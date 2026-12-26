@@ -10,14 +10,18 @@ CREATE TABLE IF NOT EXISTS tweets (
   nome             TEXT NOT NULL CHECK (char_length(nome) BETWEEN 1 AND 80),
   texto            TEXT NOT NULL DEFAULT '' CHECK (char_length(texto) <= 4000),
   data             DATE NOT NULL CHECK (data >= '2006-03-21'),                        -- dia do primeiro tweet do mundo
+  precisao         TEXT NOT NULL DEFAULT 'dia' CHECK (precisao IN ('dia', 'mes', 'ano')), -- print sem data: só o mês, ou por volta do ano
   apagado          BOOLEAN NOT NULL DEFAULT false,                                    -- carimbo "Apagado, mas não esquecido"
   conferido        BOOLEAN NOT NULL DEFAULT false,
   adulto           BOOLEAN NOT NULL DEFAULT false,                                    -- +18: fica coberto até a pessoa escolher ver
+  nao_oficial      BOOLEAN NOT NULL DEFAULT false,                                    -- perfil que usava o nome de um famoso sem ser dele
+  tem_imagem       BOOLEAN NOT NULL DEFAULT false,                                    -- o tweet tem imagem ou vídeo no X, mesmo que não esteja aqui
   foto             TEXT,                                                              -- foto do perfil no Twitter
   imagem           TEXT,                                                              -- imagem que veio no tweet
   imagem_largura   INT,
   imagem_altura    INT,
   print            TEXT,
+  so_print         BOOLEAN NOT NULL DEFAULT false,                                    -- resposta ou discussão: mostra o print inteiro no lugar do texto
   personalidade_id TEXT REFERENCES personalidades(id) ON UPDATE CASCADE ON DELETE SET NULL, -- quem escreveu
   memes            TEXT[] NOT NULL DEFAULT '{}',
   lugar_de         TEXT UNIQUE REFERENCES memes(id) ON UPDATE CASCADE ON DELETE SET NULL, -- meme que era o print deste tweet: abre o tweet no lugar da imagem
@@ -33,4 +37,10 @@ CREATE INDEX IF NOT EXISTS tweets_usuario_idx ON tweets (lower(usuario), id DESC
 ALTER TABLE envios DROP CONSTRAINT IF EXISTS envios_tipo_check;
 ALTER TABLE envios ADD CONSTRAINT envios_tipo_check CHECK (tipo IN ('video', 'imagem', 'tweet'));
 ALTER TABLE envios ADD COLUMN IF NOT EXISTS tweet JSONB;
+-- marca da conquista "Só tuitada Violenta!" (abriu o nãotwitter)
+ALTER TABLE conquistas_eventos DROP CONSTRAINT IF EXISTS conquistas_eventos_tipo_check;
+ALTER TABLE conquistas_eventos ADD CONSTRAINT conquistas_eventos_tipo_check
+  CHECK (tipo IN ('meme', 'verbete', 'ano', 'perfil', 'pagina404', 'konami', 'sobre', 'mesa', 'noturno', 'decada', 'aleatorio', 'ala', 'categoria', 'compartilhou', 'todosanos', 'todosfim',
+    'pessoa', 'tv', 'tvtodas', 'tv30', 'buscavazia', 'parado', 'tweets'));
+
 ALTER TABLE envios ADD COLUMN IF NOT EXISTS tweet_id BIGINT REFERENCES tweets(id) ON DELETE SET NULL;
