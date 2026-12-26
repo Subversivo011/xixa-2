@@ -7,7 +7,7 @@ import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfil
 
 // foto: a do Twitter; sem ela, a da página da pessoa na Memepédia
 const PUBLICO = `t.id::int AS id, t.url, t.modo, t.usuario, t.nome, t.texto, to_char(t.data, 'YYYY-MM-DD') AS data, t.citado, t.precisao, t.apagado, t.nao_oficial, t.tem_imagem, t.so_print,
-  coalesce(t.foto, (SELECT p.foto FROM personalidades p WHERE p.id = t.personalidade_id AND NOT t.nao_oficial)) AS foto, t.imagem, t.imagem_largura, t.imagem_altura, t.print, t.personalidade_id AS pessoa,
+  coalesce(t.foto, (SELECT p.foto FROM personalidades p WHERE p.id = t.personalidade_id AND NOT t.nao_oficial)) AS foto, t.imagem, t.imagem_largura, t.imagem_altura, t.print, t.personalidade_id AS pessoa, t.categorias,
   (t.adulto OR EXISTS (SELECT 1 FROM memes m WHERE m.id = ANY(t.memes) AND m.cuidado_tipo = 'adulto')) AS adulto,
   (SELECT coalesce(json_agg(json_build_object('id', m.id, 'titulo', m.titulo) ORDER BY m.titulo), '[]'::json) FROM memes m WHERE m.id = ANY(t.memes) AND m.status = 'publicado') AS memes`;
 const repetido = (e) => e.code === '23505' && /lugar_de/.test(e.constraint || '') ? { lugar_de: 'esse meme já tem outro tweet no lugar dele' } : null;
@@ -89,6 +89,7 @@ export default function registrar(r) {
     const novo = { ...t, ...b, modo: t.modo, url: t.url, print: t.print, ...(t.conferido ? { usuario: t.usuario, data: t.data } : {}) };
     const v = validarTweet(novo, { equipe: true }); if (v.erros) return invalido(res, v.erros);
     const d = { ...v.dados, conferido: t.conferido }, erros = await conferirLigacoes(pool, d);
+    if (b.categorias === undefined) delete erros.categorias;
     if (b.memes === undefined) delete erros.memes; // meme que saiu do acervo não trava a correção de outro campo
     if (Object.keys(erros).length) return invalido(res, erros);
     const cols = COLUNAS_TWEET.filter((c) => !['post_id', 'url', 'modo', 'print', 'conferido'].includes(c));

@@ -1,4 +1,5 @@
 // nãotwitter: leitura do link, consulta ao serviço oficial do X (oEmbed, sem chave) e validação do que vai para o banco.
+import { categoriaCanonica } from './categorias.js';
 import { ID_MEME } from './acervo-validacao.js';
 import { ID_PERSONALIDADE } from './personalidades.js';
 
@@ -69,6 +70,7 @@ export const dataValida = (v) => {
   return !!d && !Number.isNaN(+d) && d.toISOString().slice(0, 10) === v && v >= PRIMEIRO_DIA && +d <= Date.now() + 864e5;
 };
 // imagem mandada pelo formulário; a equipe também usa a do painel e as que vêm no próprio site (pasta tweets/)
+const FORA_DO_TWEET = ['Tweets', 'Vídeos', 'Imagens', 'Fotos'];
 const IMG_ENVIO = /^midias\/envio-[a-f0-9]{12}\.webp$/, IMG_EQUIPE = /^(?:midias|tweets)\/[A-Za-z0-9_-]{1,100}\.(?:webp|png|jpe?g)$/;
 const lado = (n) => (Number.isInteger(n) && n > 0 && n <= 20000 ? n : null);
 
@@ -109,9 +111,12 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
   // meme que já estava no acervo como print deste tweet (só a equipe diz qual é): precisa ser um dos ligados
   const lugar = equipe && b.lugar_de != null && b.lugar_de !== '' ? String(b.lugar_de) : null;
   if (lugar && !(memes || []).includes(lugar)) erros.lugar_de = 'escolha um dos memes ligados';
+  // "Tweets" é de todo tweet, e "Vídeos"/"Imagens" são só formato: não se gravam
+  const cats = b.categorias == null ? [] : Array.isArray(b.categorias) && b.categorias.length <= 12 && b.categorias.every((c) => typeof c === 'string' && c.length <= 40) ? [...new Set(b.categorias.map((c) => categoriaCanonica(c)))].filter((c) => c && !FORA_DO_TWEET.includes(c)) : null;
+  if (!cats || cats.length > 6) erros.categorias = 'até 6 categorias';
   if (Object.keys(erros).length) return { erros };
   return { dados: { post_id: link ? link.post_id : null, url: link ? `https://x.com/${usuario}/status/${link.post_id}` : null, modo, usuario, nome, texto, data, apagado: b.apagado === true, adulto: b.adulto === true, precisao: veio ? 'dia' : b.precisao || 'dia', nao_oficial: b.nao_oficial === true, tem_imagem: veio ? veio.tem_imagem : b.tem_imagem === true, citado, so_print: !!print && b.so_print === true,
-    conferido: !!veio, foto, imagem: img, imagem_largura: img ? lado(b.imagem_largura) : null, imagem_altura: img ? lado(b.imagem_altura) : null, print, personalidade_id: pessoa, memes, lugar_de: lugar } };
+    conferido: !!veio, foto, imagem: img, imagem_largura: img ? lado(b.imagem_largura) : null, imagem_altura: img ? lado(b.imagem_altura) : null, print, personalidade_id: pessoa, memes, categorias: cats, lugar_de: lugar } };
 }
 
 /** A pessoa e os memes escolhidos existem? Devolve { campo: mensagem } (vazio = tudo certo). */
@@ -119,13 +124,14 @@ export async function conferirLigacoes(cli, d) {
   const erros = {};
   if (d.personalidade_id && !(await cli.query('SELECT 1 FROM personalidades WHERE id = $1', [d.personalidade_id])).rowCount) erros.personalidade_id = 'essa página não existe mais na Memepédia';
   if (d.memes.length && (await cli.query("SELECT 1 FROM memes WHERE id = ANY($1) AND status = 'publicado'", [d.memes])).rowCount !== d.memes.length) erros.memes = 'um dos memes não está no acervo';
+  if ((d.categorias || []).length && (await cli.query('SELECT 1 FROM categorias WHERE nome = ANY($1)', [d.categorias])).rowCount !== d.categorias.length) erros.categorias = 'uma das categorias não existe mais';
   return erros;
 }
 
-export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'citado', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'lugar_de'];
+export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'citado', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'categorias', 'lugar_de'];
 /** Grava um tweet novo e devolve o id. Link repetido: erro 23505 do banco. */
 export async function criarTweet(cli, d, usuarioId = null) {
-  const v = COLUNAS_TWEET.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c] ?? null));
+  const v = COLUNAS_TWEET.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c] ?? (c === 'categorias' ? [] : null)));
   const { rows: [t] } = await cli.query(`INSERT INTO tweets (${COLUNAS_TWEET.join(', ')}, enviado_por) VALUES (${v.map((_, i) => '$' + (i + 1)).join(', ')}, $${v.length + 1}) RETURNING id`, [...v, usuarioId]);
   return Number(t.id);
 }

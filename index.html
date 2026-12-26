@@ -445,7 +445,7 @@ function menuCategorias(){
   const nAla=ALL.filter(naAla).length;
   if(!ALA&&nAla)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:nAla+"",fn:entrarNaAla});
   if(!ALA&&typeof Tweets!=="undefined"&&Tweets.itens.length)itens.push({cls:"pop-tw",pre:Tweets.POMBA,label:"Tweets",note:Tweets.itens.length+"",fn:()=>{location.href="/tweets"}});
-  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+"",fn:()=>pickCat(c)})));
+  return itens.concat(cats.map(c=>({ic:CAT_IC[c]||"video",label:c,note:ALL.filter(a=>temCat(a,c)).length+tweetsDaCat(c).length+"",fn:()=>pickCat(c)})));
 }
 const slugCat=c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // endereço da lista com o que está na tela agora (serve para mandar o link e para o "voltar" do navegador)
@@ -623,7 +623,10 @@ function renderYears(){
 }
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
 // às vezes (metade dos sorteios) um dos 3 é um tweet do ano, no balão; nunca mais de um, e nada de +18
-const tweetPrev=id=>{const t=typeof Tweets!=="undefined"&&Tweets.itens.find(x=>"tweet-"+x.id===id);if(!t)return null;const m=Tweets.comoMeme(t);m.art=icon("tweets","art");return m};
+const comArte=m=>{m.art=icon("tweets","art");return m};
+// tweets que também estão em outra categoria (Esportes, Música…) aparecem na lista dela, no balão
+const tweetsDaCat=c=>typeof Tweets==="undefined"?[]:Tweets.daCategoria(c,ALL).filter(m=>!ALA||!m.cuidado).map(comArte);
+const tweetPrev=id=>{const t=typeof Tweets!=="undefined"&&Tweets.itens.find(x=>"tweet-"+x.id===id);if(!t)return null;return comArte(Tweets.comoMeme(t))};
 const tweetsDoAno=k=>ALA||typeof Tweets==="undefined"?[]:Tweets.itens.filter(t=>!t.adulto&&yKey(t.data.slice(0,4))===k&&!ALL.some(a=>a.tw===t.id));
 let PREV_SEED=Math.random();const PREV_SEED2=()=>{PREV_SEED=Math.random()};const PREV_CACHE={};
 function prevDoAno(k){
@@ -658,6 +661,7 @@ function renderGrid(doEndereco){
   if(view==="ano"&&!query){list=ALL.filter(a=>yKey(a.y)===cur);title="Registros de "+yLab(cur)}
   if(view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA){list=memesDaPessoa(PESSOA);title="Memes com "+PESSOA.n}
   let RELEV=null;
+  if(cat!=="Todas"&&!query&&view!=="pessoa")list=list.concat(tweetsDaCat(cat).filter(a=>view!=="ano"||yKey(a.y)===cur));
   if(query){if(typeof buscarMemes==="function"){const R=buscarMemes(query);RELEV=new Map(R.map((x,i)=>[x.a,i]));list=R.map(x=>x.a);title=`Busca: “${query}”`+(R.length&&R.every(x=>x.parecido)?" · resultados parecidos":"")}
     else{const fold=x=>String(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();const q=fold(query);list=ALL.filter(a=>fold(a.t+" "+a.d+" "+a.c+" "+a.y).includes(q));title=`Busca: “${query}”`}}
   if(cat!=="Todas"){list=list.filter(a=>temCat(a,cat));if(!query&&view!=="ano"&&view!=="pessoa")title=cat}
@@ -1185,7 +1189,7 @@ placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRa
 <script src="busca.js?v=20261231zzzzzzemg"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
-document.addEventListener("ns:tweets",()=>{if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
+document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
 Tweets.carregar();
 </script>
 <script>

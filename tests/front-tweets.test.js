@@ -17,7 +17,7 @@ let srv, browser, base;
 test.before(async () => {
   if (!chromium) return;
   srv = await new Promise((ok) => { const s = http.createServer((req, res) => {
-    let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (/^\/tweets?(\/\d+)?$/.test(p)) p = "/tweets.html"; if (/^\/meme\//.test(p)) p = "/meme.html";
+    let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (/^\/tweets?(\/\d+)?$/.test(p)) p = "/tweets.html"; if (/^\/meme\//.test(p)) p = "/meme.html"; if (p === "/") p = "/index.html";
     const arq = path.join(RAIZ, p); if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" }); fs.createReadStream(arq).pipe(res);
   }).listen(0, "127.0.0.1", () => ok(s)); });
@@ -156,4 +156,19 @@ test("enviar sem foto conhecida: pede a foto do perfil, e quem não tem consegue
   await page.waitForSelector(".sg-acct", { state: "attached" }); await page.fill("#ntU", "https://x.com/ze/status/9"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntPedeFoto");
   await page.click("#ntF .nt-env [type=submit]"); await page.waitForSelector("#ntPedeFoto button"); assert.ok(!feitos.some((x) => x[1] === "/api/envios/tweet"), "a primeira vez só pede");
   await page.click("#ntPedeFoto button"); await page.waitForSelector(".nt-fim"); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet")); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("categorias: Tweets vem marcada e travada, dá para somar outras, e o tweet aparece nas duas", opts, async () => {
+  const cats = (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: ["Vídeos", "TV", "Imagens", "Esportes"].map((nome) => ({ nome })) }) });
+  const a = await abrir("/tweets", { logado: true, largura: 390, consulta: { achou: true, nome: "Zé", usuario: "ze", texto: "oi", data: "2015-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } } });
+  await a.page.route("**/api/categorias", cats); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "https://x.com/ze/status/9"); await a.page.click("#ntCx [type=submit]"); await a.page.waitForSelector('.nt-cats [value="Esportes"]', { state: "attached" });
+  assert.deepStrictEqual(await a.page.$$eval(".nt-cats input", (l) => l.map((i) => [i.value, i.checked, i.disabled])), [["Tweets", true, true], ["TV", false, false], ["Esportes", false, false]]);
+  await a.page.click('.nt-cats label:has([value="Esportes"])'); await a.page.click("#ntF .nt-env [type=submit]"); await a.page.waitForSelector(".nt-fim");
+  assert.deepStrictEqual(a.feitos.find((x) => x[1] === "/api/envios/tweet")[2].categorias, ["Esportes"]); assert.ok(!(await vaza(a.page))); await a.ctx.close();
+  const antes = TWEETS[0].categorias; TWEETS[0].categorias = ["Esportes"];
+  try {
+    const b = await abrir("/?categoria=esportes"); await b.page.waitForSelector(`#grid [onclick*="tweet-5"]`); assert.strictEqual(await b.page.locator(`#grid [onclick*="tweet-4"]`).count(), 0); assert.deepStrictEqual(b.erros, []); await b.ctx.close();
+    const c = await abrir("/tweet/5"); assert.strictEqual(await c.page.locator('.nt-emcat a[href="/?categoria=esportes"]').count(), 1); await c.ctx.close();
+    const d = await abrir("/linha-do-tempo.html#2022"); await d.page.click('.lt-chips [data-c="Esportes"]'); assert.strictEqual(await d.page.locator('.lt-list [data-id="tweet-5"]').count(), 1); await d.page.click('.lt-chips [data-c="Tweets"]'); assert.strictEqual(await d.page.locator('.lt-list [data-id="tweet-5"]').count(), 1); await d.ctx.close();
+  } finally { TWEETS[0].categorias = antes; }
 });

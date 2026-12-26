@@ -679,7 +679,7 @@ const MODOS=[["lista","Lista",'<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.5 6h.01M
 let MODO="lista";try{if(localStorage.getItem("ns_lt_ver")==="grade")MODO="grade"}catch(e){}
 const modoHTML=()=>`<div class="lt-modo" role="group" aria-label="Ver os memes em">${MODOS.map(([k,t,d])=>`<button type="button" class="${k===MODO?"on":""}" data-modo="${k}" aria-pressed="${k===MODO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${t}</button>`).join("")}</div>`;
 // memes e tweets juntos; o tweet que já é um meme cadastrado não entra duas vezes, e a ala LGBT mostra só os memes dela
-const tudoLT=()=>ALA||typeof Tweets==="undefined"?MEMES.slice():MEMES.concat(Tweets.itens.filter(t=>!MEMES.some(m=>m.tw===t.id)).map(Tweets.comoMeme));
+const tudoLT=()=>typeof Tweets==="undefined"?MEMES.slice():MEMES.concat(Tweets.daCategoria(ALA?ALA_CAT:"Tweets",MEMES).filter(m=>!ALA||!m.cuidado));
 let ALL=tudoLT();
 const doAno=k=>ALL.filter(m=>yKey(m.y)===k);
 const foto=m=>m.img?m.img:m.yt?`https://i.ytimg.com/vi/${m.yt}/mqdefault.jpg`:"";
@@ -822,8 +822,8 @@ marcarAnoVisto(ST.ano);
 anos();palco();
 // o acervo do servidor chegou (link trocado, meme novo ou oculto): refaz a régua e o palco no mesmo ano
 document.addEventListener("ns:acervo",()=>{ALL=tudoLT();anosAlaLT();if(ANO_PEDIDO&&KEYS.includes(ANO_PEDIDO)){ST.ano=ANO_PEDIDO;history.replaceState(null,"","#"+encodeURIComponent(ANO_PEDIDO))}ANO_PEDIDO=null;if(ALA&&KEYS.length&&!KEYS.includes(ST.ano))ST.ano=KEYS[0];anos();palco()});
-document.addEventListener("ns:tweets",()=>{ALL=tudoLT();anos();palco()});
-if(!ALA)Tweets.carregar();
+document.addEventListener("ns:tweets",()=>{ALL=tudoLT();if(ALA)anosAlaLT();anos();palco()});
+Tweets.carregar();
 </script>
 <script src="ceu.js?v=20261231zzzzzzemg"></script>
 <script src="/nav.js?v=20261129a"></script>

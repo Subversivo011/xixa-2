@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS tweets (
   so_print         BOOLEAN NOT NULL DEFAULT false,                                    -- resposta ou discussão: mostra o print inteiro no lugar do texto
   personalidade_id TEXT REFERENCES personalidades(id) ON UPDATE CASCADE ON DELETE SET NULL, -- quem escreveu
   memes            TEXT[] NOT NULL DEFAULT '{}',
+  categorias       TEXT[] NOT NULL DEFAULT '{}',                                      -- além de "Tweets", que vale para todos e não se grava
   lugar_de         TEXT UNIQUE REFERENCES memes(id) ON UPDATE CASCADE ON DELETE SET NULL, -- meme que era o print deste tweet: abre o tweet no lugar da imagem
   status           TEXT NOT NULL DEFAULT 'publicado' CHECK (status IN ('publicado', 'oculto')),
   enviado_por      BIGINT REFERENCES usuarios(id) ON DELETE SET NULL,

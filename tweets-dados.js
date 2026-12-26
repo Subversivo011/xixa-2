@@ -37,12 +37,14 @@ const Tweets=(()=>{
     return CAPAS[t.id]="data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27")}
   /** O tweet no formato dos memes da linha do tempo; "tw" faz o clique abrir a página do tweet. */
   // "lido": o texto que já está escrito na capa, para o leitor de tela e a busca (não se repete embaixo)
-  const comoMeme=t=>({id:"tweet-"+t.id,tw:t.id,tipo:"foto",c:"Tweets",t:"Tweet de "+t.nome,...(t.imagem||t.adulto?{d:resumo(t,160)}:{d:"",lido:resumo(t,280)}),y:+t.data.slice(0,4),date:t.precisao==="ano"?null:t.precisao==="mes"?t.data.slice(0,7)+"-01":t.data,
+  const comoMeme=t=>({id:"tweet-"+t.id,tw:t.id,tipo:"foto",c:"Tweets",cs:t.categorias||[],views:0,t:"Tweet de "+t.nome,...(t.imagem||t.adulto?{d:resumo(t,160)}:{d:"",lido:resumo(t,280)}),y:+t.data.slice(0,4),date:t.precisao==="ano"?null:t.precisao==="mes"?t.data.slice(0,7)+"-01":t.data,
     img:t.adulto?null:t.imagem?"/"+t.imagem:capa(t),cuidado:t.adulto?{tipo:"adulto"}:null});
   // cartão pequeno, na cor da página em que está
   const cartao=t=>`<a class="tw-card" href="${link(t)}"><span class="tw-q">${foto(t)}<span><b>${esc(t.nome)}</b><small>@${esc(t.usuario)}</small></span>${POMBA}</span><span class="tw-t">${t.adulto?"Conteúdo +18. Toque para saber mais antes de ver.":texto(t)}</span><small class="tw-d">${quando(t)}${t.nao_oficial?" · perfil não oficial":""}${t.apagado?" · apagado":""}</small></a>`;
   /** Busca: todas as palavras no texto, no nome, no @ ou no nome da pessoa ligada (sem acento). */
   function buscar(q){const ps=dobra(q).split(/[^a-z0-9_]+/).filter(Boolean);if(!ps.length)return[];
     return itens.filter(t=>{const p=t.pessoa&&typeof Pers!=="undefined"?Pers.achar(t.pessoa):null,s=dobra([t.adulto?"":t.texto,t.citado&&!t.adulto?t.citado.texto+" "+t.citado.usuario:"",t.nome,t.usuario,p&&p.nome,t.data.slice(0,4)].join(" "));return ps.every(w=>s.includes(w))})}
-  return{carregar,comoMeme,POMBA,link,dia,quando,foto,texto,resumo,cartao,buscar,esc,dobra,daPessoa:id=>itens.filter(t=>t.pessoa===id),doMeme:id=>itens.filter(t=>t.memes.some(m=>m.id===id)),get itens(){return itens},get chegou(){return chegou}}
+  /** Os tweets de uma categoria do site (Esportes, Música…), no formato dos memes, sem os que já são um meme cadastrado. */
+  const daCategoria=(c,memes)=>itens.filter(t=>(c==="Tweets"||(t.categorias||[]).includes(c))&&!memes.some(m=>m.tw===t.id)).map(comoMeme);
+  return{carregar,comoMeme,daCategoria,POMBA,link,dia,quando,foto,texto,resumo,cartao,buscar,esc,dobra,daPessoa:id=>itens.filter(t=>t.pessoa===id),doMeme:id=>itens.filter(t=>t.memes.some(m=>m.id===id)),get itens(){return itens},get chegou(){return chegou}}
 })();

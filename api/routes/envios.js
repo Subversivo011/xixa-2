@@ -78,6 +78,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     const d = { ...envio.tweet }, faltou = await conferirLigacoes(cli, d);
     if (faltou.personalidade_id) d.personalidade_id = null;
     if (faltou.memes) d.memes = (await cli.query("SELECT id FROM memes WHERE id = ANY($1) AND status = 'publicado'", [d.memes])).rows.map((m) => m.id);
+    if (faltou.categorias) d.categorias = (await cli.query('SELECT nome FROM categorias WHERE nome = ANY($1)', [d.categorias])).rows.map((c) => c.nome);
     if (d.post_id && (await cli.query('SELECT 1 FROM tweets WHERE post_id = $1', [d.post_id])).rowCount) throw new ErroNegocio(409, 'esse tweet já está no museu: marque como duplicado');
     tweetId = await criarTweet(cli, d, envio.usuario_id);
   } else if (resultado === 'aprovado') {
