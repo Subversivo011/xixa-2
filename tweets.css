@@ -81,3 +81,4 @@ body::before{display:none!important}
 
 .nt .antigo .bts{max-width:none;gap:0 10px}@media(max-width:640px){.nt .antigo .bts{justify-content:space-between}.nt .antigo .bts :is(a,button){padding:0}}
 :root[data-theme="dark"] .nt img.pe-suave{filter:brightness(.8)}
+.nt #ntPedeFoto{margin:12px 0 0}.nt #ntPedeFoto button{border:0;background:none;padding:6px 0;color:inherit;font:inherit;text-decoration:underline;cursor:pointer}

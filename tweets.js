@@ -215,10 +215,15 @@ async function abrirForm(o){
     <label class="nt-ck"><input type="checkbox" name="adulto"${d.adulto?" checked":""}><span>Tem conteúdo +18 (fica coberto até a pessoa escolher ver)</span></label>
     <label class="nt-ck"><input type="checkbox" name="nao_oficial"${d.nao_oficial?" checked":""}><span>É um perfil falso ou de humor com o nome de um famoso</span></label>
     <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><button class="nt-bt" type="submit">${ed?"salvar":adm?"publicar":"enviar para a equipe"}</button></div></form>`;
-  const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter (se tiver)",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto"},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
+  const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto",mudou:()=>pedeFoto()},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
   f.querySelectorAll("[data-img]").forEach(c=>campoImagem(c,c.dataset.img,d,IMG[c.dataset.img]));
-  const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("")}});
+  let pronto=false;const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("");if(pronto)pedeFoto()}});
   campoMemes(document.getElementById("ntMe"),d,adm);
+  // sem foto deste @ e sem página na Memepédia com foto: pede a foto de perfil (dá para seguir sem ela, se a pessoa não tiver)
+  const cxF=f.querySelector('[data-img="foto"]'),pedido=document.createElement("p");pedido.className="nt-av al";pedido.id="ntPedeFoto";let semFoto=false;
+  const faltaFoto=()=>{const q=pe.ler()[0],p=q&&!f.elements.nao_oficial.checked&&Pers.achar(q);return !d.foto&&!(p&&p.foto)};
+  function pedeFoto(){if(!faltaFoto()){pedido.remove();return}if(pedido.isConnected)return;pedido.textContent="Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";cxF.before(pedido)}
+  pronto=true;pedeFoto();f.elements.nao_oficial.addEventListener("change",pedeFoto);
   f.querySelectorAll("[data-corr]").forEach(b=>b.onclick=()=>{const i=f.elements[b.dataset.corr];i.readOnly=false;i.closest(".nt-in").classList.remove("tr");i.closest(".nt-in").querySelector(".nt-tr").remove();i.dataset.corrigido=1;b.remove();i.focus()});
   f.querySelector(".nt-canc").onclick=fechar;
   document.getElementById("ntFt").focus({preventScroll:true});raiz.scrollIntoView({block:"nearest"});
@@ -227,6 +232,7 @@ async function abrirForm(o){
     const erro=(k,m)=>{const e=document.getElementById("ntE-"+k)||document.getElementById("ntE-geral");e.classList.remove("ok");e.textContent=m;return e},E=f.elements;
     if(d.indo)return erro("geral","Espere a imagem terminar de enviar.");
     const pess=pe.ler();if(pess.length>1)return pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");
+    if(!ed&&!semFoto&&faltaFoto()){semFoto=true;pedeFoto();pedido.innerHTML='<span>Falta a foto do perfil. Coloque a foto que ele usa no Twitter. <button type="submit">Não tenho, enviar sem foto</button></span>';pedido.setAttribute("role","alert");pedido.scrollIntoView({block:"center"});cxF.querySelector("input").focus({preventScroll:true});return}
     const livre=k=>!E[k].readOnly&&(!achou||E[k].dataset.corrigido||k==="data");
     const c={modo,citado:{nome:E.qnome.value,usuario:E.qusuario.value,texto:E.qtexto.value},adulto:E.adulto.checked,nao_oficial:E.nao_oficial.checked,...(E.precisao?{precisao:E.precisao.value,so_print:E.so_print.checked}:{}),apagado:!!(E.apagado&&E.apagado.checked),foto:d.foto?d.foto.caminho:null,imagem:d.imagem?d.imagem.caminho:null,imagem_largura:d.imagem&&d.imagem.largura||null,imagem_altura:d.imagem&&d.imagem.altura||null,personalidade_id:pess[0]||null,memes:d.memes.map(m=>m.id)};
     if(o.link)c.url=o.link;if(modo==="print")c.print=d.print&&d.print.caminho;if(adm)c.lugar_de=d.lugar||null;

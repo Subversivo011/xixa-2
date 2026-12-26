@@ -150,3 +150,10 @@ test("print antigo com a fileira de quem curtiu: as fotinhos saem ao enviar, e o
     base(); fila(); return [a, [PrintEscuro.semCurtidores(c), cor(340, 320)]]; });
   assert.deepStrictEqual(r[0].slice(0, 4), [true, 255, 255, 34]); assert.ok(r[0][4] < 240); assert.deepStrictEqual(r[1], [false, 119], "sem os dois riscos (emojis no texto, por exemplo) não mexe"); await ctx.close();
 });
+
+test("enviar sem foto conhecida: pede a foto do perfil, e quem não tem consegue enviar assim mesmo", opts, async () => {
+  const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, largura: 390, consulta: { achou: true, nome: "Zé", usuario: "ze", texto: "oi", data: "2015-06-18", tem_imagem: false, perfil: {} } });
+  await page.waitForSelector(".sg-acct", { state: "attached" }); await page.fill("#ntU", "https://x.com/ze/status/9"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntPedeFoto");
+  await page.click("#ntF .nt-env [type=submit]"); await page.waitForSelector("#ntPedeFoto button"); assert.ok(!feitos.some((x) => x[1] === "/api/envios/tweet"), "a primeira vez só pede");
+  await page.click("#ntPedeFoto button"); await page.waitForSelector(".nt-fim"); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet")); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close();
+});
