@@ -18,13 +18,20 @@ const carimbo=t=>(t.apagado?`<em class="nt-car">Apagado, mas não esquecido</em>
 // resposta ou discussão: o print inteiro no lugar do texto (o texto vira a descrição da imagem)
 const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
 const citado=t=>t.citado?`<blockquote class="nt-cit"><p><b>${esc(t.citado.nome)}</b> <span>@${esc(t.citado.usuario)}</span></p><p>${txt(t.citado)}</p></blockquote>`:"";
-const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-x="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
-// vídeo ou imagem que só existe no X: o tweet oficial incorporado, só depois do clique (antes disso nada é pedido ao X)
-function abrirDoX(b,t){const id=(/status\/(\d+)/.exec(t.url)||[])[1];if(!id)return;const d=document.createElement("div");d.className="nt-emb";
-  d.innerHTML=`<iframe src="https://platform.twitter.com/embed/Tweet.html?dnt=true&lang=pt&id=${id}&theme=${document.documentElement.dataset.theme==="dark"?"dark":"light"}" title="Tweet original de @${esc(t.usuario)} no X" allow="fullscreen; encrypted-media" allowfullscreen></iframe><p>Não carregou? <a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Abra no X ↗</a></p>`;
-  const f=d.firstChild;b.closest(".nt-falta").replaceWith(d);f.focus();
-  addEventListener("message",function ouve(e){if(!f.isConnected)return removeEventListener("message",ouve);if(e.origin!=="https://platform.twitter.com"||e.source!==f.contentWindow)return;
-    let m=e.data;try{if(typeof m==="string")m=JSON.parse(m)}catch(x){return}const w=m&&m["twttr.embed"],h=w&&w.method==="twttr.private.resize"&&w.params&&w.params[0]&&+w.params[0].height;if(h>80&&h<3000)f.style.height=Math.ceil(h)+"px"})}
+const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-emb="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
+// vídeo ou imagem que está no X e não aqui: o tweet oficial incorporado (de graça, sem chave). Na página do tweet ele vem sozinho e,
+// quando chega, fica no lugar da nossa versão (que já tem o mesmo texto); se o X não responder, a nossa continua ali. Na lista, só com o clique
+const TW_X="https://platform.twitter.com";
+function doX(t,chegou,falhou){const id=(/status\/(\d+)/.exec(t.url)||[])[1],d=document.createElement("div");d.className="nt-emb";
+  d.innerHTML=`<iframe src="${TW_X}/embed/Tweet.html?dnt=true&lang=pt&id=${id}&theme=${document.documentElement.dataset.theme==="dark"?"dark":"light"}" title="Tweet original de @${esc(t.usuario)}, com o vídeo ou a imagem" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`;
+  const f=d.firstChild;addEventListener("message",function ouve(e){if(d.dataset.foi&&!f.isConnected)return removeEventListener("message",ouve);if(e.origin!==TW_X||e.source!==f.contentWindow)return;
+    let m=e.data;try{if(typeof m==="string")m=JSON.parse(m)}catch(x){return}const w=m&&m["twttr.embed"],k=w&&String(w.method).replace("twttr.private.",""),h=k==="resize"&&w.params&&w.params[0]&&+w.params[0].height;
+    // "results": achou (vem mesmo com o quadro fora da vista); "resize": a altura certa, só depois que ele aparece; "no_results": apagado no X
+    if(h>80&&h<3000)f.style.height=Math.ceil(h)+"px";if((k==="results"||h>80)&&!d.dataset.foi){d.dataset.foi=1;chegou&&chegou()}else if(k==="no_results")falhou&&falhou()});
+  return d}
+function doXNaPagina(t){const a=NT.querySelector(".nt-tw"),p=a&&a.querySelector(".nt-falta");if(!p)return;p.innerHTML=`<span role="status">Buscando o vídeo ou a imagem no X…</span>`;
+  const nao=()=>{clearTimeout(to);d.remove();p.innerHTML=`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver o vídeo ou a imagem no X ↗</a>`};
+  const d=doX(t,()=>{clearTimeout(to);a.classList.add("do-x");p.remove()},nao),to=setTimeout(nao,12000);a.append(d)}
 
 // ---------- lista ----------
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
@@ -73,7 +80,7 @@ function pintarTweet(t){
       <span class="nt-sep"></span><button type="button" data-comp="${t.id}">Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver no X</a>`:""}${p?`<a href="/memepedia.html#${esc(p.id)}">${esc(p.nome)} na Memepédia</a>`:""}${t.memes.map(m=>`<a href="/meme/${encodeURIComponent(m.id)}">Meme: ${esc(m.titulo)}</a>`).join("")}<button type="button" data-rem="${t.id}">Pedir remoção</button>
       ${ehAdm()?`<button type="button" data-editar="${t.id}">Corrigir</button><button type="button" data-esconder="${t.id}">Esconder</button>`:""}</nav><div id="ntForm"></div></div>`}
 function pintarVazio(){document.title="Tweet não encontrado · NÃO SALVO";NT.innerHTML=topo()+`<div class="nt-um"><article class="nt-tw antigo"><h1 class="gt">Esse tweet não está aqui.</h1><small>Ele pode ter saído do museu, ou o endereço está errado.</small></article><nav class="nt-faixa"><a href="${LISTA}">Todos os tweets</a></nav></div>`}
-function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t)pintarTweet(t);else if(Tweets.chegou)pintarVazio();
+function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t))doXNaPagina(t)}else if(Tweets.chegou)pintarVazio();
   else NT.innerHTML=topo()+`<p class="nt-nada">Não deu para carregar o tweet agora. Recarregue a página.</p>`}
 
 async function compartilhar(t){const url=location.origin+Tweets.link(t);
@@ -89,7 +96,7 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("limpar" in d){Object.assign(F,{q:"",perfil:"",apagados:false});lista()}
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
-  else if(d.x)abrirDoX(b,achar(+d.x));
+  else if(d.emb){const t=achar(+d.emb),x=doX(t);b.closest(".nt-falta").replaceWith(x);x.firstChild.focus({preventScroll:true})}
   else if(d.comp)compartilhar(achar(+d.comp));
   else if(d.rem){openFeedback("remocao");const m=document.getElementById("fbMsg");if(m&&!m.value)m.value=`Tweet: ${location.origin}/tweet/${d.rem}\nMotivo: `}
   else if(d.editar)abrirForm({editar:achar(+d.editar)});
@@ -158,7 +165,7 @@ async function abrirForm(o){
   const inp=(k,at="")=>(ro,v)=>`<input id="ntF-${k}" name="${k}" value="${v}" autocomplete="off"${ro} aria-describedby="ntE-${k}"${at}>`;
   raiz.innerHTML=`<form class="nt-fz" id="ntF" novalidate aria-labelledby="ntFt">${cab}
     ${o.link?`<p class="nt-lk">${esc(o.link.replace("https://",""))}</p>`:""}
-    ${achou?`<p class="nt-av ok" role="status">✓ Dados do tweet encontrados.${x.tem_imagem?" Ele tem imagem: coloque ela aqui embaixo.":""}</p>`:o.link?`<p class="nt-av al" role="status">${x.motivo==="nao_existe"?"Não achamos este tweet. Ele pode ter sido apagado, ou o perfil é fechado.":"O X não respondeu agora."} Preencha à mão.</p>`:""}
+    ${achou?`<p class="nt-av ok" role="status">✓ Dados do tweet encontrados.${x.tem_imagem?" Ele tem vídeo ou imagem: o site mostra sozinho, direto do X.":""}</p>`:o.link?`<p class="nt-av al" role="status">${x.motivo==="nao_existe"?"Não achamos este tweet. Ele pode ter sido apagado, ou o perfil é fechado.":"O X não respondeu agora."} Preencha à mão.</p>`:""}
     ${modo==="print"?`<div data-img="print"></div>`:""}
     <div class="nt-2">${campo("nome","Nome no perfil",x&&x.nome,inp("nome",' maxlength="80"'),true)}${campo("usuario","@ do perfil",x&&x.usuario,inp("usuario",' maxlength="16" autocapitalize="none" spellcheck="false"'))}</div>
     ${campo("texto","Texto do tweet",x&&x.texto,(ro,v)=>`<textarea id="ntF-texto" name="texto" rows="3" maxlength="4000"${ro} placeholder="Do jeitinho que foi escrito" aria-describedby="ntE-texto">${v}</textarea>`,true)}
@@ -171,7 +178,7 @@ async function abrirForm(o){
     <label class="nt-ck"><input type="checkbox" name="adulto"${d.adulto?" checked":""}><span>Tem conteúdo +18 (fica coberto até a pessoa escolher ver)</span></label>
     <label class="nt-ck"><input type="checkbox" name="nao_oficial"${d.nao_oficial?" checked":""}><span>É um perfil falso ou de humor com o nome de um famoso</span></label>
     <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><button class="nt-bt" type="submit">${ed?"salvar":adm?"publicar":"enviar para a equipe"}</button></div></form>`;
-  const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter (se tiver)",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto"},imagem:{rotulo:"Imagem do tweet"+(achou?"":" (se tiver)"),dica:"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
+  const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter (se tiver)",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto"},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
   f.querySelectorAll("[data-img]").forEach(c=>campoImagem(c,c.dataset.img,d,IMG[c.dataset.img]));
   const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("")}});
   campoMemes(document.getElementById("ntMe"),d,adm);
