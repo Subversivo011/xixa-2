@@ -58,6 +58,10 @@ test('Cid Cidoso: a migração 101 troca o nome no site todo, menos onde o texto
     ('mauricio-cid-t', 'origem', 'O blogueiro Maurício Cid (Cid Cidoso), criador do Não Salvo.', 'eq', 'aprovado', now()),
     ('mauricio-cid-t', 'hoje', 'Em 2014, Maurício Cid revelou a farsa.', 'eq', 'aprovado', now()),
     ('mauricio-cid-t', 'curiosidades', 'O nome verdadeiro dele é Maurício Cid.', 'eq', 'aprovado', now())`);
+  await db.pool.query("INSERT INTO personalidades (id, nome, tipo, termos) VALUES ('cid-cidoso', 'Cid Cidoso', 'pessoa', '{cid cidoso}'), ('galvao-t', 'Galvão', 'pessoa', '{galvao}') ON CONFLICT (id) DO NOTHING");
+  await db.pool.query("DELETE FROM personalidade_textos WHERE personalidade_id = 'cid-cidoso'");
+  await db.pool.query(`INSERT INTO personalidade_textos (personalidade_id, campo, texto, status, revisado_em) VALUES
+    ('cid-cidoso', 'origem', 'Maurício Cid é o criador do Não Salvo.', 'aprovado', now()), ('galvao-t', 'porque', 'Pelo Não Salvo, de [Maurício Cid](https://a.b/#cid-cidoso).', 'aprovado', now())`);
   const historia = 'Por trás dele estava **Maurício Cid**, o Cid, também conhecido como Cid Cidoso e Cid Não Salvo, um web designer.';
   await db.pool.query('INSERT INTO pagina_sobre (conteudo, autor) VALUES ($1, $2)', [{ ...BOM, historia }, 'eq']);
   const n = async () => (await db.pool.query('SELECT count(*)::int n FROM pagina_sobre')).rows[0].n, antes = await n();
@@ -69,4 +73,6 @@ test('Cid Cidoso: a migração 101 troca o nome no site todo, menos onde o texto
   assert.deepEqual(m.map((x) => [x.id, x.titulo, x.descricao]), [['mauricio-cid-t', 'Cid Cidoso (Não Salvo) - Jornal da Globo', 'Com Cid Cidoso.'], ['outro-mauricio-t', 'Maurício Mattar', 'x']]);
   const t = Object.fromEntries((await db.pool.query("SELECT campo, texto FROM memepedia_edicoes WHERE meme_id = 'mauricio-cid-t'")).rows.map((x) => [x.campo, x.texto]));
   assert.deepEqual(t, { origem: 'O blogueiro Cid Cidoso, criador do Não Salvo.', hoje: 'Em 2014, Cid Cidoso revelou a farsa.', curiosidades: 'O nome verdadeiro dele é Maurício Cid.' });
+  const pt = (await db.pool.query("SELECT texto FROM personalidade_textos WHERE personalidade_id IN ('cid-cidoso', 'galvao-t') ORDER BY personalidade_id")).rows.map((x) => x.texto);
+  assert.deepEqual(pt, ['Maurício Cid é o criador do Não Salvo.', 'Pelo Não Salvo, de [Cid Cidoso](https://a.b/#cid-cidoso).'], 'a apresentação dele fica');
 });

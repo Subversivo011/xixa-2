@@ -11,6 +11,10 @@ UPDATE memes SET descricao = replace(replace(descricao, 'Maurício Cid (Cid Cido
 UPDATE memepedia_edicoes SET texto = replace(replace(texto, 'Maurício Cid (Cid Cidoso)', 'Cid Cidoso'), 'Maurício Cid', 'Cid Cidoso')
  WHERE status = 'aprovado' AND texto LIKE '%Maurício Cid%' AND texto !~* 'nome (real|verdadeiro|completo|de batismo|de registro)';
 
+-- páginas de pessoas e programas (a apresentação da página dele fica como está: é onde o nome verdadeiro aparece)
+UPDATE personalidade_textos SET texto = replace(texto, 'Maurício Cid', 'Cid Cidoso')
+ WHERE status = 'aprovado' AND personalidade_id <> 'cid-cidoso' AND texto LIKE '%Maurício Cid%' AND texto !~* 'nome (real|verdadeiro|completo|de batismo|de registro)';
+
 -- Sobre o projeto: entra como versão nova, igual ao painel (o histórico nunca é alterado)
 INSERT INTO pagina_sobre (conteudo, autor)
 SELECT jsonb_set(conteudo, '{historia}', to_jsonb(replace(conteudo->>'historia',
