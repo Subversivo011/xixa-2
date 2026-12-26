@@ -74,6 +74,28 @@ Com isso, o trio de ataque do Brasil deve ser formado por Vini Jr, Raphinha e An
     ('276818818532257793', 'link', 'MeuPaiNoGoogle', '~ Pesquisas Google ~', 'quero foto do oscar nimayer fumando maconha', '2012-12-06', 'dia', false, false, false, false, 'tweets/foto-meupainogoogle.webp', NULL, NULL, NULL, NULL),
     ('268430854764765184', 'link', 'MeuPaiNoGoogle', '~ Pesquisas Google ~', 'teleton e verdade ou pilantragem', '2012-11-13', 'dia', false, false, false, false, 'tweets/foto-meupainogoogle.webp', NULL, NULL, NULL, NULL),
     ('250266981054439424', 'link', 'MeuPaiNoGoogle', '~ Pesquisas Google ~', 'quero reclamar', '2012-09-24', 'dia', false, false, false, false, 'tweets/foto-meupainogoogle.webp', NULL, NULL, NULL, NULL),
+    ('1510793215707734019', 'link', 'quasemiss', 'Catharina', 'Eu: preciso comer coisas geladas por x dias
+
+Meu pai:', '2022-04-03', 'dia', false, false, true, false, 'tweets/foto-quasemiss.webp', NULL, NULL, NULL, NULL),
+    ('238688229023428608', 'link', 'xuxameneghel', 'Xuxa Meneghel', 'Quando eu acordei hj e me olhei no espelho, eu disse: ''Oi, muito prazer!''', '2012-08-23', 'dia', false, false, false, false, NULL, NULL, 'xuxa', NULL, NULL),
+    ('162661300491665408', 'link', 'LucianaGimenez', 'Luciana Gimenez', 'olha so o twitter e meu falo o que bem quiser', '2012-01-26', 'dia', false, false, false, false, NULL, NULL, 'luciana-gimenez', NULL, NULL),
+    ('24328262442', 'link', 'neymarjr', 'Neymar Jr', 'Chateado, estou cansado de tudo !', '2010-09-12', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('47832206390996992', 'link', 'neymarjr', 'Neymar Jr', 'o ousado chegouu !!! kkkk', '2011-03-15', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('107194629358747649', 'link', 'neymarjr', 'Neymar Jr', 'Se der certo "beleza" se nao der "paciência"', '2011-08-26', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('112595671554600961', 'link', 'neymarjr', 'Neymar Jr', 'Quero mandar um BEIJO pro meu PAI, pra minha MÃE e pra voce XUXA !!!', '2011-09-10', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('28342467409477632', 'link', 'neymarjr', 'Neymar Jr', 'Aqui na LanHouse (corredor do hotel) ... sozinho =( ... escutando Sorriso Maroto ...', '2011-01-21', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('31433182322630656', 'link', 'neymarjr', 'Neymar Jr', 'Abandonado, é assim que eu me sinto.... #carente rsrs', '2011-01-29', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('97874362706825216', 'link', 'neymarjr', 'Neymar Jr', 'Assistindo #Filme e passando #Frio.. nessas horas uma "namorada" faz falta =/', '2011-08-01', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('489143321936556032', 'link', 'neymarjr', 'Neymar Jr', 'Tô poliglota hoje... kkkkkkk', '2014-07-15', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    ('17029449977', 'link', 'neymarjr', 'Neymar Jr', 'esse resultado é tudo mentiraa kkkkk', '2010-06-25', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
+    (NULL, 'print', 'LitaRee_real', 'Rita Lee', 'E eu lá sou mulher d fazer back up? Perdi tudo, foda-se eu.', '2013-07-12', 'dia', false, false, false, false, 'tweets/foto-litaree-real.webp', NULL, 'rita-lee', NULL, NULL),
+    (NULL, 'print', 'LitaRee_real', 'Rita Lee', 'Vou dar unfollow em mim, tô mto chata, só falo besteira e cansei d ver minha cara no espelho...', '2010-09-24', 'dia', false, false, false, false, 'tweets/foto-litaree-real.webp', NULL, 'rita-lee', NULL, NULL),
+    (NULL, 'print', 'LitaRee_real', 'Rita Lee', 'Eu ñ SOU louca! ESTOU emocionalmente desequilibrada. Viver é perigoso', '2011-05-17', 'dia', false, false, false, false, 'tweets/foto-litaree-real.webp', NULL, 'rita-lee', NULL, NULL),
+    ('29041140511', 'link', 'ahickmann', 'Ana Hickmann', 'Ainda bem que tem um jatinho me esperando. Senão, seria impossível!', '2010-10-29', 'dia', false, false, false, false, 'tweets/foto-ahickmann.webp', NULL, NULL, NULL, NULL),
+    ('1103270588850806787', 'link', 'jairbolsonaro', 'Jair M. Bolsonaro', 'O que é golden shower?', '2019-03-06', 'dia', false, false, false, false, NULL, NULL, 'jair-bolsonaro', NULL, NULL),
+    ('671028260118089729', 'link', 'nicesthing', 'ana', '“será que eu sou a única pessoa que…” sim só tu just you pioneira inovadora vanguardista 7 bilhão de pessoa no mundo mas VC', '2015-11-29', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    (NULL, 'print', 'lucy_flows', 'same energy', 'Chaves tinha atraso de aluguel, criança em situação de barril, fome, escola, pai agredindo filha, mãe solo, bruxa - sempre acho surreal a ideia disso ser programa infantil e que aparentemente não nos traumatizou', '2020-08-01', 'dia', false, false, false, false, 'tweets/foto-lucy_flows.webp', 'tweets/print-situacao-de-barril.webp', NULL, NULL, NULL),
+    ('1418804158212284416', 'link', 'MaurilioBOS', 'maumau', 'Aconteceu com Chico Buarque. O cavalo dele só falava inglês.', '2021-07-24', 'dia', false, false, false, false, 'tweets/foto-mauriliobos.webp', NULL, NULL, NULL, NULL),
     ('1851023004496789695', 'link', 'vinijr', 'Vini Jr.', 'Eu farei 10x se for preciso. Eles não estão preparados.', '2024-10-28', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('10586334897', 'link', 'Dolly_Guarana', 'Dolly_Guarana', 'Dolly é BRASIL na Copa do Mundo. 100% Brasil. Acompanhem os jogos tomando Dolly.', '2010-03-16', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('21802612206', 'link', 'neymarjr', 'Neymar Jr', 'Triste e Carente de Carinho..Sinto aqui no peito um Vazio em Mim .....', '2010-08-22', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
@@ -119,6 +141,8 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
   -- imagem que veio no tweet e o tweet que ele comenta
   LEFT JOIN (VALUES
     ('232216254495219712', 'tweets/imagem-antena.webp', 1050, 1400, NULL),
+    ('1510793215707734019', 'tweets/imagem-sorvetes.webp', 1012, 756, NULL),
+    ('1418804158212284416', NULL, NULL, NULL, '{"nome": "sofia", "usuario": "aaaaasofia", "texto": "no hipismo cada um leva seu proprio cavalo ou o país que ta sediando as olimpíadas que distribui"}'),
     ('162383064645902336', 'tweets/imagem-fatima.webp', 1200, 900, NULL),
     ('1246316440283742209', 'tweets/imagem-roberta.webp', 767, 1144, NULL),
     ('464166347887640576', 'tweets/imagem-claro.webp', 1200, 1200, NULL),
@@ -127,7 +151,7 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
   ) AS i (post_id, caminho, largura, altura, citado) ON i.post_id = v.post_id
 ON CONFLICT DO NOTHING;
 
--- as outras categorias de cada um, além de Tweets (chave: o número do post ou, sem link, o print). Não mexe no que a equipe já corrigiu
+-- as outras categorias de cada um, além de Tweets (chave: o número do post ou, sem link, o print ou o texto). Não mexe no que a equipe já corrigiu
 UPDATE tweets t SET categorias = v.categorias
   FROM (VALUES
     ('tweets/print-assunto-serio-irmao.webp', ARRAY['Esportes']),
@@ -211,6 +235,26 @@ UPDATE tweets t SET categorias = v.categorias
     ('276818818532257793', ARRAY['Zoeira']),
     ('268430854764765184', ARRAY['Zoeira']),
     ('250266981054439424', ARRAY['Zoeira']),
+    ('1510793215707734019', ARRAY['Zoeira']),
+    ('238688229023428608', ARRAY['TV']),
+    ('162661300491665408', ARRAY['TV']),
+    ('24328262442', ARRAY['Esportes']),
+    ('47832206390996992', ARRAY['Esportes']),
+    ('107194629358747649', ARRAY['Esportes']),
+    ('112595671554600961', ARRAY['Esportes']),
+    ('28342467409477632', ARRAY['Esportes']),
+    ('31433182322630656', ARRAY['Esportes']),
+    ('97874362706825216', ARRAY['Esportes']),
+    ('489143321936556032', ARRAY['Esportes']),
+    ('17029449977', ARRAY['Esportes']),
+    ('E eu lá sou mulher d fazer back up? Perdi tudo, foda-se eu.', ARRAY['Música']),
+    ('Vou dar unfollow em mim, tô mto chata, só falo besteira e cansei d ver minha cara no espelho...', ARRAY['Música']),
+    ('Eu ñ SOU louca! ESTOU emocionalmente desequilibrada. Viver é perigoso', ARRAY['Música']),
+    ('29041140511', ARRAY['TV']),
+    ('1103270588850806787', ARRAY['Política']),
+    ('671028260118089729', ARRAY['Zoeira']),
+    ('tweets/print-situacao-de-barril.webp', ARRAY['TV']),
+    ('1418804158212284416', ARRAY['Zoeira']),
     ('1851023004496789695', ARRAY['Esportes']),
     ('88425926626521088', ARRAY['TV']),
     ('1146243090346336256', ARRAY['TV']),
@@ -218,4 +262,7 @@ UPDATE tweets t SET categorias = v.categorias
     ('19556682218', ARRAY['Música']),
     ('tweets/print-zero-grau.webp', ARRAY['TV'])
   ) AS v (chave, categorias)
- WHERE v.chave IN (t.post_id, t.print) AND t.categorias = '{}';
+ WHERE v.chave IN (t.post_id, t.print, t.texto) AND t.categorias = '{}';
+
+-- saíram do ar no X: texto e data conferidos em jornais e no Museu de Memes, não mais no próprio X
+UPDATE tweets SET apagado = true, conferido = false WHERE post_id IN ('29041140511', '1103270588850806787', '671028260118089729');
