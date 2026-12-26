@@ -394,3 +394,7 @@ A previsão errada virou meme e ganhou um final inesperado: em outubro de 2026, 
 Em 31 de agosto de 2016, o Senado aprovou o impeachment de Dilma. Temer [tomou posse como presidente](https://www.cartacapital.com.br/politica/estamos-juntos-diz-renan-calheiros-a-michel-temer-durante-a-posse/) no mesmo dia.')
   ) AS v (post_id, contexto)
  WHERE t.post_id = v.post_id AND t.contexto IS NULL;
+
+-- foto do perfil: uma por @, com o nome em minúsculas na pasta tweets/
+UPDATE tweets SET foto = 'tweets/foto-' || lower(usuario) || '.webp'
+ WHERE foto IS NULL AND usuario IN ('andrehernan', 'andrizek', 'AriadnaArantes', 'BezerroZs', 'Botafogo', 'fbbreal', 'FloraMatos', 'frioanal', 'gabigol', 'Gremio', 'jornalhoje', 'Latinooficial', 'lucca', 'Marquitodosbt', 'MichelTemer', 'monicatrintin1', 'otempo', 'Petkovic10', 'PSG_inside', 'PVC', 'Raquelbritooofc', 'RealTonyRamos', 'RomarioOnze', 'ValescaOficial', 'VascodaGama', 'vinijr', 'zcloficial');
