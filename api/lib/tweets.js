@@ -105,7 +105,9 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
   const contexto = typeof b.contexto === 'string' ? b.contexto.replace(/\r\n?/g, '\n').replace(/\n{3,}/g, '\n\n').trim() : '';
   if (contexto.length > MAX_CONTEXTO) erros.contexto = `até ${MAX_CONTEXTO} letras`;
   const imagem = (k, rot) => { const v = b[k]; if (v == null || v === '') return null; if (typeof v === 'string' && (IMG_ENVIO.test(v) || (equipe && IMG_EQUIPE.test(v)))) return v; erros[k] = `mande ${rot} de novo`; return null; };
-  const foto = imagem('foto', 'a foto'), img = imagem('imagem', 'a imagem'), print = modo === 'print' ? imagem('print', 'o print') : null;
+  // a foto que o site já tem deste @ (pasta tweets/) volta no envio de qualquer pessoa
+  const doSite = typeof b.foto === 'string' && /^tweets\/foto-([a-z0-9_-]+)\.webp$/.exec(b.foto), dele = doSite && doSite[1].replace(/-/g, '_') === String(usuario).toLowerCase();
+  const foto = dele ? b.foto : imagem('foto', 'a foto'), img = imagem('imagem', 'a imagem'), print = modo === 'print' ? imagem('print', 'o print') : null;
   if (modo === 'print' && !print && !equipe && !erros.print) erros.print = 'coloque o print do tweet';
   if (!texto && !img && !erros.texto) erros.texto = 'escreva o texto do tweet';
   const pessoa = b.personalidade_id == null || b.personalidade_id === '' ? null : String(b.personalidade_id);

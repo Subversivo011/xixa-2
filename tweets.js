@@ -227,13 +227,13 @@ async function abrirForm(o){
     <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><button class="nt-bt" type="submit">${ed?"salvar":adm?"publicar":"enviar para a equipe"}</button></div></form>`;
   const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto",mudou:()=>pedeFoto()},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
   f.querySelectorAll("[data-img]").forEach(c=>campoImagem(c,c.dataset.img,d,IMG[c.dataset.img]));
-  let pronto=false;const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("");if(pronto)pedeFoto()}});
+  const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("")}});
   campoMemes(document.getElementById("ntMe"),d,adm);campoCategorias(document.getElementById("ntCa"),d);
-  // sem foto deste @ e sem página na Memepédia com foto: pede a foto de perfil (dá para seguir sem ela, se a pessoa não tiver)
+  // sem foto deste @ em nenhum tweet: pede a foto de perfil (dá para seguir sem ela, se a pessoa não tiver). A da Memepédia não entra aqui
   const cxF=f.querySelector('[data-img="foto"]'),pedido=document.createElement("p");pedido.className="nt-av al";pedido.id="ntPedeFoto";let semFoto=false;
-  const faltaFoto=()=>{const q=pe.ler()[0],p=q&&!f.elements.nao_oficial.checked&&Pers.achar(q);return !d.foto&&!(p&&p.foto)};
-  function pedeFoto(){if(!faltaFoto()){pedido.remove();return}if(pedido.isConnected)return;pedido.textContent="Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";cxF.before(pedido)}
-  pronto=true;pedeFoto();f.elements.nao_oficial.addEventListener("change",pedeFoto);
+  const jaTemos=()=>{const u=f.elements.usuario.value.trim().replace(/^@/,"").toLowerCase();return !!u&&Tweets.itens.some(t=>t.foto&&t.usuario.toLowerCase()===u)},faltaFoto=()=>!d.foto&&!jaTemos();
+  function pedeFoto(){if(d.foto){pedido.remove();return}const tem=jaTemos();pedido.className="nt-av "+(tem?"ok":"al");pedido.textContent=tem?"✓ Já temos a foto deste perfil: ela entra sozinha.":"Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";if(!pedido.isConnected)cxF.before(pedido)}
+  pedeFoto();f.elements.usuario.addEventListener("input",pedeFoto);
   f.querySelectorAll("[data-corr]").forEach(b=>b.onclick=()=>{const i=f.elements[b.dataset.corr];i.readOnly=false;i.closest(".nt-in").classList.remove("tr");i.closest(".nt-in").querySelector(".nt-tr").remove();i.dataset.corrigido=1;b.remove();i.focus()});
   // outro tweet do mesmo @ já tem contexto: oferece o mesmo
   const cxT=f.elements.contexto,cxR=document.getElementById("ntCxR"),reusa=()=>{const u=f.elements.usuario.value.trim().replace(/^@/,"").toLowerCase(),o=u&&!cxT.value.trim()&&Tweets.itens.find(t=>t.contexto&&t.usuario.toLowerCase()===u);

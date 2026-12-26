@@ -158,6 +158,17 @@ test("enviar sem foto conhecida: pede a foto do perfil, e quem não tem consegue
   await page.click("#ntPedeFoto button"); await page.waitForSelector(".nt-fim"); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet")); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("foto do perfil: a de outro tweet do mesmo @ entra sozinha; a da Memepédia nunca", opts, async () => {
+  const antes = TWEETS.length; TWEETS.push(tw(7, { usuario: "Ze_01", foto: "tweets/foto-ze.webp" }));
+  try {
+    const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, largura: 390, consulta: { achou: true, nome: "Zé", usuario: "ze_01", texto: "oi", data: "2015-06-18", tem_imagem: false, perfil: {} } });
+    await page.waitForSelector(".sg-acct", { state: "attached" }); await page.fill("#ntU", "https://x.com/ze_01/status/9"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntPedeFoto.ok");
+    await page.click("#ntF .nt-env [type=submit]"); await page.waitForSelector(".nt-fim"); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet"), "não pede de novo"); assert.deepStrictEqual(erros, []); await ctx.close();
+    const b = await abrir("/tweets", { logado: true, consulta: { achou: true, nome: "G", usuario: "outra", texto: "oi", data: "2015-06-18", tem_imagem: false, perfil: { personalidade_id: "gretchen" } } });
+    await b.page.waitForSelector(".sg-acct", { state: "attached" }); await b.page.fill("#ntU", "https://x.com/outra/status/9"); await b.page.click("#ntCx [type=submit]"); await b.page.waitForSelector("#ntPedeFoto.al"); await b.ctx.close();
+  } finally { TWEETS.length = antes; }
+});
+
 test("categorias: Tweets vem marcada e travada, dá para somar outras, e o tweet aparece nas duas", opts, async () => {
   const cats = (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: ["Vídeos", "TV", "Imagens", "Esportes"].map((nome) => ({ nome })) }) });
   const a = await abrir("/tweets", { logado: true, largura: 390, consulta: { achou: true, nome: "Zé", usuario: "ze", texto: "oi", data: "2015-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } } });

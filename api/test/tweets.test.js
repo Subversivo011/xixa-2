@@ -49,6 +49,7 @@ test('campos: o que veio do X não se troca; a equipe corrige nome e texto, nunc
   const f = validarTweet({ modo: 'print', nome: '', usuario: 'com espaço', data: '1999-01-01' }).erros; assert.deepEqual(Object.keys(f).sort(), ['data', 'nome', 'print', 'texto', 'usuario']);
   const m = { modo: 'link', url: 'https://x.com/a/status/9', nome: 'A', texto: 't', data: '2012-02-02' };
   assert.equal(validarTweet(m).dados.conferido, false); assert.ok(validarTweet({ ...m, data: '2012-02-31' }).erros.data);
+  assert.equal(validarTweet({ ...m, url: 'https://x.com/LitaRee_real/status/9', foto: 'tweets/foto-litaree-real.webp' }).dados.foto, 'tweets/foto-litaree-real.webp', 'a foto que já temos deste @'); assert.ok(validarTweet({ ...m, foto: 'tweets/foto-neymarjr.webp' }).erros.foto);
   assert.ok(validarTweet({ ...m, foto: 'https://golpe.com/a.png' }).erros.foto); assert.ok(validarTweet({ ...m, foto: 'tweets/a.webp' }).erros.foto); assert.ok(validarTweet({ ...m, foto: 'tweets/a.webp' }, { equipe: true }).dados);
   assert.ok(validarTweet({ ...m, lugar_de: 'x', memes: [] }, { equipe: true }).erros.lugar_de); assert.equal(validarTweet({ ...m, memes: ['x'], lugar_de: 'x' }).dados.lugar_de, null, 'só a equipe escolhe');
 });
@@ -122,6 +123,13 @@ test('os tweets que já vêm no site: entram, ligados ao que existir, sem repeti
   const N = await q("SELECT usuario FROM tweets WHERE foto IS NULL AND usuario IN ('nicesthing','Cuzudo','neymarjr','xuxameneghel','Anitta','LucianaGimenez','eususanavieira','narcisa','ivetesangalo','EdMotta','10neto','dilmabr','jairbolsonaro','ladygaga','mauriciojornal_')");
   assert.deepEqual(N.map((x) => x.usuario).sort(), ['Cuzudo', 'nicesthing'], 'a foto é a do Twitter; só estes dois ficam com o bonequinho');
   const P = await q("SELECT foto, print FROM tweets WHERE foto LIKE 'tweets/%' OR print LIKE 'tweets/%'"); assert.ok(P.length >= 9); assert.ok(P.some((x) => x.foto === 'tweets/foto-vinijr.webp')); for (const x of P) for (const c of [x.foto, x.print]) if (/^tweets\/(print|foto)-/.test(c || '')) assert.ok(existsSync(new URL('../../' + c, import.meta.url)), c);
+});
+
+test('foto: tweet sem foto usa a de outro tweet do mesmo @; a da Memepédia nunca entra', { skip }, async () => {
+  await q("INSERT INTO personalidades (id, nome, tipo, termos, foto) VALUES ('pessoa-foto', 'Pessoa', 'pessoa', '{pessoa}', 'midias/meme-000000000009.webp') ON CONFLICT (id) DO NOTHING");
+  await q("INSERT INTO tweets (modo, usuario, nome, texto, data, personalidade_id, foto) VALUES ('print', 'NEYMARJR', 'N', 'novo do mesmo perfil', '2013-01-01', NULL, NULL), ('print', 'sem_foto_1', 'P', 'com pagina na memepedia', '2013-01-02', 'pessoa-foto', NULL)");
+  const I = (await s.get('/api/tweets')).json.itens, f = (t) => I.find((x) => x.texto === t).foto;
+  assert.equal(f('novo do mesmo perfil'), 'tweets/foto-neymarjr.webp'); assert.equal(f('com pagina na memepedia'), null);
 });
 
 test('prévia: escapa o texto, não mostra o +18, e o mapa do site ganha os tweets', () => {
