@@ -141,3 +141,12 @@ test("página inicial: no máximo um tweet entre os três do ano, sem +18, e o c
   assert.ok(r.every((x) => x.length <= 1)); assert.ok(r.some((x) => x.length === 1)); assert.ok(r.flat().every((x) => x === "tweet-1"));
   await page.evaluate(() => openM("tweet-1")); await page.waitForURL("**/tweet/1"); assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("print antigo com a fileira de quem curtiu: as fotinhos saem ao enviar, e o resto do print fica igual", opts, async () => {
+  const { ctx, page } = await abrir("/tweets");
+  const r = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 960; c.height = 420; const g = c.getContext("2d"), base = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, 960, 420); g.fillStyle = "#222"; g.fillRect(60, 80, 90, 90); g.fillStyle = "#ddd"; };
+    const fila = () => { g.fillStyle = "#734"; for (let i = 0; i < 8; i++) g.fillRect(320 + i * 46, 306, 38, 38); }, cor = (x, y) => g.getImageData(x, y, 1, 1).data[0];
+    base(); g.fillRect(60, 290, 850, 3); g.fillRect(60, 358, 850, 3); fila(); const a = [PrintEscuro.semCurtidores(c), cor(340, 320), cor(630, 320), cor(100, 120), cor(500, 291)];
+    base(); fila(); return [a, [PrintEscuro.semCurtidores(c), cor(340, 320)]]; });
+  assert.deepStrictEqual(r[0].slice(0, 4), [true, 255, 255, 34]); assert.ok(r[0][4] < 240); assert.deepStrictEqual(r[1], [false, 119], "sem os dois riscos (emojis no texto, por exemplo) não mexe"); await ctx.close();
+});

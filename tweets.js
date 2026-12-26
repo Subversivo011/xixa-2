@@ -158,13 +158,13 @@ function ligarCaixa(){const f=document.getElementById("ntCx"),u=document.getElem
   document.getElementById("ntPr").onclick=()=>{er.textContent="";if(podeEnviar())abrirForm({print:true})}}
 
 // imagem escolhida, colada ou arrastada: vira WebP aqui (a foto do perfil, quadrada e pequena) e vai para o servidor
-async function preparar(f,quadrada){
+async function preparar(f,quadrada,print){
   if(!/^image\//.test(f.type||"")&&!/\.(heic|heif|avif)$/i.test(f.name||""))throw{erro:"Esse arquivo não é uma imagem."};
   if(f.size>40*1048576)throw{erro:"Imagem grande demais (máx. 40 MB)."};
   const i=new Image(),u=URL.createObjectURL(f);try{await new Promise((ok,no)=>{i.onload=ok;i.onerror=()=>no({erro:"Não consegui abrir essa imagem. Tente outro arquivo."});i.src=u})}finally{URL.revokeObjectURL(u)}
   const W=i.naturalWidth,H=i.naturalHeight,c=document.createElement("canvas"),g=c.getContext("2d");
   if(quadrada){const l=Math.min(W,H),s=c.width=c.height=Math.min(200,l);g.drawImage(i,(W-l)/2,(H-l)/2,l,l,0,0,s,s)}
-  else{const k=Math.min(1,2000/Math.max(W,H));c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));g.drawImage(i,0,0,c.width,c.height)}
+  else{const k=Math.min(1,2000/Math.max(W,H));c.width=Math.max(1,Math.round(W*k));c.height=Math.max(1,Math.round(H*k));g.drawImage(i,0,0,c.width,c.height);if(print)PrintEscuro.semCurtidores(c)}
   for(const t of["image/webp","image/jpeg"]){const b=await new Promise(ok=>c.toBlob(ok,t,.92));if(b&&b.type===t)return b}
   throw{erro:"Não consegui preparar a imagem."}}
 /** Campo de imagem: { caminho, largura, altura } em d[k]. Aceita arquivo, arrastar e colar. */
@@ -175,7 +175,7 @@ function campoImagem(cx,k,d,o){
     const z=cx.querySelector(".nt-dz");cx.querySelector("input").onchange=e=>{const f=e.target.files[0];f&&manda(f)};const x=cx.querySelector(".nt-tira");if(x)x.onclick=()=>{d[k]=null;pinta();o.mudou&&o.mudou()};
     z.ondragover=e=>{e.preventDefault();z.classList.add("on")};z.ondragleave=()=>z.classList.remove("on");z.ondrop=e=>{e.preventDefault();z.classList.remove("on");const f=e.dataTransfer.files[0];f&&manda(f)}};
   async function manda(f){const eu=++vez;pinta("Preparando a imagem…");d.indo=(d.indo||0)+1;
-    try{const r=await Api.enviarImagem(await preparar(f,k==="foto"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta("Imagem pronta ✔");o.mudou&&o.mudou()}
+    try{const r=await Api.enviarImagem(await preparar(f,k==="foto",k==="print"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta("Imagem pronta ✔");o.mudou&&o.mudou()}
     catch(e){if(eu===vez)pinta((e&&e.erro)||"Não consegui enviar a imagem. Tente de novo.",true)}finally{d.indo--}}
   cx.colar=manda;pinta()}
 document.addEventListener("paste",e=>{if(!FORM)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;

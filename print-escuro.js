@@ -43,6 +43,17 @@ const PrintEscuro=(()=>{
     // foto grande de fundo branco: não dá para saber onde ela termina
     const P=caixa(puro,w,h);for(const r of R)if(!r.ret&&r.x1-r.x0>w*.24){const W=r.x1-r.x0,H=r.y1-r.y0;if(P(r.x0,r.y0,r.x1,r.y0+3)+P(r.x0,r.y1-3,r.x1,r.y1)+P(r.x0,r.y0,r.x0+3,r.y1)+P(r.x1-3,r.y0,r.x1,r.y1)<(W+H)*6*.6)return false}
     return R.map(r=>({x0:r.x0/w,y0:r.y0/h,x1:r.x1/w,y1:r.y1/h,redonda:!!r.redonda,ret:r.ret}))}
+  /** Print antigo com a fileira de fotinhos de quem curtiu: apaga a fileira (são pessoas que não têm nada a ver com o tweet).
+      Só vale para 5 ou mais quadradinhos iguais, lado a lado, entre dois riscos de ponta a ponta. Muda o canvas e devolve true se apagou. */
+  function semCurtidores(c){const w=LADO,h=Math.max(1,Math.round(c.height*LADO/c.width)),p=tela(w,h),px=p.getContext("2d",{willReadFrequently:true});px.imageSmoothingQuality="high";px.drawImage(c,0,0,w,h);
+    const d=px.getImageData(0,0,w,h).data,t=new Uint8Array(w*h);for(let i=0;i<w*h;i++)if(Math.min(d[i*4],d[i*4+1],d[i*4+2])<205)t[i]=1;
+    const L=manchas(cheias(t,w,h,9,.86),w,h).filter(m=>{const W=m.x1-m.x0,H=m.y1-m.y0;return W>=13&&H>=13&&W<=32&&H<=32&&W/H>.75&&W/H<1.34});
+    for(const a of L){const G=L.filter(b=>Math.abs(b.y0-a.y0)<=3&&Math.abs(b.y1-a.y1)<=3).sort((x,y)=>x.x0-y.x0),l=Math.max(...G.map(m=>m.x1-m.x0));
+      if(G.length<5||G[G.length-1].x1-G[0].x0>G.length*l*2.2)continue;
+      const y0=Math.min(...G.map(m=>m.y0)),y1=Math.max(...G.map(m=>m.y1)),risco=(de,ate)=>{for(let y=Math.max(0,de);y<Math.min(h,ate);y++){let n=0;for(let x=0;x<w;x++)if(Math.min(d[(y*w+x)*4],d[(y*w+x)*4+1],d[(y*w+x)*4+2])<247)n++;if(n>w*.6)return y}return-1};
+      if(risco(y0-l*1.3|0,y0-1)<0||risco(y1+1,y1+l*1.3|0)<0)continue;
+      const k=c.width/w,g=c.getContext("2d"),x0=Math.max(0,G[0].x0-3),f=((y0-3)*w+x0)*4;g.fillStyle=`rgb(${d[f]},${d[f+1]},${d[f+2]})`;g.fillRect(x0*k,(y0-3)*k,c.width-x0*k,(y1-y0+6)*k);return true}
+    return false}
   // inverte só a claridade (o azul continua azul) e assenta o branco no fundo do cartão
   function inverter(d){for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],ma=Math.max(r,g,b),mi=Math.min(r,g,b);const k=255-ma-mi;if(ma+mi>494)d[i]=d[i+1]=d[i+2]=0;else{d[i]=r+k;d[i+1]=g+k;d[i+2]=b+k}
       for(let c=0;c<3;c++)d[i+c]=FUNDO[c]+d[i+c]*(1-FUNDO[c]/255)*.96}}
@@ -62,5 +73,5 @@ const PrintEscuro=(()=>{
     const r=await g.feito;if(document.documentElement.dataset.theme!=="dark")return;if(r)img.src=r;else if(r===false)img.classList.add("pe-suave")}
   function cuidar(L){for(const i of VIVOS)if(!i.isConnected){VIVOS.delete(i);const f=i._pe&&i._pe.feito;f&&f.then(u=>u&&URL.revokeObjectURL(u))}for(const i of L){VIVOS.add(i);um(i)}}
   if(typeof MutationObserver!=="undefined"&&typeof document!=="undefined")new MutationObserver(()=>VIVOS.forEach(um)).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
-  return{converter,fotos,cuidar}
+  return{converter,fotos,cuidar,semCurtidores}
 })();
