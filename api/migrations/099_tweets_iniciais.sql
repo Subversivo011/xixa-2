@@ -397,4 +397,4 @@ Em 31 de agosto de 2016, o Senado aprovou o impeachment de Dilma. Temer [tomou p
 
 -- foto do perfil: uma por @, com o nome em minúsculas na pasta tweets/
 UPDATE tweets SET foto = 'tweets/foto-' || lower(usuario) || '.webp'
- WHERE foto IS NULL AND usuario IN ('andrehernan', 'andrizek', 'AriadnaArantes', 'BezerroZs', 'Botafogo', 'fbbreal', 'FloraMatos', 'frioanal', 'gabigol', 'Gremio', 'jornalhoje', 'Latinooficial', 'lucca', 'Marquitodosbt', 'MichelTemer', 'monicatrintin1', 'otempo', 'Petkovic10', 'PSG_inside', 'PVC', 'Raquelbritooofc', 'RealTonyRamos', 'RomarioOnze', 'ValescaOficial', 'VascodaGama', 'vinijr', 'zcloficial');
+ WHERE foto IS NULL AND usuario IN ('ladygaga', 'mauriciojornal_', 'andrehernan', 'andrizek', 'AriadnaArantes', 'BezerroZs', 'Botafogo', 'fbbreal', 'FloraMatos', 'frioanal', 'gabigol', 'Gremio', 'jornalhoje', 'Latinooficial', 'lucca', 'Marquitodosbt', 'MichelTemer', 'monicatrintin1', 'otempo', 'Petkovic10', 'PSG_inside', 'PVC', 'Raquelbritooofc', 'RealTonyRamos', 'RomarioOnze', 'ValescaOficial', 'VascodaGama', 'vinijr', 'zcloficial');
