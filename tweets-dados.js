@@ -18,22 +18,22 @@ const Tweets=(()=>{
   const texto=t=>esc(t.texto).replace(/(^|[\s(“"])([@#][\p{L}\p{N}_]+)/gu,'$1<span class="tw-l">$2</span>').replace(/https?:\/\/[^\s<]+/g,'<span class="tw-l tw-u">$&</span>').replace(/\n/g,"<br>");
   const resumo=(t,n=90)=>{if(t.adulto)return"Conteúdo +18";const s=String(t.texto||"").replace(/\s+/g," ").trim()||"Tweet com imagem";return s.length>n?s.slice(0,n-1).trimEnd()+"…":s};
   // na linha do tempo o tweet é um cartão igual ao dos vídeos e imagens. Sem imagem própria, a capa é o texto dele, desenhado aqui.
-  // Uma citação: aspas gigantes ao fundo e o nome de quem escreveu embaixo.
+  // Um balão de fala no céu do site, com o nome de quem escreveu embaixo.
   // O desenho de fora não tem medida fixa: preenche qualquer moldura (16:9, quadrada, em pé) sem cortar o texto.
   const CAPAS={};let regua=null;
   function capa(t){
     if(CAPAS[t.id])return CAPAS[t.id];
     regua=regua||document.createElement("canvas").getContext("2d");
-    const s=(String(t.texto||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim()||"Tweet com imagem"),W=268,H=92;let L=[],f=29;
-    for(;;f-=2){regua.font=`700 ${f}px Arial,sans-serif`;L=[];let l="";
-      for(let w of s.split(" ")){while(regua.measureText(w).width>W&&w.length>1){let n=w.length-1;while(n>1&&regua.measureText(w.slice(0,n)).width>W)n--;if(l){L.push(l);l=""}L.push(w.slice(0,n));w=w.slice(n)}
+    const s=(String(t.texto||"").replace(/https?:\/\/\S+/g,"").replace(/\s+/g," ").trim()||"Tweet com imagem"),W=248,H=80;let L=[],f=27;
+    for(;;f-=2){regua.font=`700 ${f}px Arial,sans-serif`;L=[];let l="",partiu=false;
+      for(let w of s.split(" ")){while(regua.measureText(w).width>W&&w.length>1){partiu=true;let n=w.length-1;while(n>1&&regua.measureText(w.slice(0,n)).width>W)n--;if(l){L.push(l);l=""}L.push(w.slice(0,n));w=w.slice(n)}
         const x=l?l+" "+w:w;if(regua.measureText(x).width>W){L.push(l);l=w}else l=x}
-      if(l)L.push(l);if(L.length*f*1.22<=H||f<=16)break}
+      if(l)L.push(l);if((L.length*f*1.22<=H&&!partiu)||f<=15)break}
     const max=Math.floor(H/(f*1.22));if(L.length>max){L=L.slice(0,max);L[max-1]=L[max-1].replace(/.{0,2}$/u,"")+"…"}
-    const y0=95-(L.length-1)*f*.61+f*.35;
-    const Q='<path d="M0 26C0 11 8 2 22 0l2 6C16 9 13 13 13 18h11v22H0zM32 26C32 11 40 2 54 0l2 6c-8 3-11 7-11 12h11v22H32z"/>';
-    let nome=String(t.nome||"@"+t.usuario);if(nome.length>30)nome=[...nome].slice(0,29).join("").trimEnd()+"…";
-    const svg=`<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#1b87b8"/><stop offset="1" stop-color="#0b4a75"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><svg width="100%" height="100%" viewBox="0 0 320 180"><g fill="#fff"><g opacity=".13" transform="translate(196 -8) scale(2.3)">${Q}</g><g opacity=".09" transform="translate(98 196) rotate(180) scale(2)">${Q}</g></g><g fill="#fff" font-family="Arial,sans-serif" font-weight="700" text-anchor="middle"><g font-size="${f}">${L.map((l,i)=>`<text x="160" y="${(y0+i*f*1.22).toFixed(1)}">${esc(l)}</text>`).join("")}</g><text x="160" y="164" font-size="13.5" fill="#c9edff">${esc(nome)}</text></g></svg></svg>`;
+    const y0=90-(L.length-1)*f*.61+f*.35;
+    const B="M34 38h252a14 14 0 0 1 14 14v72a14 14 0 0 1-14 14H78l-20 19v-19H34a14 14 0 0 1-14-14V52a14 14 0 0 1 14-14z";
+    let nome=String(t.nome||"@"+t.usuario);if(nome.length>24)nome=[...nome].slice(0,23).join("").trimEnd()+"…";
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#6fcbee"/><stop offset="1" stop-color="#c4ecfa"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><svg width="100%" height="100%" viewBox="0 0 320 180"><g fill="#fff" opacity=".55"><circle cx="286" cy="172" r="20"/><circle cx="258" cy="178" r="15"/><circle cx="312" cy="168" r="17"/></g><path d="${B}" transform="translate(0 4)" fill="#0b5a85" opacity=".22"/><path d="${B}" fill="#fff"/><path transform="translate(262 22) scale(.6)" fill="#1382b5" d="M0 26C0 11 8 2 22 0l2 6C16 9 13 13 13 18h11v22H0zM32 26C32 11 40 2 54 0l2 6c-8 3-11 7-11 12h11v22H32z"/><g font-family="Arial,sans-serif" font-weight="700"><g font-size="${f}" fill="#123a50" text-anchor="middle">${L.map((l,i)=>`<text x="160" y="${(y0+i*f*1.22).toFixed(1)}">${esc(l)}</text>`).join("")}</g><text x="88" y="163" font-size="14" fill="#0b4a6e">${esc(nome)}</text></g></svg></svg>`;
     return CAPAS[t.id]="data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,"%27")}
   /** O tweet no formato dos memes da linha do tempo; "tw" faz o clique abrir a página do tweet. */
   // "lido": o texto que já está escrito na capa, para o leitor de tela e a busca (não se repete embaixo)
