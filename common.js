@@ -1066,16 +1066,17 @@ async function carregarMeusEnvios(){
 const envData=iso=>iso?new Date(iso).toLocaleDateString("pt-BR"):"";
 function envCapa(x){const yt=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([\w-]{11})/.exec(x.url||"");
   const src=x.imagem?"/"+x.imagem:yt?`https://i.ytimg.com/vi/${yt[1]}/mqdefault.jpg`:"";
-  return `<span class="me-capa" aria-hidden="true">${icon(x.tipo==="imagem"?"photo":"video")}${src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
+  return `<span class="me-capa" aria-hidden="true">${icon(x.tipo==="video"?"video":"photo")}${src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
 function envItem(x){
   const [rot,ic,cls]=ENV_ST[x.status]||ENV_ST.aberto,mot=String(x.motivo||"").trim();
   const razao=x.status==="aberto"?`<p class="me-inf">${x.editado_em?"A moderação ajustou o seu envio. ":""}Esperando os votos da moderação.</p>`
-    :x.status==="aprovado"?`<p class="me-inf">Já está no acervo. Valeu!</p>`
+    :x.status==="aprovado"?`<p class="me-inf">${x.tweet_id?"Já está no nãotwitter. Valeu!":"Já está no acervo. Valeu!"}</p>`
     :`<div class="me-mot"><b>${x.status==="ajuste"?"O que ajustar":"Por que não entrou"}</b><p>${mot?escapeHtml(mot):x.status==="duplicado"?"A moderação marcou como repetido: esse meme já está no acervo ou já tinha sido enviado.":"A moderação não escreveu o motivo."}</p></div>`;
-  const bt=x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
+  const bt=x.status==="aprovado"&&x.tweet_id?`<a class="tp-bt" href="/tweet/${+x.tweet_id}">${icon("eye")}Ver o tweet</a>`
+    :x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
     :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
   return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
-    ${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+    ${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.tipo==="tweet"?"Tweet":x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
 async function abrirMeusEnvios(id){
   if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
   const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");

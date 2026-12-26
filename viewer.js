@@ -516,6 +516,7 @@ function memeDoServidor(m,s){
   const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
   if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
   // versão de outro meme (só quando a resposta traz o campo: resposta antiga não apaga)
+  if(Number.isInteger(s.tweet))m.tw=s.tweet;else delete m.tw; // o meme era o print de um tweet: abre o tweet (nãotwitter)
   if("versao_de" in s){VV_MAPA=null;if(s.versao_de){m.vde=s.versao_de;m.vtp=s.versao_tipo||"outra"}else{delete m.vde;delete m.vtp}}
   const vd=md.find(d=>d.tipo==="video_arquivo"&&d.caminho);if(vd)m.vid=vd.caminho;else delete m.vid;
   // post do X: a API lê o arquivo do vídeo (video.twimg.com) e a capa; o player toca só o vídeo, sem o card do post
@@ -665,6 +666,7 @@ function menuCompartilhar(btn,m,el){
 let VW=null;
 function closeViewer(){if(!VW)return;fecharMenuCompartilhar();removeEventListener("resize",VW.rs);VW.player&&VW.player.stop();clearInterval(VW.clock);clearTimeout(VW.toastT);VW.el.remove();document.body.classList.remove("vw-open");document.removeEventListener("keydown",VW.key);const cb=VW.onClose;VW=null;cb&&cb()}
 function openViewer(m,opt={}){
+  if(m&&m.tw){location.href="/tweet/"+m.tw;return}
   if(m&&m.id&&window.Conquistas)Conquistas.evento("meme",m.id); // "assistiu N memes" (conquistas)
   // abrir de novo o mesmo meme já aberto (ex.: virou Short) mantém o visual; abrir outra vez depois sorteia outro
   if(!(VW&&VW.m===m)){delete m.__rede;delete m.__app}

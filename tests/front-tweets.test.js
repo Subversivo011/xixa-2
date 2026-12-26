@@ -1,0 +1,78 @@
+// nãotwitter: lista, visual de cada época, +18 coberto, texto escapado, envio travado pelo link, busca, Hoje na história, meme e Memepédia.
+const test = require("node:test");
+const assert = require("node:assert");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+let chromium = null;
+for (const m of [process.env.PLAYWRIGHT_MODULE, "playwright"]) { if (!m) continue; try { ({ chromium } = require(m)); break; } catch { /* próximo */ } }
+const RAIZ = path.join(__dirname, "..");
+const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".json": "application/json" };
+const opts = { skip: chromium ? false : "playwright não instalado" };
+const hoje = () => { const d = new Date(); return `2011-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const tw = (id, o) => ({ id, url: "https://x.com/fulano/status/" + id, modo: "link", usuario: "fulano", nome: "Fulano", texto: "Oi", data: "2010-06-25", apagado: false, adulto: false, foto: null, imagem: null, imagem_largura: null, imagem_altura: null, print: null, pessoa: null, memes: [], ...o });
+const TWEETS = [tw(5, { data: "2022-10-30", texto: "do coração" }), tw(4, { data: "2013-07-02", texto: "da estrela" }), tw(3, { data: hoje(), texto: "do dia <img src=x onerror=alert(1)> http://bit.ly/a", apagado: true, url: null }), tw(2, { data: "2010-08-01", texto: "segredo adulto", adulto: true }), tw(1, { usuario: "gretchen_real", nome: "Gretchen", texto: "Acabo de completar o teste", pessoa: "gretchen", memes: [{ id: "x", titulo: "X" }] })];
+const PES = { itens: [{ id: "gretchen", nome: "Gretchen", tipo: "pessoa", termos: ["gretchen"], memes: ["freak-le-boom"], redes: [] }], verbetes: {} };
+let srv, browser, base;
+test.before(async () => {
+  if (!chromium) return;
+  srv = await new Promise((ok) => { const s = http.createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, "http://x").pathname); if (/^\/tweets?(\/\d+)?$/.test(p)) p = "/tweets.html"; if (/^\/meme\//.test(p)) p = "/meme.html";
+    const arq = path.join(RAIZ, p); if (!arq.startsWith(RAIZ) || !fs.existsSync(arq) || fs.statSync(arq).isDirectory()) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": MIME[path.extname(arq)] || "application/octet-stream" }); fs.createReadStream(arq).pipe(res);
+  }).listen(0, "127.0.0.1", () => ok(s)); });
+  base = `http://127.0.0.1:${srv.address().port}`; browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+});
+test.after(async () => { if (browser) await browser.close(); if (srv) srv.close(); });
+async function abrir(url, { largura = 1280, logado = false, papel = "usuario", xp = 200, consulta = null, tema = "light" } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: largura, height: 800 }, reducedMotion: "reduce", serviceWorkers: "block" }), feitos = [];
+  await ctx.addInitScript((t) => { try { localStorage.setItem("ns_convidado", "1"); localStorage.setItem("ns_theme", t); } catch (e) { /* */ } }, tema);
+  await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
+  const eu = { usuario: { id: 1, apelido: "Ana", cadastro_completo: true }, papel, patente: xp >= 150 ? { id: "banda_larga", nome: "Banda larga", cor: "#888" } : { id: "discada", nome: "Discada", cor: "#888" }, moedas: 1, xp, csrf: "t" };
+  await ctx.route("**/api/**", (r) => { const p = new URL(r.request().url()).pathname, m = r.request().method(), j = (s, b) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(b) });
+    if (m !== "GET") feitos.push([m, p, r.request().postDataJSON && (() => { try { return r.request().postDataJSON(); } catch (e) { return null; } })()]);
+    if (p === "/api/tweets") return j(200, { itens: TWEETS }); if (p === "/api/personalidades") return j(200, PES);
+    if (p === "/api/tweets/consultar") return j(200, consulta); if (p === "/api/envios/tweet") return j(201, { ok: true, envio: { id: 1 } });
+    if (logado && p === "/api/eu") return j(200, eu); if (logado && p === "/api/carteira") return j(200, { ...eu, pacotes: [] });
+    return j(logado ? 404 : 401, {}); });
+  const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message)); page.on("dialog", (d) => { erros.push("alerta"); d.dismiss(); });
+  await page.goto(base + url); return { ctx, page, erros, feitos };
+}
+const vaza = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+
+test("lista: todos os tweets, ano, busca, apagados e +18 coberto até a pessoa escolher", opts, async () => {
+  for (const largura of [1280, 390]) { const { ctx, page, erros } = await abrir("/tweets", { largura }); await page.waitForSelector("#ntL ol li");
+    const n = () => page.locator("#ntL ol>li").count(); assert.strictEqual(await n(), 5); assert.ok(!(await vaza(page))); assert.strictEqual(await page.locator("#ntL img[src=x]").count(), 0, "texto escapado"); assert.strictEqual(await page.locator("#ntL .tw-u[href], #ntL a:has(.tw-u)").count(), 0, "link antigo sem clique");
+    assert.ok(!(await page.textContent("#ntL")).includes("segredo")); await page.click('[data-18="2"]'); assert.ok((await page.textContent("#ntL")).includes("segredo"));
+    await page.click('[data-ano="2010"]'); assert.strictEqual(await n(), 2); await page.click('[data-ano=""]'); await page.fill("#ntQ", "coracao"); await page.waitForTimeout(300); assert.strictEqual(await n(), 1); await page.fill("#ntQ", ""); await page.waitForTimeout(300);
+    await page.click("[data-ap]"); assert.strictEqual(await n(), 1); assert.strictEqual(await page.locator(".nt-car").count(), 1); assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
+test("página do tweet: cada ano com o seu visual, sem vazar no celular; endereço que não existe avisa", opts, async () => {
+  for (const [id, cls, arroba] of [[1, "antigo", "gretchen_real"], [4, "estrela", "@fulano"], [5, "coracao", "@fulano"]]) { const { ctx, page, erros } = await abrir("/tweet/" + id, { largura: 390 }); await page.waitForSelector(".nt-tw");
+    assert.ok(await page.locator(".nt-tw." + cls).count(), cls); assert.ok((await page.textContent(".qm")).includes(arroba)); assert.strictEqual((await page.textContent(".qm")).includes("@"), cls !== "antigo"); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close(); }
+  const { ctx, page } = await abrir("/tweet/99"); await page.waitForSelector(".nt-tw"); assert.match(await page.textContent(".nt-tw"), /não está aqui/); await ctx.close();
+});
+
+test("enviar pelo link: preenche, trava, só pede imagem quando tem, e manda para a equipe", opts, async () => {
+  const consulta = { achou: true, nome: "Gretchen", usuario: "gretchen_real", texto: "Oi gente", data: "2012-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp", personalidade_id: "gretchen" } };
+  const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, consulta, largura: 390 }); await page.waitForSelector(".sg-acct", { state: "attached" }); await page.fill("#ntU", "x.com/gretchen_real/status/123?s=46"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntF");
+  assert.deepStrictEqual(await page.$$eval("#ntF [readonly]", (l) => l.map((e) => e.name)), ["nome", "usuario", "texto", "data"]); assert.strictEqual(await page.locator('[data-img="imagem"]').count(), 0); assert.strictEqual(await page.locator("[data-corr],[data-l]").count(), 0, "corrigir é só de admin"); assert.ok(!(await vaza(page)));
+  await page.click("#ntF [type=submit]"); await page.waitForSelector(".nt-fim"); const e = feitos.find((x) => x[1] === "/api/envios/tweet")[2]; assert.deepStrictEqual([e.url, e.modo, e.foto, e.personalidade_id, "texto" in e], ["https://x.com/gretchen_real/status/123", "link", "midias/envio-000000000001.webp", "gretchen", false]); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
+test("enviar: tweet não achado abre os campos com o @ travado; sem patente avisa; admin corrige", opts, async () => {
+  const nao = { achou: false, motivo: "nao_existe", usuario: "sumido", perfil: {} }; let a = await abrir("/tweets", { logado: true, consulta: nao }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "https://twitter.com/sumido/status/9"); await a.page.click("#ntCx [type=submit]"); await a.page.waitForSelector("#ntF");
+  assert.deepStrictEqual(await a.page.$$eval("#ntF [readonly]", (l) => l.map((e) => e.name)), ["usuario"]); assert.ok(await a.page.isChecked('[name="apagado"]')); assert.strictEqual(await a.page.locator('[data-img="imagem"]').count(), 1); await a.ctx.close();
+  a = await abrir("/tweets", { logado: true, xp: 10 }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.click("#ntPr"); assert.match(await a.page.textContent("#ntUe"), /Banda larga/); assert.strictEqual(await a.page.locator("#ntF").count(), 0); await a.ctx.close();
+  a = await abrir("/tweets", { logado: true, papel: "admin", consulta: { achou: true, nome: "N", usuario: "u", texto: "t", data: "2012-06-18", tem_imagem: true, perfil: {} } }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "https://x.com/u/status/9"); await a.page.click("#ntCx [type=submit]"); await a.page.waitForSelector("#ntF");
+  assert.strictEqual(await a.page.locator("[data-corr]").count(), 2); assert.strictEqual(await a.page.locator('[data-img="imagem"]').count(), 1); await a.page.click('[data-corr="nome"]'); assert.strictEqual(await a.page.locator('[name="nome"][readonly]').count(), 0); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
+
+test("no resto do site: busca, menu, Hoje na história, meme e Memepédia", opts, async () => {
+  let a = await abrir("/index.html"); await a.page.waitForFunction(() => Tweets.chegou && HJ.L.some((x) => x.tw)); assert.ok(!(await a.page.evaluate(() => HJ.L.some((x) => x.tw && x.tw.adulto))));
+  await a.page.waitForFunction(() => performance.now() > 3100); // até 3 s o quadro espera o acervo do servidor
+  await a.page.evaluate(() => { HJ.i = HJ.L.findIndex((x) => x.tw); pintarHoje(); pintarSugestoes("acabo completar"); }); assert.ok(await a.page.locator("#today a.hj-tw").count()); assert.strictEqual(await a.page.locator("#today img[src=x]").count(), 0);
+  assert.match(await a.page.textContent("#qSug"), /Tweets.*Acabo de completar o teste/s); await a.page.evaluate(() => pintarSugestoes("segredo")); assert.ok(!/Tweets/.test(await a.page.textContent("#qSug")), "o texto +18 não entra na busca"); assert.ok((await a.page.evaluate(() => menuCategorias().map((x) => x.label))).includes("Tweets")); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+  a = await abrir("/memepedia.html#gretchen", { largura: 390 }); await a.page.waitForSelector("#s-tweets .tw-card"); assert.ok(!(await vaza(a.page))); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
