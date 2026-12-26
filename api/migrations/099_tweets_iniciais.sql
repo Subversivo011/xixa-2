@@ -15,6 +15,7 @@ eu sendo horroroso:', '2023-02-03', 'dia', false, false, true, false, NULL, NULL
     ('82984803963650048', 'link', 'neymarjr', 'Neymar Jr', 'To chegando com os refrii rapaziada !!', '2011-06-20', 'dia', false, false, false, false, NULL, NULL, 'neymar', NULL, NULL),
     ('15644791043', 'link', 'CoelhoArnaldoC', 'Arnaldo Cezar Coelho', 'Ja estou em um belo hotel , comendo um japones para depois dormir , estou miodo da viagem', '2010-06-07', 'dia', false, false, false, false, 'tweets/foto-coelhoarnaldoc.webp', NULL, NULL, NULL, NULL),
     ('486284339106562048', 'link', 'andrizek', 'André Rizek', 'Coragem, Felipão! O meio-campo da Alemanha não marca muito. Escala o Willian. Deixa os 3 volantes para depois. Joga sem medo. Como Brasil...', '2014-07-07', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('22626407960027136', 'link', 'Botafogo', 'Botafogo F.R.', 'Somália não compareceu ao treino por ter sido vítima de um sequestro-relâmpago. O jogador está bem e presta queixa na delegacia.', '2011-01-05', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('2333152539', 'link', 'Gremio', 'Grêmio FBPA', 'Site americano afirma que Michael Jackson morreu http://bit.ly/EeRHF', '2009-06-25', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('10654613886', 'link', 'LucianaGimenez', 'Luciana Gimenez', 'Estou exausta! Vou falar que nao da para explicar a falta de energia que eu estou sentindo!!', '2010-03-18', 'dia', false, false, false, false, NULL, NULL, 'luciana-gimenez', NULL, NULL),
     ('387752398850371584', 'link', 'AriadnaArantes', 'Ariadna Arantes', 'Gente, que história é essa que morri? Tava lavando o cabelo....', '2013-10-08', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
@@ -345,6 +346,7 @@ UPDATE tweets t SET categorias = v.categorias
     ('712735642703278080', ARRAY['Política']),
     ('873634713965121536', ARRAY['Zoeira']),
     ('Caro @BolsonaroSP, agradeço seu apoio. Mais imprecionante: Não havia a área de pesquisa em Segurança Pública. Agora, pesquisadores em mestrados, doutorados e pós doutorados poderão receber bolsas para pesquisar temas, como o mencionado por ti, que gerem redução da criminalidade.', ARRAY['Política']),
+    ('22626407960027136', ARRAY['Esportes']),
     ('1851023004496789695', ARRAY['Esportes']),
     ('88425926626521088', ARRAY['TV']),
     ('1146243090346336256', ARRAY['TV']),
@@ -365,3 +367,9 @@ Quem respondia eram os seguidores do blog, no papel do buscador, e ele acreditav
 
 Por isso os tweets deste perfil parecem buscas no Google. A história está no [post do Não Salvo](https://www.naosalvo.com.br/desafio-aceito-16-ser-o-google-do-meu-pai-conclusao/) e no [vídeo em que Cid conta tudo](https://youtu.be/uQzgFGyqmyY).'
  WHERE usuario = 'MeuPaiNoGoogle' AND contexto IS NULL;
+UPDATE tweets SET contexto = 'O sequestro nunca aconteceu. Em 5 de janeiro de 2011, o volante Somália faltou ao primeiro treino do ano e contou ao Botafogo que tinha sido vítima de um sequestro-relâmpago. O clube acreditou e publicou este tweet.
+
+Dois dias depois, a polícia do Rio disse que ele inventou a história porque estava atrasado. As câmeras do prédio dele mostravam que, no horário do suposto crime, o jogador estava em casa. Segundo o clube, atrasos podiam custar até 40% do salário.
+
+Somália [pediu desculpas chorando](https://dol.com.br/esporte/esporte-brasil/noticia-129742-somalia-chora-e-promete-nao-repetir-erro-no-bota.html) na semana seguinte. A história foi contada na época pela [Fox Sports](https://www.foxsports.com/stories/soccer/brazilian-player-faked-own-kidnapping).'
+ WHERE post_id = '22626407960027136' AND contexto IS NULL;
