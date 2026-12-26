@@ -18,7 +18,13 @@ const carimbo=t=>(t.apagado?`<em class="nt-car">Apagado, mas não esquecido</em>
 // resposta ou discussão: o print inteiro no lugar do texto (o texto vira a descrição da imagem)
 const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
 const citado=t=>t.citado?`<blockquote class="nt-cit"><p><b>${esc(t.citado.nome)}</b> <span>@${esc(t.citado.usuario)}</span></p><p>${txt(t.citado)}</p></blockquote>`:"";
-const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver a imagem ou o vídeo no X ↗</a></p>`:"";
+const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-x="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
+// vídeo ou imagem que só existe no X: o tweet oficial incorporado, só depois do clique (antes disso nada é pedido ao X)
+function abrirDoX(b,t){const id=(/status\/(\d+)/.exec(t.url)||[])[1];if(!id)return;const d=document.createElement("div");d.className="nt-emb";
+  d.innerHTML=`<iframe src="https://platform.twitter.com/embed/Tweet.html?dnt=true&lang=pt&id=${id}&theme=${document.documentElement.dataset.theme==="dark"?"dark":"light"}" title="Tweet original de @${esc(t.usuario)} no X" allow="fullscreen; encrypted-media" allowfullscreen></iframe><p>Não carregou? <a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Abra no X ↗</a></p>`;
+  const f=d.firstChild;b.closest(".nt-falta").replaceWith(d);f.focus();
+  addEventListener("message",function ouve(e){if(!f.isConnected)return removeEventListener("message",ouve);if(e.origin!=="https://platform.twitter.com"||e.source!==f.contentWindow)return;
+    let m=e.data;try{if(typeof m==="string")m=JSON.parse(m)}catch(x){return}const w=m&&m["twttr.embed"],h=w&&w.method==="twttr.private.resize"&&w.params&&w.params[0]&&+w.params[0].height;if(h>80&&h<3000)f.style.height=Math.ceil(h)+"px"})}
 
 // ---------- lista ----------
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
@@ -47,14 +53,16 @@ function repintar(){const l=document.getElementById("ntL");if(l)l.innerHTML=anos
 
 // ---------- página do tweet, com o visual do ano dele ----------
 // até maio de 2012: texto em cima e perfil embaixo, sem @; depois, o @ e os botões, com a estrela até outubro de 2015 e o coração em seguida
+// a data leva ao tweet original, como no Twitter
+const dataLink=t=>t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" title="Abrir o tweet original no X">${quando(t)} ↗</a>`:quando(t);
 const eraDe=t=>t.data<"2012-06-01"?"antigo":t.data<"2015-11-01"?"estrela":"coracao";
 const TR=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const IC={resp:TR('<path d="M10 8V4L3 11l7 7v-4c5 0 8 1.500 11 5-.5-6-4-11-11-11z"/>'),rt:TR('<path d="M4 9l3-3 3 3M7 6v9a2 2 0 0 0 2 2h5M20 15l-3 3-3-3M17 18V9a2 2 0 0 0-2-2h-5"/>'),
   estrela:TR('<path d="m12 3.500 2.600 5.500 6 .8-4.400 4.200 1.100 6L12 17.100 6.700 20l1.100-6L3.400 9.800l6-.8z"/>'),coracao:TR('<path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.300 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/>')};
 function cartaoGrande(t){const era=eraDe(t),corpo=coberto(t)?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,no=t.url&&!t.apagado;
-  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${quando(t)}</small>${carimbo(t)}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
+  if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
   const bt=(i,r)=>`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" aria-label="${r} no X" title="${r} no X">${IC[i]}</a>`;
-  return `<article class="nt-tw novo ${era}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${quando(t)}</small>${carimbo(t)}${no?`<div class="bts">${bt("resp","Responder")}${bt("rt","Retweetar")}${bt(era,era==="estrela"?"Favoritar":"Curtir")}</div>`:""}</article>`}
+  return `<article class="nt-tw novo ${era}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${no?`<div class="bts">${bt("resp","Responder")}${bt("rt","Retweetar")}${bt(era,era==="estrela"?"Favoritar":"Curtir")}</div>`:""}</article>`}
 function pintarTweet(t){
   const I=Tweets.itens,i=I.indexOf(t),novo=I[i-1],velho=I[i+1],p=t.pessoa&&Pers.achar(t.pessoa);
   document.title=(t.adulto?"Tweet":`“${Tweets.resumo(t,60)}”`)+` de @${t.usuario} · NÃO SALVO`;
@@ -81,6 +89,7 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("limpar" in d){Object.assign(F,{q:"",perfil:"",apagados:false});lista()}
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
+  else if(d.x)abrirDoX(b,achar(+d.x));
   else if(d.comp)compartilhar(achar(+d.comp));
   else if(d.rem){openFeedback("remocao");const m=document.getElementById("fbMsg");if(m&&!m.value)m.value=`Tweet: ${location.origin}/tweet/${d.rem}\nMotivo: `}
   else if(d.editar)abrirForm({editar:achar(+d.editar)});

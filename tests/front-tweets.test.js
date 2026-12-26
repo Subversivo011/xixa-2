@@ -11,7 +11,7 @@ const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css
 const opts = { skip: chromium ? false : "playwright não instalado" };
 const hoje = () => { const d = new Date(); return `2011-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const tw = (id, o) => ({ id, url: "https://x.com/fulano/status/" + id, modo: "link", usuario: "fulano", nome: "Fulano", texto: "Oi", data: "2010-06-25", apagado: false, adulto: false, foto: null, imagem: null, imagem_largura: null, imagem_altura: null, print: null, pessoa: null, memes: [], ...o });
-const TWEETS = [tw(5, { data: "2022-10-30", texto: "do coração" }), tw(4, { data: "2013-07-02", texto: "da estrela" }), tw(3, { data: hoje(), texto: "do dia <img src=x onerror=alert(1)> http://bit.ly/a", apagado: true, url: null }), tw(2, { data: "2010-08-01", texto: "segredo adulto", adulto: true }), tw(1, { usuario: "gretchen_real", nome: "Gretchen", texto: "Acabo de completar o teste", pessoa: "gretchen", memes: [{ id: "x", titulo: "X" }] })];
+const TWEETS = [tw(5, { data: "2022-10-30", texto: "do coração" }), tw(4, { data: "2013-07-02", texto: "da estrela", tem_imagem: true }), tw(3, { data: hoje(), texto: "do dia <img src=x onerror=alert(1)> http://bit.ly/a", apagado: true, url: null }), tw(2, { data: "2010-08-01", texto: "segredo adulto", adulto: true }), tw(1, { usuario: "gretchen_real", nome: "Gretchen", texto: "Acabo de completar o teste", pessoa: "gretchen", memes: [{ id: "x", titulo: "X" }] })];
 const PES = { itens: [{ id: "gretchen", nome: "Gretchen", tipo: "pessoa", termos: ["gretchen"], memes: ["freak-le-boom"], redes: [] }], verbetes: {} };
 let srv, browser, base;
 test.before(async () => {
@@ -75,4 +75,11 @@ test("no resto do site: busca, menu, Hoje na história, meme e Memepédia", opts
   await a.page.evaluate(() => { HJ.i = HJ.L.findIndex((x) => x.tw); pintarHoje(); pintarSugestoes("acabo completar"); }); assert.ok(await a.page.locator("#today a.hj-tw").count()); assert.strictEqual(await a.page.locator("#today img[src=x]").count(), 0);
   assert.match(await a.page.textContent("#qSug"), /Tweets.*Acabo de completar o teste/s); await a.page.evaluate(() => pintarSugestoes("segredo")); assert.ok(!/Tweets/.test(await a.page.textContent("#qSug")), "o texto +18 não entra na busca"); assert.ok((await a.page.evaluate(() => menuCategorias().map((x) => x.label))).includes("Tweets")); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
   a = await abrir("/memepedia.html#gretchen", { largura: 390 }); await a.page.waitForSelector("#s-tweets .tw-card"); assert.ok(!(await vaza(a.page))); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
+
+test("vídeo ou imagem que só está no X: o tweet oficial abre ali mesmo, só depois do clique; a data leva ao original", opts, async () => {
+  const { ctx, page, erros } = await abrir("/tweet/4", { largura: 390 }); await page.waitForSelector(".nt-falta button"); assert.strictEqual(await page.locator("iframe").count(), 0, "nada do X antes do clique");
+  assert.strictEqual(await page.getAttribute(".nt-tw>small a", "href"), "https://x.com/fulano/status/4"); await page.click(".nt-falta button");
+  assert.match(await page.getAttribute(".nt-emb iframe", "src"), /^https:\/\/platform\.twitter\.com\/embed\/Tweet\.html\?.*id=4&/); assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []); await ctx.close();
+  const a = await abrir("/tweet/3"); await a.page.waitForSelector(".nt-tw"); assert.strictEqual(await a.page.locator(".nt-tw>small a").count(), 0, "apagado não tem original"); await a.ctx.close();
 });

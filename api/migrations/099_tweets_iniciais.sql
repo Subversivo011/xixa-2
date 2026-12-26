@@ -111,6 +111,7 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
     ('162383064645902336', 'tweets/imagem-fatima.webp', 1200, 900, NULL),
     ('1246316440283742209', 'tweets/imagem-roberta.webp', 767, 1144, NULL),
     ('464166347887640576', 'tweets/imagem-claro.webp', 1200, 1200, NULL),
+    ('892740627980529665', 'tweets/imagem-cazares.webp', 626, 789, NULL),
     ('1157828381603504131', NULL, NULL, NULL, '{"nome": "爪卂ㄥ丨乙乇 ❁", "usuario": "estevaomalize", "texto": "Eike hentai é desenho japonês porno"}')
   ) AS i (post_id, caminho, largura, altura, citado) ON i.post_id = v.post_id
 ON CONFLICT DO NOTHING;
