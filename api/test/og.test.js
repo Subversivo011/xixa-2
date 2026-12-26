@@ -198,7 +198,7 @@ test('GET /api/og/memepedia/:id/imagem.jpg: JPEG na moldura, reserva quando falh
     assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/jpeg'); assert.match(r.headers.get('cache-control'), /max-age=86400/);
     assert.ok(perto(await pixel(Buffer.from(await r.arrayBuffer()), ...MEIO), [0xe0, 0x10, 0x20]));
     // selo de cuidado posto depois: nem a imagem já pronta aparece
-    await db.pool.query("UPDATE memes SET cuidado_tipo = 'luto' WHERE id = 'havaianas-de-pau'");
+    await db.pool.query("UPDATE memes SET cuidado_tipo = 'suicidio' WHERE id = 'havaianas-de-pau'");
     const c = await a.get(URL_IMG); assert.equal(c.status, 302); assert.equal(c.headers.get('location'), origemSite + '/og/memepedia-verbete.jpg');
     await db.pool.query("UPDATE memes SET cuidado_tipo = NULL, status = 'oculto' WHERE id = 'havaianas-de-pau'");
     assert.equal((await a.get(URL_IMG)).status, 404);
