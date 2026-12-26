@@ -373,3 +373,24 @@ Dois dias depois, a polícia do Rio disse que ele inventou a história porque es
 
 Somália [pediu desculpas chorando](https://dol.com.br/esporte/esporte-brasil/noticia-129742-somalia-chora-e-promete-nao-repetir-erro-no-bota.html) na semana seguinte. A história foi contada na época pela [Fox Sports](https://www.foxsports.com/stories/soccer/brazilian-player-faked-own-kidnapping).'
  WHERE post_id = '22626407960027136' AND contexto IS NULL;
+
+-- contexto: a graça está no que veio depois
+UPDATE tweets t SET contexto = v.contexto
+  FROM (VALUES
+    ('486284339106562048', 'André Rizek escreveu isto em 7 de julho de 2014, na véspera da semifinal da Copa entre Brasil e Alemanha. Neymar estava machucado, e a dúvida era se Felipão reforçaria o meio-campo com três volantes ou escalaria um time mais ofensivo.
+
+Felipão deixou os três volantes de lado, como o tweet pedia, mas [escolheu Bernard](https://www.maisgoias.com.br/esportes/felipao-assume-culpa-na-pior-derrota-da-selecao/) em vez de Willian. A Alemanha marcou muito, sim: venceu por 7 a 1, a pior derrota do Brasil em Copas.'),
+    ('18886556771', 'Petkovic escreveu isto em julho de 2010, dias depois de o Brasil ser eliminado pela Holanda na Copa da África do Sul. Era para animar a torcida, já que a Copa seguinte seria no Brasil.
+
+Em 2014 veio o 7 a 1 da Alemanha, e o tweet virou uma das profecias mais lembradas da internet brasileira. Em 2018, Petkovic [brincou com a previsão](https://www.tnh1.com.br/noticia/nid/petkovic-lembra-profecia-da-copa-de-2014-e-diz-que-futebol-brasileiro-melhorou/): disse que tinha escrito “depois de 2014”, sem prometer o ano. Em 2022, [repetiu a frase](https://www.lance.com.br/fora-de-campo/em-ano-de-copa-do-mundo-petkovic-relembra-comentario-viral-de-2010-animo-galera.html) com a Copa daquele ano.'),
+    ('811294094496595969', 'Em 20 de dezembro de 2016, Eurico Miranda, então presidente do Vasco, prometeu um presente de Natal à torcida. Na entrevista, ele foi perguntado sobre o atacante Luis Fabiano, e muita gente esperou um reforço de peso.
+
+O presente saiu na madrugada do dia 25: o meia argentino [Damián Escudero](https://www.lance.com.br/vasco/muito-alem-de-escudero-relembre-sete-presentes-de-natal-do-vasco-a-torcida.html). Virou piada entre os rivais e até entre os vascaínos. Escudero [fez 23 jogos e um gol](https://www.netvasco.com.br/n/398935/relembre-reforcos-anunciados-pelo-vasco-perto-do-natal) pelo clube.'),
+    ('55295536663756800', 'Em abril de 2011, o ex-jogador e apresentador Neto garantiu que o holandês Seedorf, então no Milan, viria para o Corinthians. A contratação não aconteceu, e em 2012 Seedorf acertou com o [Botafogo](https://www.band.com.br/esportes/primeiro-holandes-no-pais-seedorf-mudou-patamar-do-botafogo-e-viu-queda-do-clube-apos-saida-202409111852).
+
+A previsão errada virou meme e ganhou um final inesperado: em outubro de 2026, 15 anos depois, o Corinthians [anunciou Seedorf como técnico](https://www.gazetasp.com.br/esportes/anuncio-de-seedorf-como-tecnico-do-corinthians-resgata-previsao-de-craque-neto-que-deu-errado-ha-15-anos/).'),
+    ('582413077754195968', 'Michel Temer era vice-presidente de Dilma Rousseff quando publicou esta frase, em março de 2015. Um ano depois, o PMDB, partido dele, deixou o governo, e os [internautas resgataram o tweet](https://oimparcial.com.br/brasil/2016/03/internautas-relembram-declaracao-de-temer-contra-impeachment-feita-ha-um-ano/).
+
+Em 31 de agosto de 2016, o Senado aprovou o impeachment de Dilma. Temer [tomou posse como presidente](https://www.cartacapital.com.br/politica/estamos-juntos-diz-renan-calheiros-a-michel-temer-durante-a-posse/) no mesmo dia.')
+  ) AS v (post_id, contexto)
+ WHERE t.post_id = v.post_id AND t.contexto IS NULL;
