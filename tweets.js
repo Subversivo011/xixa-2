@@ -69,7 +69,7 @@ const IC={resp:TR('<path d="M10 8V4L3 11l7 7v-4c5 0 8 1.500 11 5-.5-6-4-11-11-11
 function cartaoGrande(t){const era=eraDe(t),corpo=coberto(t)?aviso18(t):t.so_print?conversa(t):`<p class="gt">${txt(t)}</p>${citado(t)}${imagem(t)}${falta(t)}`,no=t.url&&!t.apagado;
   if(era==="antigo")return `<article class="nt-tw antigo">${corpo}<small>${dataLink(t)}</small>${carimbo(t)}<div class="qm">${foto(t,"g")}<div><b>${esc(t.usuario)}</b><span>${esc(t.nome)}</span></div></div></article>`;
   const bt=(i,r)=>`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow" aria-label="${r} no X" title="${r} no X">${IC[i]}</a>`;
-  return `<article class="nt-tw novo ${era}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${no?`<div class="bts">${bt("resp","Responder")}${bt("rt","Retweetar")}${bt(era,era==="estrela"?"Favoritar":"Curtir")}</div>`:""}</article>`}
+  return `<article class="nt-tw novo ${era}${t.data>="2017-06-15"?" redonda":""}"><div class="qm">${foto(t,"g")}<div><b>${esc(t.nome)}</b><span>@${esc(t.usuario)}</span></div></div>${corpo}<small>${dataLink(t)}</small>${carimbo(t)}${no?`<div class="bts">${bt("resp","Responder")}${bt("rt","Retweetar")}${bt(era,era==="estrela"?"Favoritar":"Curtir")}</div>`:""}</article>`}
 function pintarTweet(t){
   const I=Tweets.itens,i=I.indexOf(t),novo=I[i-1],velho=I[i+1],p=t.pessoa&&Pers.achar(t.pessoa);
   document.title=(t.adulto?"Tweet":`“${Tweets.resumo(t,60)}”`)+` de @${t.usuario} · NÃO SALVO`;
