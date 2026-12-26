@@ -418,7 +418,7 @@ let cur=anoInicial(),cat="Todas",query="",view=TEM_LISTA?"todos":"ano",formato="
 // na ala o data.js só tem alguns memes: o ano sorteado sai de poucos anos. Quando o acervo do banco chega, sorteia de novo (se a pessoa ainda não escolheu um ano)
 let CUR_SORTEADO=true;
 const $=id=>document.getElementById(id);
-const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')">
+const card=(a,big)=>`<button class="card" onclick="openM('${a.id}')"${a.lido?` aria-label="${escapeHtml(a.t+": "+a.lido)}"`:""}>
   <div class="thumb" style="background:${grad(a.t)}"><i>${a.y}</i>${art(a)}${PLAY}${seloVersao(a)}</div>
   <div class="meta"><h3>${escapeHtml(a.t)}</h3>${big?`<small>${a.c}${a.mine?" · enviado por você":""}</small><br>`:""}${big?"":`<span class="tag cat">${escapeHtml(a.c)}</span>`}</div></button>`;
 const addCard=y=>`<button class="card add" data-gate="logado" onclick="openSubmit('${y}')"><div class="thumb"><span>＋</span></div><div class="meta"><h3>Salvar um viral de ${y}</h3><small>enviar para a moderação</small></div></button>`;
@@ -622,16 +622,20 @@ function renderYears(){
   const ys=$("years"),el=ys.querySelector(".on");if(el)ys.scrollTo({left:el.offsetLeft-ys.clientWidth/2+el.clientWidth/2,behavior:"smooth"});
 }
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
+// às vezes (metade dos sorteios) um dos 3 é um tweet do ano, no balão; nunca mais de um, e nada de +18
+const tweetPrev=id=>{const t=typeof Tweets!=="undefined"&&Tweets.itens.find(x=>"tweet-"+x.id===id);if(!t)return null;const m=Tweets.comoMeme(t);m.art=icon("tweets","art");return m};
+const tweetsDoAno=k=>ALA||typeof Tweets==="undefined"?[]:Tweets.itens.filter(t=>!t.adulto&&yKey(t.data.slice(0,4))===k&&!ALL.some(a=>a.tw===t.id));
 let PREV_SEED=Math.random();const PREV_SEED2=()=>{PREV_SEED=Math.random()};const PREV_CACHE={};
 function prevDoAno(k){
   const L=semVersoes(ALL.filter(a=>yKey(a.y)===k&&!a.mine));
   // a prévia fica guardada para não trocar a cada clique; mas se o acervo do banco chegou depois (ex.: na ala, o data.js só tinha
   // alguns memes daquele ano) e agora há mais memes do que a prévia mostra, ela é refeita
-  if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
+  if(PREV_CACHE[k]){const v=PREV_CACHE[k].map(id=>ALL.find(a=>a.id===id)||tweetPrev(id)).filter(Boolean);if(v.length>=Math.min(3,L.length))return v;delete PREV_CACHE[k]}
   const h=a=>{let x=PREV_SEED*1e6;for(const c of a.id)x=(x*31+c.charCodeAt(0))%1e9;return x/1e9};
   const fotos=L.filter(a=>a.tipo==="foto").sort((a,b)=>h(a)-h(b)),vids=L.filter(a=>a.tipo!=="foto").sort((a,b)=>h(a)-h(b));
   const out=[];if(fotos.length&&vids.length){out.push(vids.shift(),fotos.shift())}
   const resto=[...vids,...fotos].sort((a,b)=>h(a)-h(b));while(out.length<3&&resto.length)out.push(resto.shift());
+  const TW=tweetsDoAno(k);if(TW.length&&(out.length<3||PREV_SEED<.5)){const t=TW.map(x=>tweetPrev("tweet-"+x.id)).sort((a,b)=>h(a)-h(b))[0];out.length<3?out.push(t):out[2]=t}
   out.sort((a,b)=>h(a)-h(b));PREV_CACHE[k]=out.map(a=>a.id);return out;
 }
 function renderCur(){
@@ -696,6 +700,7 @@ function go(y,scroll){CUR_SORTEADO=false;cur=String(y);marcarAnoVisto(cur);view=
 // ---- Modal do meme com o player da época ----
 let player=null;
 function openM(id){
+  if(/^tweet-\d+$/.test(id)){location.href="/tweet/"+id.slice(6);return}
   const a=byId(id);if(!a)return;
   const rel=ALL.filter(x=>x.id!==a.id).sort((p,q)=>Math.abs(p.y-a.y)-Math.abs(q.y-a.y)||q.views-p.views);
   openViewer({...a,e:a.art},{busca:($("q")||{}).value||"",related:rel.map(r=>({...r,e:r.art})),onPick:openM,

@@ -16,7 +16,7 @@ const aviso18=t=>`<div class="nt-18"><i class="cdo-18b" aria-hidden="true">+18</
 const imagem=t=>t.imagem?`<a class="nt-im" href="/${esc(t.imagem)}" target="_blank" rel="noopener"><img src="/${esc(t.imagem)}" alt="Imagem do tweet"${t.imagem_largura&&t.imagem_altura?` width="${t.imagem_largura}" height="${t.imagem_altura}"`:""} loading="lazy" decoding="async"></a>`:"";
 const carimbo=t=>(t.apagado?`<em class="nt-car">Apagado, mas não esquecido</em>`:"")+(t.nao_oficial?`<p class="nt-nof">Perfil não oficial: não é a pessoa de verdade.</p>`:"");
 // resposta ou discussão: o print inteiro no lugar do texto (o texto vira a descrição da imagem)
-const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
+const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img data-pe src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
 const citado=t=>t.citado?`<blockquote class="nt-cit"><p><b>${esc(t.citado.nome)}</b> <span>@${esc(t.citado.usuario)}</span></p><p>${txt(t.citado)}</p></blockquote>`:"";
 const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-emb="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
 // vídeo ou imagem que está no X e não aqui: o tweet oficial incorporado (de graça, sem chave). Na página do tweet ele vem sozinho e,
@@ -32,6 +32,12 @@ function doX(t,chegou,falhou){const id=(/status\/(\d+)/.exec(t.url)||[])[1],d=do
 function doXNaPagina(t){const a=NT.querySelector(".nt-tw"),p=a&&a.querySelector(".nt-falta");if(!p)return;p.innerHTML=`<span role="status">Buscando o vídeo ou a imagem no X…</span>`;
   const nao=()=>{clearTimeout(to);d.remove();p.innerHTML=`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver o vídeo ou a imagem no X ↗</a>`};
   const d=doX(t,()=>{clearTimeout(to);a.classList.add("do-x");p.remove()},nao),to=setTimeout(nao,12000);a.append(d)}
+
+// trocou claro/escuro com a página aberta: o quadro do X recarrega no tom novo
+new MutationObserver(()=>{const tom=document.documentElement.dataset.theme==="dark"?"dark":"light";NT.querySelectorAll(".nt-emb iframe").forEach(f=>{const u=f.src.replace(/theme=\w+/,"theme="+tom);if(u!==f.src)f.src=u})}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+// prints claros acompanham o modo escuro (print-escuro.js), onde quer que apareçam na página
+const verPrints=()=>PrintEscuro.cuidar([...NT.querySelectorAll("img[data-pe]")].filter(i=>!i._pe));
+new MutationObserver(verPrints).observe(NT,{childList:true,subtree:true});
 
 // ---------- lista ----------
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
@@ -93,7 +99,7 @@ function pintarTweet(t){
   document.title=(t.adulto?"Tweet":`“${Tweets.resumo(t,60)}”`)+` de @${t.usuario} · NÃO SALVO`;
   document.querySelector('link[rel="canonical"]').href="https://naosalvo.fishlab.com.br"+Tweets.link(t);
   NT.innerHTML=topo()+`<div class="nt-um"><h1 class="sr-only">Tweet de ${esc(t.nome)}</h1>${cartaoGrande(t)}
-    ${t.print&&!t.so_print&&!coberto(t)?`<details class="nt-print"><summary>Ver o print</summary><img src="/${esc(t.print)}" alt="Print do tweet" loading="lazy"></details>`:""}
+    ${t.print&&!t.so_print&&!coberto(t)?`<details class="nt-print"><summary>Ver o print</summary><img data-pe src="/${esc(t.print)}" alt="Print do tweet" loading="lazy"></details>`:""}
     <nav class="nt-faixa" aria-label="Sobre este tweet">${velho?`<a href="${Tweets.link(velho)}">‹ tweet anterior</a>`:""}<a href="${LISTA}">Todos os tweets</a>${novo?`<a href="${Tweets.link(novo)}">próximo tweet ›</a>`:""}
       <span class="nt-sep"></span><button type="button" data-comp="${t.id}">Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver no X</a>`:""}${p?`<a href="/memepedia.html#${esc(p.id)}">${esc(p.nome)} na Memepédia</a>`:""}${t.memes.map(m=>`<a href="/meme/${encodeURIComponent(m.id)}">Meme: ${esc(m.titulo)}</a>`).join("")}<button type="button" data-rem="${t.id}">Pedir remoção</button>
       ${ehAdm()?`<button type="button" data-editar="${t.id}">Corrigir</button><button type="button" data-esconder="${t.id}">Esconder</button>`:""}</nav><div id="ntForm"></div></div>`}

@@ -80,3 +80,4 @@ body::before{display:none!important}
 .nt-tw>.nt-emb{height:0;margin:0;overflow:hidden}.nt-tw.do-x{padding:14px;display:grid;justify-items:center}.nt-tw.do-x>:not(.nt-emb,.nt-car,.nt-nof,.bts){display:none}.nt-tw.do-x>.bts{order:1;width:100%;max-width:550px;border:0;margin-top:4px;padding:0;justify-content:center}.nt-tw.do-x>.nt-emb{height:auto;width:100%;max-width:550px}.nt .nt-tw>small a{display:inline-flex;align-items:center;min-height:32px;font:inherit;color:inherit}
 
 .nt .antigo .bts{max-width:none;gap:0 10px}@media(max-width:640px){.nt .antigo .bts{justify-content:space-between}.nt .antigo .bts :is(a,button){padding:0}}
+:root[data-theme="dark"] .nt img.pe-suave{filter:brightness(.8)}

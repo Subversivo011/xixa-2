@@ -15,7 +15,8 @@ const hojeEm = (agora) => diaNoFuso(agora, FUSO);
 // memes que podem jogar: publicados, sem selo nenhum e com o que mostrar; vídeo que o YouTube recusou fica de fora
 const BOM = `m.status = 'publicado' AND m.cuidado_tipo IS NULL
   AND (EXISTS (SELECT 1 FROM midias md WHERE md.meme_id = m.id AND md.tipo = 'imagem') OR m.youtube_id IS NOT NULL)
-  AND NOT EXISTS (SELECT 1 FROM videos_bloqueados vb WHERE vb.meme_id = m.id AND vb.youtube_id = m.youtube_id)`;
+  AND NOT EXISTS (SELECT 1 FROM videos_bloqueados vb WHERE vb.meme_id = m.id AND vb.youtube_id = m.youtube_id)
+  AND NOT EXISTS (SELECT 1 FROM tweets t WHERE t.lugar_de = m.id)`; // print de tweet é do nãotwitter, não entra nos jogos
 
 async function pagar(cli, usuarioId, valor, motivo, ref) {
   const { rows: [u] } = await cli.query('SELECT removida_em FROM usuarios WHERE id = $1', [usuarioId]);

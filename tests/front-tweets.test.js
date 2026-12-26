@@ -119,3 +119,25 @@ test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar,
   assert.ok(await b.page.locator("#login-dialog[open]").count()); await b.ctx.close();
   const c = await abrir("/tweet/2", {}); assert.strictEqual(await c.page.locator(".bts").count(), 0); await c.page.click("[data-18]"); assert.strictEqual(await c.page.locator(".bts").count(), 1); await c.ctx.close();
 });
+
+test("print claro no modo escuro: vira escuro sem mexer na foto, volta ao trocar o modo, e na dúvida só suaviza", opts, async () => {
+  const antes = TWEETS.length; TWEETS.push(tw(6, { modo: "print", url: null, so_print: true, print: "tweets/print-demi-de-pressao.webp" }), tw(7, { modo: "print", url: null, so_print: true, print: "tweets/imagem-claro.webp" }));
+  try {
+    const { ctx, page, erros } = await abrir("/tweet/6", { tema: "dark" });
+    await page.waitForSelector('.nt-conv img[src^="blob:"]');
+    const cor = (x, y) => page.evaluate(async ([x, y]) => { const i = document.querySelector(".nt-conv img"); await i.decode(); const c = document.createElement("canvas"); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext("2d"); g.drawImage(i, 0, 0); return [...g.getImageData(x * c.width, y * c.height, 1, 1).data].slice(0, 3); }, [x, y]);
+    const fundo = await cor(.02, .95), rosto = await cor(.5, .36); assert.ok(Math.max(...fundo) < 70, "fundo escuro: " + fundo); assert.ok(rosto[0] > 150 && rosto[0] > rosto[2], "o rosto fica como é: " + rosto);
+    await page.evaluate(() => setTheme("light")); assert.match(await page.locator(".nt-conv img").getAttribute("src"), /^\/tweets\//);
+    await page.evaluate(() => setTheme("dark")); await page.waitForSelector('.nt-conv img[src^="blob:"]');
+    assert.deepStrictEqual(erros, []); await ctx.close();
+    const b = await abrir("/tweet/7", { tema: "dark" }); await b.page.waitForSelector(".nt-conv img.pe-suave"); await b.ctx.close();
+  } finally { TWEETS.length = antes; }
+});
+
+test("página inicial: no máximo um tweet entre os três do ano, sem +18, e o clique abre a página dele", opts, async () => {
+  const { ctx, page, erros } = await abrir("/index.html");
+  await page.waitForFunction(() => Tweets.chegou);
+  const r = await page.evaluate(() => { const v = []; for (let i = 0; i < 40; i++) { delete PREV_CACHE["2010"]; PREV_SEED2(); v.push(prevDoAno("2010").map((a) => a.id).filter((x) => /^tweet-/.test(x))); } return v; });
+  assert.ok(r.every((x) => x.length <= 1)); assert.ok(r.some((x) => x.length === 1)); assert.ok(r.flat().every((x) => x === "tweet-1"));
+  await page.evaluate(() => openM("tweet-1")); await page.waitForURL("**/tweet/1"); assert.deepStrictEqual(erros, []); await ctx.close();
+});

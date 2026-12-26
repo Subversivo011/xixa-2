@@ -175,7 +175,7 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
   // a aba ficou aberta e o dia virou, ou a pessoa entrou na conta: começa o jogo de hoje
   entrar(){if(this.dia&&this.dia!==hojeBR())this.abrir()},
   // nada com o ano (ou a edição do BBB) no título, senão entrega a resposta
-  lista(){return ALL.filter(a=>!a.cuidado&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
+  lista(){return ALL.filter(a=>!a.cuidado&&!a.tw&&capa(a)&&+a.y>1900&&+a.y<=new Date().getFullYear()&&!/\b(19|20)\d\d\b|\bBBB\s?\d/i.test(a.t))},
   novo(){this.vidas=3;this.pontos=0;this.acertos=0;this.proximo()},
   proximo(){let L=this.lista().filter(a=>!this.vistos.has(a.id));if(!L.length){this.vistos.clear();L=this.lista()}
     this.a=L[Math.floor(Math.random()*L.length)];this.vistos.add(this.a.id);this.chute=Math.round((this.de+this.ate)/2);this.fase="joga";this.guardar();this.pintar()},
