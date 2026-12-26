@@ -87,3 +87,17 @@ test("vídeo ou imagem que só está no X: vem sozinho na página do tweet; sem 
   const e = await abrir("/tweet/5"); await quadro(e.ctx, msg("no_results")); await e.page.goto(base + "/tweet/4"); await e.page.waitForSelector(".nt-falta a", { timeout: 5000 }); assert.ok(await e.page.isVisible(".nt-tw .gt"), "apagado no X: avisa na hora"); await e.ctx.close();
   const c = await abrir("/tweet/1"); await c.page.waitForSelector(".nt-tw"); assert.strictEqual(await c.page.getAttribute(".nt-tw>small a", "href"), "https://x.com/fulano/status/1", "a data leva ao original"); await c.page.goto(base + "/tweet/3"); await c.page.waitForSelector(".nt-tw"); assert.strictEqual(await c.page.locator(".nt-tw>small a").count(), 0, "apagado não tem original"); await c.ctx.close();
 });
+
+test("linha do tempo: tweet no formato dos outros memes, +18 coberto, e o clique abre a página dele", opts, async () => {
+  const { ctx, page, erros } = await abrir("/linha-do-tempo.html#2010");
+  await page.waitForSelector('.lt-list [data-id="tweet-1"]');
+  const it = page.locator(".lt-it", { has: page.locator('[data-id="tweet-1"]') });
+  assert.match(await it.innerText(), /25 de junho de 2010\s+Tweet de Gretchen\s+Acabo de completar o teste\s+Tweets/);
+  assert.match(await it.locator(".lt-th img").getAttribute("src"), /^data:image\/svg/);
+  assert.ok(await it.locator(".lt-th img").evaluate(async (i) => { i.loading = "eager"; await i.decode(); return i.naturalWidth > 0; }));
+  const adulto = page.locator(".lt-it", { has: page.locator('[data-id="tweet-2"]') });
+  assert.doesNotMatch(await adulto.innerText(), /segredo/); assert.match(await adulto.innerText(), /menores de 18/i);
+  assert.ok(!(await page.locator("#stage").innerHTML()).includes("segredo"));
+  await page.click('.lt-list [data-id="tweet-1"]'); await page.waitForURL("**/tweet/1");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});

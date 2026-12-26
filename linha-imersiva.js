@@ -112,7 +112,7 @@
       ids.forEach(y=>YT[y]=null);apiGet("/api/yt-info?ids="+ids.join(",")).then(d=>{if(!d||typeof d!=="object")return;let n=0;for(const y of ids)if(d[y]){YT[y]=d[y];n++}if(n)pronto()})},
     yt:YT,lk:LK,vw:VW,
     // curtidas e visitas reais dos memes do ano (até 60 por pedido); redesenha quando chega
-    carregarReais(L,pronto){const ids=[...new Set(L.map(m=>m.id))].filter(i=>!(i in REAL));if(!ids.length||typeof apiGet!=="function")return;
+    carregarReais(L,pronto){const ids=[...new Set(L.filter(m=>!m.tw||!String(m.id).startsWith("tweet-")).map(m=>m.id))].filter(i=>!(i in REAL));if(!ids.length||typeof apiGet!=="function")return;
       ids.forEach(i=>REAL[i]=null);const lotes=[];for(let i=0;i<ids.length;i+=60)lotes.push(ids.slice(i,i+60));
       Promise.all(lotes.map(l=>{const q=l.map(encodeURIComponent).join(",");return Promise.all([apiGet("/api/votos?ids="+q),apiGet("/api/eventos/totais?ids="+q)]).then(([v,e])=>{let n=0;
         for(const i of l){const a=v&&v[i],b=e&&e[i];if(a||b){REAL[i]={up:a?a.up|0:0,v:b?b.visita|0:0};n++}}return n})})).then(ns=>{if(ns.some(Boolean))pronto()}).catch(()=>{})},
