@@ -53,6 +53,12 @@ test('campos: o que veio do X não se troca; a equipe corrige nome e texto, nunc
   assert.ok(validarTweet({ ...m, lugar_de: 'x', memes: [] }, { equipe: true }).erros.lugar_de); assert.equal(validarTweet({ ...m, memes: ['x'], lugar_de: 'x' }).dados.lugar_de, null, 'só a equipe escolhe');
 });
 
+test('tweet citado: precisa dos três campos; vazio não conta', () => {
+  const m = { modo: 'link', url: 'https://x.com/a/status/9', nome: 'A', texto: 't', data: '2012-02-02' };
+  assert.deepEqual(validarTweet({ ...m, citado: { nome: 'B', usuario: '@b', texto: ' oi ' } }).dados.citado, { nome: 'B', usuario: 'b', texto: 'oi' });
+  assert.equal(validarTweet({ ...m, citado: { nome: '', usuario: ' ', texto: '' } }).dados.citado, null); assert.ok(validarTweet({ ...m, citado: { nome: 'B', usuario: '', texto: 'x' } }).erros.citado);
+});
+
 test('X fora do ar ou tweet apagado: nunca quebra', async () => {
   X[501] = 'fora'; assert.deepEqual(await consultarX(lerLink('https://x.com/a/status/501')), { achou: false, motivo: 'fora_do_ar' });
   assert.deepEqual(await consultarX(lerLink('https://x.com/a/status/502')), { achou: false, motivo: 'nao_existe' });
@@ -64,14 +70,14 @@ test('envio pelo link: consulta, fila com o tweet, 2 votos e vai para o museu co
   X[600] = oembed(); const url = 'https://x.com/fulano/status/600?s=46';
   assert.equal((await POST('/api/tweets/consultar', { url }, 't_novato')).status, 403); assert.equal((await POST('/api/tweets/consultar', { url: 'oi' }, 't_autor')).status, 422);
   const c = (await POST('/api/tweets/consultar', { url }, 't_autor')).json; assert.deepEqual([c.achou, c.nome, c.data, c.perfil], [true, 'Fulano & Cia', '2010-06-25', { foto: null, personalidade_id: null }]);
-  const corpo = { modo: 'link', url, texto: 'texto falso', personalidade_id: 'fulano', memes: ['meme-print'], foto: img(), lugar_de: 'meme-print' };
+  const corpo = { modo: 'link', url, texto: 'texto falso', personalidade_id: 'fulano', memes: ['meme-print'], foto: img(), lugar_de: 'meme-print', citado: { nome: 'Quem', usuario: 'quem', texto: 'citado' } };
   assert.equal((await POST('/api/envios/tweet', corpo, 't_novato')).status, 403); assert.ok((await POST('/api/envios/tweet', { ...corpo, memes: ['nao-tem'] }, 't_autor')).json.campos.memes);
   const r = await POST('/api/envios/tweet', corpo, 't_autor'); assert.equal(r.status, 201, JSON.stringify(r.json));
   assert.equal((await POST('/api/envios/tweet', corpo, 't_m1')).status, 409, 'repetido');
   const f = (await s.get('/api/mod/fila', como('t_m1'))).json.itens.find((x) => x.id === r.json.envio.id); assert.deepEqual([f.tipo, f.tweet.texto, f.tweet.conferido, f.semelhantes, f.personalidades], ['tweet', 'Oi @amigo\ntudo "bem"?', true, [], ['fulano']]);
   assert.equal((await s.patch('/api/mod/fila/' + f.id, { titulo: 'Outro' }, como('t_m1'))).status, 409);
   await POST(`/api/mod/fila/${f.id}/voto`, { voto: 'aprovado' }, 't_m1'); const fim = (await POST(`/api/mod/fila/${f.id}/voto`, { voto: 'aprovado' }, 't_m2')).json; assert.equal(fim.decidido, 'aprovado', JSON.stringify(fim)); assert.ok(fim.tweet_id); assert.equal(fim.meme_id, null);
-  const t = (await s.get('/api/tweets')).json.itens.find((x) => x.id === fim.tweet_id); assert.deepEqual([t.usuario, t.data, t.pessoa, t.memes, t.adulto], ['fulano', '2010-06-25', 'fulano', [{ id: 'meme-print', titulo: 'Meme print' }], false]); assert.ok(!('enviado_por' in t));
+  const t = (await s.get('/api/tweets')).json.itens.find((x) => x.id === fim.tweet_id); assert.deepEqual([t.usuario, t.data, t.pessoa, t.memes, t.adulto], ['fulano', '2010-06-25', 'fulano', [{ id: 'meme-print', titulo: 'Meme print' }], false]); assert.ok(!('enviado_por' in t)); assert.deepEqual(t.citado, { nome: 'Quem', usuario: 'quem', texto: 'citado' });
   assert.match((await q("SELECT texto FROM notificacoes WHERE tipo = 'envio_aprovado' ORDER BY id DESC LIMIT 1"))[0].texto, /já está no nãotwitter/); assert.equal((await s.get('/api/envios/meus', como('t_autor'))).json.itens[0].tweet_id, fim.tweet_id);
   assert.equal((await s.get('/api/memes/meme-print')).json.tweet ?? (await s.get('/api/memes/meme-print')).json.meme?.tweet ?? null, null, 'quem envia não troca o meme de lugar');
   assert.equal((await POST('/api/tweets/consultar', { url }, 't_autor')).json.ja, fim.tweet_id); X[601] = oembed(); const p = (await POST('/api/tweets/consultar', { url: 'https://x.com/Fulano/status/601' }, 't_autor')).json.perfil; assert.deepEqual([p.foto, p.personalidade_id], [corpo.foto, 'fulano'], 'foto e página lembradas');

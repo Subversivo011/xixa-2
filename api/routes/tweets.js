@@ -6,7 +6,7 @@ import { transacao, ErroNegocio } from '../economia/servico.js';
 import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfilConhecido, tituloDoTweet, COLUNAS_TWEET } from '../lib/tweets.js';
 
 // foto: a do Twitter; sem ela, a da página da pessoa na Memepédia
-const PUBLICO = `t.id::int AS id, t.url, t.modo, t.usuario, t.nome, t.texto, to_char(t.data, 'YYYY-MM-DD') AS data, t.precisao, t.apagado, t.nao_oficial, t.tem_imagem, t.so_print,
+const PUBLICO = `t.id::int AS id, t.url, t.modo, t.usuario, t.nome, t.texto, to_char(t.data, 'YYYY-MM-DD') AS data, t.citado, t.precisao, t.apagado, t.nao_oficial, t.tem_imagem, t.so_print,
   coalesce(t.foto, (SELECT p.foto FROM personalidades p WHERE p.id = t.personalidade_id AND NOT t.nao_oficial)) AS foto, t.imagem, t.imagem_largura, t.imagem_altura, t.print, t.personalidade_id AS pessoa,
   (t.adulto OR EXISTS (SELECT 1 FROM memes m WHERE m.id = ANY(t.memes) AND m.cuidado_tipo = 'adulto')) AS adulto,
   (SELECT coalesce(json_agg(json_build_object('id', m.id, 'titulo', m.titulo) ORDER BY m.titulo), '[]'::json) FROM memes m WHERE m.id = ANY(t.memes) AND m.status = 'publicado') AS memes`;
@@ -92,7 +92,7 @@ export default function registrar(r) {
     if (b.memes === undefined) delete erros.memes; // meme que saiu do acervo não trava a correção de outro campo
     if (Object.keys(erros).length) return invalido(res, erros);
     const cols = COLUNAS_TWEET.filter((c) => !['post_id', 'url', 'modo', 'print', 'conferido'].includes(c));
-    try { await pool.query(`UPDATE tweets SET ${cols.map((c, i) => `${c} = $${i + 2}`).join(', ')}, status = $${cols.length + 2} WHERE id = $1`, [t.id, ...cols.map((c) => d[c]), b.status || t.status]); } catch (e) { if (repetido(e)) return invalido(res, repetido(e)); throw e; }
+    try { await pool.query(`UPDATE tweets SET ${cols.map((c, i) => `${c} = $${i + 2}`).join(', ')}, status = $${cols.length + 2} WHERE id = $1`, [t.id, ...cols.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c])), b.status || t.status]); } catch (e) { if (repetido(e)) return invalido(res, repetido(e)); throw e; }
     await auditar(ctx, 'tweet.editar', 'tweets:' + t.id, { campos: Object.keys(b).slice(0, 20) });
     return send(res, 200, { ok: true });
   });

@@ -1,8 +1,8 @@
 -- Primeiros tweets do nãotwitter, lidos nos links originais ou nos prints (imagens na pasta tweets/ do site).
 -- Meme ou página que não existir neste banco fica só sem a ligação; tweet que já existir não é repetido.
-INSERT INTO tweets (post_id, url, modo, usuario, nome, texto, data, precisao, conferido, adulto, nao_oficial, tem_imagem, so_print, foto, print, personalidade_id, memes, lugar_de)
+INSERT INTO tweets (post_id, url, modo, usuario, nome, texto, data, precisao, conferido, adulto, nao_oficial, tem_imagem, so_print, foto, print, personalidade_id, memes, lugar_de, imagem, imagem_largura, imagem_altura, citado)
 SELECT v.post_id, 'https://x.com/' || v.usuario || '/status/' || v.post_id, v.modo, v.usuario, v.nome, v.texto, v.data::date, v.precisao, v.post_id IS NOT NULL, v.adulto, v.nao_oficial, v.tem_imagem, v.so_print, v.foto, v.print,
-       (SELECT id FROM personalidades WHERE id = v.pessoa), ARRAY(SELECT id FROM memes WHERE id = v.meme), (SELECT id FROM memes WHERE id = v.lugar_de)
+       (SELECT id FROM personalidades WHERE id = v.pessoa), ARRAY(SELECT id FROM memes WHERE id = v.meme), (SELECT id FROM memes WHERE id = v.lugar_de), i.caminho, i.largura, i.altura, i.citado::jsonb
   FROM (VALUES
     ('17029418162', 'link', 'neymarjr', 'Neymar Jr', 'Acabo de completar "que famoso você parece?" e meu resultado foi: kesha! Experimente: http://bit.ly/ams3k4', '2010-06-25', 'dia', false, false, false, false, NULL::text, NULL::text, 'neymar', NULL, NULL),
     ('306140591790624768', 'link', 'xuxameneghel', 'Xuxa Meneghel', 'oi gente sou eu xu ....caraca q calor .....affff , vamos beber bastante liquido .', '2013-02-25', 'dia', false, false, false, false, NULL, NULL, 'xuxa', NULL, NULL),
@@ -83,6 +83,9 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
     ('55295536663756800', 'link', '10neto', 'Craque Neto', 'Acabei de saber que o Ronaldo esta trazendo o Seedorf para o Corinthians.', '2011-04-05', 'dia', false, false, false, false, NULL, NULL, 'craque-neto', NULL, NULL),
     ('162383064645902336', 'link', 'fbbreal', 'Fatima Bernardes', 'Que delícia ter filhos e amigos adolescentes.', '2012-01-26', 'dia', false, false, true, false, NULL, NULL, NULL, NULL, NULL),
     ('1342622242329526277', 'link', 'BezerroZs', 'Bezerro Profissional 1️⃣4️⃣K', 'O ativo babaca chamou vários passivos e o 1o que chegou no local dele entrou. O resto ele deixou na chuva. Não sejam babacas a esse ponto, sério', '2020-12-25', 'dia', true, false, false, false, NULL, NULL, NULL, 'o-ativo-babaca-do-natal', 'o-ativo-babaca-do-natal'),
+    ('1144743148301762560', 'link', 'PSG_inside', 'Paris Saint-Germain', 'Vasco', '2019-06-28', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('1157828381603504131', 'link', 'eikebatista', 'Eike Batista', 'DESDE QUANDO ISSO É  TABU!!! ACORDA!', '2019-08-03', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    (NULL, 'print', 'dinhoouropreto', 'Dinho Ouro Preto', 'falta uma banda q una todas as tribos.Como foi o Norvana', '2013-04-02', 'dia', false, false, false, false, 'tweets/foto-dinhoouropreto.webp', 'tweets/print-norvana.webp', NULL, NULL, NULL),
     (NULL, 'print', 'ahickmann', 'Ana Hickmann', 'Eu estou de férias, mas meus advogados NÃO!', '2012-01-06', 'dia', false, false, false, false, 'tweets/foto-ahickmann.webp', 'tweets/print-advogados-nao.webp', NULL, NULL, NULL),
     (NULL, 'print', 'LitaRee_real', 'Rita Lee', 'Nossa amizade nunca mais foi a mesma depois q vc tentou me matar', '2012-08-30', 'dia', false, false, false, false, 'tweets/foto-litaree-real.webp', 'tweets/print-nossa-amizade.webp', 'rita-lee', NULL, NULL),
     (NULL, 'print', 'angbismarchi', 'Ângela Bismarchi', 'Não gosto muito de calor e nem de frio. 0º grau pra mim tá perfeito.', '2013-03-21', 'dia', false, false, false, false, 'tweets/foto-angbismarchi.webp', 'tweets/print-zero-grau.webp', NULL, NULL, NULL),
@@ -93,13 +96,21 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
 @NetflixBrasil: Você está louca, querida.', '2018-03-27', 'dia', false, false, false, true, 'tweets/foto-netflixbrasil.webp', 'tweets/print-voce-esta-louca-querida.webp', NULL, NULL, NULL),
     (NULL, 'print', 'Alex10', 'alex', '@denilson: falou tudo irmao... vc sempre foi um cara cabeça kkk
 @Alex10: Assunto sério, irmão! Faleceu um dos grandes do clube...', '2019-04-11', 'mes', false, false, false, true, 'tweets/foto-alex10.webp', 'tweets/print-assunto-serio-irmao.webp', NULL, NULL, NULL),
-    (NULL, 'print', 'jorgenicola', 'Jorge Nicola', '@jorgenicola: Marcos Braz está embarcando para Portugal, onde se encontrará com Giuliano Bertolucci e com o técnico português escolhido pelo Flamengo para substituir Jorge Jesus
+    ('1284572820534464512', 'print', 'jorgenicola', 'Jorge Nicola', '@jorgenicola: Marcos Braz está embarcando para Portugal, onde se encontrará com Giuliano Bertolucci e com o técnico português escolhido pelo Flamengo para substituir Jorge Jesus
 @marcosbrazrio: Estou no RJ .
-@jorgenicola: Vai amanhã?', '2020-07-20', 'mes', false, false, false, true, 'tweets/foto-jorgenicola.webp', 'tweets/print-vai-amanha.webp', NULL, NULL, NULL),
-    (NULL, 'print', 'lyotomachidafw', 'Lyoto Machida', '@Mattheus7: @lyotomachidafw Fala parceiro,sou um grane fã seu,sou filho do bebeto eele falou pra falar contigo que te acompanha mt tbm,abs !
-@lyotomachidafw: @Mattheus7 Matheus, desculpa, mas Bebeto da onde? Da academia? Abracos!', '2014-02-28', 'ano', false, false, false, true, 'tweets/foto-lyotomachidafw.webp', 'tweets/print-bebeto-da-onde.webp', NULL, NULL, NULL),
+@jorgenicola: Vai amanhã?', '2020-07-18', 'dia', false, false, false, true, 'tweets/foto-jorgenicola.webp', 'tweets/print-vai-amanha.webp', NULL, NULL, NULL),
+    ('42402401298296832', 'print', 'lyotomachidafw', 'Lyoto Machida', '@Mattheus7: @lyotomachidafw Fala parceiro,sou um grane fã seu,sou filho do bebeto eele falou pra falar contigo que te acompanha mt tbm,abs !
+@lyotomachidafw: @Mattheus7 Matheus, desculpa, mas Bebeto da onde? Da academia? Abracos!', '2011-02-28', 'dia', false, false, false, true, 'tweets/foto-lyotomachidafw.webp', 'tweets/print-bebeto-da-onde.webp', NULL, NULL, NULL),
     (NULL, 'print', 'ddemisns', 'matheus', '@hitchhikwer: socorro eu não sabia que a demi tinha tanto furo na orelha assim
 @stopdxworld: pode ser de pressão
 @ddemisns: que depressão o que more ela já superou isso', '2018-01-01', 'ano', false, false, false, true, 'tweets/foto-ddemisns.webp', 'tweets/print-demi-de-pressao.webp', NULL, NULL, NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
+  -- imagem que veio no tweet e o tweet que ele comenta
+  LEFT JOIN (VALUES
+    ('232216254495219712', 'tweets/imagem-antena.webp', 1050, 1400, NULL),
+    ('162383064645902336', 'tweets/imagem-fatima.webp', 1200, 900, NULL),
+    ('1246316440283742209', 'tweets/imagem-roberta.webp', 767, 1144, NULL),
+    ('464166347887640576', 'tweets/imagem-claro.webp', 1200, 1200, NULL),
+    ('1157828381603504131', NULL, NULL, NULL, '{"nome": "爪卂ㄥ丨乙乇 ❁", "usuario": "estevaomalize", "texto": "Eike hentai é desenho japonês porno"}')
+  ) AS i (post_id, caminho, largura, altura, citado) ON i.post_id = v.post_id
 ON CONFLICT DO NOTHING;

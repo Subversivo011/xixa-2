@@ -1196,7 +1196,7 @@ function cartaoEnvio(i, box, saiu) {
   const li = h("li", { class: "item mod-item" },
     capaEnvio(i, url),
     h("h3", { title: i.titulo }, i.titulo),
-    tw ? h("div", { class: "mod-versao mod-tweet" }, tw.foto ? h("img", { src: "/" + tw.foto, alt: "Foto do perfil", loading: "lazy" }) : null, h("span", null, h("b", null, tw.nome + " · @" + tw.usuario), h("span", { class: "txt" }, tw.texto || "Sem texto."), h("small", null, dataEnvio(tw.data)))) : null,
+    tw ? h("div", { class: "mod-versao mod-tweet" }, tw.foto ? h("img", { src: "/" + tw.foto, alt: "Foto do perfil", loading: "lazy" }) : null, h("span", null, h("b", null, tw.nome + " · @" + tw.usuario), h("span", { class: "txt" }, tw.texto || "Sem texto."), tw.citado ? h("small", null, "Citou @" + tw.citado.usuario + ": " + tw.citado.texto) : null, h("small", null, dataEnvio(tw.data)))) : null,
     h("p", { class: "mod-dados" }, [i.ano, tw ? "Tweet" : i.categoria, ...(i.categorias || [])].filter(Boolean).join(" · ")),
     i.versao_de ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.versao_de.id), target: "_blank", rel: "noopener" }, i.versao_de.imagem ? h("img", { src: "/" + i.versao_de.imagem, alt: "Imagem original", loading: "lazy" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.versao_de.titulo), h("small", null, i.versao_de.imagens > 1 ? "Já tem " + i.versao_de.imagens + " imagens. Ver ↗" : "Seria a primeira versão. Ver ↗"))) : null,

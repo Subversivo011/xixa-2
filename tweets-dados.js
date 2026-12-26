@@ -21,6 +21,6 @@ const Tweets=(()=>{
   const cartao=t=>`<a class="tw-card" href="${link(t)}"><span class="tw-q">${foto(t)}<span><b>${esc(t.nome)}</b><small>@${esc(t.usuario)}</small></span>${POMBA}</span><span class="tw-t">${t.adulto?"Conteúdo +18. Toque para saber mais antes de ver.":texto(t)}</span><small class="tw-d">${quando(t)}${t.nao_oficial?" · perfil não oficial":""}${t.apagado?" · apagado":""}</small></a>`;
   /** Busca: todas as palavras no texto, no nome, no @ ou no nome da pessoa ligada (sem acento). */
   function buscar(q){const ps=dobra(q).split(/[^a-z0-9_]+/).filter(Boolean);if(!ps.length)return[];
-    return itens.filter(t=>{const p=t.pessoa&&typeof Pers!=="undefined"?Pers.achar(t.pessoa):null,s=dobra([t.adulto?"":t.texto,t.nome,t.usuario,p&&p.nome,t.data.slice(0,4)].join(" "));return ps.every(w=>s.includes(w))})}
+    return itens.filter(t=>{const p=t.pessoa&&typeof Pers!=="undefined"?Pers.achar(t.pessoa):null,s=dobra([t.adulto?"":t.texto,t.citado&&!t.adulto?t.citado.texto+" "+t.citado.usuario:"",t.nome,t.usuario,p&&p.nome,t.data.slice(0,4)].join(" "));return ps.every(w=>s.includes(w))})}
   return{carregar,POMBA,link,dia,quando,foto,texto,resumo,cartao,buscar,esc,dobra,daPessoa:id=>itens.filter(t=>t.pessoa===id),doMeme:id=>itens.filter(t=>t.memes.some(m=>m.id===id)),get itens(){return itens},get chegou(){return chegou}}
 })();

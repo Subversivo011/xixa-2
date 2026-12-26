@@ -92,6 +92,12 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
   if (texto.length > MAX_TEXTO) erros.texto = `até ${MAX_TEXTO} letras`;
   if (!dataValida(data)) erros.data = 'dia em que o tweet foi escrito';
   if (b.precisao != null && !['dia', 'mes', 'ano'].includes(b.precisao)) erros.precisao = 'dia, mes ou ano';
+  // tweet citado (o quadradinho dentro do tweet): o oEmbed não entrega, a pessoa escreve
+  let citado = null; const q = b.citado;
+  if (q != null && typeof q === 'object' && !Array.isArray(q) && [q.nome, q.usuario, q.texto].some((v) => typeof v === 'string' && v.trim())) {
+    citado = { nome: linha(q.nome, 80), usuario: linha(q.usuario, 20).replace(/^@/, ''), texto: typeof q.texto === 'string' ? q.texto.replace(/\r\n?/g, '\n').trim() : '' };
+    if (!citado.nome || citado.nome.length > 80 || !USUARIO.test(citado.usuario) || !citado.texto || citado.texto.length > MAX_TEXTO) erros.citado = 'preencha o nome, o @ e o texto do tweet citado';
+  }
   const imagem = (k, rot) => { const v = b[k]; if (v == null || v === '') return null; if (typeof v === 'string' && (IMG_ENVIO.test(v) || (equipe && IMG_EQUIPE.test(v)))) return v; erros[k] = `mande ${rot} de novo`; return null; };
   const foto = imagem('foto', 'a foto'), img = imagem('imagem', 'a imagem'), print = modo === 'print' ? imagem('print', 'o print') : null;
   if (modo === 'print' && !print && !erros.print) erros.print = 'coloque o print do tweet';
@@ -104,7 +110,7 @@ export function validarTweet(b, { x = null, equipe = false } = {}) {
   const lugar = equipe && b.lugar_de != null && b.lugar_de !== '' ? String(b.lugar_de) : null;
   if (lugar && !(memes || []).includes(lugar)) erros.lugar_de = 'escolha um dos memes ligados';
   if (Object.keys(erros).length) return { erros };
-  return { dados: { post_id: link ? link.post_id : null, url: link ? `https://x.com/${usuario}/status/${link.post_id}` : null, modo, usuario, nome, texto, data, apagado: b.apagado === true, adulto: b.adulto === true, precisao: veio ? 'dia' : b.precisao || 'dia', nao_oficial: b.nao_oficial === true, tem_imagem: veio ? veio.tem_imagem : b.tem_imagem === true, so_print: !!print && b.so_print === true,
+  return { dados: { post_id: link ? link.post_id : null, url: link ? `https://x.com/${usuario}/status/${link.post_id}` : null, modo, usuario, nome, texto, data, apagado: b.apagado === true, adulto: b.adulto === true, precisao: veio ? 'dia' : b.precisao || 'dia', nao_oficial: b.nao_oficial === true, tem_imagem: veio ? veio.tem_imagem : b.tem_imagem === true, citado, so_print: !!print && b.so_print === true,
     conferido: !!veio, foto, imagem: img, imagem_largura: img ? lado(b.imagem_largura) : null, imagem_altura: img ? lado(b.imagem_altura) : null, print, personalidade_id: pessoa, memes, lugar_de: lugar } };
 }
 
@@ -116,10 +122,10 @@ export async function conferirLigacoes(cli, d) {
   return erros;
 }
 
-export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'lugar_de'];
+export const COLUNAS_TWEET = ['post_id', 'url', 'modo', 'usuario', 'nome', 'texto', 'data', 'citado', 'precisao', 'apagado', 'adulto', 'nao_oficial', 'tem_imagem', 'so_print', 'conferido', 'foto', 'imagem', 'imagem_largura', 'imagem_altura', 'print', 'personalidade_id', 'memes', 'lugar_de'];
 /** Grava um tweet novo e devolve o id. Link repetido: erro 23505 do banco. */
 export async function criarTweet(cli, d, usuarioId = null) {
-  const v = COLUNAS_TWEET.map((c) => d[c] ?? null);
+  const v = COLUNAS_TWEET.map((c) => (c === 'citado' && d[c] ? JSON.stringify(d[c]) : d[c] ?? null));
   const { rows: [t] } = await cli.query(`INSERT INTO tweets (${COLUNAS_TWEET.join(', ')}, enviado_por) VALUES (${v.map((_, i) => '$' + (i + 1)).join(', ')}, $${v.length + 1}) RETURNING id`, [...v, usuarioId]);
   return Number(t.id);
 }
