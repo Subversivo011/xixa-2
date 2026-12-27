@@ -311,6 +311,10 @@ html.nsp-trava{overflow:hidden}
 .sg-grade .sg-o.sq .sg-ic,.sg-grade .sg-o.sq i{margin:0 auto}
 .sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
 /* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
+/* 12 cores: linhas sempre completas (6 e 6; em tela bem estreita, 4 por linha) */
+.sg-row.sg-fundos{display:grid;grid-template-columns:repeat(6,minmax(0,50px));gap:8px 6px}
+.sg-fundos .sg-o{min-width:0;min-height:0;width:100%;aspect-ratio:1}
+@media(max-width:355px){.sg-row.sg-fundos{grid-template-columns:repeat(4,50px)}}
 .sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
 .sg-band{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
 .sg-band .sg-band-n{display:block;max-width:76px;font-size:12px;line-height:1.2;font-weight:600;text-align:center;color:var(--txt);cursor:pointer;overflow-wrap:normal;word-break:normal;hyphens:manual}

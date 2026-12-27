@@ -17,7 +17,9 @@ const SG={
   ["Bandeira assexual",["#a3a3a3","#800080"],{l:["#000000","#a3a3a3","#ffffff","#800080"]}],
   ["Bandeira pansexual",["#ff218c","#21b1ff"],{l:["#ff218c","#ffd800","#21b1ff"]}],
   ["Bandeira não-binária",["#fcf434","#9c59d1"],{l:["#fcf434","#ffffff","#9c59d1","#2c2c2c"]}],
-  ["Progress Pride",["#e40303","#732982"],{t:"progress"}]]
+  ["Progress Pride",["#e40303","#732982"],{t:"progress"}],
+  // mais cores: entram no fim porque o gato salvo guarda o número do fundo
+  ["Amarelo",["#ffe95a","#d9a400"]],["Céu",["#7fdcff","#1b7fc4"]],["Prata",["#eef2f7","#8a95a5"]],["Chocolate",["#b9794a","#4a2713"]]]
 };
 // ícones coloridos dos acessórios no editor (desenhos próprios, no lugar de emoji: mesma ordem de SG.acc)
 const SG_ACC_ICO=[
@@ -61,7 +63,6 @@ const lumHex=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);return 
 // Gatinho "fofinho" (nov/2026): só o desenho mudou. As opções salvas (fur, pat, eye, acc, clo, bg) continuam as mesmas,
 // então quem já montou o gato vê o mesmo gato, com o traço novo.
 // fundo-bandeira do gatinho (viewBox 200x200). A interssexo tem o anel no meio: com o gato na frente, vira uma auréola.
-const BG_FUNDOS=8; // os 8 primeiros fundos são degradês; daí em diante, bandeiras do orgulho
 function bandeiraSVG(f){
   if(f.t==="intersexo")return`<rect width="200" height="200" fill="#ffd800"/><circle cx="100" cy="92" r="74" fill="none" stroke="#7902aa" stroke-width="16"/>`;
   if(f.t==="progress"){const r=["#e40303","#ff8c00","#ffed00","#008026","#24408e","#732982"],v=["#000000","#784f17","#5bcefa","#f5a9b8","#ffffff"];
@@ -210,8 +211,8 @@ function sgRender(){
   }
   if(sgTab===1) h+=`<h5>ACESSÓRIOS (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.acc.map((a,i)=>`<button type="button" class="sg-o sq${sel('acc',i)}" ${pr('acc',i)} onclick="sgSet('acc',${i})">${sgIco(i)}${a[0]}</button>`).join("")}</div>`;
   if(sgTab===2) h+=`<h5>ROUPA (OPCIONAL)</h5><div class="sg-row sg-grade">${SG.clo.map((c,i)=>[c,i]).sort((a,b)=>(a[1]===7)-(b[1]===7)).map(([c,i])=>`<button type="button" class="sg-o sq${sel('clo',i)}" ${pr('clo',i)} onclick="sgSet('clo',${i})"><i style="background:${c[1]==='#0000'?'#222':c[1]};width:26px;height:26px;margin-bottom:4px"></i>${c[0]}</button>`).join("")}</div>`;
-  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row">${SG.bg.slice(0,BG_FUNDOS).map((b,i)=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
-    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row sg-bandeiras">${SG.bg.map((b,i)=>[b,i]).slice(BG_FUNDOS).map(([b,i])=>`<span class="sg-band"><button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button><span class="sg-band-n" aria-hidden="true" onclick="this.previousElementSibling.click()">${((n)=>n.charAt(0).toUpperCase()+n.slice(1))(b[0].replace(/^Bandeira /,"")).replace(/-/g,"\u2011")}</span></span>`).join("")}</div>`;
+  if(sgTab===3) h+=`<h5>FUNDO</h5><div class="sg-row sg-fundos">${SG.bg.map((b,i)=>[b,i]).filter(([b])=>!b[2]).map(([b,i])=>`<button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i style="background:radial-gradient(circle at 35% 30%,${b[1][0]},${b[1][1]})"></i></button>`).join("")}</div>`
+    +`<h5>ORGULHO LGBTQIAPN+</h5><div class="sg-row sg-bandeiras">${SG.bg.map((b,i)=>[b,i]).filter(([b])=>b[2]).map(([b,i])=>`<span class="sg-band"><button type="button" class="sg-o${sel('bg',i)}" title="${b[0]}" aria-label="Fundo ${b[0]}" ${pr('bg',i)} onclick="sgSet('bg',${i})"><i class="sg-flag"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">${bandeiraSVG(b[2])}</svg></i></button><span class="sg-band-n" aria-hidden="true" onclick="this.previousElementSibling.click()">${((n)=>n.charAt(0).toUpperCase()+n.slice(1))(b[0].replace(/^Bandeira /,"")).replace(/-/g,"\u2011")}</span></span>`).join("")}</div>`;
   opts0.innerHTML=h;
   // ícones dos acessórios no mesmo tamanho: cada desenho ocupa a área dele de um jeito, então o viewBox é ajustado ao desenho
   opts0.querySelectorAll(".sg-grade svg.sg-ic").forEach(sv=>{try{const b=sv.getBBox();if(!b.width||!b.height)return;const l=Math.max(b.width,b.height)+3,cx=b.x+b.width/2,cy=b.y+b.height/2;sv.setAttribute("viewBox",`${(cx-l/2).toFixed(1)} ${(cy-l/2).toFixed(1)} ${l.toFixed(1)} ${l.toFixed(1)}`)}catch(e){}});
@@ -617,7 +618,7 @@ function barrarSemPapel(acao,moderacao){
   return false;
 }
 // avatar_gato válido: 6 chaves inteiras dentro da faixa (nunca decidir cadastro por avatar_gato.length)
-const GATO_FAIXA={fur:15,pat:9,eye:8,acc:21,clo:15,bg:18};
+const GATO_FAIXA={fur:15,pat:9,eye:8,acc:21,clo:15,bg:22};
 const gatoValido=o=>!!o&&typeof o==="object"&&Object.keys(GATO_FAIXA).every(k=>Number.isInteger(o[k])&&o[k]>=0&&o[k]<GATO_FAIXA[k]);
 const APELIDO_OK=/^[A-Za-z0-9_.-]{3,20}$/;
 let sgSalvando=false;
