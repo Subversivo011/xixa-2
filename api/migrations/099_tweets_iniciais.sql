@@ -194,7 +194,8 @@ ela reinterando:
 - tem viado no MST agora?!
 respondi: que?
 ela cansada, pela terceira vez:
-- TEVE ATO DO MST AGORA?', '2022-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL)
+- TEVE ATO DO MST AGORA?', '2022-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('1295696031099822081', 'link', 'neymarjr', 'Neymar Jr', 'Passando pra avisar que o PAI acordou ONLINE✌🏽🤪 salve pra geral e vamo que vamo ... ALLEZ PSG', '2020-08-18', 'dia', false, false, false, false, NULL, NULL, 'neymar', 'o-pai-ta-on', NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
   -- imagem que veio no tweet e o tweet que ele comenta
   LEFT JOIN (VALUES
@@ -368,7 +369,8 @@ UPDATE tweets t SET categorias = v.categorias
     ('7945437790', ARRAY['Esportes']),
     ('5460861413', ARRAY['Esportes']),
     ('461245994332864513', ARRAY['Esportes']),
-    ('3548933995', ARRAY['TV'])
+    ('3548933995', ARRAY['TV']),
+    ('1295696031099822081', ARRAY['Esportes'])
   ) AS v (chave, categorias)
  WHERE v.chave IN (t.post_id, t.print, t.texto) AND t.categorias = '{}';
 UPDATE tweets SET categorias = ARRAY['Zoeira'] WHERE usuario = 'yurigenteboa' AND data = '2022-08-21' AND categorias = '{}';
@@ -427,3 +429,9 @@ Depois de explicar que Sasha tinha sido alfabetizada em inglês, ela se despediu
 -- foto do perfil: uma por @, com o nome em minúsculas na pasta tweets/
 UPDATE tweets SET foto = 'tweets/foto-' || lower(usuario) || '.webp'
  WHERE foto IS NULL AND usuario IN ('neymarjr', 'xuxameneghel', 'Anitta', 'LucianaGimenez', 'eususanavieira', 'narcisa', 'ivetesangalo', 'EdMotta', '10neto', 'dilmabr', 'jairbolsonaro', 'ladygaga', 'mauriciojornal_', 'andrehernan', 'andrizek', 'AriadnaArantes', 'BezerroZs', 'Botafogo', 'fbbreal', 'FloraMatos', 'frioanal', 'gabigol', 'Gremio', 'jornalhoje', 'Latinooficial', 'lucca', 'Marquitodosbt', 'MichelTemer', 'monicatrintin1', 'otempo', 'Petkovic10', 'PSG_inside', 'PVC', 'Raquelbritooofc', 'RealTonyRamos', 'RomarioOnze', 'ValescaOficial', 'VascodaGama', 'vinijr', 'zcloficial', 'SCInternacional', 'Corinthians', 'yurigenteboa');
+
+-- O Pai Tá On: "Vamo que o pai tá on" é de abril de 2021; em agosto de 2020 o tweet foi o do "PAI acordou ONLINE". Só troca se o texto ainda for o antigo
+UPDATE memes SET descricao = 'Em agosto de 2020, antes da semifinal da Liga dos Campeões pelo PSG, Neymar tuitou que “o PAI acordou ONLINE”. O bordão “o pai tá on” tomou conta das redes, e ele voltou a usar em 2021.'
+ WHERE id = 'o-pai-ta-on' AND descricao LIKE 'Em agosto de 2020, antes da semifinal da Liga dos Campeões pelo PSG, Neymar postou%';
+UPDATE memepedia_edicoes SET texto = 'Em agosto de 2020, horas antes da semifinal da Liga dos Campeões contra o RB Leipzig, Neymar tuitou “Passando pra avisar que o PAI acordou ONLINE”. O bordão “o pai tá on” tomou conta das redes naquela semana, e em abril de 2021 ele voltou com “Vamo que o pai tá on”, antes da semifinal contra o Manchester City.'
+ WHERE meme_id = 'o-pai-ta-on' AND campo = 'origem' AND status = 'aprovado' AND texto = 'Em agosto de 2020, antes da semifinal da Liga dos Campeões contra o RB Leipzig, Neymar postou “Vamo que o pai tá on”, e a frase dominou o Twitter em minutos.';
