@@ -554,7 +554,7 @@ body.ep-ns .lt-marcas{display:none}
 .lt-barra{display:flex;align-items:flex-start;justify-content:space-between;gap:12px 16px;margin:0 0 20px}
 .lt-barra .lt-chips{margin:0;min-width:0}
 .lt-modo{flex:none;display:inline-flex;gap:4px;padding:2px;margin-top:-1px;border-radius:999px;background:var(--sunk);border:1px solid var(--line)}
-.lt-modo button{display:inline-flex;align-items:center;gap:6px;min-height:30px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mut-strong);font:700 13px Inter,sans-serif;cursor:pointer}
+.lt-modo button{position:relative;display:grid;place-items:center;width:38px;height:30px;padding:0;border:0;border-radius:999px;background:none;color:var(--mut-strong);font:700 13px Inter,sans-serif;cursor:pointer}
 .lt-modo button:hover{color:var(--txt)}
 .lt-modo button.on{background:var(--brand-fill);color:var(--on-brand)}
 .lt-modo button:focus-visible{outline:3px solid #ffbf00;outline-offset:2px}
@@ -571,8 +571,9 @@ body.ep-ns .lt-marcas{display:none}
 .lt-list.grade .lt-meta{margin-top:auto}
 .th-flog .lt-sub,.th-tw .lt-sub,.th-ask .lt-sub,.th-vine .lt-sub,.th-snap .lt-sub,.th-kwai .lt-sub,.th-koo .lt-sub,.th-bsky .lt-sub{opacity:1}
 @media(max-width:760px){
-  .lt-barra{flex-direction:column}
-  .lt-modo{align-self:stretch;margin-top:0}.lt-modo button{flex:1;justify-content:center;min-height:44px}
+  /* o seletor fica na mesma linha do "Tudo de…", à direita, e os outros filtros usam a largura toda */
+  .lt-barra{flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px}.lt-barra .lt-chips{display:contents}.lt-barra .lt-chips>:first-child{order:-3}.lt-modo{order:-2;margin:0 0 0 auto}.lt-barra:before{content:"";order:-1;flex-basis:100%;margin-top:-8px}
+  .lt-modo button:after{content:"";position:absolute;inset:-8px -2px} /* pequeno na tela, mas com área de toque de 46px */
   .th-ns .lt-list.grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .lt-list.grade .lt-it{padding:8px}.lt-list.grade .lt-it h3{font-size:14.5px}
   .th-vine .lt-it,.th-snap .lt-it{grid-template-columns:1fr}
@@ -677,7 +678,7 @@ const rolar=()=>calmo()?"auto":"smooth";
 // ver em lista (padrão) ou em grade: só com a imersão desligada; a escolha fica neste navegador
 const MODOS=[["lista","Lista",'<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],["grade","Grade",'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>']];
 let MODO="lista";try{if(localStorage.getItem("ns_lt_ver")==="grade")MODO="grade"}catch(e){}
-const modoHTML=()=>`<div class="lt-modo" role="group" aria-label="Ver os memes em">${MODOS.map(([k,t,d])=>`<button type="button" class="${k===MODO?"on":""}" data-modo="${k}" aria-pressed="${k===MODO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>${t}</button>`).join("")}</div>`;
+const modoHTML=()=>`<div class="lt-modo" role="group" aria-label="Ver os memes em">${MODOS.map(([k,t,d])=>`<button type="button" class="${k===MODO?"on":""}" data-modo="${k}" aria-pressed="${k===MODO}" aria-label="${t}" title="Ver em ${t.toLowerCase()}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`).join("")}</div>`;
 // memes e tweets juntos; o tweet que já é um meme cadastrado não entra duas vezes, e a ala LGBT mostra só os memes dela
 const tudoLT=()=>typeof Tweets==="undefined"?MEMES.slice():MEMES.concat(Tweets.daCategoria(ALA?ALA_CAT:"Tweets",MEMES).filter(m=>!ALA||!m.cuidado));
 let ALL=tudoLT();
