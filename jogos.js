@@ -236,6 +236,14 @@ const Ano={el:null,vidas:3,pontos:0,acertos:0,vistos:new Set(),a:null,chute:0,fa
   sair(){pararVideo()}};
 
 // ---------- Zapeando ----------
+// No app instalado, com a TV ligada e tocando, o celular não apaga nem bloqueia a tela sozinho. Desligou, pausou ou saiu da TV: volta ao normal.
+// O sistema solta a tela quando a pessoa troca de app ou bloqueia o celular; ao voltar, pedimos de novo. Pode recusar (bateria fraca): fica como sempre foi.
+const Tela={quer:false,trava:null,pede:false,n:0, // n: recusas seguidas (logo ao voltar para o app, o iPhone pode negar a primeira)
+  por(on){this.quer=!!on&&APP.dentro&&"wakeLock" in navigator;if(!this.quer)return this.solta();this.pega()},
+  solta(){const t=this.trava;this.trava=null;if(t)t.release().catch(()=>{})},
+  async pega(){if(this.trava||this.pede||document.hidden)return;this.pede=true;
+    try{const t=await navigator.wakeLock.request("screen");this.trava=t;t.addEventListener("release",()=>{if(this.trava===t)this.trava=null});if(!this.quer)this.solta();this.n=0}catch(e){if(this.quer&&++this.n<4)setTimeout(()=>this.quer&&this.pega(),1500)}this.pede=false}};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Tela.quer){Tela.n=0;Tela.pega()}});
 const CURTO={"LGBTQIAPN+":"LGBT+"};
 // desenho da TV de tubo prateada (corpo e antena); a tela, a moldura e os botões ficam por cima, em jogos.css
 const TV_CORPO='<svg class="jg-corpo" viewBox="0 0 760 560" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tvPr" x2="0" y2="1"><stop stop-color="#f4f6f8"/><stop offset=".06" stop-color="#d3d7dc"/><stop offset=".5" stop-color="#b4b9c0"/><stop offset=".86" stop-color="#a2a8b0"/><stop offset="1" stop-color="#7c838c"/></linearGradient><linearGradient id="tvLd"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".035" stop-color="#fff" stop-opacity="0"/><stop offset=".95" stop-color="#2b3038" stop-opacity="0"/><stop offset="1" stop-color="#2b3038" stop-opacity=".5"/></linearGradient><linearGradient id="tvCs" x2="0" y2="1"><stop stop-color="#7d848d"/><stop offset="1" stop-color="#3a4048"/></linearGradient></defs><path d="M64 22Q380 -34 696 22Z" fill="url(#tvCs)"/><path d="M36 16Q380 -4 724 16Q746 17 747 38Q767 280 745 524Q744 546 722 548Q380 563 38 548Q16 546 15 524Q-7 280 13 38Q14 17 36 16Z" fill="url(#tvPr)"/><path d="M36 16Q380 -4 724 16Q746 17 747 38Q767 280 745 524Q744 546 722 548Q380 563 38 548Q16 546 15 524Q-7 280 13 38Q14 17 36 16Z" fill="url(#tvLd)" stroke="#fff" stroke-opacity=".75" stroke-width="1.5"/><path d="M44 20Q30 280 46 546M716 20Q730 280 714 546" fill="none" stroke="#59606a" stroke-opacity=".55" stroke-width="2"/><path d="M46.5 20Q32.5 280 48.5 546M718.5 20Q732.5 280 716.5 546" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/></svg>',
@@ -331,9 +339,9 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     $(".jg-osd.nm").innerHTML=on&&this.a?`${E(this.a.t)}<br>${E(String(this.a.y||""))}`:"";$(".jg-osd.ch").textContent=on?"CH "+String(this.n).padStart(2,"0"):"";$(".jg-osd.vol").textContent=this.mudo?"MUDO":"VOL "+"|".repeat(n)+"·".repeat(10-n);
     this.el.querySelectorAll("[data-c]").forEach(b=>{const s=on&&b.dataset.c===this.cat;b.classList.toggle("on",s);b.setAttribute("aria-pressed",s)});
     const m=$(".jg-mu");m.setAttribute("aria-pressed",this.mudo);for(const b of [$(".jg-pw"),$('[data-tv="liga"]')])b.setAttribute("aria-label",on?"Desligar a TV":"Ligar a TV");
-    this.chiar()},
-  pausar(){if(!this.ligada)return;this.pausada=true;this.envia("pauseVideo");this.chiar()},
-  entrar(){if(this.ligada&&this.pausada){this.pausada=false;this.envia("playVideo");this.chiar()}},
+    this.chiar();Tela.por(on&&!this.pausada)},
+  pausar(){if(!this.ligada)return;this.pausada=true;this.envia("pauseVideo");this.chiar();Tela.por(false)},
+  entrar(){if(this.ligada&&this.pausada){this.pausada=false;this.envia("playVideo");this.chiar();Tela.por(true)}},
   sair(){this.pausar()}};
 
 // ---------- Copa dos Memes ----------
