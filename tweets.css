@@ -77,7 +77,7 @@ body::before{display:none!important}
 .nt-citf{margin-top:12px}.nt-citf summary{display:flex;align-items:center;min-height:40px;cursor:pointer;color:var(--li);font-size:14.5px}
 .nt-emb{margin:10px 0}.nt-emb iframe{display:block;width:100%;max-width:550px;height:640px;border:0;color-scheme:normal}
 /* na página do tweet: enquanto o X não responde, o quadro espera fora da vista; quando chega, fica no lugar da nossa versão */
-.nt-tw>.nt-emb{height:0;margin:0;overflow:hidden}.nt-tw.do-x{padding:14px;display:grid;justify-items:center}.nt-tw.do-x>:not(.nt-emb,.nt-car,.nt-nof,.bts,.nt-cxl,.nt-ctx){display:none}.nt-tw.do-x>.bts{order:1;width:100%;max-width:550px;border:0;margin-top:4px;padding:0;justify-content:center}.nt-tw.do-x>.nt-emb{height:auto;width:100%;max-width:550px}.nt .nt-tw>small a{display:inline-flex;align-items:center;min-height:32px;font:inherit;color:inherit}
+.nt-tw>.nt-emb,.nt-meio li:not(.do-x) .nt-emb{height:0;margin:0;overflow:hidden}.nt-meio li.do-x .nt-fala{display:none}.nt-meio li.do-x .nt-emb{margin:6px 0 4px}.nt-tw.do-x{padding:14px;display:grid;justify-items:center}.nt-tw.do-x>:not(.nt-emb,.nt-car,.nt-nof,.bts,.nt-cxl,.nt-ctx){display:none}.nt-tw.do-x>.bts{order:1;width:100%;max-width:550px;border:0;margin-top:4px;padding:0;justify-content:center}.nt-tw.do-x>.nt-emb{height:auto;width:100%;max-width:550px}.nt .nt-tw>small a{display:inline-flex;align-items:center;min-height:32px;font:inherit;color:inherit}
 
 .nt .antigo .bts{max-width:none;gap:0 10px}@media(max-width:640px){.nt .antigo .bts{justify-content:space-between}.nt .antigo .bts :is(a,button){padding:0}}
 :root[data-theme="dark"] .nt img.pe-suave{filter:brightness(.8)}

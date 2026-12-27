@@ -26,9 +26,9 @@ const botaoCtx=t=>t.contexto&&!coberto(t)?`<button type="button" class="nt-cxb" 
 const caixaCtx=t=>t.contexto&&!coberto(t)?`<div class="nt-ctx" id="ntCx${t.id}" role="region" aria-label="Contexto do tweet"${ABERTOS.has(t.id)?"":" hidden"}><div><h2>Contexto</h2>${textoCtx(t.contexto)}</div></div>`:"";
 function abrirCtx(b){const id=+b.dataset.ctx,on=!ABERTOS.has(id);ABERTOS[on?"add":"delete"](id);b.setAttribute("aria-expanded",on);b.lastElementChild.textContent=on?"Ocultar contexto":"Ver contexto";document.getElementById("ntCx"+id).hidden=!on}
 const citado=t=>t.citado?`<blockquote class="nt-cit"><p><b>${esc(t.citado.nome)}</b> <span>@${esc(t.citado.usuario)}</span></p><p>${txt(t.citado)}</p></blockquote>`:"";
-const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><button type="button" class="nt-bt" data-emb="${t.id}">▶ Ver o vídeo ou a imagem</button></p>`:"";
-// vídeo ou imagem que está no X e não aqui: o tweet oficial incorporado (de graça, sem chave). Na página do tweet ele vem sozinho e,
-// quando chega, fica no lugar da nossa versão (que já tem o mesmo texto); se o X não responder, a nossa continua ali. Na lista, só com o clique
+const falta=t=>t.tem_imagem&&!t.imagem&&!t.so_print&&t.url&&!t.apagado?`<p class="nt-falta"><span role="status">Buscando o vídeo ou a imagem no X…</span></p>`:"";
+// vídeo ou imagem que está no X e não aqui: o tweet oficial incorporado (de graça, sem chave). Ele vem sozinho e, quando chega,
+// fica no lugar da nossa versão (que já tem o mesmo texto); se o X não responder, a nossa continua ali. Na lista, só carrega ao chegar perto da tela
 const TW_X="https://platform.twitter.com";
 function doX(t,chegou,falhou){const id=(/status\/(\d+)/.exec(t.url)||[])[1],d=document.createElement("div");d.className="nt-emb";
   d.innerHTML=`<iframe src="${TW_X}/embed/Tweet.html?dnt=true&lang=pt&id=${id}&theme=${document.documentElement.dataset.theme==="dark"?"dark":"light"}" title="Tweet original de @${esc(t.usuario)}, com o vídeo ou a imagem" allow="fullscreen; encrypted-media" allowfullscreen></iframe>`;
@@ -37,21 +37,23 @@ function doX(t,chegou,falhou){const id=(/status\/(\d+)/.exec(t.url)||[])[1],d=do
     // "results": achou (vem mesmo com o quadro fora da vista); "resize": a altura certa, só depois que ele aparece; "no_results": apagado no X
     if(h>80&&h<3000)f.style.height=Math.ceil(h)+"px";if((k==="results"||h>80)&&!d.dataset.foi){d.dataset.foi=1;chegou&&chegou()}else if(k==="no_results")falhou&&falhou()});
   return d}
-function doXNaPagina(t){const a=NT.querySelector(".nt-tw"),p=a&&a.querySelector(".nt-falta");if(!p)return;p.innerHTML=`<span role="status">Buscando o vídeo ou a imagem no X…</span>`;
+function doXNoLugar(t,a){const p=a&&a.querySelector(".nt-falta");if(!p)return;
   const nao=()=>{clearTimeout(to);d.remove();p.innerHTML=`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver o vídeo ou a imagem no X ↗</a>`};
-  const d=doX(t,()=>{clearTimeout(to);a.classList.add("do-x");p.remove()},nao),to=setTimeout(nao,12000);a.append(d)}
+  const d=doX(t,()=>{clearTimeout(to);a.classList.add("do-x");p.remove()},nao),to=setTimeout(nao,12000);if(a.matches("li"))p.after(d);else a.append(d)}
+const PERTO="IntersectionObserver"in window?new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){PERTO.unobserve(e.target);const t=achar(+e.target.dataset.x);t&&doXNoLugar(t,e.target)}},{rootMargin:"500px 0px"}):null;
+const doXNaLista=()=>NT.querySelectorAll("li[data-x]").forEach(l=>{if(l._x)return;l._x=1;if(PERTO)PERTO.observe(l);else doXNoLugar(achar(+l.dataset.x),l)});
 
 // trocou claro/escuro com a página aberta: o quadro do X recarrega no tom novo
 new MutationObserver(()=>{const tom=document.documentElement.dataset.theme==="dark"?"dark":"light";NT.querySelectorAll(".nt-emb iframe").forEach(f=>{const u=f.src.replace(/theme=\w+/,"theme="+tom);if(u!==f.src)f.src=u})}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 // prints claros acompanham o modo escuro (print-escuro.js), onde quer que apareçam na página
 const verPrints=()=>PrintEscuro.cuidar([...NT.querySelectorAll("img[data-pe]")].filter(i=>!i._pe));
-new MutationObserver(verPrints).observe(NT,{childList:true,subtree:true});
+new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,subtree:true});
 
 // ---------- lista ----------
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);return L}
-const linha=t=>`<li>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> ${coberto(t)||t.so_print?"":txt(t)}</p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t)}
+const linha=t=>`<li${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t)}
   <small><a href="${Tweets.link(t)}">${quando(t)}</a></small><span class="nt-ac">${botaoCtx(t)}<button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
 function anosHTML(){const A=[...new Set(Tweets.itens.map(t=>t.data.slice(0,4)))].sort(),max=innerWidth<=760?3:7,v=A.slice(0,max),r=A.slice(max);
   if(F.ano&&r.includes(F.ano))v[v.length-1]=F.ano;const resto=A.filter(a=>!v.includes(a));
@@ -112,7 +114,7 @@ function pintarTweet(t){
       <span class="nt-sep"></span><button type="button" data-comp="${t.id}">Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver no X</a>`:""}${p?`<a href="/memepedia.html#${esc(p.id)}">${esc(p.nome)} na Memepédia</a>`:""}${t.memes.map(m=>`<a href="/meme/${encodeURIComponent(m.id)}">Meme: ${esc(m.titulo)}</a>`).join("")}<button type="button" data-rem="${t.id}">Pedir remoção</button>
       ${ehAdm()?`<button type="button" data-editar="${t.id}">Corrigir</button><button type="button" data-esconder="${t.id}">Esconder</button>`:""}</nav><div id="ntForm"></div></div>`}
 function pintarVazio(){document.title="Tweet não encontrado · NÃO SALVO";NT.innerHTML=topo()+`<div class="nt-um"><article class="nt-tw antigo"><h1 class="gt">Esse tweet não está aqui.</h1><small>Ele pode ter saído do museu, ou o endereço está errado.</small></article><nav class="nt-faixa"><a href="${LISTA}">Todos os tweets</a></nav></div>`}
-function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNaPagina(t);lerVotos(t)}}else if(Tweets.chegou)pintarVazio();
+function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNoLugar(t,NT.querySelector(".nt-tw"));lerVotos(t)}}else if(Tweets.chegou)pintarVazio();
   else NT.innerHTML=topo()+`<p class="nt-nada">Não deu para carregar o tweet agora. Recarregue a página.</p>`}
 
 // retweetar / compartilhar: copiar o link, WhatsApp, X e, no celular, a lista de apps do aparelho
@@ -140,7 +142,6 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("limpar" in d){Object.assign(F,{q:"",perfil:"",apagados:false});lista()}
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
-  else if(d.emb){const t=achar(+d.emb),x=doX(t);b.closest(".nt-falta").replaceWith(x);x.firstChild.focus({preventScroll:true})}
   else if(d.ctx)abrirCtx(b);
   else if(d.comp)compartilhar(achar(+d.comp),b);
   else if(d.fav)favoritar(achar(+d.fav));
