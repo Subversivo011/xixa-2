@@ -1760,7 +1760,7 @@ function camposMeme(criando, tipo) {
     { n: "_s5", t: "secao", r: "5. Acervo", dica: "Como o meme aparece no site." },
     ...(criando ? [{ n: "id", r: "Identificador (slug)", t: "texto", req: true, max: 80, slug: true, dica: "Letras minúsculas, números e hífen (ex.: nyan-cat). O espaço vira hífen sozinho. Não dá para mudar depois." }] : []),
     { n: "status", r: "Situação", t: "sel", ops: Object.entries(STATUS_MEME), meia: true },
-    { n: "autor", r: "Autor", t: "texto", nulo: true, max: 80 },
+    { n: "autor", r: "Autor (perfil que publicou)", t: "texto", nulo: true, max: 80, dica: "O canal ou @ que publicou o vídeo ou a imagem, não quem mandou o meme para o site. Em branco, o site preenche pelo link do YouTube, X ou TikTok." },
     ...(video ? [{ n: "midias", r: "Imagens extras (capa, prints) — substituem a lista ao salvar", t: "midias" }] : [])
   ];
 }

@@ -27,6 +27,7 @@ import { originalDe } from '../lib/versoes.js';
 import { xpMemeAdmin } from '../economia/equipe.js';
 import { gravarCategorias } from '../lib/memes-db.js';
 import { completarVideoX } from '../lib/video-x.js';
+import { completarAutor, perfilDoLink, fonteComoAutor } from '../lib/autor-meme.js';
 import { VOTE_ID } from './votos.js';
 import { categoriaCanonica } from '../lib/categorias.js';
 import { notificar } from '../lib/notificacoes.js';
@@ -74,7 +75,6 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     memeId = original.id;
   } else if (resultado === 'aprovado') {
     if (!envio.ano || !envio.categoria) throw new ErroNegocio(409, 'envio sem ano ou categoria: peça ajuste ao autor');
-    const { rows: [autor] } = await cli.query('SELECT apelido FROM usuarios WHERE id = $1', [envio.usuario_id]);
     memeId = await slugLivre(cli, envio.titulo);
     const dataTxt0 = envio.data ? (envio.data instanceof Date ? envio.data.toISOString().slice(0, 10) : String(envio.data).slice(0, 10)) : null;
     if (envio.tipo === 'imagem') {
@@ -82,7 +82,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
       await cli.query(
         `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, cuidado_tipo, status)
          VALUES ($1,$2,$3,$4,$5,'foto',$6,$7,$8,'publicado')`,
-        [memeId, envio.titulo, envio.ano, dataTxt0, envio.categoria, envio.descricao, autor?.apelido || null, envio.cuidado_tipo || null]);
+        [memeId, envio.titulo, envio.ano, dataTxt0, envio.categoria, envio.descricao, fonteComoAutor(envio.credito_por), envio.cuidado_tipo || null]);
       await cli.query(
         `INSERT INTO midias (meme_id, tipo, caminho, origem_url, credito_por, credito_url, largura, altura, ordem) VALUES ($1,'imagem',$2,$3,$4,$5,$6,$7,0)`,
         [memeId, envio.imagem, /^https?:\/\//.test(envio.url || '') ? envio.url : null, envio.credito_por, envio.credito_url, envio.imagem_largura, envio.imagem_altura]);
@@ -94,7 +94,7 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (envio.tipo !== 'imagem') await cli.query(
       `INSERT INTO memes (id, titulo, ano, data, categoria, tipo, descricao, autor, youtube_id, inicio, vertical, video_url, video_corte, cuidado_tipo, fim, status)
        VALUES ($1,$2,$3,$4,$5,'video',$6,$7,$8,$9,$10,$11,$12,$13,$14,'publicado')`,
-      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, autor?.apelido || null, yt,
+      [memeId, envio.titulo, envio.ano, dataTxt, envio.categoria, envio.descricao, perfilDoLink(envio.url), yt,
         yt ? (envio.inicio || inicioDoLinkYoutube(envio.url)) : null, envio.vertical ?? null, rede && rede.rede !== 'facebook' ? rede.url : null, rede && rede.rede === 'x' ? envio.video_corte || null : null, envio.cuidado_tipo || null, yt ? envio.fim || null : null]);
     // vídeo do X com a miniatura que a pessoa mandou (o X não entrega mais a dele): vira a imagem do cartão
     if (envio.tipo !== 'imagem' && envio.imagem && rede && rede.rede === 'x') await cli.query(
@@ -441,6 +441,7 @@ export default function registrar(r) {
       });
       if (memeAprovado) esquecerPersonalidades(pool);
       if (memeAprovado) await completarVideoX(pool, memeAprovado); // post do X: guarda o vídeo para tocar no player do site (melhor esforço)
+      if (memeAprovado) await completarAutor(pool, memeAprovado); // autor = quem publicou o vídeo, não quem mandou para o site
       return send(res, 200, { ok: true, ...out });
     } catch (e) {
       if (e instanceof ErroNegocio) return send(res, e.status, { erro: e.message });
