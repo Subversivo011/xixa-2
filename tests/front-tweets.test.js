@@ -103,6 +103,13 @@ test("linha do tempo: tweet no formato dos outros memes, +18 coberto, e o clique
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("Memepédia: o botão de ver todos os tweets fica abaixo dos cartões, sem cobrir", opts, async () => {
+  for (const largura of [1280, 390]) { const { ctx, page, erros } = await abrir("/memepedia.html#gretchen", { largura });
+    await page.route("**/api/tweets", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: [1, 2, 3, 4, 5].map((id) => tw(id, { pessoa: "gretchen" })) }) })); await page.reload();
+    await page.waitForSelector("#s-tweets a.wk-mais"); const r = await page.evaluate(() => { const c = (q) => document.querySelector(q).getBoundingClientRect(), b = c("#s-tweets a.wk-mais"); return { folga: b.top - c("#s-tweets .tw-cards").bottom, alto: b.height }; });
+    assert.ok(r.folga >= 12, `${largura}px: folga ${r.folga}`); assert.ok(r.alto >= 44); assert.match(await page.textContent("#s-tweets a.wk-mais"), /Ver os 5 tweets/); assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
 test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar, e o antigo tem os links escritos", opts, async () => {
   const { ctx, page, erros, feitos } = await abrir("/tweet/1", { largura: 390, logado: true });
   assert.match(await page.locator(".bts").innerText(), /Favoritar\s*Retweetar\s*Responder/);
