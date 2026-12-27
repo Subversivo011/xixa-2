@@ -97,4 +97,16 @@ export default function registrar(r) {
     await auditar(ctx, 'tweet.editar', 'tweets:' + t.id, { campos: Object.keys(b).slice(0, 20) });
     return send(res, 200, { ok: true });
   });
+  // apagar de vez (o "Ocultar" é que dá para desfazer). O registro do painel guarda quem apagou e o que dizia
+  r.delete(/^\/api\/admin\/tweets\/(\d{1,15})$/, async (ctx) => {
+    const { res, pool, params } = ctx;
+    const t = await transacao(pool, async (cli) => {
+      const { rows: [x] } = await cli.query("DELETE FROM tweets WHERE id = $1 RETURNING id::int AS id, usuario, nome, texto, url, to_char(data, 'YYYY-MM-DD') AS data", [params[0]]);
+      if (x) await cli.query('DELETE FROM votos_usuario WHERE meme_id = $1', ['tweet-' + x.id]);
+      return x;
+    });
+    if (!t) return send(res, 404, { erro: 'tweet não encontrado' });
+    const { id, ...era } = t; await auditar(ctx, 'tweet.apagar', 'tweets:' + id, era);
+    return send(res, 200, { ok: true });
+  });
 }
