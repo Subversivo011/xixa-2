@@ -102,3 +102,16 @@ test('rotas: visitante vota só no Juízo; Copa e placar pedem login; recorde é
   const [x, y] = await Promise.all([1, 2].map((n) => gravarAno(db.pool, U.caio, { pontos: n, acertos: 1 }))); assert.deepEqual([x.ja_jogou, y.ja_jogou].sort(), [false, true], 'duas abas ao mesmo tempo: só uma entra');
   assert.equal((await s.get('/api/jogos/ano', H('bia'))).json.recorde, 0); assert.equal((await s.post('/api/jogos/ano', { pontos: -5, acertos: 0 }, H('ana'))).status, 422);
 });
+
+test('versão de outro meme não entra no Juízo nem na Copa; se o original saiu do site, a versão pode jogar', { skip }, async () => {
+  const D = new Date('2040-01-02T15:00:00Z'), limpa = async () => { await q('DELETE FROM copas'); await q('DELETE FROM juizo_memes'); };
+  await limpa(); const ids = (await q("SELECT id FROM memes WHERE status = 'publicado' AND cuidado_tipo IS NULL AND youtube_id IS NOT NULL AND versao_de IS NULL AND id NOT IN (SELECT versao_de FROM memes WHERE versao_de IS NOT NULL) ORDER BY id LIMIT 40")).map((x) => x.id);
+  const [original, ...resto] = ids, versoes = resto.slice(0, 20);
+  await q("UPDATE memes SET versao_de = $1, versao_tipo = 'parodia' WHERE id = ANY($2)", [original, versoes]);
+  await q("UPDATE memes SET publicado_em = '2039-12-31T12:00:00Z' WHERE id = ANY($1)", [versoes]); // recém-chegadas: seriam as primeiras do sorteio
+  const sorteados = async (n) => { const agora = new Date(D.getTime() + n * 864e5), j = (await verJuizo(db.pool, eu('ana', agora))).memes, c = (await verCopa(db.pool, { agora })).jogos; return [...j.map((m) => m.id), ...c.flatMap((g) => [g.a.id, g.b.id])]; };
+  const l = await sorteados(0); assert.ok(l.length >= 26); assert.deepEqual(l.filter((id) => versoes.includes(id)), []);
+  await limpa(); await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [original]);
+  assert.ok((await sorteados(1)).some((id) => versoes.includes(id)), 'sem o original no site, a versão joga');
+  await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [original]); await q('UPDATE memes SET versao_de = NULL, versao_tipo = NULL WHERE id = ANY($1)', [versoes]); await limpa();
+});
