@@ -199,7 +199,7 @@ ela cansada, pela terceira vez:
     ('502485448045117440', 'link', 'el_mago_oficial', 'Jorge Valdivia', '@TiagoLeifert vtnc seu arrombado fdp.. Quero ver se tu fala isso na minha cara pau no cu..! tu vai sentir não e a coxa e sim o cu.Fdp', '2014-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
     ('243883309137022976', 'link', 'ivetesangalo', 'Ivete Sangalo', 'Hj é dia do sexo?
 Então tem algum engano ai porque ontem tb foi , e tô achando q amanhã tb', '2012-09-06', 'dia', false, false, false, false, NULL, NULL, 'ivete-sangalo', NULL, NULL),
-    (NULL, 'print', 'dilmabr', 'Dilma Rousseff', 'Sim & me diverti pra valer. Será que vc tem carteira pra dirigir moto? Se tiver, da próxima vez, podemos atuar no 8º  Velozes e Furiosas.', '2013-09-27', 'dia', false, false, false, false, NULL, NULL, 'dilma', NULL, NULL),
+    ('383624608986836992', 'link', 'dilmabr', 'Dilma Rousseff', 'Sim & me diverti pra valer. Será que vc tem carteira pra dirigir moto? Se tiver, da próxima vez, podemos atuar no 8º  Velozes e Furiosas.', '2013-09-27', 'dia', false, false, false, false, NULL, NULL, 'dilma', NULL, NULL),
     (NULL, 'print', 'geisyarrudareal', 'Geisy Arruda', 'Mas não quero que o mundo acabe e eu tendo um Couve-Flor no lugar da vagina!!', '2012-11-08', 'dia', false, false, false, false, NULL, NULL, 'geisy-arruda', NULL, NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
   -- imagem que veio no tweet e o tweet que ele comenta
