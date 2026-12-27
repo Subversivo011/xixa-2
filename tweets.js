@@ -126,18 +126,29 @@ function pintarVazio(){document.title="Tweet não encontrado · NÃO SALVO";NT.i
 function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNoLugar(t,NT.querySelector(".nt-tw"));lerVotos([t])}}else if(Tweets.chegou)pintarVazio();
   else NT.innerHTML=topo()+`<p class="nt-nada">Não deu para carregar o tweet agora. Recarregue a página.</p>`}
 
-// retweetar / compartilhar: copiar o link, WhatsApp, X e, no celular, a lista de apps do aparelho
+// retweetar / compartilhar: no próprio perfil (com legenda, se quiser), copiar o link, WhatsApp, X e, no celular, a lista de apps do aparelho
 let fecharComp=null;
 function compartilhar(t,bt){if(fecharComp){const era=fecharComp.bt;fecharComp();if(era===bt)return}
   const url=location.origin+Tweets.link(t),tx=t.adulto?`Tweet de @${t.usuario}`:`“${Tweets.resumo(t,140)}” @${t.usuario}`,q=encodeURIComponent;
   const d=document.createElement("div");d.className="nt-comp";d.setAttribute("role","menu");d.setAttribute("aria-label","Compartilhar o tweet");
-  d.innerHTML=`<p>Compartilhar</p><button type="button" role="menuitem" data-c="link">${icon("link","in")}Copiar o link</button><a role="menuitem" href="https://wa.me/?text=${q(tx+"\n"+url)}" target="_blank" rel="noopener">${icon("comment","in")}WhatsApp</a><a role="menuitem" href="https://x.com/intent/tweet?text=${q(tx)}&url=${q(url)}" target="_blank" rel="noopener">${IC.rt}Postar no X</a>${navigator.share?`<button type="button" role="menuitem" data-c="mais">${icon("share","in")}Mais opções</button>`:""}`;
+  const eu=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo!==false?SESSAO.usuario:null;
+  d.innerHTML=`<p>Retweetar</p><button type="button" role="menuitem" data-c="perfil" class="nt-cp">${eu&&gatoValido(eu.avatar_gato)?`<span class="nt-gt" aria-hidden="true">${catSVG(eu.avatar_gato)}</span>`:icon("user","in")}<span><b>No meu perfil</b><small>${eu?"Vira uma publicação sua":"Entre para publicar"}</small></span></button>
+    <form class="nt-cf" hidden><label for="ntLeg">Quer dizer algo? <small>opcional</small></label><input id="ntLeg" name="leg" maxlength="140" placeholder="Ex.: esse é clássico" autocomplete="off"><div><button type="submit" class="nt-bt">Publicar</button><button type="button" data-volta>Voltar</button></div><p class="nt-err" role="alert"></p></form><p class="nt-cs">Mandar para alguém</p><button type="button" role="menuitem" data-c="link">${icon("link","in")}Copiar o link</button><a role="menuitem" href="https://wa.me/?text=${q(tx+"\n"+url)}" target="_blank" rel="noopener">${icon("comment","in")}WhatsApp</a><a role="menuitem" href="https://x.com/intent/tweet?text=${q(tx)}&url=${q(url)}" target="_blank" rel="noopener">${IC.rt}Postar no X</a>${navigator.share?`<button type="button" role="menuitem" data-c="mais">${icon("share","in")}Mais opções</button>`:""}`;
   document.body.append(d);const r=bt.getBoundingClientRect(),abaixo=r.bottom+6;d.style.left=Math.max(8,Math.min(r.left,document.documentElement.clientWidth-d.offsetWidth-8))+"px";d.style.top=Math.max(8,abaixo+d.offsetHeight>innerHeight-8?r.top-d.offsetHeight-6:abaixo)+"px";
-  const L=[...d.querySelectorAll("[role=menuitem]")],fora=e=>{if(!d.contains(e.target)&&!bt.contains(e.target))fecharComp&&fecharComp()},rolou=()=>fecharComp&&fecharComp();
+  const f=d.querySelector(".nt-cf"),L=[...d.querySelectorAll("[role=menuitem]")],fora=e=>{if(!d.contains(e.target)&&!bt.contains(e.target))fecharComp&&fecharComp()},rolou=()=>f.hidden&&fecharComp&&fecharComp();
   fecharComp=()=>{d.remove();document.removeEventListener("pointerdown",fora,true);removeEventListener("scroll",rolou);removeEventListener("resize",rolou);bt.removeAttribute("aria-expanded");fecharComp=null};fecharComp.bt=bt;
   document.addEventListener("pointerdown",fora,true);addEventListener("scroll",rolou,{passive:true});addEventListener("resize",rolou);bt.setAttribute("aria-expanded","true");
-  d.onkeydown=e=>{const i=L.indexOf(document.activeElement);if(e.key==="Escape"){e.stopPropagation();fecharComp();bt.focus({preventScroll:true})}else if(e.key==="Tab")fecharComp();else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();L[(i+(e.key==="ArrowDown"?1:L.length-1))%L.length].focus()}};
-  d.onclick=async e=>{const b=e.target.closest("[role=menuitem]");if(!b)return;fecharComp();
+  d.onkeydown=e=>{const i=L.indexOf(document.activeElement);if(e.key==="Escape"){e.stopPropagation();fecharComp();bt.focus({preventScroll:true})}else if(!f.hidden)return;else if(e.key==="Tab")fecharComp();else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();L[(i+(e.key==="ArrowDown"?1:L.length-1))%L.length].focus()}};
+  const campo=ab=>{f.hidden=!ab;d.classList.toggle("so-form",ab);(ab?f.leg:L[0]).focus({preventScroll:true});
+    d.style.left=Math.max(8,Math.min(parseFloat(d.style.left),document.documentElement.clientWidth-d.offsetWidth-8))+"px";
+    d.style.top=Math.max(8,Math.min(parseFloat(d.style.top),innerHeight-d.offsetHeight-8,ab&&matchMedia("(pointer:coarse)").matches?84:Infinity))+"px"}; // no toque sobe, para o teclado não cobrir
+  f.onsubmit=async e=>{e.preventDefault();const bt=f.querySelector("[type=submit]"),er=f.querySelector(".nt-err");bt.disabled=true;er.textContent="";
+    try{await Api.publicar({tweet_id:t.id,legenda:f.leg.value.trim()||undefined},{silencioso:true});if(window.Conquistas)Conquistas.evento("compartilhou");
+      if(!d.isConnected)return;f.innerHTML=`<p class="nt-ok" role="status">Publicado no seu perfil!</p><a class="nt-bt" href="/perfil.html?u=${encodeURIComponent(eu.apelido)}#publicacoes">Ver como ficou</a>`;f.querySelector("a").focus({preventScroll:true})}
+    catch(x){bt.disabled=false;er.textContent=x&&x.status===429?"Muitas publicações seguidas. Espere um pouco.":(x&&x.erro)||"Não deu para publicar agora. Tente de novo."}};
+  d.onclick=async e=>{if(e.target.closest("[data-volta]"))return campo(false);const b=e.target.closest("[role=menuitem]");if(!b)return;
+    if(b.dataset.c==="perfil"&&eu)return campo(true);fecharComp();
+    if(b.dataset.c==="perfil"){if(typeof openLogin==="function")openLogin("Entre para retweetar no seu perfil.");return}
     if(b.dataset.c==="link"){try{await navigator.clipboard.writeText(url);toast("Link do tweet copiado: "+url,3200)}catch(x){prompt("Copie o link do tweet:",url)}}
     else if(b.dataset.c==="mais"){try{await navigator.share({title:`Tweet de @${t.usuario} · NÃO SALVO`,url})}catch(x){}}};
   L[0].focus({preventScroll:true})}
