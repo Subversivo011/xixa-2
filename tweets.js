@@ -191,15 +191,15 @@ async function preparar(f,quadrada,print){
   throw{erro:"Não consegui preparar a imagem."}}
 /** Campo de imagem: { caminho, largura, altura } em d[k]. Aceita arquivo, arrastar e colar. */
 function campoImagem(cx,k,d,o){
-  const id="ntI"+k;let vez=0;
+  const id="ntI"+k;let vez=0,minha=false; // minha: a pessoa escolheu a imagem (o recorte automático do print não mexe nela)
   const pinta=(msg,erro)=>{const v=d[k];cx.innerHTML=`<label for="${id}">${o.rotulo}</label><div class="nt-dz${o.grande?" gr":""}" tabindex="-1">${v&&v.caminho?`<img src="/${esc(v.caminho)}" alt="${o.rotulo}">`:k==="foto"?foto({},"g"):TR('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 18 5-5 3 3 4-5 4 5"/>')}
       <span>${o.dica}</span><span class="nt-dzb"><label class="nt-bt" for="${id}">${v&&v.caminho?"Trocar":o.botao}</label>${v&&v.caminho&&!o.obrigatorio?`<button type="button" class="nt-tira">Tirar</button>`:""}</span><input type="file" id="${id}" accept="image/*" class="sr-only"></div><p class="nt-err${erro?"":" ok"}" id="ntE-${o.campo||k}" role="status">${esc(msg||"")}</p>`;
-    const z=cx.querySelector(".nt-dz");cx.querySelector("input").onchange=e=>{const f=e.target.files[0];f&&manda(f)};const x=cx.querySelector(".nt-tira");if(x)x.onclick=()=>{d[k]=null;pinta();o.mudou&&o.mudou()};
+    const z=cx.querySelector(".nt-dz");cx.querySelector("input").onchange=e=>{const f=e.target.files[0];f&&manda(f)};const x=cx.querySelector(".nt-tira");if(x)x.onclick=()=>{d[k]=null;minha=false;pinta();o.mudou&&o.mudou()};
     z.ondragover=e=>{e.preventDefault();z.classList.add("on")};z.ondragleave=()=>z.classList.remove("on");z.ondrop=e=>{e.preventDefault();z.classList.remove("on");const f=e.dataTransfer.files[0];f&&manda(f)}};
-  async function manda(f){const eu=++vez;if(o.ler)o.ler(f);pinta("Preparando a imagem…");d.indo=(d.indo||0)+1;
-    try{const r=await Api.enviarImagem(await preparar(f,k==="foto",k==="print"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta("Imagem pronta ✔");o.mudou&&o.mudou()}
+  async function manda(f,auto){const eu=++vez;minha=!auto;if(o.ler)o.ler(f);pinta("Preparando a imagem…");d.indo=(d.indo||0)+1;
+    try{const r=await Api.enviarImagem(await preparar(f,k==="foto",k==="print"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta(auto?"✂ Recortamos a imagem do print. Confira se ficou certa.":"Imagem pronta ✔");o.mudou&&o.mudou()}
     catch(e){if(eu===vez)pinta((e&&e.erro)||"Não consegui enviar a imagem. Tente de novo.",true)}finally{d.indo--}}
-  cx.colar=manda;pinta()}
+  cx.colar=f=>manda(f);cx.recorte=f=>{if(minha)return;if(f)return manda(f,true);vez++;d[k]=null;pinta()};pinta()}
 document.addEventListener("paste",e=>{if(!FORM)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;
   e.preventDefault();const z=document.activeElement&&document.activeElement.closest("[data-img]")||FORM.raiz.querySelector(FORM.modo==="print"&&!FORM.d.print?'[data-img="print"]':'[data-img="imagem"]')||FORM.raiz.querySelector('[data-img="foto"]');z&&z.colar&&z.colar(f)});
 
@@ -260,6 +260,7 @@ async function abrirForm(o){
     try{r=await Promise.race([LerPrint.ler(arq,[...new Set(Tweets.itens.map(t=>t.usuario))]),new Promise((_,no)=>setTimeout(()=>no(Error("demorou")),60000))])}catch(e){}clearTimeout(t);if(!ok())return;
     if(!r)return avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.");
     LIDO=r;const sp=f.elements.so_print;if(sp&&!sp.dataset.mexeu)sp.checked=!!r.conversa;poe("nome",r.nome);poe("usuario",r.usuario);poe("data",r.data);poe("texto",sp&&sp.checked&&r.conversa||r.texto);
+    f.querySelector('[data-img="imagem"]').recorte(r.imagem);
     const falta=[["nome","o nome"],["usuario","o @"],["texto","o texto"],["data","a data"]].filter(([k])=>!f.elements[k].value.trim()).map(x=>x[1]);
     avisaLeitura("ok","✓ Lemos o print e preenchemos os campos. <b>Confira antes de enviar</b>: emojis não são lidos, e acentos podem sair errados."+(falta.length?` Falta ${falta.length>1?falta.slice(0,-1).join(", ")+" e "+falta[falta.length-1]:falta[0]}.`:"")+(r.conversa&&sp&&sp.checked?" Parece uma conversa: o print vai aparecer inteiro.":""))}
   if(!ed)IMG.print.ler=x=>lerPrint(x);
