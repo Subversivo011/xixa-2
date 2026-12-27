@@ -120,6 +120,18 @@ test("na página do tweet: curtir vale como voto, retweetar abre o compartilhar,
   const c = await abrir("/tweet/2", {}); assert.strictEqual(await c.page.locator(".bts").count(), 0); await c.page.click("[data-18]"); assert.strictEqual(await c.page.locator(".bts").count(), 1); await c.ctx.close();
 });
 
+test("na lista: favoritar ou curtir conforme o ano, retweetar, e clicar no tweet abre a página dele", opts, async () => {
+  const { ctx, page, erros, feitos } = await abrir("/tweets", { largura: 390, logado: true }); const pedidos = []; page.on("request", (r) => { if (/\/api\/votos\?ids=/.test(r.url())) pedidos.push(r.url()); });
+  await page.route("**/api/votos?ids=*", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ "tweet-1": { up: 3, down: 0 } }) }));
+  await page.route("**/api/votos", (r) => { feitos.push(["VOTO", r.request().postDataJSON()]); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ up: 4, down: 0, meu: { v: 1, s: 0 }, moedas_ganhas: 0 }) }); });
+  await page.reload(); await page.waitForFunction(() => typeof SESSAO !== "undefined" && SESSAO && SESSAO.usuario); const li = page.locator('li[data-t="1"]');
+  await page.waitForFunction(() => /Favoritar\s*3/.test(document.querySelector('[data-fav="1"]').innerText)); assert.match(await page.locator('[data-fav="5"]').innerText(), /Curtir/); assert.strictEqual(await page.locator('[data-fav="2"]').count(), 0, "+18 coberto não tem");
+  assert.ok(pedidos.length >= 1 && pedidos.length <= 2 && pedidos[0].includes("tweet-5"), "um pedido para a lista toda"); assert.match(await li.innerText(), /Retweetar/); assert.ok(!/Compartilhar/.test(await li.innerText()));
+  await page.click('[data-fav="1"]'); await page.waitForFunction(() => /Favorito\s*4/.test(document.querySelector('[data-fav="1"]').innerText)); assert.deepStrictEqual(feitos.find((f) => f[0] === "VOTO")[1], { id: "tweet-1", v: 1 }); assert.ok(page.url().endsWith("/tweets"), "favoritar não abre o tweet");
+  await li.locator("[data-comp]").click(); assert.strictEqual(await page.locator(".nt-comp").count(), 1); await page.keyboard.press("Escape"); assert.ok(!(await vaza(page)));
+  await li.locator(".nt-fala").click(); await page.waitForURL("**/tweet/1"); assert.deepStrictEqual(erros, []); await ctx.close();
+});
+
 test("print claro no modo escuro: vira escuro sem mexer na foto, volta ao trocar o modo, e na dúvida só suaviza", opts, async () => {
   const antes = TWEETS.length; TWEETS.push(tw(6, { modo: "print", url: null, so_print: true, print: "tweets/print-demi-de-pressao.webp" }), tw(7, { modo: "print", url: null, so_print: true, print: "tweets/imagem-claro.webp" }));
   try {

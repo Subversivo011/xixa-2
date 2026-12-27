@@ -53,8 +53,8 @@ new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);return L}
-const linha=t=>`<li${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t,true)}
-  <small><a href="${Tweets.link(t)}">${quando(t)}</a>${t.apagado?` <em class="nt-car" title="Apagado, mas não esquecido">Apagado</em>`:""}</small><span class="nt-ac">${botaoCtx(t)}<button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
+const linha=t=>`<li data-t="${t.id}"${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t,true)}
+  <small><a href="${Tweets.link(t)}">${quando(t)}</a>${t.apagado?` <em class="nt-car" title="Apagado, mas não esquecido">Apagado</em>`:""}</small><span class="nt-ac">${botaoCtx(t)}${coberto(t)?"":botaoFav(t)}${botaoRt(t)}${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
 function anosHTML(){const A=[...new Set(Tweets.itens.map(t=>t.data.slice(0,4)))].sort(),max=innerWidth<=760?3:7,v=A.slice(0,max),r=A.slice(max);
   if(F.ano&&r.includes(F.ano))v[v.length-1]=F.ano;const resto=A.filter(a=>!v.includes(a));
   return `<div class="nt-abas" role="group" aria-label="Ano do tweet"><button type="button" data-ano="" aria-pressed="${!F.ano}">Todos</button>${v.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${a===F.ano}">${a}</button>`).join("")}${resto.length?`<select id="ntMais" aria-label="Outros anos"><option value="">Mais</option>${resto.map(a=>`<option>${a}</option>`).join("")}</select>`:""}</div>`}
@@ -71,8 +71,8 @@ function lateral(){const I=Tweets.itens,P=new Map();for(const t of I){const k=t.
 function pintarLista(){
   document.title="nãotwitter: os tweets que marcaram a internet · NÃO SALVO";
   NT.innerHTML=topo()+`<div class="nt-cx"><section class="nt-meio" aria-labelledby="ntT"><h1 id="ntT">O que estava acontecendo?</h1><div id="ntForm">${caixaHTML()}</div><div id="ntL">${anosHTML()}${corpoLista()}</div></section>${lateral()}</div>`;
-  ligarCaixa();const q=document.getElementById("ntQ");let to=0;q.oninput=()=>{clearTimeout(to);to=setTimeout(()=>{F.q=q.value.trim();F.n=POR_VEZ;repintar()},150)}}
-function repintar(){const l=document.getElementById("ntL");if(l)l.innerHTML=anosHTML()+corpoLista()}
+  ligarCaixa();lerVotosDaLista();const q=document.getElementById("ntQ");let to=0;q.oninput=()=>{clearTimeout(to);to=setTimeout(()=>{F.q=q.value.trim();F.n=POR_VEZ;repintar()},150)}}
+function repintar(){const l=document.getElementById("ntL");if(l){l.innerHTML=anosHTML()+corpoLista();lerVotosDaLista()}}
 
 // ---------- página do tweet, com o visual do ano dele ----------
 // até maio de 2012: texto em cima e perfil embaixo, sem @; depois, o @ e os botões, com a estrela até outubro de 2015 e o coração em seguida
@@ -91,10 +91,19 @@ function acoes(t){const era=eraDe(t),v=votoDe(t),antigo=era==="antigo",on=v.eu==
   const rt=`<button type="button" data-comp="${t.id}" aria-haspopup="menu" aria-label="Retweetar: compartilhar este tweet" title="Retweetar">${IC.rt}${antigo?"<span>Retweetar</span>":""}</button>`;
   const cur=`<button type="button" class="fav" data-fav="${t.id}" aria-pressed="${on}" aria-label="${fav[0]}${v.up?`, ${v.up} ${v.up===1?"pessoa":"pessoas"}`:""}" title="${on?"Desfazer":fav[0]}">${IC[era==="coracao"?"coracao":"estrela"]}${antigo?`<span>${fav[on?1:0]}</span>`:""}${n}</button>`;
   return `<div class="bts">${antigo?cur+rt+resp:resp+rt+cur}</div>`}
-function pintarAcoes(t){const b=NT.querySelector(".nt-um .bts");if(!b||idDaPagina()!==t.id)return;const f=b.contains(document.activeElement)&&document.activeElement.matches(".fav");b.outerHTML=acoes(t);if(f)NT.querySelector(".nt-um .fav").focus({preventScroll:true})}
-async function lerVotos(t){const k="tweet-"+t.id,v=votoDe(t),seq=v.seq|0;const [a,b]=await Promise.all([fetch("/api/votos?ids="+k).then(r=>r.ok?r.json():null).catch(()=>null),SESSAO&&SESSAO.usuario?Api.meusVotos([k],{silencioso:true}).catch(()=>null):null]);
-  if((v.seq|0)!==seq)return; // votou enquanto carregava: vale a resposta do voto
-  if(a&&a[k]){v.up=a[k].up|0;v.down=a[k].down|0}if(b&&b[k])v.eu=b[k].v|0;pintarAcoes(t)}
+// os mesmos botões na lista, sempre com a palavra ao lado
+const botaoFav=t=>{const c=eraDe(t)==="coracao",v=votoDe(t),on=v.eu===1,p=c?["Curtir","Curtiu"]:["Favoritar","Favorito"];
+  return `<button type="button" class="fav${c?" cor":""}" data-fav="${t.id}" aria-pressed="${on}" aria-label="${p[0]}${v.up?`, ${v.up} ${v.up===1?"pessoa":"pessoas"}`:""}" title="${on?"Desfazer":p[0]}">${IC[c?"coracao":"estrela"]}<span>${p[on?1:0]}</span>${v.up>0?`<span class="n">${fmt(v.up)}</span>`:""}</button>`};
+const botaoRt=t=>`<button type="button" data-comp="${t.id}" aria-haspopup="menu" aria-label="Retweetar: compartilhar este tweet">${IC.rt}<span>Retweetar</span></button>`;
+function pintarNaLista(t){const b=NT.querySelector(`#ntL [data-fav="${t.id}"]`);if(!b)return;const f=b===document.activeElement;b.outerHTML=botaoFav(t);if(f)NT.querySelector(`#ntL [data-fav="${t.id}"]`).focus({preventScroll:true})}
+// curtidas dos tweets que estão na lista: um pedido só para todos (o servidor aceita até 60 por vez)
+async function lerVotosDaLista(){const L=[...NT.querySelectorAll("#ntL [data-fav]")].map(b=>achar(+b.dataset.fav)).filter(t=>t&&!votoDe(t).veio);
+  for(let i=0;i<L.length;i+=60)lerVotos(L.slice(i,i+60))}
+function pintarAcoes(t){if(!idDaPagina())return pintarNaLista(t);const b=NT.querySelector(".nt-um .bts");if(!b||idDaPagina()!==t.id)return;const f=b.contains(document.activeElement)&&document.activeElement.matches(".fav");b.outerHTML=acoes(t);if(f)NT.querySelector(".nt-um .fav").focus({preventScroll:true})}
+async function lerVotos(L){const K=L.map(t=>"tweet-"+t.id),S=L.map(t=>{const v=votoDe(t);v.veio=true;return v.seq|0});
+  const [a,b]=await Promise.all([fetch("/api/votos?ids="+K.join(",")).then(r=>r.ok?r.json():null).catch(()=>null),SESSAO&&SESSAO.usuario?Api.meusVotos(K,{silencioso:true}).catch(()=>null):null]);
+  L.forEach((t,i)=>{const v=votoDe(t),k=K[i];if((v.seq|0)!==S[i])return; // votou enquanto carregava: vale a resposta do voto
+    if(!a)v.veio=false;const antes=v.up+"/"+v.eu;if(a&&a[k]){v.up=a[k].up|0;v.down=a[k].down|0}if(b&&b[k])v.eu=b[k].v|0;if(antes!==v.up+"/"+v.eu)pintarAcoes(t)})}
 async function favoritar(t){if(needAccount("curtir o tweet"))return;const v=votoDe(t),antes={up:v.up,eu:v.eu};if(v.indo)return;v.indo=true;v.seq=(v.seq|0)+1;
   v.eu=antes.eu===1?0:1;v.up=Math.max(0,v.up+(v.eu?1:-1));pintarAcoes(t);
   try{const r=await Api.votar({id:"tweet-"+t.id,v:v.eu},{silencioso:true});v.up=r.up|0;if(r.meu)v.eu=r.meu.v|0;
@@ -114,7 +123,7 @@ function pintarTweet(t){
       <span class="nt-sep"></span><button type="button" data-comp="${t.id}">Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">Ver no X</a>`:""}${p?`<a href="/memepedia.html#${esc(p.id)}">${esc(p.nome)} na Memepédia</a>`:""}${t.memes.map(m=>`<a href="/meme/${encodeURIComponent(m.id)}">Meme: ${esc(m.titulo)}</a>`).join("")}<button type="button" data-rem="${t.id}">Pedir remoção</button>
       ${ehAdm()?`<button type="button" data-editar="${t.id}">Corrigir</button><button type="button" data-esconder="${t.id}">Esconder</button>`:""}</nav><div id="ntForm"></div></div>`}
 function pintarVazio(){document.title="Tweet não encontrado · NÃO SALVO";NT.innerHTML=topo()+`<div class="nt-um"><article class="nt-tw antigo"><h1 class="gt">Esse tweet não está aqui.</h1><small>Ele pode ter saído do museu, ou o endereço está errado.</small></article><nav class="nt-faixa"><a href="${LISTA}">Todos os tweets</a></nav></div>`}
-function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNoLugar(t,NT.querySelector(".nt-tw"));lerVotos(t)}}else if(Tweets.chegou)pintarVazio();
+function pintar(){const id=idDaPagina();if(!id)return pintarLista();const t=achar(id);if(t){pintarTweet(t);if(!coberto(t)){doXNoLugar(t,NT.querySelector(".nt-tw"));lerVotos([t])}}else if(Tweets.chegou)pintarVazio();
   else NT.innerHTML=topo()+`<p class="nt-nada">Não deu para carregar o tweet agora. Recarregue a página.</p>`}
 
 // retweetar / compartilhar: copiar o link, WhatsApp, X e, no celular, a lista de apps do aparelho
@@ -132,7 +141,10 @@ function compartilhar(t,bt){if(fecharComp){const era=fecharComp.bt;fecharComp();
     if(b.dataset.c==="link"){try{await navigator.clipboard.writeText(url);toast("Link do tweet copiado: "+url,3200)}catch(x){prompt("Copie o link do tweet:",url)}}
     else if(b.dataset.c==="mais"){try{await navigator.share({title:`Tweet de @${t.usuario} · NÃO SALVO`,url})}catch(x){}}};
   L[0].focus({preventScroll:true})}
-NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]");if(!b)return;const d=b.dataset;
+NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]");
+  // na lista, clicar em qualquer parte do tweet abre a página dele (menos nos botões, links e no contexto; e não ao selecionar texto)
+  if(!b){const l=e.target.closest("li[data-t]");if(l&&!e.target.closest("a,.nt-ctx,.nt-18,.nt-emb")&&!String(getSelection())){const u=Tweets.link(achar(+l.dataset.t));if(e.ctrlKey||e.metaKey)open(u,"_blank","noopener");else location.href=u}return}
+  const d=b.dataset;
   const lista=()=>{F.n=POR_VEZ;if(idDaPagina()){location.href=LISTA;return}pintarLista()};
   if("ir" in d&&!idDaPagina()){e.preventDefault();Object.assign(F,{ano:"",q:"",perfil:"",apagados:false});lista()}
   else if("sorte" in d){const L=Tweets.itens.filter(t=>t.id!==idDaPagina());if(L.length)location.href=Tweets.link(L[Math.floor(Math.random()*L.length)])}
@@ -291,4 +303,4 @@ function campoMemes(cx,d,adm){let seq=0,t=0;
   // veio do "Enviar meme" com um link de tweet
   const env=u.get("enviar"),cx=document.getElementById("ntU");if(env&&cx&&LINK_X.test(env)){cx.value=env;cx.focus()}})();
 // a sessão chega depois da página: os botões de admin aparecem
-function onAccountChange(){if(!FORM&&idDaPagina()&&Tweets.chegou)pintar()}
+function onAccountChange(){if(FORM||!Tweets.chegou)return;if(idDaPagina())return pintar();for(const k in VOTO){VOTO[k].veio=false;VOTO[k].eu=0}lerVotosDaLista()}
