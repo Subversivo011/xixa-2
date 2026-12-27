@@ -14,7 +14,7 @@ const topo=()=>`<div class="nt-topo"><a class="nt-lg" href="${LISTA}">${POMBA}<b
 const coberto=t=>t.adulto&&!VIU18.has(t.id);
 const aviso18=t=>`<div class="nt-18"><i class="cdo-18b" aria-hidden="true">+18</i><p><b>Proibido para menores de 18.</b> Este tweet tem conteúdo adulto.</p><button type="button" data-18="${t.id}">Tenho 18 anos ou mais: ver o tweet</button></div>`;
 const imagem=t=>t.imagem?`<a class="nt-im" href="/${esc(t.imagem)}" target="_blank" rel="noopener"><img src="/${esc(t.imagem)}" alt="Imagem do tweet"${t.imagem_largura&&t.imagem_altura?` width="${t.imagem_largura}" height="${t.imagem_altura}"`:""} loading="lazy" decoding="async"></a>`:"";
-const carimbo=t=>(t.apagado?`<em class="nt-car">Apagado, mas não esquecido</em>`:"")+(t.nao_oficial?`<p class="nt-nof">Perfil não oficial: não é a pessoa de verdade.</p>`:"");
+const carimbo=(t,lista)=>(t.apagado&&!lista?`<em class="nt-car">Apagado, mas não esquecido</em>`:"")+(t.nao_oficial?`<p class="nt-nof">Perfil não oficial: não é a pessoa de verdade.</p>`:"");
 // resposta ou discussão: o print inteiro no lugar do texto (o texto vira a descrição da imagem)
 const conversa=t=>`<a class="nt-im nt-conv" href="/${esc(t.print)}" target="_blank" rel="noopener"><img data-pe src="/${esc(t.print)}" alt="Print da conversa. ${esc(t.texto)}" loading="lazy" decoding="async"></a>`;
 // contexto (opcional): igual ao "Ver resumo" e ao "Ver conversa" do Twitter de 2012, um link que abre a explicação dentro do próprio tweet.
@@ -53,8 +53,8 @@ new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);return L}
-const linha=t=>`<li${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t)}
-  <small><a href="${Tweets.link(t)}">${quando(t)}</a></small><span class="nt-ac">${botaoCtx(t)}<button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
+const linha=t=>`<li${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t,true)}
+  <small><a href="${Tweets.link(t)}">${quando(t)}</a>${t.apagado?` <em class="nt-car" title="Apagado, mas não esquecido">Apagado</em>`:""}</small><span class="nt-ac">${botaoCtx(t)}<button type="button" data-comp="${t.id}">↻ Compartilhar</button>${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
 function anosHTML(){const A=[...new Set(Tweets.itens.map(t=>t.data.slice(0,4)))].sort(),max=innerWidth<=760?3:7,v=A.slice(0,max),r=A.slice(max);
   if(F.ano&&r.includes(F.ano))v[v.length-1]=F.ano;const resto=A.filter(a=>!v.includes(a));
   return `<div class="nt-abas" role="group" aria-label="Ano do tweet"><button type="button" data-ano="" aria-pressed="${!F.ano}">Todos</button>${v.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${a===F.ano}">${a}</button>`).join("")}${resto.length?`<select id="ntMais" aria-label="Outros anos"><option value="">Mais</option>${resto.map(a=>`<option>${a}</option>`).join("")}</select>`:""}</div>`}
