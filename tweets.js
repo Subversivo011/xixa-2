@@ -8,7 +8,7 @@ const NT=document.getElementById("nt"),{esc,texto:txt,foto,quando,POMBA}=Tweets;
 const POR_VEZ=20,F={ano:"",q:"",perfil:"",apagados:false,n:POR_VEZ};let VIU18=new Set(),FORM=null;
 const idDaPagina=()=>{const p=/^\/tweet\/(\d{1,15})\/?$/.exec(location.pathname);return +(p?p[1]:new URLSearchParams(location.search).get("id"))||0};
 const ehAdm=()=>!!SESSAO&&SESSAO.papel==="admin"&&!!SESSAO.usuario;
-const achar=id=>Tweets.itens.find(t=>t.id===id);
+const achar=id=>tweetPorId(id);
 const LISTA="/tweets";
 const topo=()=>`<div class="nt-topo"><a class="nt-lg" href="${LISTA}">${POMBA}<b>nãotwitter</b></a><nav aria-label="nãotwitter"><a href="${LISTA}" data-ir>Início</a><button type="button" data-sorte>Aleatório</button><button type="button" data-ap aria-pressed="${F.apagados}">Apagados</button></nav></div>`;
 const coberto=t=>t.adulto&&!VIU18.has(t.id);
@@ -303,4 +303,5 @@ function campoMemes(cx,d,adm){let seq=0,t=0;
   // veio do "Enviar meme" com um link de tweet
   const env=u.get("enviar"),cx=document.getElementById("ntU");if(env&&cx&&LINK_X.test(env)){cx.value=env;cx.focus()}})();
 // a sessão chega depois da página: os botões de admin aparecem
+document.addEventListener("ns:selos",()=>{if(!FORM&&Tweets.chegou)pintar()}); // escondeu ou voltou a mostrar o +18
 function onAccountChange(){if(FORM||!Tweets.chegou)return;if(idDaPagina())return pintar();for(const k in VOTO){VOTO[k].veio=false;VOTO[k].eu=0}lerVotosDaLista()}
