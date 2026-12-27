@@ -42,7 +42,7 @@ test('quem entra sempre: novidades grandes juntas, uma vez, e no máximo um pop-
 test('categoria Tweets: a novidade abre a partir de 27/12, com os prints, e leva para a página dos tweets',async()=>{
   const p=await abrir({vistas:NOVAS,agora:'2026-12-27T15:00:00Z',visita:{ult:'2026-12-26'},w:390,h:800});await aparece(p);assert.equal(await tit(p),'Nova categoria: Tweets');assert.match(await p.locator('.bn-tx').innerText(),/cara que o Twitter tinha na época/);
   assert.ok(await p.locator('.bn-tw img').evaluateAll(l=>Promise.all(l.map(i=>i.decode().then(()=>i.naturalWidth>300))).then(x=>x.length===2&&x.every(Boolean))));assert.ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));
-  assert.deepEqual(p.er,[]);await p.locator('.bn-ir').click();await p.waitForURL('**/tweets');await fim(p)
+  await p.locator('.bn-px').click();assert.equal(await tit(p),'Mande um tweet também');assert.match(await p.locator('.bn-fo').innerText(),/Copie o link[\s\S]*Cole na página[\s\S]*A equipe confere/);assert.deepEqual(p.er,[]);await p.locator('.bn-ir').click();await p.waitForURL('**/tweets');await fim(p)
 });
 test('voltou depois de dias: o que aconteceu, os memes e as mudanças, com "Ver todas" no fim',async()=>{
   const p=await abrir({conta:{criada:'2026-12-01',ultima_visita:'2026-12-06',avisos:[{tipo:'envio_aprovado',texto:'Seu <i>meme</i> foi aprovado'}]}});await aparece(p);
