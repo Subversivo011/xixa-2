@@ -1290,7 +1290,7 @@ function renderHeader(page,opt={}){
   document.addEventListener("pointerdown",dismissOutside);
   document.addEventListener("focusin",dismissOutside);
   panel.addEventListener("click",event=>{
-    if(event.target.closest("button,a") && !event.target.closest(".dd,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
+    if(event.target.closest("button,a") && !event.target.closest(".dd,.pop-mais,.sg-acct,.wl-i,.wl-tip")){ // o avatar abre o menu da conta e o "i" das moedas abre a explicação: o painel fica aberto
       if(menu.getAttribute("aria-expanded")==="true")menu.focus();
       closeMenu();
     }
@@ -1316,14 +1316,14 @@ let SUB=[],subOn=null;
 const slugCat=c=>String(c).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 // pombinha do nãotwitter (tweets-dados.js e o menu Categorias)
 const POMBA_TW='<svg class="tw-pb" viewBox="0 0 48 40" aria-hidden="true"><ellipse cx="33.5" cy="4.6" rx="7" ry="2.5" fill="none" stroke="#a86400" stroke-width="2.8"/><ellipse cx="33.5" cy="4.6" rx="7" ry="2.5" fill="none" stroke="#ffc62e" stroke-width="1.6"/><path d="M4 33c5 1 9-.2 12-2.6C9.500 28 6 21 5.500 12.500 11 17.500 17 19.500 24.500 19.700 24 13.500 28.500 9 34 9c3.300 0 5.600 1.400 7 3.600l5 1.200-4.200 2.700C41.500 28 32.500 36.500 20.500 36.500 14 36.500 8.500 35.500 4 33Z" fill="#fff" stroke="#0b6a99" stroke-width="2.2" stroke-linejoin="round"/><circle cx="35.5" cy="14" r="1.5" fill="#0b3f5e"/></svg>';
-/** Itens do menu Categorias, os mesmos em todo o site. d = { videos, imagens, ala, tweets, itens: [{ nome, total }] }; ir(categoria, formato) abre a lista.
+/** Itens do menu Categorias, os mesmos em todo o site. Depois dos três fixos, em ordem alfabética (categoria nova já entra no lugar dela). d = { videos, imagens, ala, tweets, itens: [{ nome, total }] }; ir(categoria, formato) abre a lista.
     "LGBTQIAPN+" vem logo depois de "Todos memes", com a bandeira, e leva para a ala (o site temático). "Todos memes" (por dentro, a categoria
-    "Todas") tem duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto). */
-function itensCategorias(d,ir){const num=n=>n==null?"":n+"",ordem=Object.keys(CAT_IC),pos=c=>{const i=ordem.indexOf(c);return i<0?99:i};
-  const itens=[{ic:"all",label:"Todos memes",fn:()=>ir("Todas")},{cls:"pop-sub",ic:"video",label:"Vídeos",note:num(d.videos),fn:()=>ir("Todas","video")},{cls:"pop-sub",ic:"photo",label:"Imagens",note:num(d.imagens),fn:()=>ir("Todas","imagem")}];
+    "Todas") guarda duas subopções de formato: só vídeos e só imagens (Vídeos e Imagens não são categorias de assunto). */
+function itensCategorias(d,ir){const num=n=>n==null?"":n+"";
+  const itens=[{ic:"all",label:"Todos memes",fn:()=>ir("Todas"),subRot:"Só vídeos ou só imagens",sub:[{ic:"video",label:"Vídeos",note:num(d.videos),fn:()=>ir("Todas","video")},{ic:"photo",label:"Imagens",note:num(d.imagens),fn:()=>ir("Todas","imagem")}]}];
   if(!ALA&&d.ala!==0)itens.push({cls:"pop-ala",pre:ALA_BANDEIRA,label:ALA_CAT,note:num(d.ala),fn:entrarNaAla});
   if(!ALA&&d.tweets!==0)itens.push({cls:"pop-tw",pre:POMBA_TW,label:"Tweets",note:num(d.tweets),fn:()=>{location.href="/tweets"}});
-  return itens.concat(d.itens.filter(x=>x.nome!==ALA_CAT&&x.nome!=="Tweets"&&ehCategoria(x.nome)).sort((a,b)=>pos(a.nome)-pos(b.nome)||a.nome.localeCompare(b.nome,"pt-BR")).map(x=>({ic:CAT_IC[x.nome]||"video",label:escapeHtml(x.nome),note:num(x.total),fn:()=>ir(x.nome)})))}
+  return itens.concat(d.itens.filter(x=>x.nome!==ALA_CAT&&x.nome!=="Tweets"&&ehCategoria(x.nome)).sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR",{sensitivity:"base"})).map(x=>({ic:CAT_IC[x.nome]||"video",label:escapeHtml(x.nome),note:num(x.total),fn:()=>ir(x.nome)})))}
 // fora do início: abre na hora com as categorias de sempre, e os números entram quando o servidor responde
 let CATS_MENU=null,CATS_PED=null;
 function abrirCategorias(b){
@@ -1365,10 +1365,24 @@ function openPop(anchor,items){
   anchor.after(p);encherPop(p,items);
   p.style.left=anchor.offsetLeft+"px";
 }
-function encherPop(p,items){const foco=p.contains(document.activeElement)?document.activeElement.textContent.replace(/\d+$/,""):"";
-  p.innerHTML=items.map((x,i)=>`<button data-i="${i}"${x.cls?` class="${x.cls}"`:""}>${x.pre||(x.ic?icon(x.ic):"")}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`).join("");
-  p.querySelectorAll("button").forEach(b=>b.onclick=()=>{p.classList.remove("open");items[+b.dataset.i].fn()});
-  if(foco){const b=[...p.querySelectorAll("button")].find(x=>x.textContent.replace(/\d+$/,"")===foco);b&&b.focus({preventScroll:true})}
+// item com "sub" (Todos memes: Vídeos e Imagens): no computador as opções abrem para fora ao passar o mouse; no menu do celular, embaixo,
+// pela setinha. A setinha é um botão à parte: serve ao toque e ao teclado, e o nome continua abrindo a lista toda.
+function encherPop(p,items){
+  const semNum=b=>b.textContent.replace(/\d+$/,"")+(b.getAttribute("aria-label")||""),foco=p.contains(document.activeElement)?semNum(document.activeElement):"",estava=!!p.querySelector(".pop-fora:not([hidden])");
+  const painel=matchMedia("(max-width:1199px)").matches,L=[],bt=x=>{L.push(x);return `<button data-i="${L.length-1}"${x.cls?` class="${x.cls}"`:""}>${x.pre||(x.ic?icon(x.ic):"")}${x.label}${x.note?`<small>${x.note}</small>`:""}</button>`};
+  const fora=x=>`<div class="pop-fora" id="popFora" role="group" aria-label="${x.label}" hidden>${x.sub.map(bt).join("")}</div>`,com=items.find(x=>x.sub);
+  p.innerHTML=`<div class="pop-l">${items.map(x=>x.sub?`<div class="pop-tm">${bt(x)}<button type="button" class="pop-mais" aria-expanded="false" aria-controls="popFora" aria-label="${x.subRot}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${painel?"m6 9 6 6 6-6":"m9 6 6 6-6 6"}"/></svg></button></div>${painel?fora(x):""}`:bt(x)).join("")}</div>${com&&!painel?fora(com):""}`;
+  p.classList.toggle("pop-p",painel);
+  p.querySelectorAll("button[data-i]").forEach(b=>b.onclick=()=>{p.classList.remove("open");L[+b.dataset.i].fn()});
+  if(com){const f=p.querySelector(".pop-fora"),tm=p.querySelector(".pop-tm"),m=p.querySelector(".pop-mais");let t=0;
+    const abre=on=>{clearTimeout(t);f.hidden=!on;tm.classList.toggle("on",on);m.setAttribute("aria-expanded",on)},some=()=>{clearTimeout(t);t=setTimeout(()=>{if(!f.contains(document.activeElement))abre(false)},260)};
+    m.onclick=()=>{const on=painel?f.hidden:true;abre(on);if(on&&!painel)f.querySelector("button").focus({preventScroll:true})};
+    if(!painel){for(const e of [tm,f]){e.onpointerenter=v=>{if(v.pointerType==="mouse")abre(true)};e.onpointerleave=v=>{if(v.pointerType==="mouse")some()}}
+      tm.onkeydown=e=>{if(e.key==="ArrowRight"){e.preventDefault();m.onclick()}};
+      f.onkeydown=e=>{if(e.key==="ArrowLeft"){e.preventDefault();tm.querySelector("button").focus();abre(false)}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const B=[...f.querySelectorAll("button")];B[(B.indexOf(document.activeElement)+1)%B.length].focus()}};
+      f.addEventListener("focusout",e=>{if(!f.contains(e.relatedTarget)&&!tm.contains(e.relatedTarget)&&!f.matches(":hover"))abre(false)})}
+    if(estava)abre(true)}
+  if(foco){const b=[...p.querySelectorAll("button")].find(x=>semNum(x)===foco);b&&b.focus({preventScroll:true})}
 }
 
 // injeta o modal de cadastro

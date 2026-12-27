@@ -509,7 +509,14 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 .hd .srch{position:absolute;inset:calc(100% + 5px) 12px auto auto;width:min(340px,calc(100% - 24px))}
 .hd .srch input,.hd .srch input:focus{width:100%;height:44px;background:var(--panel);box-shadow:var(--shadow);font-size:16px}
 .hd .sub{position:static;align-items:center;gap:2px;padding:0;border:0;overflow:visible;background:transparent}
-.hd .sub .pop{position:absolute;top:100%;max-height:65vh;overflow-y:auto}
+.hd .sub .pop{position:absolute;top:100%}.pop-l{max-height:65vh;overflow-y:auto;margin:-8px;padding:8px}
+.pop-tm{position:relative;display:flex}.pop-tm>button:first-child{padding-right:48px}.pop .pop-mais{position:absolute;right:0;top:0;bottom:0;width:44px;padding:0;justify-content:center;color:var(--mut)}.pop-mais svg{width:16px;height:16px;transition:transform .15s}
+.pop-tm.on>button:first-child{background:var(--brand-soft);color:var(--brand-ink)}.pop-fora[hidden]{display:none}
+/* computador: as opções saem para o lado. A ponte invisível (::after) segura o mouse no caminho entre os dois quadros */
+.pop:not(.pop-p) .pop-fora{position:absolute;left:calc(100% + 10px);top:-1px;min-width:190px;padding:8px;background:var(--panel);border:1px solid var(--line2);border-radius:14px;box-shadow:var(--shadow);animation:popin .12s ease}
+.pop:not(.pop-p) .pop-fora::before{content:"";position:absolute;left:-6px;top:22px;width:10px;height:10px;background:var(--panel);border:solid var(--line2);border-width:0 0 1px 1px;transform:rotate(45deg)}
+.pop:not(.pop-p) .pop-fora::after{content:"";position:absolute;right:100%;top:0;bottom:0;width:14px}
+.pop-p .pop-tm>button:first-child{padding-right:62px}.pop-p .pop-mais{width:54px;border-left:1px solid var(--line2);border-radius:0 9px 9px 0}.pop-p .pop-tm.on .pop-mais svg{transform:rotate(180deg)}.pop-p .pop-fora{padding-left:18px}
 .sub>:is(button,a){padding:8px;gap:5px;transition-property:color,background-color,border-color}
 /* PC largo (a partir de 1850px aparece o cargo/XP na carteira): o menu nunca fica menor que o próprio conteúdo, para o
    "Enviar meme" não encostar na busca; quem cede espaço é o cargo/XP, que fica mais estreito e corta com reticências
@@ -558,7 +565,7 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
   .menu-toggle[aria-expanded="true"] + .header-menu{display:block}
   .hd .sub{flex-direction:column;align-items:stretch}.sub .sp{display:none}
   .sub>:is(button,a){min-height:44px;border-radius:9px;padding:8px 12px;font-size:14px;gap:10px}
-  .hd .sub .pop{position:static;box-shadow:none;max-height:none;margin-inline:8px}
+  .hd .sub .pop{position:static;box-shadow:none;margin-inline:8px}.pop-l{max-height:none}
   .account-tools{flex-wrap:wrap;border-top:1px solid var(--line);margin-top:8px;padding:8px 4px 0;justify-content:space-between}
   .wl-r{display:none}
 }
