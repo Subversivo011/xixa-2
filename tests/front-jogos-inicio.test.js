@@ -327,3 +327,8 @@ test('sorteio sem repetir: no Que ano foi isso? e no Zapeando nenhum meme volta,
     T.vistos=new Set();T.a=null;const tv=[];for(let i=0;i<Math.min(60,V.length);i++){const a=T.sortear(V);T.vistos.add(a.id);tv.push(a.id)}
     return {t:L.length,u:new Set(ids).size,recomeca,taxa:n/600,tv:tv.length,utv:new Set(tv).size}});
   assert.equal(r.u,r.t,'passa por todos antes de repetir');assert.equal(r.recomeca,1,'só recomeça quando acabam');assert.ok(r.taxa>.25&&r.taxa<.6,'taxa '+r.taxa);assert.equal(r.utv,r.tv);assert.deepEqual(p.er,[]);await p.context().close()});
+test('versões de outro meme não aparecem no Que ano foi isso? nem no Zapeando: só o original',async()=>{
+  const p=await abrir('/',{logado:false});await rolar(p,300);await p.waitForFunction(()=>window.Jogos);await p.waitForTimeout(500);
+  const r=await p.evaluate(()=>{const A=Jogos.Ano,T=Jogos.TV,V=T.videos('Todos').filter(a=>A.lista().includes(a)),[o,...resto]=V,vs=resto.slice(0,3);vs.forEach(a=>{a.vde=o.id;a.vtp='parodia'});
+    const l=A.lista(),v=T.videos('Todos'),r={ano:vs.some(a=>l.includes(a)),tv:vs.some(a=>v.includes(a)),orig:l.includes(o)&&v.includes(o)};vs.forEach(a=>{delete a.vde;delete a.vtp});return r});
+  assert.deepEqual(r,{ano:false,tv:false,orig:true});assert.deepEqual(p.er,[]);await p.context().close()});
