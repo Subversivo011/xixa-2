@@ -9,7 +9,7 @@
   const pega=(arr,m,j,n)=>{const out=[],h=hs(m.id)+j*7;for(let i=0;out.length<Math.min(n,arr.length);i++){const x=arr[(h+i)%arr.length];if(!out.includes(x))out.push(x)}return out};
   const um=(arr,m,j)=>arr[(hs(m.id)+j)%arr.length];
   const T=(txt,m,H)=>H.esc(txt.replace("{t}",m.t));
-  const ab=(m,H)=>`<button class="lt-ab" data-id="${H.esc(m.id)}">${H.esc(m.t)}</button>`;
+  const ab=(m,H)=>`<button class="lt-ab" data-id="${H.esc(m.id)}">${H.esc(m.t)}${m.lido?`<span class="lt-lido">: ${H.esc(m.lido)}</span>`:""}</button>`;
   const ds=(m,H)=>m.d?`<p class="ii-dsc">${H.esc(m.d)}</p>`:"";
   const num=(m,a,b)=>a+hs(m.id)%b;
   const vid=m=>m.tipo!=="foto";
