@@ -154,6 +154,19 @@ test("página inicial: no máximo um tweet entre os três do ano, sem +18, e o c
   await page.evaluate(() => openM("tweet-1")); await page.waitForURL("**/tweet/1"); assert.deepStrictEqual(erros, []); await ctx.close();
 });
 
+test("admin: enviar vai para a aprovação e avisa para aguardar; publicar agora pula a fila e abre o tweet mesmo com a lista antiga guardada", opts, async () => {
+  const consulta = { achou: true, nome: "N", usuario: "u", texto: "t", data: "2012-06-18", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } };
+  for (const largura of [1280, 390]) for (const direto of [false, true]) { const { ctx, page, erros, feitos } = await abrir("/tweets", { logado: true, papel: "admin", consulta, largura }); await page.waitForSelector(".sg-acct", { state: "attached" }); let velha = true;
+    await page.route("**/api/admin/tweets", (r) => { feitos.push(["DIRETO"]); return r.fulfill({ status: 201, contentType: "application/json", body: '{"ok":true,"id":77}' }); });
+    await page.route("**/api/tweets", (r) => { const L = velha ? TWEETS : [tw(77, { usuario: "u", nome: "N", texto: "acabou de entrar" }), ...TWEETS]; velha = false; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ itens: L }) }); });
+    await page.fill("#ntU", "https://x.com/u/status/9"); await page.click("#ntCx [type=submit]"); await page.waitForSelector("#ntF"); assert.ok(!(await vaza(page)));
+    assert.notStrictEqual(await page.$eval("#ntF .nt-bt[type=submit]", (b) => getComputedStyle(b).borderTopWidth), "0px", "botão principal com cara de botão");
+    await page.getByRole("button", { name: direto ? "publicar agora, sem aprovação" : "enviar para aprovação" }).click();
+    if (direto) { await page.waitForURL(/\/tweet\/77$/); await page.waitForSelector(".nt-tw"); await page.waitForFunction(() => /acabou de entrar/.test(document.querySelector(".nt-tw").textContent)); assert.ok(feitos.some((x) => x[0] === "DIRETO")); assert.ok(!feitos.some((x) => x[1] === "/api/envios/tweet")); }
+    else { await page.waitForSelector(".nt-fim"); assert.match(await page.textContent(".nt-fim"), /aguardar.*moderação confere e aprova/s); assert.ok(feitos.some((x) => x[1] === "/api/envios/tweet")); assert.ok(!feitos.some((x) => x[0] === "DIRETO")); }
+    assert.deepStrictEqual(erros, []); await ctx.close(); }
+});
+
 test("print antigo com a fileira de quem curtiu: as fotinhos saem ao enviar, e o resto do print fica igual", opts, async () => {
   const { ctx, page } = await abrir("/tweets");
   const r = await page.evaluate(() => { const c = document.createElement("canvas"); c.width = 960; c.height = 420; const g = c.getContext("2d"), base = () => { g.fillStyle = "#fff"; g.fillRect(0, 0, 960, 420); g.fillStyle = "#222"; g.fillRect(60, 80, 90, 90); g.fillStyle = "#ddd"; };
