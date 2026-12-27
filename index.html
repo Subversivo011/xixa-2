@@ -7,9 +7,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta charset="utf-8">
 <link rel="icon" type="image/png" sizes="128x128" href="/avatar-ns.png?v=1">
 <link rel="apple-touch-icon" href="/avatar-ns.png?v=1">
-<script src="erros-site.js?v=20261231zzzzzzemg"></script>
-<script src="gate.js?v=20261231zzzzzzemg"></script>
-<script src="cliente-economia.js?v=20261231zzzzzzemg"></script>
+<script src="erros-site.js?v=20261231zzzzzzemh"></script>
+<script src="gate.js?v=20261231zzzzzzemh"></script>
+<script src="cliente-economia.js?v=20261231zzzzzzemh"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="apple-touch-icon" sizes="180x180" href="/app/icone-180.png">
 <link rel="manifest" href="/manifest.json">
@@ -38,9 +38,9 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Baloo+2:wght@700;800&family=EB+Garamond:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="theme.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemh">
 <script>try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
 // abertura animada: uma vez por sessão do navegador e só na página inicial (fora da ala, do envio em janela e das páginas de lista).
@@ -276,10 +276,10 @@ main{display:flex;flex-direction:column}
 :root[data-theme="dark"] body.home #today .hj-txt .lnk{color:#c4ecfe} /* sobre nuvem clara à noite o azul de antes ficava apagado */
 @media(max-width:600px){.hj-txt{--hj-l:23px;min-height:calc(var(--hj-l) * 2 + 46px)}}
 </style>
-<link rel="stylesheet" href="home.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemg">
-<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemg">
+<link rel="stylesheet" href="home.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="personalidades.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="tweets-cartao.css?v=20261231zzzzzzemh">
+<link rel="stylesheet" href="ceu.css?v=20261231zzzzzzemh">
 </head>
 <body class="home">
 <div id="abre" aria-hidden="true">
@@ -372,14 +372,14 @@ main{display:flex;flex-direction:column}
 
 <div class="modal" id="modal" onclick="if(event.target===this&&!envAberto())closeM()"><div class="box" id="box"></div></div>
 
-<script src="common.js?v=20261231zzzzzzemg"></script>
-<script src="patentes.js?v=20261231zzzzzzemg"></script>
-<script src="sons-pacote.js?v=20261231zzzzzzemg"></script>
-<script src="conquistas.js?v=20261231zzzzzzemg"></script>
-<script src="data.js?v=20261231zzzzzzemg"></script>
-<script src="player.js?v=20261231zzzzzzemg"></script>
-<script src="viewer.js?v=20261231zzzzzzemg"></script>
-<script src="alertas.js?v=20261231zzzzzzemg"></script>
+<script src="common.js?v=20261231zzzzzzemh"></script>
+<script src="patentes.js?v=20261231zzzzzzemh"></script>
+<script src="sons-pacote.js?v=20261231zzzzzzemh"></script>
+<script src="conquistas.js?v=20261231zzzzzzemh"></script>
+<script src="data.js?v=20261231zzzzzzemh"></script>
+<script src="player.js?v=20261231zzzzzzemh"></script>
+<script src="viewer.js?v=20261231zzzzzzemh"></script>
+<script src="alertas.js?v=20261231zzzzzzemh"></script>
 <script>
 renderHeader("inicio",{search:true,sub:[]});
 document.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));
@@ -486,9 +486,10 @@ function lerLista(){
 // o topo da página de lista: ícone, nome e quantos memes
 function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
+  const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -1182,14 +1183,14 @@ if(["rank","mod","send","rand","tl","todos"].includes(h))setTimeout(()=>{ftGo(h)
 function placeRays(){const im=document.querySelector(".hero .sun img"),r=$("rays");if(!im||!r)return;const b=im.getBoundingClientRect();r.style.left=(b.left+b.width/2+scrollX)+"px";r.style.top=(b.top+b.height*0.42+scrollY)+"px"}
 placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRays);document.querySelector(".hero .sun img").addEventListener("load",placeRays);
 </script>
-<script src="ceu.js?v=20261231zzzzzzemg"></script>
-<script src="personalidades.js?v=20261231zzzzzzemg"></script>
-<script src="titulo-dica.js?v=20261231zzzzzzemg"></script>
-<script src="tweets-dados.js?v=20261231zzzzzzemg"></script>
-<script src="busca.js?v=20261231zzzzzzemg"></script>
+<script src="ceu.js?v=20261231zzzzzzemh"></script>
+<script src="personalidades.js?v=20261231zzzzzzemh"></script>
+<script src="titulo-dica.js?v=20261231zzzzzzemh"></script>
+<script src="tweets-dados.js?v=20261231zzzzzzemh"></script>
+<script src="busca.js?v=20261231zzzzzzemh"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
-document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
+document.addEventListener("ns:tweets",()=>{if(cat!=="Todas"||LISTA_OK)renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
 Tweets.carregar();
 </script>
 <script>
@@ -1201,6 +1202,6 @@ else if(!ALA&&!SO_ENVIO){const el=$("jogos"),v=(document.querySelector('script[s
   const ir=()=>{if(foi++)return;const l=document.createElement("link");l.rel="stylesheet";l.href="jogos.css?v="+v;l.onload=l.onerror=()=>{const s=document.createElement("script");s.src="jogos.js?v="+v;document.body.appendChild(s)};document.head.appendChild(l)};
   if("IntersectionObserver" in window)new IntersectionObserver((x,o)=>{if(x.some(e=>e.isIntersecting)){o.disconnect();ir()}},{rootMargin:"900px"}).observe(el);else ir()}
 </script>
-<script src="/nav.js?v=20261231zzzzzzemg"></script>
+<script src="/nav.js?v=20261231zzzzzzemh"></script>
 </body>
 </html>
