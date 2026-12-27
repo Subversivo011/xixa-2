@@ -353,8 +353,10 @@ async function iniciarEconomia(){
 // ---- "Boas novas" (pop-up) e "Novidades" (lista do rodapé): boas-novas.js + .css, carregados só na hora ----
 // Para anunciar algo: ponha a linha aqui (a mais nova em cima) e o texto com o desenho em boas-novas.js. Vale para o pop-up e para a lista.
 // [chave, dia em que saiu, grande, só para quem tem conta, só se o servidor disser que já existe (tem.<nome> de GET /api/novidades)]
+// 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["admin-direto","2026-12-27",1,1,null,1],
   ["tweets","2026-12-27",1,0],["tweets-enviar","2026-12-27",1,0],
   ["app","2026-12-24",1,0],["leve","2026-12-24",0,0],
   ["conquistas-19","2026-12-24",1,1,"conquistas"],["redes","2026-12-24",0,0,"redes"],
@@ -376,7 +378,7 @@ const NOVV=(()=>{const h=hojeBR();let v=null;try{v=JSON.parse(localStorage.getIt
 const novvSave=()=>{try{localStorage.setItem(NOV_ESTADO,JSON.stringify(NOVV))}catch(e){}};novvSave();
 const novUsuario=()=>SESSAO&&SESSAO.usuario||null;
 const novidadesVistas=()=>{let l=[];try{l=JSON.parse(localStorage.getItem(NOV_CHAVE))||[]}catch(e){}return new Set([...(Array.isArray(l)?l:[]),...((novUsuario()||{}).novidades_vistas||[])])};
-const novidadesDaPessoa=tem=>NOVIDADES.filter(([,dia,,conta,pede])=>dia<=hojeBR()&&(!conta||novUsuario())&&(!pede||tem&&tem[pede]));
+const novidadesDaPessoa=tem=>NOVIDADES.filter(([,dia,,conta,pede,adm])=>dia<=hojeBR()&&(!adm||nsEhAdmin())&&(!conta||novUsuario())&&(!pede||tem&&tem[pede]));
 const novidadesDesligadas=()=>{const u=novUsuario();return !!(u?u.novidades_desligadas:NOVV.off)};
 function marcarNovidades(ks){const t=novidadesVistas(),u=novUsuario(),novas=ks.filter(k=>!((u&&u.novidades_vistas)||[]).includes(k)).slice(0,50);ks.forEach(k=>t.add(k));
   try{localStorage.setItem(NOV_CHAVE,JSON.stringify([...t]))}catch(e){}
@@ -404,7 +406,7 @@ async function novidadesEscolher(){
   const abre=tem=>novidadesDaPessoa(tem).filter(([k,dia,grande])=>grande&&!vistas.has(k)&&dia>=NOV_DESDE&&diasEntre(dia,h)<=30);
   const talvez=NOVIDADES.some(([k,,grande,conta,pede])=>grande&&pede&&(!conta||u)&&!vistas.has(k)),chk=u&&u.id+":"+h;
   let d=null;if(u&&v.chk!==chk||v.novo&&!vistas.has("tour")||v.volta||talvez||abre().length){try{d=await Api.novidades({silencioso:true});if(u){v.chk=chk;novvSave()}}catch(e){}}
-  const c=u&&d&&d.conta,todas=NOVIDADES.map(x=>x[0]);
+  const c=u&&d&&d.conta,todas=NOVIDADES.filter(x=>!x[5]||nsEhAdmin()).map(x=>x[0]);
   if(u?c&&c.criada>=NOV_ESTREIA&&!vistas.has("tour-conta"):v.novo&&!vistas.has("tour"))
     return{tipo:"tour",telas:!u?NOV_TOUR:vistas.has("tour")?NOV_TOUR_CONTA.filter(k=>!NOV_TOUR.includes(k)):NOV_TOUR_CONTA,marcar:[u?"tour-conta":"tour",...todas],dados:d};
   const ult=u?c&&c.ultima_visita:v.volta;
@@ -552,7 +554,7 @@ const INFO_ECO=()=>`<b class="wl-tt">Como ganhar moedas e XP</b>
     <li>Entrar no site: <b>5</b> por dia (+15 a cada 7 dias seguidos e +50 a cada 30)</li>
     <li>Votar em um meme: <b>1</b> (até 5 por dia)</li>
     <li>Comentar num meme (20 letras ou mais): <b>2</b> (até 3 por dia; caem 12 h depois)</li>
-    <li>Meme enviado e aprovado: <b>25</b></li>
+    <li>Meme enviado e aprovado: <b>25</b>; tweet: <b>13</b></li>
     <li>Link antigo sugerido e aprovado: <b>5</b></li>
     <li>Completar uma coleção do álbum: <b>100</b></li>
     <li>Assistir até o fim um vídeo de 2021 (Kwai) na linha do tempo: <b>5</b> cada</li></ul></div>
@@ -562,7 +564,7 @@ const INFO_ECO=()=>`<b class="wl-tt">Como ganhar moedas e XP</b>
     <li>Abrir um pacote: <b>5</b>; figurinha nova: <b>2 a 60</b> (pela raridade)</li>
     <li>Completar uma troca: <b>5</b></li>
     <li>Completar uma coleção: <b>100</b></li>
-    <li>Meme enviado e aprovado: <b>50</b>; link antigo aprovado: <b>10</b></li>
+    <li>${nsEhAdmin()?"Você é admin: meme <b>25</b>, tweet <b>15</b>":"Meme enviado e aprovado: <b>50</b>; tweet: <b>25</b>"}; link antigo aprovado: <b>10</b></li>
     <li>Moderar um meme e acertar a decisão: <b>15</b> (da patente Moderador em diante)</li></ul></div>
   <small class="wl-rod">Moedas compram pacotes de figurinhas no álbum. XP sobe a sua patente.</small>${infoOkBotao("moedas")}`;
 const infoEcoBotao=()=>`<button type="button" class="wl-i" aria-label="Como ganhar moedas e XP" aria-expanded="false" aria-controls="wlTip">i</button><div class="wl-tip" id="wlTip" role="tooltip">${INFO_ECO()}</div>`;
@@ -596,6 +598,7 @@ const meuApelido=()=>(SESSAO&&SESSAO.usuario&&SESSAO.usuario.apelido)||"";
 const nsLogado=()=>!!(SESSAO&&SESSAO.usuario);
 // Moderação: papel da equipe OU patente (Moderador em diante, por XP): GET /api/eu → moderacao. Por patente: só memes e Memepédia.
 const nsModPorPatente=()=>!!(SESSAO&&SESSAO.moderacao&&SESSAO.moderacao.tipo==="patente");
+const nsEhAdmin=()=>!!SESSAO&&SESSAO.papel==="admin"; // o que o admin envia entra no site na hora (o servidor confere)
 const nsEhModerador=()=>!!SESSAO&&(SESSAO.papel==="moderador"||SESSAO.papel==="admin"||nsModPorPatente());
 const SO_LOGADO=["rank","album","trocas","mod","send"];
 const subVisivel=x=>x.sp||(x.k==="mod"?nsEhModerador():SO_LOGADO.includes(x.k)?nsLogado():true);
