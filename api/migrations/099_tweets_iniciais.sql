@@ -201,7 +201,8 @@ ela cansada, pela terceira vez:
 Então tem algum engano ai porque ontem tb foi , e tô achando q amanhã tb', '2012-09-06', 'dia', false, false, false, false, NULL, NULL, 'ivete-sangalo', NULL, NULL),
     ('383624608986836992', 'link', 'dilmabr', 'Dilma Rousseff', 'Sim & me diverti pra valer. Será que vc tem carteira pra dirigir moto? Se tiver, da próxima vez, podemos atuar no 8º  Velozes e Furiosas.', '2013-09-27', 'dia', false, false, false, false, NULL, NULL, 'dilma', NULL, NULL),
     (NULL, 'print', 'geisyarrudareal', 'Geisy Arruda', 'Mas não quero que o mundo acabe e eu tendo um Couve-Flor no lugar da vagina!!', '2012-11-08', 'dia', false, false, false, false, NULL, NULL, 'geisy-arruda', NULL, NULL),
-    ('166683227547910145', 'link', 'RobertaMiranda1', 'Roberta Miranda', 'GALERINHA...Q CALOR É ESTE?? DEUS MEU ME DERRETO EM BARRAS D GELO...SE EU FOSSE UM PICOLE ..ESTARIA HOJE NA BOCA D TDS...RSRSRRSRS CREDOOOOO', '2012-02-06', 'dia', false, false, false, false, 'tweets/foto-robertamiranda1.webp', NULL, NULL, NULL, NULL)
+    ('166683227547910145', 'link', 'RobertaMiranda1', 'Roberta Miranda', 'GALERINHA...Q CALOR É ESTE?? DEUS MEU ME DERRETO EM BARRAS D GELO...SE EU FOSSE UM PICOLE ..ESTARIA HOJE NA BOCA D TDS...RSRSRRSRS CREDOOOOO', '2012-02-06', 'dia', false, false, false, false, 'tweets/foto-robertamiranda1.webp', NULL, NULL, NULL, NULL),
+    ('1445115028286414854', 'link', 'ValescaOficial', 'Valesca Popozuda💋', 'Carreguem os celulares antes das 18! Não questionem galera !!! APENAS CARREGUEM se não quiserem ficar sem contato, a luz vai parar!', '2021-10-04', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
   -- imagem que veio no tweet e o tweet que ele comenta
   LEFT JOIN (VALUES
@@ -379,7 +380,8 @@ UPDATE tweets t SET categorias = v.categorias
     ('1295696031099822081', ARRAY['Esportes']),
     ('502485448045117440', ARRAY['Esportes', 'TV']),
     ('243883309137022976', ARRAY['Música']),
-    ('166683227547910145', ARRAY['Música'])
+    ('166683227547910145', ARRAY['Música']),
+    ('1445115028286414854', ARRAY['Música'])
   ) AS v (chave, categorias)
  WHERE v.chave IN (t.post_id, t.print, t.texto) AND t.categorias = '{}';
 UPDATE tweets SET categorias = ARRAY['Zoeira'] WHERE usuario = 'yurigenteboa' AND data = '2022-08-21' AND categorias = '{}';
@@ -442,6 +444,10 @@ UPDATE tweets SET contexto = 'Neste dia, Dilma Rousseff, então presidente, volt
 
 O assunto era um passeio de moto que ela tinha feito por Brasília. Dilma Bolada escreveu [“Êta presidenta veloz e furiosa!!!”](https://cidadeverde.com/noticias/144483/twitter-dilma-interage-comdilma-bolada), e ela respondeu com este tweet.'
  WHERE usuario = 'dilmabr' AND data = '2013-09-27' AND contexto IS NULL;
+UPDATE tweets SET contexto = 'Em 4 de outubro de 2021, WhatsApp, Instagram e Facebook saíram do ar ao mesmo tempo e ficaram [mais de cinco horas parados](https://bahia.ba/entretenimento/fora-do-ar-a-mais-de-5-horas-redes-sociais-viram-meme-no-twitter/). O Twitter continuou funcionando e virou o lugar das piadas sobre a queda.
+
+No meio da confusão, Valesca avisou que a luz também ia acabar às 18h. Era alarme falso, e o tweet entrou para os memes daquele dia.'
+ WHERE post_id = '1445115028286414854' AND contexto IS NULL;
 UPDATE tweets SET contexto = 'Em novembro de 2012, Geisy Arruda fez várias cirurgias plásticas, entre elas uma íntima, e [contou tudo no Twitter](https://www.terra.com.br/vida-e-estilo/autocuidado/apos-cirurgia-intima-geisy-arruda-vira-piada-no-twitter,02919ede261ea310VgnVCM3000009acceb0aRCRD.html). “Couve-flor” foi o apelido que ela mesma inventou, e a frase virou piada na hora.
 
 O fim do mundo entrou na história porque, naquele ano, muita gente falava da profecia maia, marcada para 21 de dezembro de 2012.'
