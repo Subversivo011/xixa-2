@@ -27,7 +27,7 @@ body::before{display:none!important}
 .nt-ac{display:flex;gap:18px;font-size:13.5px}.nt-ac>*{display:inline-flex;align-items:center;min-height:32px}
 .nt .nt-mais{display:flex;width:100%;margin-top:14px;background:linear-gradient(#fff,#f1f1f1);border-color:#ddd}
 .nt-im{display:block;margin:9px 0 2px}.nt-im img{display:block;width:auto;height:auto;max-width:100%;max-height:340px;border:1px solid #ccc;border-radius:3px}
-.nt-car{display:inline-block;margin:10px 0 4px 4px;padding:4px 10px;border:2px solid #b3261e;border-radius:5px;color:#b3261e;font:bold 13px Arial,sans-serif;text-transform:uppercase;transform:rotate(-2deg)}
+.nt-car{display:inline-block;margin:6px 0 2px 2px;padding:2px 6px;border:1.5px solid #b3261e;border-radius:4px;color:#b3261e;font:bold 10px Arial,sans-serif;text-transform:uppercase;transform:rotate(-2deg)}
 .nt-18{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center;margin:8px 0;padding:13px 14px;border-radius:6px;background:#eef3f6;border:1px solid #c9d5dc}.nt-18 p{margin:0;font-size:15px;line-height:1.4}
 .nt .nt-18 button{grid-column:1/-1;min-height:42px;padding:6px 14px;border:1px solid #8b9aa3;border-radius:5px;background:#fff;color:#222;font:bold 14px Arial,sans-serif}
 .nt-lado{border-left:1px solid #a9d9e0;padding:18px 16px;font-size:14px}.nt-eu{display:flex;gap:10px;align-items:center;margin-bottom:12px}.nt-eu img{width:48px;height:48px;border-radius:4px}.nt-eu b{display:block;font-size:15px}
@@ -37,7 +37,7 @@ body::before{display:none!important}
 .nt-um{max-width:760px;margin:0 auto}.nt-topo:has(+.nt-um){max-width:760px}
 .nt-tw{background:#fff;border-radius:9px;padding:34px 40px 28px;box-shadow:0 1px 3px #0b4a6b33}
 .nt .gt{margin:0 0 12px;font:400 33px/1.28 "Lucida Grande",Arial,sans-serif;letter-spacing:-.5px;color:#333;overflow-wrap:break-word}
-.nt-tw>small{display:block;font-size:15px}.nt-tw .nt-im img{max-height:520px}.nt-tw .nt-im{margin:4px 0 14px}.nt-tw .nt-car{font-size:15px}
+.nt-tw>small{display:block;font-size:15px}.nt-tw .nt-im img{max-height:520px}.nt-tw .nt-im{margin:4px 0 14px}.nt-tw .nt-car{font-size:12px;padding:3px 8px}
 .tw-av.g{width:72px;height:72px;border-radius:5px}.qm{display:flex;gap:14px;align-items:center}.qm>div{min-width:0;overflow-wrap:anywhere}.qm span:not(.tw-av){display:block}
 .antigo .qm{border-top:1px solid #ddd;margin-top:16px;padding-top:18px}.antigo .qm b{font-size:26px;color:var(--li)}.antigo .qm div span{color:#555;font-size:15px}
 .novo{font-family:"Helvetica Neue",Arial,sans-serif}.novo .tw-av.g{width:56px;height:56px}.novo.redonda .tw-av.g{border-radius:50%}.novo .qm{margin-bottom:16px}.novo .qm b{font-size:19px;color:#292f33}.novo .qm div span{color:#56636d;font-size:15px}
