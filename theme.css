@@ -633,6 +633,13 @@ a[onclick]:not([href]):focus-visible{outline:2px solid var(--brand);outline-offs
 /* selo de cuidado: miniatura borrada, estilo spoiler */
 img.cdo-blur{filter:blur(16px) saturate(.6);transform:scale(1.15)}
 .cdo-t{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#fff;background:rgba(15,18,30,.35);text-align:center;padding:6px;pointer-events:none}
+/* pergunta ao marcar +18 no envio */
+.cf18{box-sizing:border-box;margin:auto;width:min(460px,calc(100% - 28px));max-height:calc(100dvh - 28px);overflow:auto;padding:22px;border:1px solid var(--line2);border-radius:20px;background:var(--panel);color:var(--txt);box-shadow:0 24px 60px #0006;font:15px/1.5 Inter,sans-serif;text-align:left}
+.cf18::backdrop{background:rgba(8,14,30,.6)}.cf18 h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font:800 20px/1.25 Inter,sans-serif;color:inherit}.cf18 h3 .cdo-18b{min-width:38px;height:32px;font-size:15px;border-radius:8px}
+.cf18 p{margin:0 0 8px;color:inherit}.cf18 .cf18-n{margin-bottom:14px;padding:12px 14px;border-radius:12px;border:2px solid #e0a100;background:#fff3cd;color:#4a3300}.cf18-n b:first-child{display:block;font-size:18px;line-height:1.3;margin-bottom:3px}
+.cf18 ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:0 0 14px;padding:0 0 0 20px;list-style:disc}.cf18 li{margin:0;font-weight:600}.cf18 .cf18-p{font-weight:800;font-size:16px;margin-bottom:12px}
+.cf18 div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cf18-b{min-height:48px;padding:8px 12px;border-radius:12px;border:2px solid #0b6aa2;background:#0b6aa2;color:#fff;font:700 15px/1.2 Inter,sans-serif;cursor:pointer}.cf18-b.sim{background:transparent;color:inherit;border-color:currentColor}.cf18-b:focus-visible{outline:3px solid #ffb800;outline-offset:2px}
+@media(max-width:420px){.cf18{padding:18px 16px}.cf18 ul{grid-template-columns:1fr}.cf18 div{grid-template-columns:1fr}}
 /* +18: selo vermelho com o número (miniaturas, busca, player) */
 .cdo-18b{display:inline-grid;place-items:center;flex:none;min-width:26px;height:22px;padding:0 4px;border-radius:6px;background:#c8102e;color:#fff;font:800 11.5px/1 Inter,Arial,sans-serif;font-style:normal;letter-spacing:.2px;box-shadow:inset 0 0 0 2px #fff6}
 .cdo-t .ico.in{width:20px;height:20px;margin:0;color:#ffd23f}
