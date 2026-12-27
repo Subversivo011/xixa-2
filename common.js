@@ -1094,7 +1094,11 @@ function envCapa(x){const yt=/(?:youtu\.be\/|[?&]v=|\/(?:shorts|embed|live)\/)([
   return `<span class="me-capa" aria-hidden="true">${icon(x.tipo==="video"?"video":"photo")}${src?`<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</span>`}
 function envItem(x){
   const [rot,ic,cls]=ENV_ST[x.status]||ENV_ST.aberto,mot=String(x.motivo||"").trim();
-  const razao=x.status==="aberto"?`<p class="me-inf">${x.editado_em?"A moderação ajustou o seu envio. ":""}Esperando os votos da moderação.</p>`
+  const dup=x.status==="duplicado"&&x.duplicado_de||null,oque=x.tipo==="tweet"?"tweet":"meme";
+  // repetido: o que já está no site aparece com a capa e o link; do envio de outra pessoa, só a situação
+  const razao=dup?`<div class="me-mot"><b>Por que não entrou</b>${dup.tipo==="envio"?`<p>${dup.meu?`Você já tinha enviado este mesmo ${oque}`:`Outra pessoa já havia enviado este mesmo ${oque} primeiro`}${dup.na_fila?", e ele está na fila de aprovação.":"."}</p>`
+      :`<p>Este ${oque} já está no site:</p><a class="me-dup" href="/${dup.tipo==="tweet"?"tweet":"meme"}/${encodeURIComponent(dup.id)}">${envCapa({imagem:dup.imagem,url:dup.youtube_id?"https://youtu.be/"+dup.youtube_id:"",tipo:"video"})}<span><b>${escapeHtml(dup.titulo)}</b><small>${dup.ano?escapeHtml(dup.ano)+" · ":""}Ver no site</small></span></a>`}${mot?`<p class="me-extra">Mensagem da moderação: ${escapeHtml(mot)}</p>`:""}</div>`
+    :x.status==="aberto"?`<p class="me-inf">${x.editado_em?"A moderação ajustou o seu envio. ":""}Esperando os votos da moderação.</p>`
     :x.status==="aprovado"?`<p class="me-inf">${x.tweet_id?"Já está no nãotwitter. Valeu!":"Já está no acervo. Valeu!"}</p>`
     :`<div class="me-mot"><b>${x.status==="ajuste"?"O que ajustar":"Por que não entrou"}</b><p>${mot?escapeHtml(mot):x.status==="duplicado"?"A moderação marcou como repetido: esse meme já está no acervo ou já tinha sido enviado.":"A moderação não escreveu o motivo."}</p></div>`;
   const bt=x.status==="aprovado"&&x.tweet_id?`<a class="tp-bt" href="/tweet/${+x.tweet_id}">${icon("eye")}Ver o tweet</a>`

@@ -1104,7 +1104,7 @@ function cartaoArte(i, box) {
 }
 
 // mensagens de recusa: toda a equipe lê o que foi escrito (o resto do voto continua secreto até o envio fechar)
-const linhaRecusa = (x) => h("p", { class: "mod-rec" }, h("b", null, x.quem || "moderação"), h("span", { class: "mini" }, " · " + (VOTO_PASSADO[x.voto] || x.voto) + " · " + quando(x.em)), h("span", { class: "mod-rec-t" }, x.motivo || "Sem mensagem."));
+const linhaRecusa = (x) => h("p", { class: "mod-rec" }, h("b", null, x.quem || "moderação"), h("span", { class: "mini" }, " · " + (VOTO_PASSADO[x.voto] || x.voto) + " · " + quando(x.em)), x.duplicado_de ? h("span", { class: "mod-rec-t" }, "Repetido de: ", h("b", null, x.duplicado_de)) : null, x.motivo || !x.duplicado_de ? h("span", { class: "mod-rec-t" }, x.motivo || "Sem mensagem.") : null);
 async function carregarRecusados(box) {
   trocar(box, carregando("Carregando os recusados…"));
   const r = await api("GET", "/api/mod/recusados");
@@ -1172,7 +1172,11 @@ function cartaoEnvio(i, box, saiu) {
     aviso("Envio ajustado. Ele continua na fila: agora é só votar." + (r.data && r.data.votos_ajuste_removidos ? " Os pedidos de ajuste anteriores caíram." : ""), "ok");
     carregarFila(box);
   }
-  async function votar(v) {
+  async function votar(v, alvo) {
+    if (v === "duplicado" && !alvo) {
+      const c = await escolherDuplicado(i, motivo.value.trim()); if (!c) return;
+      alvo = c.alvo; motivo.value = c.motivo;
+    }
     if (v === "rejeitado" && !motivo.value.trim()) {
       const c = await confirmar({ titulo: "Por que recusar?", texto: "“" + i.titulo + "”. A mensagem aparece para toda a equipe e, se o envio for recusado, para quem enviou.", ok: "Rejeitar", perigo: true, motivo: { rotulo: "Mensagem de recusa (até 300 caracteres)", max: 300 } });
       if (!c) return;
@@ -1180,7 +1184,7 @@ function cartaoEnvio(i, box, saiu) {
       motivo.value = c.motivo;
     }
     botoes.forEach((b) => (b.disabled = true));
-    const corpo = { voto: v }; if (motivo.value.trim()) corpo.motivo = motivo.value.trim();
+    const corpo = { voto: v }; if (motivo.value.trim()) corpo.motivo = motivo.value.trim(); if (v === "duplicado" && alvo) corpo.duplicado_de = { tipo: alvo.tipo, id: String(alvo.id) };
     const r = await api("POST", "/api/mod/fila/" + encodeURIComponent(i.id) + "/voto", corpo);
     if (!r.ok) { aviso(msgErro(r), "erro"); if (r.status === 409) carregarFila(box); else botoes.forEach((b) => (b.disabled = false)); return; }
     const d = r.data;
@@ -1208,7 +1212,7 @@ function cartaoEnvio(i, box, saiu) {
       i.editado_em ? chip("Ajustado por " + (i.editado_por || "moderação"), "warn") : null,
       (i.recusas || []).length ? h("div", { class: "mod-recusas", role: "note" }, h("b", null, "Mensagem de recusa da equipe"), i.recusas.map(linhaRecusa)) : null),
     tw ? null : h("p", { class: "txt mod-desc" + (i.descricao ? "" : " vazio"), title: i.descricao || null }, i.descricao || "Sem descrição."),
-    tw ? null : blocoSemelhantes(i, motivo, votar),
+    tw ? null : blocoSemelhantes(i, votar),
     h("details", { class: "mod-mais" }, h("summary", null, "Ver detalhes do envio"),
       i.descricao ? h("p", { class: "txt" }, i.descricao) : null,
       h("dl", null,
@@ -1243,26 +1247,63 @@ function blocoConferencia(c) {
 
 /** Faixa a partir da qual o parecido pode ser o mesmo meme: abaixo dela não há botão "Duplicado deste". */
 const SEM_PARECIDO = 60, SEM_DUPLICADO = 90;
-function blocoSemelhantes(i, motivo, votar) {
+// "Duplicado": de qual? Um meme do site ou um envio que chegou antes e está na fila. Quem enviou vê exatamente o que for escolhido aqui.
+const capaSemelhante = (s) => (s.imagem ? "/" + s.imagem : s.youtube_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(s.youtube_id) + "/mqdefault.jpg" : null);
+function escolherDuplicado(i, motivo0) {
+  return new Promise((resolve) => {
+    const tw = i.tipo === "tweet", oque = tw ? "tweet" : "meme", idT = uid("dt"), idB = uid("db"), idM = uid("dm"), nome = uid("dup"); let feito = null, alvo = null, vez = 0, t = 0;
+    const busca = h("input", { id: idB, type: "search", maxLength: 300, autocomplete: "off", placeholder: tw ? "Texto do tweet, @ ou link do tweet no site" : "Título ou link do meme no site" });
+    const lista = h("div", { class: "dup-l", role: "radiogroup", "aria-label": "Repetido de qual?" }), estado = h("p", { class: "mini", role: "status" }), previa = h("p", { class: "dup-pv" });
+    const msg = h("textarea", { id: idM, maxLength: 300, rows: 2, value: motivo0 || "" });
+    const ok = h("button", { class: "b pri", type: "submit", disabled: true }, "Marcar como duplicado");
+    const fila = (s) => s.tipo === "envio";
+    function pinta() {
+      ok.disabled = !alvo;
+      trocar(previa, alvo ? [h("b", null, "Quem enviou vai ler: "), fila(alvo) ? "“Outra pessoa já havia enviado este mesmo " + oque + " primeiro, e ele está na fila de aprovação.”" : "“Este " + oque + " já está no site”, com o link de “" + alvo.titulo + "”."] : "Escolha acima. Quem enviou vai ver qual é o repetido.");
+    }
+    const opcao = (s) => { const img = capaSemelhante(s), marcado = alvo && alvo.tipo === s.tipo && String(alvo.id) === String(s.id);
+      const r = h("input", { type: "radio", name: nome, on: { change: () => { alvo = s; pinta(); } } }); r.checked = !!marcado;
+      return h("label", { class: "dup-op" }, r, img ? h("img", { src: img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : h("span", { class: "dup-si", "aria-hidden": "true" }),
+        h("span", { class: "dup-tx" }, h("b", null, s.titulo), h("span", null, chip(fila(s) ? "Na fila" : "No site", fila(s) ? "warn" : "ok"), s.ano ? " " + s.ano : "", s.pct ? " · " + s.pct + "% parecido" : ""))); };
+    const mostra = (l, tx) => { if (alvo && !l.some((s) => s.tipo === alvo.tipo && String(s.id) === String(alvo.id))) l = [alvo, ...l]; trocar(lista, l.map(opcao)); estado.textContent = tx; pinta(); };
+    const sugestoes = (i.semelhantes || []).filter((s) => podeSerOriginal(i, s));
+    const inicio = () => mostra(sugestoes, sugestoes.length ? "Os mais parecidos. Se não for nenhum destes, procure acima." : "Procure pelo título para achar o repetido.");
+    async function procura() { const q = busca.value.trim(), eu = ++vez; if (q.length < 2) return inicio(); estado.textContent = "Procurando…";
+      const r = await api("GET", "/api/mod/fila/" + encodeURIComponent(i.id) + "/duplicados?busca=" + encodeURIComponent(q)); if (eu !== vez) return;
+      if (!r.ok) return mostra([], msgErro(r)); const l = r.data.itens || []; mostra(l, l.length ? l.length + (l.length === 1 ? " resultado." : " resultados.") : "Nada com “" + q + "” no site nem na fila."); }
+    busca.addEventListener("input", () => { clearTimeout(t); t = setTimeout(procura, 250); });
+    busca.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(t); procura(); } });
+    const sai = (x) => { feito = x; dlg.close(); };
+    const dlg = h("dialog", { "aria-labelledby": idT, class: "dup-dlg" }, h("form", { class: "dlg", on: { submit: (e) => { e.preventDefault(); if (alvo) sai({ alvo, motivo: msg.value.trim() }); } } },
+      h("header", null, h("h2", { id: idT }, "Repetido de qual?")),
+      h("div", { class: "corpo" }, h("p", null, "Envio: “" + i.titulo + "”"), h("div", { class: "campo" }, h("label", { for: idB }, "Procurar no site e na fila"), busca), estado, lista, previa,
+        h("div", { class: "campo" }, h("label", { for: idM }, "Mensagem extra (opcional)"), msg)),
+      h("footer", null, h("button", { class: "b fora", type: "button", on: { click: () => sai({ alvo: null, motivo: msg.value.trim() }) } }, "Não achei o original"), h("button", { class: "b", type: "button", on: { click: () => dlg.close() } }, "Cancelar"), ok)));
+    dlg.addEventListener("close", () => { clearTimeout(t); resolve(feito); });
+    inicio(); abrirDialogo(dlg); busca.focus();
+  });
+}
+// meme oculto não serve (quem enviou não conseguiria abrir), nem envio que chegou depois deste (não foi "o primeiro")
+const podeSerOriginal = (i, s) => (s.tipo === "envio" ? Number(s.id) < Number(i.id) : s.status !== "oculto");
+function blocoSemelhantes(i, votar) {
   const todos = Array.isArray(i.semelhantes) ? i.semelhantes : [];
   if (!todos.length) return h("p", { class: "mod-sem baixo mod-sem-nada" }, "Nenhum meme parecido.");
   // com um provável duplicado, os "pouco parecidos" só atrapalham: ficam de fora
   const sem = todos[0].pct >= SEM_DUPLICADO ? todos.filter((s) => s.pct >= SEM_PARECIDO) : todos;
   const nomeAlvo = (s) => (s.tipo === "envio" ? "envio #" + s.id + " (na fila)" : "meme " + s.id);
-  const capa = (s) => (s.imagem ? "/" + s.imagem : s.youtube_id ? "https://i.ytimg.com/vi/" + encodeURIComponent(s.youtube_id) + "/mqdefault.jpg" : null);
   const top = sem[0], [rotTop, clsTop] = NIVEL_SEM[top.nivel] || NIVEL_SEM.baixo;
   return h("details", { class: "mod-sem " + (top.nivel || "baixo") },
     h("summary", { class: "mod-sem-top" }, chip(top.pct + "% · " + rotTop, clsTop), " ", h("span", null, "com ", h("b", null, top.titulo), top.ano ? " (" + top.ano + ")" : "")),
     h("ol", { class: "mod-sem-lista", "aria-label": "Memes parecidos com este envio" }, sem.map((s) => {
-      const [rot, cls] = NIVEL_SEM[s.nivel] || NIVEL_SEM.baixo, img = capa(s);
+      const [rot, cls] = NIVEL_SEM[s.nivel] || NIVEL_SEM.baixo, img = capaSemelhante(s);
       const titulo = s.tipo === "meme" ? h("a", { href: "/meme/" + encodeURIComponent(s.id), target: "_blank", rel: "noopener" }, s.titulo) : h("span", null, s.titulo);
       return h("li", { class: "mod-sem-it" },
         img ? h("img", { class: "mod-sem-img", src: img, alt: "", loading: "lazy", referrerpolicy: "no-referrer" }) : h("span", { class: "mod-sem-img vazio", "aria-hidden": "true" }),
         h("div", { class: "mod-sem-txt" },
           h("p", { class: "mod-sem-tit" }, chip(s.pct + "%", cls), " ", titulo, s.ano ? " · " + s.ano : "", s.tipo === "envio" ? " · na fila" : ""),
           h("p", { class: "mini" }, rot + (s.motivos && s.motivos.length ? ": " + s.motivos.join(", ") : ""))),
-        i.meu_voto || s.pct < SEM_PARECIDO ? null : h("button", { class: "b", type: "button", title: "Votar duplicado deste " + nomeAlvo(s),
-          on: { click: () => { motivo.value = ("Duplicado de " + nomeAlvo(s) + ": " + s.titulo).slice(0, 300); votar("duplicado"); } } }, "Duplicado deste"));
+        i.meu_voto || s.pct < SEM_PARECIDO || !podeSerOriginal(i, s) ? null : h("button", { class: "b", type: "button", title: "Votar duplicado deste " + nomeAlvo(s),
+          on: { click: () => votar("duplicado", s) } }, "Duplicado deste"));
     })));
 }
 

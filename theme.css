@@ -213,6 +213,7 @@ html.nsp-trava{overflow:hidden}
 .me-inf{margin:8px 0 0;font-size:13.5px;line-height:1.45;color:var(--txt)}
 .me-mot{margin-top:8px;padding:9px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--st);font-size:13.5px;line-height:1.45}
 .me-mot b{font-size:12.5px;color:var(--st)}.me-mot p{margin:2px 0 0;color:var(--txt);overflow-wrap:anywhere}
+.me-dup{display:grid;grid-template-columns:92px minmax(0,1fr);gap:11px;align-items:center;margin-top:8px;padding:7px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--txt);text-decoration:none}.me-dup:is(:hover,:focus-visible){border-color:var(--brand)}.me-dup .me-capa{border-radius:7px}.me-mot .me-dup b{display:block;color:var(--txt);font-size:14px;overflow-wrap:anywhere}.me-dup small{color:var(--brand-text);font-size:12.5px}.me-mot .me-extra{margin-top:8px}
 .me-tx .tp-bt{flex:none;margin-top:10px}
 .me-vazio{padding:28px 10px;text-align:center;color:var(--mut-strong);font-size:14px;line-height:1.5}
 .me-vazio>.ico{width:34px;height:34px;margin:0 auto 8px;color:var(--brand-text)}.me-vazio p{margin:0 0 6px}.me-vazio .tp-bt{margin-top:10px}
