@@ -195,7 +195,12 @@ ela reinterando:
 respondi: que?
 ela cansada, pela terceira vez:
 - TEVE ATO DO MST AGORA?', '2022-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
-    ('1295696031099822081', 'link', 'neymarjr', 'Neymar Jr', 'Passando pra avisar que o PAI acordou ONLINE✌🏽🤪 salve pra geral e vamo que vamo ... ALLEZ PSG', '2020-08-18', 'dia', false, false, false, false, NULL, NULL, 'neymar', 'o-pai-ta-on', NULL)
+    ('1295696031099822081', 'link', 'neymarjr', 'Neymar Jr', 'Passando pra avisar que o PAI acordou ONLINE✌🏽🤪 salve pra geral e vamo que vamo ... ALLEZ PSG', '2020-08-18', 'dia', false, false, false, false, NULL, NULL, 'neymar', 'o-pai-ta-on', NULL),
+    ('502485448045117440', 'link', 'el_mago_oficial', 'Jorge Valdivia', '@TiagoLeifert vtnc seu arrombado fdp.. Quero ver se tu fala isso na minha cara pau no cu..! tu vai sentir não e a coxa e sim o cu.Fdp', '2014-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('243883309137022976', 'link', 'ivetesangalo', 'Ivete Sangalo', 'Hj é dia do sexo?
+Então tem algum engano ai porque ontem tb foi , e tô achando q amanhã tb', '2012-09-06', 'dia', false, false, false, false, NULL, NULL, 'ivete-sangalo', NULL, NULL),
+    (NULL, 'print', 'dilmabr', 'Dilma Rousseff', 'Sim & me diverti pra valer. Será que vc tem carteira pra dirigir moto? Se tiver, da próxima vez, podemos atuar no 8º  Velozes e Furiosas.', '2013-09-27', 'dia', false, false, false, false, NULL, NULL, 'dilma', NULL, NULL),
+    (NULL, 'print', 'geisyarrudareal', 'Geisy Arruda', 'Mas não quero que o mundo acabe e eu tendo um Couve-Flor no lugar da vagina!!', '2012-11-08', 'dia', false, false, false, false, NULL, NULL, 'geisy-arruda', NULL, NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
   -- imagem que veio no tweet e o tweet que ele comenta
   LEFT JOIN (VALUES
@@ -370,10 +375,14 @@ UPDATE tweets t SET categorias = v.categorias
     ('5460861413', ARRAY['Esportes']),
     ('461245994332864513', ARRAY['Esportes']),
     ('3548933995', ARRAY['TV']),
-    ('1295696031099822081', ARRAY['Esportes'])
+    ('1295696031099822081', ARRAY['Esportes']),
+    ('502485448045117440', ARRAY['Esportes', 'TV']),
+    ('243883309137022976', ARRAY['Música'])
   ) AS v (chave, categorias)
  WHERE v.chave IN (t.post_id, t.print, t.texto) AND t.categorias = '{}';
 UPDATE tweets SET categorias = ARRAY['Zoeira'] WHERE usuario = 'yurigenteboa' AND data = '2022-08-21' AND categorias = '{}';
+UPDATE tweets SET categorias = ARRAY['Política'] WHERE usuario = 'dilmabr' AND data = '2013-09-27' AND categorias = '{}';
+UPDATE tweets SET categorias = ARRAY['TV'] WHERE usuario = 'geisyarrudareal' AND data = '2012-11-08' AND categorias = '{}';
 
 -- saíram do ar no X: texto e data conferidos em jornais e no Museu de Memes, não mais no próprio X
 UPDATE tweets SET apagado = true, conferido = false WHERE post_id IN ('29041140511', '1103270588850806787', '671028260118089729', '14759653422', '25892001366', '3548933995')
@@ -425,6 +434,16 @@ O sonho citado no tweet se realizou no mesmo ano: em dezembro de 2014, o Real Ma
 Depois de explicar que Sasha tinha sido alfabetizada em inglês, ela se despediu com esta frase, até hoje [uma das mais lembradas](https://www.guiadasemana.com.br/famosos/noticia/os-melhores-momentos-das-celebridades-nacionais-nas-redes-sociais) dos famosos no Twitter. O caso foi contado no dia seguinte pelo [Baguete](https://www.baguete.com.br/noticias/xuxa-e-sasha-gafe-no-twitter).')
   ) AS v (post_id, contexto)
  WHERE t.post_id = v.post_id AND t.contexto IS NULL;
+UPDATE tweets SET contexto = 'O Globo Esporte fez uma brincadeira com as lesões de Valdivia, então meia do Palmeiras, e Tiago Leifert, apresentador do programa, compartilhou. O chileno [respondeu com esta sequência de palavrões](https://exame.com/tecnologia/valdivia-se-irrita-com-brincadeira-e-xinga-tiago-leifert-no-twitter/) no mesmo dia.'
+ WHERE post_id = '502485448045117440' AND contexto IS NULL;
+UPDATE tweets SET contexto = 'Neste dia, Dilma Rousseff, então presidente, voltou ao Twitter depois de quase três anos parada. Para marcar a volta, ela conversou com Dilma Bolada, o perfil de humor criado por Jeferson Monteiro. Os dois [escreviam lado a lado](https://atarde.com.br/politica/dilma-diz-no-twitter-que-revista-esta-desinformada-547975), no gabinete da Presidência.
+
+O assunto era um passeio de moto que ela tinha feito por Brasília. Dilma Bolada escreveu [“Êta presidenta veloz e furiosa!!!”](https://cidadeverde.com/noticias/144483/twitter-dilma-interage-comdilma-bolada), e ela respondeu com este tweet.'
+ WHERE usuario = 'dilmabr' AND data = '2013-09-27' AND contexto IS NULL;
+UPDATE tweets SET contexto = 'Em novembro de 2012, Geisy Arruda fez várias cirurgias plásticas, entre elas uma íntima, e [contou tudo no Twitter](https://www.terra.com.br/vida-e-estilo/autocuidado/apos-cirurgia-intima-geisy-arruda-vira-piada-no-twitter,02919ede261ea310VgnVCM3000009acceb0aRCRD.html). “Couve-flor” foi o apelido que ela mesma inventou, e a frase virou piada na hora.
+
+O fim do mundo entrou na história porque, naquele ano, muita gente falava da profecia maia, marcada para 21 de dezembro de 2012.'
+ WHERE usuario = 'geisyarrudareal' AND data = '2012-11-08' AND contexto IS NULL;
 
 -- foto do perfil: uma por @, com o nome em minúsculas na pasta tweets/
 UPDATE tweets SET foto = 'tweets/foto-' || lower(usuario) || '.webp'
