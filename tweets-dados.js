@@ -15,7 +15,7 @@ const Tweets=(()=>{
   const quando=t=>t.precisao==="ano"?"por volta de "+t.data.slice(0,4):t.precisao==="mes"?new Date(t.data+"T12:00:00Z").toLocaleDateString("pt-BR",{month:"long",year:"numeric",timeZone:"UTC"}):dia(t.data);
   const foto=(t,cls)=>`<span class="tw-av${cls?" "+cls:""}" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.4"/><path d="M3 24c.6-6 4.2-8.500 9-8.500s8.400 2.500 9 8.500z"/></svg>${t.foto?`<img src="/${esc(t.foto)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:""}</span>`;
   // @, # e links viram cor de link, sem clique: um link curto de 2010 pode levar hoje a qualquer lugar
-  const texto=t=>esc(t.texto).replace(/(^|[\s(“"])([@#][\p{L}\p{N}_]+)/gu,'$1<span class="tw-l">$2</span>').replace(/https?:\/\/[^\s<]+/g,'<span class="tw-l tw-u">$&</span>').replace(/\n/g,"<br>");
+  const texto=t=>esc(t.texto).replace(/(^|[\s(“"])([@#][\p{L}\p{N}_]+)/gu,'$1<span class="tw-l">$2</span>').replace(/https?:\/\/[^\s<]+/g,'<span class="tw-u">$&</span>').replace(/\n/g,"<br>");
   const resumo=(t,n=90)=>{if(t.adulto)return"Conteúdo +18";const s=String(t.texto||"").replace(/\s+/g," ").trim()||"Tweet com imagem";return s.length>n?s.slice(0,n-1).trimEnd()+"…":s};
   // na linha do tempo o tweet é um cartão igual ao dos vídeos e imagens. Sem imagem própria, a capa é o texto dele, desenhado aqui.
   // Um balão de fala no céu do site, com o nome de quem escreveu embaixo.
