@@ -449,7 +449,9 @@ const APP=(()=>{
     dispensou(sozinho){if(!sozinho)return;v.fechou=(v.fechou||0)+1;const d=new Date(Date.now()+30*864e5);v.ate=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);salvar()},
     instalou(){v.tem=1;salvar();a.evento=null;if(typeof renderSub==="function"&&SUB.length)renderSub()}};
   if(celular&&!dentro&&v.ult!==hoje()){v.ult=hoje();v.dias=Math.min(99,(v.dias||0)+1);salvar()}
-  if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{})}
+  if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+    // puxar para atualizar e atualizar ao voltar (app-atualizar.js)
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s)}
   // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
