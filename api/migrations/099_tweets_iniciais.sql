@@ -182,7 +182,19 @@ Os médicos têm que aprender duas coisas importantes:', '2010-07-26', 'dia', fa
 @lyotomachidafw: @Mattheus7 Matheus, desculpa, mas Bebeto da onde? Da academia? Abracos!', '2011-02-28', 'dia', false, false, false, true, 'tweets/foto-lyotomachidafw.webp', 'tweets/print-bebeto-da-onde.webp', NULL, NULL, NULL),
     (NULL, 'print', 'ddemisns', 'matheus', '@hitchhikwer: socorro eu não sabia que a demi tinha tanto furo na orelha assim
 @stopdxworld: pode ser de pressão
-@ddemisns: que depressão o que more ela já superou isso', '2018-01-01', 'ano', false, false, false, true, 'tweets/foto-ddemisns.webp', 'tweets/print-demi-de-pressao.webp', NULL, NULL, NULL)
+@ddemisns: que depressão o que more ela já superou isso', '2018-01-01', 'ano', false, false, false, true, 'tweets/foto-ddemisns.webp', 'tweets/print-demi-de-pressao.webp', NULL, NULL, NULL),
+    ('7945437790', 'link', 'SCInternacional', 'Sport Club Internacional', 'Inter esquece Wilson Mathias no hotel da concentração http://bit.ly/5vkkm1', '2010-01-19', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('5460861413', 'link', '10neto', 'Craque Neto', 'Bomba!!! Riquelme assina contrato com o Corinthians nesta segunda-feira. Saiba os detalhes no meu Blog. http://blogdoneto.blog.uol.com.br', '2009-11-05', 'dia', false, false, false, false, NULL, NULL, 'craque-neto', NULL, NULL),
+    ('461245994332864513', 'link', 'Corinthians', 'Corinthians', 'Eliminado por nós do Mundial de 2000, @realmadrid avança na UCL e mantém vivo o sonho de conquistar o Mundial da FIFA pela 1ª vez.', '2014-04-29', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL),
+    ('3548933995', 'link', 'xuxameneghel', 'Xuxa Meneghel', 'fui vcs não merecem falar comigo nem com meu anjo', '2009-08-25', 'dia', false, false, false, false, NULL, NULL, 'xuxa', NULL, NULL),
+    (NULL, 'print', 'yurigenteboa', 'yuri', 'estava com meu bonezin do MST na rua e uma senhora me parou e perguntou:
+- tem viado no MST agora?
+respondi: oi?
+ela reinterando:
+- tem viado no MST agora?!
+respondi: que?
+ela cansada, pela terceira vez:
+- TEVE ATO DO MST AGORA?', '2022-08-21', 'dia', false, false, false, false, NULL, NULL, NULL, NULL, NULL)
   ) AS v (post_id, modo, usuario, nome, texto, data, precisao, adulto, nao_oficial, tem_imagem, so_print, foto, print, pessoa, meme, lugar_de)
   -- imagem que veio no tweet e o tweet que ele comenta
   LEFT JOIN (VALUES
@@ -352,12 +364,17 @@ UPDATE tweets t SET categorias = v.categorias
     ('1146243090346336256', ARRAY['TV']),
     ('306140591790624768', ARRAY['TV']),
     ('19556682218', ARRAY['Música']),
-    ('tweets/print-zero-grau.webp', ARRAY['TV'])
+    ('tweets/print-zero-grau.webp', ARRAY['TV']),
+    ('7945437790', ARRAY['Esportes']),
+    ('5460861413', ARRAY['Esportes']),
+    ('461245994332864513', ARRAY['Esportes']),
+    ('3548933995', ARRAY['TV'])
   ) AS v (chave, categorias)
  WHERE v.chave IN (t.post_id, t.print, t.texto) AND t.categorias = '{}';
+UPDATE tweets SET categorias = ARRAY['Zoeira'] WHERE usuario = 'yurigenteboa' AND data = '2022-08-21' AND categorias = '{}';
 
 -- saíram do ar no X: texto e data conferidos em jornais e no Museu de Memes, não mais no próprio X
-UPDATE tweets SET apagado = true, conferido = false WHERE post_id IN ('29041140511', '1103270588850806787', '671028260118089729', '14759653422', '25892001366')
+UPDATE tweets SET apagado = true, conferido = false WHERE post_id IN ('29041140511', '1103270588850806787', '671028260118089729', '14759653422', '25892001366', '3548933995')
     OR (usuario = 'AbrahamWeint' AND data = '2020-01-08');
 
 -- contexto: a história por trás do perfil, a mesma em todos os tweets dele
@@ -391,7 +408,19 @@ O presente saiu na madrugada do dia 25: o meia argentino [Damián Escudero](http
 A previsão errada virou meme e ganhou um final inesperado: em outubro de 2026, 15 anos depois, o Corinthians [anunciou Seedorf como técnico](https://www.gazetasp.com.br/esportes/anuncio-de-seedorf-como-tecnico-do-corinthians-resgata-previsao-de-craque-neto-que-deu-errado-ha-15-anos/).'),
     ('582413077754195968', 'Michel Temer era vice-presidente de Dilma Rousseff quando publicou esta frase, em março de 2015. Um ano depois, o PMDB, partido dele, deixou o governo, e os [internautas resgataram o tweet](https://oimparcial.com.br/brasil/2016/03/internautas-relembram-declaracao-de-temer-contra-impeachment-feita-ha-um-ano/).
 
-Em 31 de agosto de 2016, o Senado aprovou o impeachment de Dilma. Temer [tomou posse como presidente](https://www.cartacapital.com.br/politica/estamos-juntos-diz-renan-calheiros-a-michel-temer-durante-a-posse/) no mesmo dia.')
+Em 31 de agosto de 2016, o Senado aprovou o impeachment de Dilma. Temer [tomou posse como presidente](https://www.cartacapital.com.br/politica/estamos-juntos-diz-renan-calheiros-a-michel-temer-durante-a-posse/) no mesmo dia.'),
+    ('7945437790', 'Aconteceu mesmo, e quem contou foi o próprio clube. O volante Wilson Matias tinha acabado de chegar ao Inter e ficou para trás no hotel da concentração.
+
+Anos depois, ele [explicou a história num podcast](https://zonamista.com.br/wilson-matias-diz-quando-foi-esquecido-no-hotel/): dormiu demais, com o quarto escuro e o celular quase sem bateria. Quando acordou, já passava das 9h30 e havia umas dez chamadas perdidas. Foi de táxi para o Beira-Rio.'),
+    ('5460861413', 'Riquelme nunca jogou no Corinthians. O clube [queria mesmo o argentino](https://www.si.com/soccer/2009/09/18/juan-roman-riquelme) para a temporada de 2010, a do centenário, mas ele continuou no Boca Juniors. O tweet entrou na lista de [gafes de jornalistas esportivos no Twitter](https://www.torcedores.com/noticias/2020/03/rizek-neto-10-gafes-jornalistas-esportivos-twitter).
+
+Em 2012, Riquelme jogou no Pacaembu numa noite histórica do Corinthians, só que do outro lado: o time [venceu o Boca na final](https://www.jb.com.br/esportes/noticias/2012/07/05/corinthians-vence-boca-e-campeao-da-libertadores-e-encerra-trauma.html) e ganhou a primeira Libertadores.'),
+    ('461245994332864513', 'Em 29 de abril de 2014, o Real Madrid se classificou para a final da Liga dos Campeões, e o Corinthians aproveitou para lembrar o Mundial de 2000. Naquele torneio, os dois [empataram por 2 a 2](https://www.lance.com.br/corinthians/como-foi-o-mundial-de-2000-do-corinthians.html) na fase de grupos. O Corinthians foi à final e ganhou o título, e o Real ficou pelo caminho.
+
+O sonho citado no tweet se realizou no mesmo ano: em dezembro de 2014, o Real Madrid [ganhou o Mundial da Fifa pela primeira vez](https://uefa.com/uefachampionsleague/news/025a-0ea6e105e132-ed9adc68e1ac-1000--real-madrid-claim-fifa-club-world-cup).'),
+    ('3548933995', 'Xuxa estava no Twitter havia poucas semanas quando deixou a filha, Sasha, mandar um recado pelo perfil dela. Os seguidores fizeram piada com um erro de escrita da menina, e Xuxa saiu em defesa da filha.
+
+Depois de explicar que Sasha tinha sido alfabetizada em inglês, ela se despediu com esta frase, até hoje [uma das mais lembradas](https://www.guiadasemana.com.br/famosos/noticia/os-melhores-momentos-das-celebridades-nacionais-nas-redes-sociais) dos famosos no Twitter. O caso foi contado no dia seguinte pelo [Baguete](https://www.baguete.com.br/noticias/xuxa-e-sasha-gafe-no-twitter).')
   ) AS v (post_id, contexto)
  WHERE t.post_id = v.post_id AND t.contexto IS NULL;
 

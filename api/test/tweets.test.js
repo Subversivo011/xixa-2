@@ -118,8 +118,8 @@ test('admin: publica direto, troca o print do meme pelo tweet, corrige, esconde;
 
 test('os tweets que já vêm no site: entram, ligados ao que existir, sem repetir', { skip }, async () => {
   const L = await q("SELECT post_id, usuario, adulto FROM tweets WHERE conferido AND post_id IN ('17029418162','1342622242329526277') ORDER BY post_id"); assert.deepEqual(L.map((x) => [x.usuario, x.adulto]), [['BezerroZs', true], ['neymarjr', false]]);
-  const C = await q("SELECT usuario, count(*)::int AS n FROM tweets WHERE contexto IS NOT NULL AND conferido AND usuario IN ('MeuPaiNoGoogle','Botafogo','andrizek','Petkovic10','VascodaGama','10neto','MichelTemer') GROUP BY usuario ORDER BY usuario COLLATE \"C\"");
-  assert.deepEqual(C.map((x) => x.usuario + ' ' + x.n), ['10neto 1', 'Botafogo 1', 'MeuPaiNoGoogle 6', 'MichelTemer 1', 'Petkovic10 1', 'VascodaGama 1', 'andrizek 1']);
+  const C = await q("SELECT usuario, count(*)::int AS n FROM tweets WHERE contexto IS NOT NULL AND conferido AND usuario IN ('MeuPaiNoGoogle','Botafogo','andrizek','Petkovic10','VascodaGama','10neto','MichelTemer','SCInternacional','Corinthians') GROUP BY usuario ORDER BY usuario COLLATE \"C\"");
+  assert.deepEqual(C.map((x) => x.usuario + ' ' + x.n), ['10neto 2', 'Botafogo 1', 'Corinthians 1', 'MeuPaiNoGoogle 6', 'MichelTemer 1', 'Petkovic10 1', 'SCInternacional 1', 'VascodaGama 1', 'andrizek 1']);
   const N = await q("SELECT usuario FROM tweets WHERE foto IS NULL AND usuario IN ('nicesthing','Cuzudo','neymarjr','xuxameneghel','Anitta','LucianaGimenez','eususanavieira','narcisa','ivetesangalo','EdMotta','10neto','dilmabr','jairbolsonaro','ladygaga','mauriciojornal_')");
   assert.deepEqual(N.map((x) => x.usuario).sort(), ['Cuzudo', 'nicesthing'], 'a foto é a do Twitter; só estes dois ficam com o bonequinho');
   const P = await q("SELECT foto, print FROM tweets WHERE foto LIKE 'tweets/%' OR print LIKE 'tweets/%'"); assert.ok(P.length >= 9); assert.ok(P.some((x) => x.foto === 'tweets/foto-vinijr.webp')); for (const x of P) for (const c of [x.foto, x.print]) if (/^tweets\/(print|foto)-/.test(c || '')) assert.ok(existsSync(new URL('../../' + c, import.meta.url)), c);
