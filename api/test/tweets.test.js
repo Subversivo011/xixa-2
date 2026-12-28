@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
 import { lerLink, lerOembed, diaDoPost, validarTweet, usarBuscaTweet, consultarX } from '../lib/tweets.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { htmlDoTweet, xmlDoMapa } from '../routes/og.js';
 
 const skip = semBanco();
@@ -96,6 +96,11 @@ test('envio pelo link: consulta, fila com o tweet, 2 votos e vai para o museu co
   assert.match((await q("SELECT texto FROM notificacoes WHERE tipo = 'envio_aprovado' ORDER BY id DESC LIMIT 1"))[0].texto, /já está no nãotwitter/); assert.equal((await s.get('/api/envios/meus', como('t_autor'))).json.itens[0].tweet_id, fim.tweet_id);
   assert.equal((await s.get('/api/memes/meme-print')).json.tweet ?? (await s.get('/api/memes/meme-print')).json.meme?.tweet ?? null, null, 'quem envia não troca o meme de lugar');
   assert.equal((await POST('/api/tweets/consultar', { url }, 't_autor')).json.ja, fim.tweet_id); X[601] = oembed(); const p = (await POST('/api/tweets/consultar', { url: 'https://x.com/Fulano/status/601' }, 't_autor')).json.perfil; assert.deepEqual([p.foto, p.personalidade_id], [corpo.foto, 'fulano'], 'foto e página lembradas');
+});
+
+test('migration 103: os três tweets saem, o contexto dos sorvetes entra e não passa por cima do que foi escrito no painel', { skip }, async () => {
+  assert.equal((await q("SELECT 1 FROM tweets WHERE usuario IN ('AecioNeves','EduardoHanzo','AbrahamWeint')")).length, 0); const c = async () => (await q("SELECT contexto FROM tweets WHERE post_id = '1510793215707734019'"))[0].contexto, era = await c(); assert.match(era, /cinco potes/); assert.ok(era.length <= 1500);
+  const sql = readFileSync(new URL('../migrations/103_tweets_ajustes.sql', import.meta.url), 'utf8').replace(/^SET LOCAL.*$/m, ''); await q("UPDATE tweets SET contexto = 'do painel' WHERE post_id = '1510793215707734019'"); await db.pool.query(sql); assert.equal(await c(), 'do painel'); await q("UPDATE tweets SET contexto = $1 WHERE post_id = '1510793215707734019'", [era]);
 });
 
 test('print: precisa da aprovação de um admin; recusa não', { skip }, async () => {
