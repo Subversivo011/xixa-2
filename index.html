@@ -34,6 +34,7 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <meta name="twitter:description" content="O museu da internet brasileira: relembre os maiores memes, virais e momentos históricos da web nacional dos anos 90 até hoje.">
 <meta name="twitter:image" content="https://naosalvo.fishlab.com.br/og/inicio.jpg">
 <meta name="theme-color" content="#0a6a9a">
+<script src="/aviso-18.js?v=20261231zzzzzzemh" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com">
@@ -819,8 +820,8 @@ async function openSubmit(y,de,vde){
     <label for="sD">Conta pra quem não viveu (contexto)</label><textarea id="sD" rows="3" maxlength="2000" placeholder="O que aconteceu, onde passou, por que viralizou…" aria-describedby="sDsh sDe"></textarea><p class="env-hint" id="sDsh">Opcional.</p><p class="env-err" id="sDe"></p>
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">3</span>Selo de cuidado</legend>
-    <label for="sS">O meme tem conteúdo preconceituoso ou sensível?</label><select id="sS" aria-describedby="sSh">${[["","Não tem"],...Object.entries(CUIDADO).map(([k,v])=>[k,v.nome.charAt(0).toUpperCase()+v.nome.slice(1)])].map(([k,n])=>`<option value="${k}">${escapeHtml(n)}</option>`).join("")}</select>
-    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio e conteúdo +18 (sexo, nudez, violência forte ou drogas). Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
+    <label for="sS">O meme tem conteúdo preconceituoso ou sensível?</label><select id="sS" data-cf18 aria-describedby="sSh">${[["","Não tem"],...Object.entries(CUIDADO).map(([k,v])=>[k,v.nome.charAt(0).toUpperCase()+v.nome.slice(1)])].map(([k,n])=>`<option value="${k}">${escapeHtml(n)}</option>`).join("")}</select>
+    <p class="env-hint" id="sSh">Opcional. Inclui piada ou menção a suicídio e conteúdo +18 (sexo, nudez, violência forte ou drogas). <b>Palavrão e duplo sentido não são +18.</b> Com o selo, o meme fica borrado até a pessoa escolher ver, e aparecem a lei e onde denunciar ou pedir ajuda.</p>
    </fieldset>
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>

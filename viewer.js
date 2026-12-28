@@ -828,7 +828,7 @@ const CUIDADO={
     orgs:[["CVV – Centro de Valorização da Vida (ligue 188)","https://cvv.org.br"],["Mapa da Saúde Mental","https://mapasaudemental.com.br"]]},
   // +18 não é preconceito: é conteúdo adulto (sexo, nudez, violência forte, drogas). Só abre para quem diz ter 18 anos ou mais
   adulto:{nome:"conteúdo +18",selo:"+18",contem:"conteúdo para maiores de 18 anos",
-    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, palavrão pesado, violência forte ou drogas) e não é indicado para menores de 18 anos.",
+    museu:"O Não Salvo é um museu da internet brasileira. Este registro fica aqui como memória, mas tem conteúdo adulto (sexo, nudez, violência forte, drogas ou linguagem sexual explícita) e não é indicado para menores de 18 anos.",
     rotLei:"Classificação indicativa.",
     lei:"Pelo Estatuto da Criança e do Adolescente (Lei 8.069/1990, arts. 74 a 76) e pela classificação indicativa do Ministério da Justiça, conteúdo assim não é recomendado para menores de 18 anos. Desde março de 2026, o ECA Digital (Lei 15.211/2025) diz que só declarar a idade não basta: quem oferece conteúdo assim precisa verificar a idade de verdade.",
     rotOrgs:"Para saber mais:",ver:"Tenho 18 anos ou mais, quero ver",
@@ -853,7 +853,7 @@ function plataformaDoMeme(m){if(m.yt)return"YouTube";if(m.fb)return"Facebook";if
 // aviso completo (tela por cima do meme): topo com ícone e título, blocos curtos, a lei recolhida e as organizações em botões
 function cuidadoAvisoHTML(m){const c=CUIDADO[m.cuidado.tipo]||CUIDADO.racismo,adulto=!!c.selo,apoio=!!c.apoio,pl=plataformaDoMeme(m);
   const titulo=adulto?"Conteúdo para maiores de 18 anos":apoio?"Este meme fala de suicídio":"Este meme tem conteúdo preconceituoso";
-  const sub=adulto?"Pode ter sexo, nudez, palavrão pesado, violência forte ou drogas.":apoio?"Ele está escondido até você decidir ver. Se o assunto for pesado para você agora, tudo bem voltar.":"Ele está escondido até você decidir ver. Leia antes por que ele continua no museu.";
+  const sub=adulto?"Pode ter sexo, nudez, violência forte, drogas ou linguagem sexual explícita.":apoio?"Ele está escondido até você decidir ver. Se o assunto for pesado para você agora, tudo bem voltar.":"Ele está escondido até você decidir ver. Leia antes por que ele continua no museu.";
   const bloco=(ic,t,x)=>`<div class="cdn-blk"><i aria-hidden="true">${icon(ic)}</i><div><b>${t}</b><p>${x}</p></div></div>`;
   return`<div class="cdn-top"><span class="cdn-ic" aria-hidden="true">${adulto?`<i class="cdo-18b">${c.selo}</i>`:icon("care")}</span>
     <span class="cdn-k">${adulto?"Proibido para menores de 18":"Selo de cuidado · "+(c.contem||"contém "+c.nome)}</span>
