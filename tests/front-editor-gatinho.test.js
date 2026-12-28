@@ -197,7 +197,7 @@ test("a11y: opções com aria-pressed, abas com role=tab/aria-selected e foco pr
   await ctx.close();
 });
 
-test("desktop 1280: tudo cabe sem rolar, prévia 210px, Salvar na coluna do formulário (sem regressão)", opts, async () => {
+test("desktop 1280: tudo cabe sem rolar, prévia 228px, Salvar na coluna do formulário (sem regressão)", opts, async () => {
   const { ctx, page, erros } = await abrir({ w: 1280, h: 900 });
   await abrirEditor(page);
   const g = await page.evaluate(() => {
@@ -206,7 +206,7 @@ test("desktop 1280: tudo cabe sem rolar, prévia 210px, Salvar na coluna do form
   });
   assert.strictEqual(g.rolavel, false, "cabe sem rolar");
   assert.ok(g.boxH <= 900, "altura " + g.boxH);
-  assert.strictEqual(g.big, 210);
+  assert.strictEqual(g.big, 228);
   assert.ok(g.goR <= g.studioX, "Salvar na coluna da esquerda");
   assert.ok(g.goB < 900);
   assert.strictEqual(g.pos, "static"); assert.strictEqual(g.pvPos, "relative");
@@ -296,7 +296,7 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
     await abrirEditor(page);
     for (const aba of [1, 2, 4]) {
       await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      const t = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }));
+      const t = await page.$$eval("#sgOpts .sg-o", (l, faixa) => l.slice(faixa ? 1 : 0).map((b) => { const q = b.getBoundingClientRect(); return [Math.round(q.width), Math.round(q.height)]; }), aba === 1 && w > 980); // no computador, "Nenhum" é uma faixa
       assert.ok(t.length > 5, "opções na aba " + aba);
       assert.strictEqual(new Set(t.map((x) => x.join("x"))).size, 1, `${w}px aba ${aba}: todos os quadros do mesmo tamanho (${[...new Set(t.map((x) => x.join("x")))].join(" ")})`);
     }
@@ -305,7 +305,7 @@ test("acessórios e roupas: quadros todos do mesmo tamanho; ícones ocupando o q
     assert.ok(nomes.includes("Chupeta"), "acessório Chupeta");
     // ícones: todos do mesmo tamanho (o quanto cada desenho ocupa do quadro é conferido em front-gatinho.test.js)
     const ic = await page.$$eval("#sgOpts svg.sg-ic", (l) => l.map((s) => s.getBoundingClientRect().width));
-    assert.ok(ic.every((x) => x === ic[0] && x >= 40), "ícones do mesmo tamanho: " + ic.map((x) => x.toFixed(2)).join(","));
+    assert.ok(ic.slice(1).every((x) => x === ic[1] && x >= 40), "ícones do mesmo tamanho: " + ic.map((x) => x.toFixed(2)).join(","));
     // escolher a chupeta desenha a chupeta na boca do gatinho da prévia
     const i = nomes.indexOf("Chupeta");
     await page.locator("#sgOpts .sg-o").nth(i).click();
@@ -320,7 +320,7 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     const { ctx, page } = await abrir({ w, h, toque });
     await abrirEditor(page);
     const linhas = async (aba) => { await page.evaluate((a) => { sgTab = a; sgRender(); }, aba);
-      return page.$$eval("#sgOpts .sg-grade .sg-o", (l) => { const r = {}; l.forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }); };
+      return page.$$eval("#sgOpts .sg-grade .sg-o", (l, faixa) => { const r = {}; l.slice(faixa ? 1 : 0).forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); r[k] = (r[k] || 0) + 1; }); return Object.values(r); }, aba === 1 && w > 980); };
     for (const aba of [1, 2, 4]) { const l = await linhas(aba); assert.ok(l.every((n) => n === l[0]), `${w}px aba ${aba}: linhas completas (${l.join(",")})`); }
     await page.evaluate(() => { sgTab = 1; sgRender(); });
     const nomes = await page.$$eval("#sgOpts .sg-o", (l) => l.map((b) => b.textContent.trim()));

@@ -313,6 +313,11 @@ html.nsp-trava{overflow:hidden}
 .sg-grade .sg-o.sq{height:114px;padding-top:9px;align-content:start;grid-template-rows:68px auto}.sg-grade .sg-o.sq .sg-ic{width:68px;height:68px;padding:6px;border-radius:13px;background:linear-gradient(#a9ddf6,#e3f4fc);filter:none!important}
 @media(max-width:430px){.sg-tabs button{padding:9px 2px;letter-spacing:0;text-transform:none;font-size:13px}}
 .sg-exps .sg-rosto{display:block;width:68px;height:68px;border-radius:13px}
+/* computador: coluna do apelido mais estreita e 5 itens por linha (4 nas expressões, com a carinha maior); "Nenhum" vira uma faixa, para as linhas fecharem */
+@media(min-width:981px){.sg-box:not(.p2){max-width:1140px;grid-template-columns:300px 1fr}.sg-form{padding:28px 24px 0}.sg-bar{padding:6px 24px 24px}
+  .sg-studio{grid-template-columns:272px 1fr}.sg-pv .big{width:228px;height:228px}.sg-opts{min-height:min(500px,calc(100dvh - 130px));max-height:min(680px,calc(100dvh - 130px))}
+  .sg-row.sg-grade{grid-template-columns:repeat(5,minmax(0,1fr))}.sg-row.sg-exps{grid-template-columns:repeat(4,minmax(0,1fr))}.sg-exps .sg-o.sq{height:122px;grid-template-rows:86px auto}.sg-exps .sg-rosto{width:86px;height:86px}
+  [aria-labelledby=sgTab1] .sg-grade .sg-o:first-child{grid-column:1/-1;height:48px;padding:6px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}[aria-labelledby=sgTab1] .sg-grade .sg-o:first-child .sg-ic{width:26px;height:26px;margin:0;padding:0;background:none}}
 .sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
 /* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
 .sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
