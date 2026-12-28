@@ -262,7 +262,7 @@ async function abrirForm(o){
     ${achou?"":`<label class="nt-ck"><input type="checkbox" name="apagado"${d.apagado||(x&&x.motivo==="nao_existe")?" checked":""}><span>O tweet foi apagado (mostra o carimbo “Apagado, mas não esquecido”)</span></label>`}
     <label class="nt-ck"><input type="checkbox" name="adulto" data-cf18${d.adulto?" checked":""}><span>Tem conteúdo +18: nudez, sexo, drogas ou violência forte. Palavrão não conta (fica coberto até a pessoa escolher ver)</span></label>
     <label class="nt-ck"><input type="checkbox" name="nao_oficial"${d.nao_oficial?" checked":""}><span>É um perfil falso ou de humor com o nome de um famoso</span></label>
-    <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><button class="nt-bt" type="submit">${ed?"salvar":adm?"publicar":"enviar para a equipe"}</button></div></form>`;
+    <p class="nt-err" id="ntE-geral" role="alert"></p><div class="nt-env"><button type="button" class="nt-canc">cancelar</button><div class="nt-2b">${adm&&!ed?`<button class="nt-dir" type="submit" data-direto="1">publicar agora, sem aprovação</button>`:""}<button class="nt-bt" type="submit" data-direto="">${ed?"salvar":"enviar para aprovação"}</button></div></div></form>`;
   const f=document.getElementById("ntF"),IMG={print:{rotulo:"Print do tweet",dica:"<b>Cole o print aqui</b> ou arraste. No celular, escolha da galeria.",botao:"Escolher print",grande:true,obrigatorio:true},foto:{rotulo:"Foto do perfil no Twitter",dica:"Fica guardada para os próximos tweets deste @.",botao:"Escolher foto",mudou:()=>pedeFoto()},imagem:{rotulo:"Imagem do tweet"+(achou?" (opcional)":" (se tiver)"),dica:achou?"Com ela aqui, o tweet fica com o visual da época e continua no site mesmo se for apagado do X.":"Cole, arraste ou escolha.",botao:"Escolher imagem"}};
   f.querySelectorAll("[data-img]").forEach(c=>campoImagem(c,c.dataset.img,d,IMG[c.dataset.img]));
   const pe=Pers.campo(document.getElementById("ntPe"),{programa:false,valor:d.pessoa?[d.pessoa]:[],rotulo:"Quem escreveu (página na Memepédia, se tiver)",dica:"O tweet aparece na página dessa pessoa.",aoMudar:()=>{const c=pe&&pe.ler();if(c&&c.length>1)pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");else pe&&pe.erro("")}});
@@ -280,7 +280,8 @@ async function abrirForm(o){
   f.querySelector(".nt-canc").onclick=fechar;
   document.getElementById("ntFt").focus({preventScroll:true});raiz.scrollIntoView({block:"nearest"});
   function fechar(){FORM=null;if(idDaPagina())raiz.innerHTML="";else{raiz.innerHTML=caixaHTML();ligarCaixa()}}
-  f.onsubmit=async ev=>{ev.preventDefault();f.querySelectorAll('.nt-err[id^="ntE-"]').forEach(e=>{if(!e.classList.contains("ok"))e.textContent=""});
+  let direto=false; // admin: "publicar agora" pula a fila. O botão de "enviar sem foto" repete a escolha anterior
+  f.onsubmit=async ev=>{ev.preventDefault();if(ev.submitter&&"direto"in ev.submitter.dataset)direto=!!ev.submitter.dataset.direto;f.querySelectorAll('.nt-err[id^="ntE-"]').forEach(e=>{if(!e.classList.contains("ok"))e.textContent=""});
     const erro=(k,m)=>{const e=document.getElementById("ntE-"+k)||document.getElementById("ntE-geral");e.classList.remove("ok");e.textContent=m;return e},E=f.elements;
     if(d.indo)return erro("geral","Espere a imagem terminar de enviar.");
     const pess=pe.ler();if(pess.length>1)return pe.erro("Só uma pessoa escreveu o tweet: tire a outra.");
@@ -289,12 +290,13 @@ async function abrirForm(o){
     const c={modo,citado:{nome:E.qnome.value,usuario:E.qusuario.value,texto:E.qtexto.value},contexto:E.contexto.value,adulto:E.adulto.checked,nao_oficial:E.nao_oficial.checked,...(E.precisao?{precisao:E.precisao.value,so_print:E.so_print.checked}:{}),apagado:!!(E.apagado&&E.apagado.checked),foto:d.foto?d.foto.caminho:null,imagem:d.imagem?d.imagem.caminho:null,imagem_largura:d.imagem&&d.imagem.largura||null,imagem_altura:d.imagem&&d.imagem.altura||null,personalidade_id:pess[0]||null,memes:d.memes.map(m=>m.id),categorias:d.categorias};
     if(o.link)c.url=o.link;if(modo==="print")c.print=d.print&&d.print.caminho;if(adm)c.lugar_de=d.lugar||null;
     for(const k of["nome","usuario","texto","data"])if(livre(k)||!fixo)c[k]=E[k].value.trim();
-    const b=f.querySelector("[type=submit]"),rot=b.textContent;b.disabled=true;b.textContent="enviando…";
+    if(adm&&!ed&&!direto&&(d.lugar||[...f.querySelectorAll("[data-corrigido]")].length))return erro("geral","Você corrigiu um campo do X ou trocou um meme pelo tweet: isso só vale no “publicar agora”.");
+    const b=f.querySelector(direto?'[data-direto="1"]':'.nt-bt[type=submit]'),rot=b.textContent;b.disabled=true;b.textContent="enviando…";
     try{
       if(ed){await Api.tweetCorrigir(ed.id,c,{silencioso:true});toast("Tweet corrigido.");FORM=null;await Tweets.carregar(true);return pintar()}
-      if(adm){const r=await Api.tweetPublicar(c,{silencioso:true});FORM=null;location.href="/tweet/"+r.id;return}
+      if(adm&&direto){const r=await Api.tweetPublicar(c,{silencioso:true});FORM=null;location.href="/tweet/"+r.id;return}
       await Api.tweetEnviar(c,{silencioso:true});FORM=null;
-      raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Recebido!</h2><p>A equipe vai conferir o tweet. Você recebe um aviso no sininho quando ele for decidido.</p><p><button type="button" id="ntMeus">Ver meus envios</button> · <button type="button" data-ir>Mandar outro</button></p></div>`;
+      raiz.innerHTML=`<div class="nt-fz nt-fim">${POMBA}<h2 tabindex="-1">Tweet enviado! Agora é só aguardar.</h2><p>Ele ainda não aparece no site: primeiro a moderação confere e aprova. Quando isso acontecer, você recebe um aviso no sininho.</p><p><button type="button" id="ntMeus">Ver meus envios</button> · <button type="button" data-ir>Mandar outro</button></p></div>`;
       document.getElementById("ntMeus").onclick=()=>abrirMeusEnvios();raiz.querySelector("h2").focus()}
     catch(e){b.disabled=false;b.textContent=rot;const cs=e&&e.campos?Object.entries(e.campos):[];if(!cs.length)return erro("geral",(e&&e.erro)||"Não deu para enviar agora. Tente de novo.");
       let p=null;for(const [k,m] of cs){const x=erro(k,m[0].toUpperCase()+m.slice(1)+".");p=p||x}p.scrollIntoView({block:"center"});const i=E[cs[0][0]];i&&i.focus&&i.focus({preventScroll:true})}}}
@@ -324,7 +326,9 @@ function campoMemes(cx,d,adm){let seq=0,t=0;
   pinta()}
 
 (async()=>{const u=new URLSearchParams(location.search);F.apagados=u.has("apagados");F.q=(u.get("q")||"").slice(0,80);F.perfil=/^\w{1,15}$/.test(u.get("perfil")||"")?u.get("perfil").toLowerCase():"";
-  await Promise.all([Tweets.carregar(),Pers.carregar()]);pintar();
+  await Promise.all([Tweets.carregar(),Pers.carregar()]);
+  // tweet que acabou de entrar: a lista guardada no navegador ainda não tem ele; busca de novo antes de dizer que não existe
+  if(idDaPagina()&&!achar(idDaPagina()))await Tweets.carregar(true);pintar();
   // veio do "Enviar meme" com um link de tweet
   const env=u.get("enviar"),cx=document.getElementById("ntU");if(env&&cx&&LINK_X.test(env)){cx.value=env;cx.focus()}})();
 // a sessão chega depois da página: os botões de admin aparecem
