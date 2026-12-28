@@ -569,7 +569,7 @@ function renderPulse(){
   const lat=[...ALL].sort((p,q)=>quando(q)-quando(p)).slice(0,7); // 7 no PC (preenche a coluna); o celular mostra 5
   if(acervoVindo())$("latest").innerHTML=`<p class="sr-only" role="status">Carregando os últimos memes…</p>`+Array(7).fill(`<div class="row lt lt-esq" aria-hidden="true"><span class="em esq"></span><span>${ESQ_LINHA}${ESQ_LINHA}</span></div>`).join("");
   else if(ACERVO_ESTADO==="falhou")$("latest").innerHTML=`<div class="lt-falhou"><p>Não deu para carregar os últimos memes agora.</p><button type="button" class="btn ghost" onclick="tentarAcervo()">Tentar de novo</button></div>`;
-  else $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":x.by?"por "+x.by:"acervo"}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
+  else $("latest").innerHTML=lat.map(x=>{const days=Math.max(0,Math.round((new Date(t)-new Date(x.added))/864e5));return`<button class="row lt" onclick="openM('${x.id}')"><span class="em" style="background:${grad(x.t)}">${art(x)}</span><span>${escapeHtml(x.t)}<small>${x.y} · ${x.mine?"enviado por você":"por @"+escapeHtml(x.env||"naosalvo")}</small></span><em class="nw">${days===0?"hoje":days===1?"ontem":"há "+days+"d"}</em></button>`}).join("");
 }
 
 document.addEventListener("ns:acervo-estado",e=>{if(e.detail!=="pronto"&&!(window.ABERTURA&&ABERTURA.movendo))renderPulse()}); // "pronto" já refaz a página inteira (avisarAcervo)
