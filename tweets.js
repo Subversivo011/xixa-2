@@ -169,7 +169,7 @@ const caixaHTML=()=>`<form class="nt-caixa" id="ntCx"><label class="sr-only" for
 function podeEnviar(){
   if(needAccount("enviar um tweet"))return false;if(ehAdm())return true;
   if(typeof economiaPronta==="function"&&!economiaPronta("enviar um tweet"))return false;
-  if(nivelPatente()<1){document.getElementById("ntUe").textContent=`Enviar tweets é a partir da patente ${RANKS[1].name}: você precisa de ${fmt(RANKS[1].xp)} XP e tem ${fmt(ECO.xp)}.`;return false}
+  if(nivelPatente()<1&&!nsEhAdmin()){document.getElementById("ntUe").textContent=`Enviar tweets é a partir da patente ${RANKS[1].name}: você precisa de ${fmt(RANKS[1].xp)} XP e tem ${fmt(ECO.xp)}.`;return false}
   return true}
 const LINK_X=/^(?:https?:\/\/)?(?:www\.|mobile\.|m\.)?(?:x|twitter)\.com\/(?:#!\/)?(\w{1,15})\/status(?:es)?\/(\d{1,25})/i;
 function ligarCaixa(){const f=document.getElementById("ntCx"),u=document.getElementById("ntU"),er=document.getElementById("ntUe");if(!f)return;
