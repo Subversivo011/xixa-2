@@ -84,3 +84,9 @@ test("Editar perfil / Selos: aba com as escolhas marcadas; salvar devolve os mem
   assert.deepStrictEqual(st.patches.at(-1).selos_ocultos, ["adulto"]); await pronto(page); assert.strictEqual(await page.evaluate(() => MEMES.some((m) => m.id === "com-racismo") && !MEMES.some((m) => m.id === "mais-dezoito")), true); assert.deepStrictEqual(erros, []); await ctx.close();
   const v = await abrir("/index.html", { convidado: true, local: ["racismo"] }); await pronto(v.page); await v.page.waitForFunction(() => MEMES.some((m) => m.id === "com-racismo")); assert.strictEqual(await v.page.evaluate(() => localStorage.getItem("ns_selos_fora")), null); await v.ctx.close();
 });
+
+test("uma janela sozinha por dia: depois da pergunta dos selos, as Boas novas não abrem; e, se elas já abriram hoje, a pergunta espera", opts, async () => {
+  const { ctx, page } = await abrir("/index.html", { selos: null }); await page.waitForSelector(".se-dlg[open]");
+  const r = await page.evaluate(() => [NOVV.pop === hojeBR(), novEspera > 0]); assert.deepStrictEqual(r, [true, true]); await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+  await page.evaluate(() => { SESSAO.usuario.selos_ocultos = null; selosDaConta(); }); await page.waitForTimeout(2300); assert.strictEqual(await page.locator(".se-dlg").count(), 0); await ctx.close();
+});

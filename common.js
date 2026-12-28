@@ -908,7 +908,10 @@ function selosDaConta(){const u=SESSAO&&SESSAO.usuario;if(!u){definirSelos([]);r
   if(u.selos_ocultos!==null||u.cadastro_completo===false||window!==top||/so-envio/.test(document.documentElement.className))return;
   let n=0;const t=setInterval(()=>{const a=document.activeElement;if(++n>300||!SESSAO||!SESSAO.usuario||SESSAO.usuario.selos_ocultos!==null)return clearInterval(t);
     if(document.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(a&&a.tagName||"")||document.querySelector(".vw,.jg-video,.jg-tela iframe,#pop,#abre,.env-pop")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open,#sgm.open')].some(e=>e.getClientRects().length))return;
-    clearInterval(t);carregarSelos().then(S=>S.abrir({modo:"novidade"})).catch(()=>{})},1000)}
+    // uma janela sozinha por dia: se as Boas novas ou a retrospectiva já abriram hoje, a pergunta fica para outro dia; e, se ela abre, elas ficam
+    if(NOVV.pop===hojeBR())return clearInterval(t);if(typeof RETRO!=="undefined"&&RETRO.janela)return;
+    clearInterval(t);const cala=()=>{if(novEspera>0)clearInterval(novEspera);novEspera=1e9;NOVV.pop=hojeBR();novvSave()};
+    carregarSelos().then(S=>{cala();S.abrir({modo:"novidade",fim:cala})}).catch(()=>{})},1000)}
 // régua de anos: na ala, só os anos que têm meme
 function anosDaAla(keys,yk){if(!ALA||typeof MEMES==="undefined")return keys;const tem=new Set(MEMES.map(m=>yk(m.y)));for(let i=keys.length-1;i>=0;i--)if(!tem.has(keys[i]))keys.splice(i,1);return keys}
 function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}location.href="index.html?ala=lgbt"}
