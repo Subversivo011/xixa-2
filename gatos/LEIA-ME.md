@@ -8,5 +8,5 @@ Recortadas em quadrado de 120 px (webp). Autor, licença e link de cada uma em `
 
 ## Uma foto para cada usuário
 
-Quem tem meme no site ganha um número só seu (`usuarios.foto_gato`, migração 108) e esse número escolhe a foto em `GATOS_USU` (54 fotos).
+Quem tem meme no site ganha um número só seu (`usuarios.foto_gato`, migração 109) e esse número escolhe a foto em `GATOS_USU` (54 fotos).
 Fotos novas entram sempre **no fim** da lista, para ninguém trocar de gato. Passou de 54 pessoas: as fotos se repetem espelhadas até entrarem novas.

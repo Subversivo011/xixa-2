@@ -1,4 +1,4 @@
--- 108 · Foto de gato de cada pessoa na linha do tempo (imersão ligada). Quem tem meme no site ganha um número só dela;
+-- 109 · Foto de gato de cada pessoa na linha do tempo (imersão ligada). Quem tem meme no site ganha um número só dela;
 -- o número vira a foto (GATOS_USU, em linha-imersiva.js). O número não muda e não se repete.
 -- Idempotente.
 SET LOCAL lock_timeout = '5s';
