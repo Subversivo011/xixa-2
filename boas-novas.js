@@ -79,7 +79,7 @@ const TELAS={
   trocas:{g:"Álbum",t:"Troque suas repetidas",p:"Ofereça a figurinha que sobra e receba a que falta, com qualquer pessoa do museu.",cena:()=>quadro("album"),mini:"album",ic:"reblog",bt:"Abrir as trocas",cam:()=>"Álbum › Trocas",vai:vaiPara("/trocas.html")},
   moedas:{g:"Conta",t:"Moedas por participar",p:"Entrar todo dia, votar e comentar agora dá moedas para comprar pacotes.",cena:()=>quadro("album"),mini:()=>I("coin"),ic:"coin",bt:"Ver minhas moedas",cam:()=>"Suas moedas, no alto da tela",vai:()=>openTestPanel()}
 };
-const total=d=>{const n=typeof MEMES!=="undefined"?MEMES.length:0;return n>=100?`: mais de ${fmt(Math.floor(n/100)*100)}`:""};
+const total=d=>{const m=typeof MEMES!=="undefined"?MEMES:[],n=m.length+(typeof Tweets!=="undefined"?Tweets.daCategoria("Tweets",m).length:0);return n>=100?`: mais de ${fmt(Math.floor(n/100)*100)}`:""};
 const val=(x,d)=>typeof x==="function"?x(d):x||"";
 const ceu=x=>`<div class="bn-ceu" aria-hidden="true"><div class="bn-rs"></div><div class="bn-n a"></div><div class="bn-n b"></div>${x}<div class="bn-n c"></div><div class="bn-nf"></div></div>`;
 const X=`<button type="button" class="bn-x" data-nsp-x aria-label="Fechar">✕</button>`;

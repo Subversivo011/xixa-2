@@ -68,6 +68,12 @@ export default function registrar(r) {
     const { rows } = await pool.query(`SELECT ${PUBLICO}, t.status, t.conferido, t.lugar_de, t.foto AS foto_propria FROM tweets t ORDER BY t.data DESC, t.id DESC LIMIT 5000`);
     return send(res, 200, { itens: rows });
   });
+  // para o cartão "Memes" do painel. a_mais: os que não estão no lugar de um meme publicado (esse já foi contado como meme)
+  r.get('/api/admin/tweets/total', async ({ res, pool }) => {
+    const { rows: [n] } = await pool.query(`SELECT count(*) FILTER (WHERE t.status = 'publicado')::int AS publicados, count(*) FILTER (WHERE t.status = 'oculto')::int AS ocultos,
+      count(*) FILTER (WHERE t.status = 'publicado' AND NOT EXISTS (SELECT 1 FROM memes m WHERE m.id = t.lugar_de AND m.status = 'publicado'))::int AS a_mais FROM tweets t`);
+    return send(res, 200, n);
+  });
   r.post('/api/admin/tweets', async (ctx) => {
     const { req, res, pool } = ctx, b = await corpo(req, res); if (!b) return;
     const link = b.modo === 'link' ? lerLink(b.url) : null, x = link ? await consultarX(link) : null;

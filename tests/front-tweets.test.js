@@ -237,3 +237,26 @@ test("contexto: só aparece em quem tem, abre e fecha dentro do tweet, escapa o 
     await page.click("#ntF [type=submit]"); await page.waitForSelector(".nt-fim"); assert.match(feitos.find((f) => f[1] === "/api/envios/tweet")[2].contexto, /Segundo parágrafo/); assert.deepStrictEqual(erros, []); await ctx.close();
   } finally { TWEETS.length = antes; }
 });
+
+test("anos: todos à vista na lateral do computador e em faixa que desliza no celular; o topo diz o ano e quantos tweets", opts, async () => {
+  for (const largura of [1280, 390, 320]) { const { ctx, page, erros } = await abrir("/tweets", { largura }); await page.waitForSelector("#ntA button");
+    assert.deepStrictEqual(await page.$$eval("#ntA button", (l) => l.map((b) => b.textContent)), ["Todos", "2010", "2011", "2013", "2022"]); assert.strictEqual(await page.locator("#ntL select").count(), 0);
+    assert.strictEqual(await page.locator(largura > 760 ? ".nt-lado #ntA" : ".nt-meio #ntA").count(), 1); assert.strictEqual(await page.textContent(".nt-cab"), "Todos os tweets5 tweetsMais antigos");
+    assert.deepStrictEqual(await page.$$eval("#ntL ol>li", (l) => l.map((e) => +e.dataset.t)), [1, 2, 3, 4, 5], "Todos: do mais antigo para o mais novo");
+    // botão da ordem: troca, vale também dentro do ano e fica guardado
+    const ids = () => page.$$eval("#ntL ol>li", (l) => l.map((e) => +e.dataset.t)); await page.click("[data-ordem]"); assert.deepStrictEqual(await ids(), [5, 4, 3, 2, 1]); assert.match(await page.textContent("[data-ordem]"), /Mais novos/); assert.strictEqual(await page.evaluate(() => document.activeElement.hasAttribute("data-ordem")), true, "o foco fica no botão");
+    await page.reload(); await page.waitForSelector("[data-ordem]"); assert.deepStrictEqual(await ids(), [5, 4, 3, 2, 1], "guardado na próxima visita"); await page.click("[data-ordem]"); assert.deepStrictEqual(await ids(), [1, 2, 3, 4, 5]);
+    assert.strictEqual(await page.evaluate(() => { const c = document.querySelector(".nt-cab"); return c.scrollWidth > c.clientWidth || c.offsetHeight > 60; }), false, "cabe numa linha");
+    await page.click('[data-ano="2022"]'); assert.strictEqual(await page.textContent(".nt-cab"), "Tweets de 20221 tweet"); assert.strictEqual(await page.getAttribute('[data-ano="2022"]', "aria-pressed"), "true"); assert.strictEqual(await page.getAttribute('[data-ano=""]', "aria-pressed"), "false");
+    assert.ok(await page.$eval('[data-ano="2022"]', (b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), "o ano escolhido fica à vista");
+    if (largura < 760) assert.ok(await page.$$eval("#ntA button", (l) => l.every((b) => b.getBoundingClientRect().height >= 44)));
+    assert.ok(!(await vaza(page))); assert.deepStrictEqual(erros, []);
+    if (largura > 760) { await page.setViewportSize({ width: 390, height: 800 }); await page.waitForSelector(".nt-meio #ntA"); assert.strictEqual(await page.locator("#ntA").count(), 1); }
+    await ctx.close(); }
+});
+
+test("todos os memes: os tweets entram na conta", opts, async () => {
+  const { ctx, page, erros } = await abrir("/?ver=todos"); await page.waitForSelector("#listaTopo .ltp-v a[href='/tweets']");
+  const n = await page.evaluate(() => ALL.length + Tweets.itens.length); assert.ok((await page.textContent("#listaTopo")).replace(/\./g, "").includes(n + " memes guardados")); assert.match(await page.textContent("#listaTopo"), /5 deles são tweets/);
+  await page.evaluate(() => pickCat("Todas", "video")); assert.strictEqual(await page.locator("#listaTopo a[href='/tweets']").count(), 0); assert.deepStrictEqual(erros, []); await ctx.close();
+});

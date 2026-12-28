@@ -477,9 +477,10 @@ function lerLista(){
 // o topo da página de lista: ícone, nome e quantos memes
 function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
+  const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -1183,7 +1184,7 @@ placeRays();addEventListener("resize",placeRays);addEventListener("load",placeRa
 <script src="busca.js?v=20261231zzzzzzemh"></script>
 <script>
 // os tweets chegam depois dos memes: entram no "Hoje na história" se algum é deste dia
-document.addEventListener("ns:tweets",()=>{if(cat!=="Todas")renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
+document.addEventListener("ns:tweets",()=>{if(cat!=="Todas"||LISTA_OK)renderGrid();if(typeof HJ==="undefined"||HJ.manual)return;const n=HJ.L.length;montarHoje();if(HJ.L.some(a=>a.tw)||HJ.L.length!==n)pintarHoje()});
 Tweets.carregar();
 </script>
 <script>

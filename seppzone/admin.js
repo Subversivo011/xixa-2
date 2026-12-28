@@ -852,8 +852,10 @@ function abaVisao(p) {
   const ok = (r) => { if (!r.ok) throw { msg: r.status === 404 ? "Indisponível ainda neste servidor." : msgErro(r) + " " }; return r.data; };
   trocar(p, h("div", { class: "grid g4" },
     cartao("Memes", "memes", async () => {
-      const [a, b, c] = await Promise.all(["publicado", "oculto", "removido"].map((s) => api("GET", "/api/admin/memes?limite=1&status=" + s)));
-      return { valor: ok(a).total, texto: "publicados · " + ok(b).total + " ocultos · " + ok(c).total + " removidos" };
+      // o tweet também conta como meme; o que ocupa o lugar de um meme publicado já está na conta dele
+      const [t, a, b, c] = await Promise.all([api("GET", "/api/admin/tweets/total"), ...["publicado", "oculto", "removido"].map((s) => api("GET", "/api/admin/memes?limite=1&status=" + s))]);
+      const w = t.ok ? t.data : { publicados: 0, ocultos: 0, a_mais: 0 };
+      return { valor: ok(a).total + w.a_mais, texto: (w.publicados ? "publicados, com " + w.publicados + (w.publicados === 1 ? " tweet" : " tweets") : "publicados") + " · " + (ok(b).total + w.ocultos) + " ocultos · " + ok(c).total + " removidos" };
     }),
     cartao("Moderação", "moderacao", async () => {
       const f = ok(await api("GET", "/api/mod/fila")).itens || [];

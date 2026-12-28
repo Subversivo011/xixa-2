@@ -163,3 +163,11 @@ test('prévia: escapa o texto, não mostra o +18, e o mapa do site ganha os twee
   const h = htmlDoTweet(t, 'https://ns.test'); assert.ok(!/<script>|<b>Oi/.test(h)); assert.match(h, /og:url" content="https:\/\/ns\.test\/tweet\/3"/); assert.match(h, /midias\/a\.webp/);
   const a = htmlDoTweet({ ...t, adulto: true }, 'https://ns.test'); assert.ok(!/midias\/a\.webp|a &quot;b/.test(a)); assert.match(xmlDoMapa([], 'https://ns.test', [{ id: 3 }]), /ns\.test\/tweet\/3</);
 });
+
+test('total para o painel: tweet no lugar de um meme publicado não conta duas vezes; só a equipe vê', { skip }, async () => {
+  const t = async () => (await s.get('/api/admin/tweets/total', ADM)).json, a = await t(); assert.ok(a.publicados > 0); assert.equal((await s.get('/api/admin/tweets/total')).status, 401);
+  const [{ id }] = await q("SELECT id FROM tweets WHERE status = 'publicado' AND lugar_de IS NULL ORDER BY id LIMIT 1"), [m] = await q("SELECT id FROM memes WHERE status = 'publicado' AND id NOT IN (SELECT lugar_de FROM tweets WHERE lugar_de IS NOT NULL) LIMIT 1");
+  await q('UPDATE tweets SET lugar_de = $1 WHERE id = $2', [m.id, id]); assert.deepEqual(await t(), { ...a, a_mais: a.a_mais - 1 });
+  await q("UPDATE memes SET status = 'oculto' WHERE id = $1", [m.id]); assert.deepEqual(await t(), a); await q("UPDATE memes SET status = 'publicado' WHERE id = $1", [m.id]);
+  await q("UPDATE tweets SET lugar_de = NULL, status = 'oculto' WHERE id = $1", [id]); assert.deepEqual(await t(), { publicados: a.publicados - 1, ocultos: a.ocultos + 1, a_mais: a.a_mais - 1 }); await q("UPDATE tweets SET status = 'publicado' WHERE id = $1", [id]);
+});

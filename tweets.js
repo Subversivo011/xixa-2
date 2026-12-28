@@ -52,15 +52,28 @@ new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,
 // ---------- lista ----------
 function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
-  if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);return L}
+  if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);
+  const s=NOVOS?-1:1;return[...L].sort((a,b)=>s*(a.data<b.data?-1:a.data>b.data?1:a.id-b.id))}
+// ordem da lista: começa nos mais antigos; o botão troca, e a escolha fica guardada no aparelho
+let NOVOS=false;try{NOVOS=localStorage.getItem("ns_tweets_ordem")==="novos"}catch(e){}
+const ordemHTML=()=>`<button type="button" class="nt-ord" data-ordem aria-label="Ordem: ${NOVOS?"mais novos":"mais antigos"} primeiro. Trocar para ${NOVOS?"mais antigos":"mais novos"} primeiro" title="Trocar a ordem">${TR('<path d="M7 4v16M3.500 16.500 7 20l3.500-3.500M17 20V4M13.500 7.500 17 4l3.500 3.500"/>')}${NOVOS?"Mais novos":"Mais antigos"}</button>`;
 const linha=t=>`<li data-t="${t.id}"${!coberto(t)&&falta(t)?` data-x="${t.id}"`:""}>${foto(t)}<div><p><a class="u" href="${Tweets.link(t)}">${esc(t.usuario)}</a> <span class="nt-fala">${coberto(t)||t.so_print?"":txt(t)}</span></p>${coberto(t)?aviso18(t):t.so_print?conversa(t):citado(t)+imagem(t)+falta(t)}${carimbo(t,true)}
   <small><a href="${Tweets.link(t)}">${quando(t)}</a>${t.apagado?` <em class="nt-car" title="Apagado, mas não esquecido">Apagado</em>`:""}</small><span class="nt-ac">${botaoCtx(t)}${coberto(t)?"":botaoFav(t)}${botaoRt(t)}${t.url&&!t.apagado?`<a href="${esc(t.url)}" target="_blank" rel="noopener nofollow">↗ Original</a>`:""}</span>${caixaCtx(t)}</div></li>`;
-function anosHTML(){const A=[...new Set(Tweets.itens.map(t=>t.data.slice(0,4)))].sort(),max=innerWidth<=760?3:7,v=A.slice(0,max),r=A.slice(max);
-  if(F.ano&&r.includes(F.ano))v[v.length-1]=F.ano;const resto=A.filter(a=>!v.includes(a));
-  return `<div class="nt-abas" role="group" aria-label="Ano do tweet"><button type="button" data-ano="" aria-pressed="${!F.ano}">Todos</button>${v.map(a=>`<button type="button" data-ano="${a}" aria-pressed="${a===F.ano}">${a}</button>`).join("")}${resto.length?`<select id="ntMais" aria-label="Outros anos"><option value="">Mais</option>${resto.map(a=>`<option>${a}</option>`).join("")}</select>`:""}</div>`}
+// anos: botões na lateral (computador) ou faixa que desliza em cima da lista (celular). O ano escolhido fica à vista
+const TELA_ANOS=matchMedia("(max-width:760px)");
+function anosHTML(){const N=new Map();for(const t of Tweets.itens){const a=t.data.slice(0,4);N.set(a,(N.get(a)||0)+1)}if(!N.size)return"";
+  const b=(a,r,n)=>`<button type="button" data-ano="${a}" aria-pressed="${a===F.ano}" title="${n} tweet${n===1?"":"s"}">${r}</button>`;
+  return `<div class="nt-anos" role="group" aria-label="Escolha o ano">${b("","Todos",Tweets.itens.length)}${[...N.keys()].sort().map(a=>b(a,a,N.get(a))).join("")}</div>`}
+function pintarAnos(){const e=document.getElementById("ntA");if(!e)return;for(const b of e.querySelectorAll("[data-ano]"))b.setAttribute("aria-pressed",b.dataset.ano===F.ano);centrarAno(true)}
+function centrarAno(suave){const e=TELA_ANOS.matches&&document.querySelector("#ntA .nt-anos"),b=e&&e.querySelector('[aria-pressed="true"]');
+  if(b)e.scrollTo({left:b.offsetLeft-(e.clientWidth-b.offsetWidth)/2,behavior:suave&&!matchMedia("(prefers-reduced-motion:reduce)").matches?"smooth":"auto"})}
+TELA_ANOS.addEventListener("change",()=>{const l=document.getElementById("ntA");if(l&&!FORM)porAnos()});
+function porAnos(){const v=document.getElementById("ntA");if(v)v.remove();const h=anosHTML();if(!h)return;
+  if(TELA_ANOS.matches)document.getElementById("ntL").insertAdjacentHTML("beforebegin",`<div id="ntA">${h}</div>`);
+  else NT.querySelector('.nt-lado label[for="ntQ"]').insertAdjacentHTML("beforebegin",`<div id="ntA"><h2>Escolha o ano</h2>${h}</div>`);centrarAno()}
 function corpoLista(){const L=filtrados(),v=L.slice(0,F.n);
-  const filtro=[F.perfil&&"@"+F.perfil,F.apagados&&"apagados",F.q&&`“${F.q}”`].filter(Boolean).join(" · ");
-  return `${filtro?`<p class="nt-fil">${L.length} tweet${L.length===1?"":"s"}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>`:""}
+  const filtro=[F.perfil&&"@"+F.perfil,F.apagados&&"apagados",F.q&&`“${F.q}”`].filter(Boolean).concat(F.ano&&(F.perfil||F.apagados||F.q)?F.ano:[]).join(" · ");
+  return `${filtro?`<div class="nt-cab"><p class="nt-fil">${L.length} tweet${L.length===1?"":"s"}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>${L.length>1?ordemHTML():""}</div>`:L.length?`<div class="nt-cab"><h2>${F.ano?"Tweets de "+F.ano:"Todos os tweets"}</h2><span>${L.length} tweet${L.length===1?"":"s"}</span>${L.length>1?ordemHTML():""}</div>`:""}
     ${v.length?`<ol>${v.map(linha).join("")}</ol>${L.length>v.length?`<button type="button" class="nt-bt nt-mais" data-mais>mais</button>`:""}`:`<p class="nt-nada">${Tweets.itens.length?"Nenhum tweet aqui.":Tweets.chegou?"Ainda não tem nenhum tweet. Mande o primeiro!":"Não deu para carregar os tweets agora. Recarregue a página."}</p>`}`}
 function lateral(){const I=Tweets.itens,P=new Map();for(const t of I){const k=t.usuario.toLowerCase(),x=P.get(k)||{u:t.usuario,n:0};x.n++;P.set(k,x)}
   const top=[...P.values()].sort((a,b)=>b.n-a.n||a.u.localeCompare(b.u)).slice(0,6),n=I.filter(t=>t.apagado).length;
@@ -70,9 +83,9 @@ function lateral(){const I=Tweets.itens,P=new Map();for(const t of I){const k=t.
     ${top.length?`<h2>Quem mais aparece</h2><ul>${top.map(x=>`<li><button type="button" data-perfil="${esc(x.u.toLowerCase())}">@${esc(x.u)}</button> ${x.n}</li>`).join("")}</ul>`:""}</aside>`}
 function pintarLista(){
   document.title="nãotwitter: os tweets que marcaram a internet · NÃO SALVO";
-  NT.innerHTML=topo()+`<div class="nt-cx"><section class="nt-meio" aria-labelledby="ntT"><h1 id="ntT">O que estava acontecendo?</h1><div id="ntForm">${caixaHTML()}</div><div id="ntL">${anosHTML()}${corpoLista()}</div></section>${lateral()}</div>`;
-  ligarCaixa();lerVotosDaLista();const q=document.getElementById("ntQ");let to=0;q.oninput=()=>{clearTimeout(to);to=setTimeout(()=>{F.q=q.value.trim();F.n=POR_VEZ;repintar()},150)}}
-function repintar(){const l=document.getElementById("ntL");if(l){l.innerHTML=anosHTML()+corpoLista();lerVotosDaLista()}}
+  NT.innerHTML=topo()+`<div class="nt-cx"><section class="nt-meio" aria-labelledby="ntT"><h1 id="ntT">O que estava acontecendo?</h1><div id="ntForm">${caixaHTML()}</div><div id="ntL">${corpoLista()}</div></section>${lateral()}</div>`;
+  porAnos();  ligarCaixa();lerVotosDaLista();const q=document.getElementById("ntQ");let to=0;q.oninput=()=>{clearTimeout(to);to=setTimeout(()=>{F.q=q.value.trim();F.n=POR_VEZ;repintar()},150)}}
+function repintar(){const l=document.getElementById("ntL");if(l){l.innerHTML=corpoLista();pintarAnos();lerVotosDaLista()}}
 
 // ---------- página do tweet, com o visual do ano dele ----------
 // até maio de 2012: texto em cima e perfil embaixo, sem @; depois, o @ e os botões, com a estrela até outubro de 2015 e o coração em seguida
@@ -161,8 +174,9 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if("sorte" in d){const L=Tweets.itens.filter(t=>t.id!==idDaPagina());if(L.length)location.href=Tweets.link(L[Math.floor(Math.random()*L.length)])}
   else if("ap" in d){if(idDaPagina()){location.href=LISTA+"?apagados=1";return}F.apagados=!F.apagados;lista()}
   else if("ano" in d){F.ano=d.ano;F.n=POR_VEZ;repintar();const n=NT.querySelector(`[data-ano="${d.ano}"]`);n&&n.focus({preventScroll:true})}
+  else if("ordem" in d){NOVOS=!NOVOS;try{localStorage.setItem("ns_tweets_ordem",NOVOS?"novos":"antigos")}catch(e){}F.n=POR_VEZ;repintar();const n=NT.querySelector("[data-ordem]");n&&n.focus({preventScroll:true})}
   else if("perfil" in d){F.perfil=d.perfil;F.n=POR_VEZ;repintar();document.getElementById("ntL").scrollIntoView({block:"nearest"})}
-  else if("limpar" in d){Object.assign(F,{q:"",perfil:"",apagados:false});lista()}
+  else if("limpar" in d){Object.assign(F,{q:"",perfil:"",ano:"",apagados:false});lista()}
   else if("mais" in d){const n=F.n;F.n+=POR_VEZ;repintar();const a=NT.querySelectorAll("#ntL ol>li")[n];a&&a.querySelector("a").focus({preventScroll:true})}
   else if(d["18"]){VIU18.add(+d["18"]);if(idDaPagina())pintar();else repintar()}
   else if(d.ctx)abrirCtx(b);
@@ -172,7 +186,6 @@ NT.addEventListener("click",async e=>{const b=e.target.closest("button,[data-ir]
   else if(d.editar)abrirForm({editar:achar(+d.editar)});
   else if(d.esconder){if(b.dataset.certo){b.disabled=true;try{await Api.tweetCorrigir(+d.esconder,{status:"oculto"});toast("Tweet escondido.");await Tweets.carregar(true);location.href=LISTA}catch(x){b.disabled=false;toast((x&&x.erro)||"Não deu para esconder agora.")}}
     else{b.dataset.certo=1;b.textContent="Esconder mesmo?";setTimeout(()=>{if(b.isConnected){delete b.dataset.certo;b.textContent="Esconder"}},4000)}}});
-NT.addEventListener("change",e=>{if(e.target.id==="ntMais"){F.ano=e.target.value;F.n=POR_VEZ;repintar()}});
 
 // ---------- formulário ----------
 const caixaHTML=()=>`<form class="nt-caixa" id="ntCx"><label class="sr-only" for="ntU">Link do tweet</label><textarea id="ntU" rows="2" maxlength="500" placeholder="Cole aqui o link de um tweet que marcou a internet…"></textarea>
