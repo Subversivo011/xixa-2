@@ -406,6 +406,7 @@ const RODPUB_NOVAS={batepapo:"reservadamente · sorri para",winamp:"▶ tocar ·
 const RODPUB={orkut:"comentários (0)",fotolog:"0 comentários · livro de visitas",twitter:"↩ Responder · ⟲ Retweetar · ★ Favoritar",facebook:"Curtir · Comentar · Compartilhar",instagram:"♥ curtir · 💬 comentar",vine:"🔁 loops · revine",msn:"(Y) curtiu",icq:"uh-oh! arquivo recebido",ask:"👍 Curtir",homepage:"✨ NOVO! ✨"};
 function postHTML(x,lay){
   const ap=esc(P.perfil.apelido),q=esc(quando(x.em)),fig=x.tipo==="figurinha",c=fig?x.carta:null,m=x.meme||{};
+  if(x.tipo==="retrospectiva")return postRetroHTML(x,lay,ap,q);
   if(x.tipo==="conquista")return postConquistaHTML(x,lay,ap,q);
   if(x.tipo==="tweet")return postTweetHTML(x,lay,ap,q);
   // meme enviado e aprovado: aparece como uma publicação normal da pessoa (o meme dela), não como aviso de aprovação
@@ -434,6 +435,16 @@ function postConquistaHTML(x,lay,ap,q){const k=x.conquista||{},r=RAR_CQ[k.rarida
    <p class="ptx">${txt}</p><button type="button" class="pmid pcq pcq-${r}" data-cq-pub="${esc(k.id)}" aria-label="Ver a conquista ${esc(k.nome)}">${emb}<span><small>Conquista ${RAR_CQ[r]}</small><b>${esc(k.nome)}</b><span>${esc(k.desc||"")}</span></span></button><footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||RODPUB_NOVAS[lay]||"")}</footer></article>`}
 document.addEventListener("click",e=>{const b=e.target.closest("#pf [data-cq-pub]");if(!b||!window.Conquistas||!P)return;
   const x=PUBS().find(p=>p.tipo==="conquista"&&p.conquista&&p.conquista.id===b.dataset.cqPub);if(x)Conquistas.detalhe(x.conquista,b)});
+// retrospectiva publicada no perfil: a arte é desenhada aqui, a partir dos números daquela tela (retro-arte.js)
+const RETRO_TX={resumo:a=>`A minha retrospectiva de ${a}!`,vistos:a=>`Os memes que eu vi em ${a}`,ano:a=>`Em ${a} eu ainda moro no passado`,quem:a=>`Quem não saiu da minha tela em ${a}`,acoes:a=>`As minhas boas ações em ${a}`,tipo:a=>`O que J.C. decretou sobre mim em ${a}`,todas:a=>`A minha retrospectiva de ${a} inteira`};
+function postRetroHTML(x,lay,ap,q){const r=x.retro||{},tx=(RETRO_TX[r.tela]||RETRO_TX.resumo)(esc(r.ano));setTimeout(retroPintar,0);
+  return `<article class="pf-post"><header class="ph">${gato(P.perfil.avatar_gato,P.perfil.apelido,"pf-mini")}<div><b>${ap}</b>${lay==="twitter"?` <span class="ar">@${ap}</span>`:""}<time datetime="${esc(x.em)}">${q}</time></div>${x.pode_apagar?`<button type="button" class="ap" data-apub="${esc(x.id)}" aria-label="Apagar publicação">apagar</button>`:""}</header>
+   <p class="ptx">${tx}</p><button type="button" class="pmid pmeme pretro${r.tela==="todas"?" todas":""}" data-retro="${esc(x.id)}" aria-label="Ampliar: ${tx}"><canvas></canvas></button><footer class="prod" aria-hidden="true">${esc(RODPUB[lay]||RODPUB_NOVAS[lay]||"")}</footer></article>`}
+const retroDesenha=(c,id,k)=>{const x=PUBS().find(p=>String(p.id)===id);if(!x||!x.retro)return Promise.resolve();return carregarRetroArte().then(A=>A.desenhar(c,{...x.retro.dados,ano:x.retro.ano,apelido:P.perfil.apelido,gato:P.perfil.avatar_gato},x.retro.tela,x.retro.visual,k)).catch(()=>{})};
+const retroOlho="IntersectionObserver"in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;retroOlho.unobserve(e.target);retroDesenha(e.target.querySelector("canvas"),e.target.dataset.retro,2)}),{rootMargin:"300px"}):null;
+function retroPintar(){document.querySelectorAll("[data-retro]:not([data-ok])").forEach(b=>{b.dataset.ok=1;retroOlho?retroOlho.observe(b):retroDesenha(b.querySelector("canvas"),b.dataset.retro,2)})}
+document.addEventListener("click",e=>{const b=e.target.closest("#pf [data-retro]");if(!b||!P)return;const j=document.createElement("dialog");j.className="pretro-d";j.setAttribute("aria-label",b.getAttribute("aria-label").replace("Ampliar: ",""));
+  j.innerHTML=`<button type="button" aria-label="Fechar"><canvas></canvas></button>`;document.body.append(j);retroDesenha(j.querySelector("canvas"),b.dataset.retro,3);j.addEventListener("click",()=>j.close());j.addEventListener("close",()=>{j.remove();b.focus({preventScroll:true})});j.showModal()});
 document.addEventListener("ns:publicou",()=>{if(P&&P.perfil.eh_meu)carregar(P.perfil.apelido)});
 // "Fotos" = figurinhas que a pessoa compartilhou do álbum; "publicações" = os memes dela que entraram no acervo (posts normais)
 const TIT_FOTOS={homepage:"Minhas fotos",icq:"Fotos enviadas",orkut:"fotos",fotolog:"fotos postadas",msn:"Fotos compartilhadas",twitter:"Fotos",facebook:"Fotos",ask:"Fotos",vine:"Fotos",instagram:"Fotos",
