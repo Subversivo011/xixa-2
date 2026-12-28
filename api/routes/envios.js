@@ -34,6 +34,8 @@ import { notificar } from '../lib/notificacoes.js';
 import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/personalidades.js';
 import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
 import { criarTweet, conferirLigacoes } from '../lib/tweets.js';
+import { lerAlvo, alvoDaDecisao, avisoDuplicado, duplicadoSql, alvoDoVotoSql } from '../lib/duplicado.js';
+import { normalizadoSql, escaparLike, palavrasDaBusca } from './acervo.js';
 
 const MAX_ABERTOS = 5;
 const MAX_VERSOES_ABERTAS = 10; // versões de memes aguardando moderação, por pessoa (não contam no limite de memes)
@@ -121,15 +123,16 @@ async function fechar(cli, ctx, envio, votos, resultado, por) {
     if (envio.programa_novo) donos.push((await criarPersonalidade(cli, { nome: envio.programa_novo, tipo: 'programa' })).id);
     if (donos.length) await cli.query('INSERT INTO personalidade_memes (personalidade_id, meme_id) SELECT id, $2 FROM personalidades WHERE id = ANY($1) ON CONFLICT DO NOTHING', [donos, memeId]);
   }
+  const dup = await alvoDaDecisao(cli, resultado === 'duplicado' ? votos : []);
   await cli.query(
-    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, tweet_id = $5, decidido_em = now() WHERE id = $1',
-    [envio.id, resultado, motivo, memeId, tweetId]);
+    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, tweet_id = $5, dup_meme = $6, dup_tweet = $7, dup_envio = $8, decidido_em = now() WHERE id = $1',
+    [envio.id, resultado, motivo, memeId, tweetId, dup.dup_meme, dup.dup_tweet, dup.dup_envio]);
   const tit = String(envio.titulo || '').slice(0, 80);
   // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
   const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
   if (resultado === 'aprovado') await notificar(cli, envio.usuario_id, 'envio_aprovado', tweetId ? `Seu ${tit.replace(/^Tweet/, 'tweet')} foi aprovado e já está no nãotwitter!` : original ? `Sua versão “${tit}” do meme “${String(original.titulo).slice(0, 60)}” foi aprovada!` : `Seu meme “${tit}” foi aprovado e já está no acervo!`, link);
   else if (resultado === 'ajuste') await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” precisa de um ajuste${porque}`, link);
-  else await notificar(cli, envio.usuario_id, 'envio_recusado', `Seu envio “${tit}” não foi aprovado${porque}`, link);
+  else await notificar(cli, envio.usuario_id, 'envio_recusado', (await avisoDuplicado(cli, envio, dup)) || `Seu envio “${tit}” não foi aprovado${porque}`, link);
 
   // quem enviou só ganha se aprovado; quem votou com o resultado ganha também na recusa (senão valeria a pena aprovar tudo). Ajuste não fecha o envio de vez.
   if (resultado !== 'ajuste') {
@@ -370,7 +373,7 @@ export default function registrar(r) {
 
   r.get('/api/envios/meus', async ({ res, pool, usuario }) => {
     const { rows } = await pool.query(
-      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, tweet_id::int AS tweet_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de,
+      `SELECT id, titulo, ano, categoria, url, status, motivo, meme_id, tweet_id::int AS tweet_id, criado_em, decidido_em, tipo, imagem, editado_em, versao_de, CASE WHEN status = 'duplicado' THEN ${duplicadoSql('envios')} END AS duplicado_de,
               (SELECT m.titulo FROM memes m WHERE m.id = coalesce(envios.versao_de, envios.ligado_a)) AS versao_titulo
          FROM envios WHERE usuario_id = $1 ORDER BY id DESC LIMIT 100`, [usuario.id]);
     // quantos em cada situação (todos, mesmo os que passam dos 100 da lista)
@@ -383,8 +386,8 @@ export default function registrar(r) {
   // ---------- moderação ----------
   // fila: só envios abertos de outras pessoas; mostra o meu voto, QUANTOS votos há e as mensagens de recusa que a equipe escreveu
   // (o voto continua cego: aprovações, pedidos de ajuste e recusas sem mensagem não aparecem)
-  const RECUSAS = `(SELECT coalesce(json_agg(json_build_object('quem', mu.apelido, 'voto', v.voto, 'motivo', v.motivo, 'em', v.criado_em) ORDER BY v.criado_em), '[]'::json)
-                 FROM votos_moderacao v JOIN usuarios mu ON mu.id = v.moderador_id WHERE v.envio_id = e.id AND v.voto IN ('rejeitado','duplicado') AND v.motivo IS NOT NULL)`
+  const RECUSAS = `(SELECT coalesce(json_agg(json_build_object('quem', mu.apelido, 'voto', v.voto, 'motivo', v.motivo, 'duplicado_de', ${alvoDoVotoSql('v')}, 'em', v.criado_em) ORDER BY v.criado_em), '[]'::json)
+                 FROM votos_moderacao v JOIN usuarios mu ON mu.id = v.moderador_id WHERE v.envio_id = e.id AND v.voto IN ('rejeitado','duplicado') AND (v.motivo IS NOT NULL OR v.dup_meme IS NOT NULL OR v.dup_tweet IS NOT NULL OR v.dup_envio IS NOT NULL))`
   r.get('/api/mod/fila', async ({ res, pool, usuario, mod }) => {
     const { rows } = await pool.query(
       `SELECT e.id, e.titulo, e.ano, e.categoria, e.url, e.descricao, e.criado_em, u.apelido AS autor,
@@ -416,7 +419,27 @@ export default function registrar(r) {
     return send(res, 200, { itens: rows });
   }, { moderacao: true });
 
-  // voto: { voto: aprovado | rejeitado | ajuste | duplicado, motivo?: texto até 300 }. Pode trocar o voto enquanto o envio estiver aberto.
+  // "duplicado de qual?": memes do site (ou tweets, se o envio é um tweet) e envios da fila que chegaram antes. ?busca= título, @ ou link do meme
+  r.get(/^\/api\/mod\/fila\/(\d{1,18})\/duplicados$/, async ({ res, pool, params, url, mod }) => {
+    const { rows: [e] } = await pool.query("SELECT id, usuario_id, tipo FROM envios WHERE id = $1 AND status = 'aberto'", [params[0]]);
+    if (!e) return send(res, 404, { erro: 'esse envio não está mais na fila' });
+    try { await conferirAutor(pool, mod, e.usuario_id); } catch (x) { if (x instanceof ErroNegocio) return send(res, x.status, { erro: x.message }); throw x; }
+    const bruto = (url.searchParams.get('busca') || '').slice(0, 300), tw = e.tipo === 'tweet', link = /\/(meme|tweet)\/([a-z0-9-]{1,80})(?:[?#/]|$)/.exec(bruto), ps = link ? [] : palavrasDaBusca(bruto);
+    if (!link && !ps.length) return send(res, 200, { itens: [] });
+    const val = [], filtro = (alvo) => ps.map((p) => { val.push(`%${escaparLike(p)}%`); return `${normalizadoSql(alvo)} LIKE $${val.length}`; }).join(' AND ');
+    const nada = { rows: [] };
+    const site = tw
+      ? link && !/^\d{1,15}$/.test(link[2]) ? nada : await pool.query(`SELECT 'tweet' AS tipo, t.id::text AS id, 'Tweet de @' || t.usuario || ': ' || left(t.texto, 90) AS titulo, extract(year FROM t.data)::int AS ano, t.foto AS imagem, NULL AS youtube_id
+          FROM tweets t WHERE t.status = 'publicado' AND ${link ? 't.id = $1' : filtro("t.usuario || ' ' || t.nome || ' ' || t.texto")} ORDER BY t.data DESC LIMIT 12`, link ? [link[2]] : val)
+      : await pool.query(`SELECT 'meme' AS tipo, m.id, m.titulo, m.ano, m.youtube_id, (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1) AS imagem
+          FROM memes m WHERE m.status = 'publicado' AND ${link ? 'm.id = $1' : filtro('m.titulo')} ORDER BY m.ano, m.titulo LIMIT 12`, link ? [link[2]] : val);
+    val.length = 0; const onde = link ? '' : filtro('f.titulo');
+    const fila = link ? nada : await pool.query(`SELECT 'envio' AS tipo, f.id::text AS id, f.titulo, f.ano, f.imagem, f.url FROM envios f
+        WHERE f.status = 'aberto' AND f.versao_de IS NULL AND f.id < $${val.length + 1} AND (f.tipo = 'tweet') = $${val.length + 2} AND ${onde} ORDER BY f.id LIMIT 8`, [...val, e.id, tw]);
+    return send(res, 200, { itens: [...fila.rows.map(({ url: u, ...f }) => ({ ...f, youtube_id: tw ? null : youtubeId(u) || null })), ...site.rows] });
+  }, { moderacao: true });
+
+  // voto: { voto: aprovado | rejeitado | ajuste | duplicado, motivo?: texto até 300, duplicado_de?: { tipo: meme | tweet | envio, id } }. Pode trocar o voto enquanto o envio estiver aberto.
   r.post(/^\/api\/mod\/fila\/(\d{1,18})\/voto$/, async (ctx) => {
     const { req, res, pool, params, usuario } = ctx;
     if (limited('modvoto:' + usuario.id, 120)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
@@ -432,12 +455,13 @@ export default function registrar(r) {
         if (e.status !== 'aberto') throw new ErroNegocio(409, 'esse envio já foi decidido');
         if (Number(e.usuario_id) === Number(usuario.id)) throw new ErroNegocio(403, 'você não vota no próprio envio');
         await conferirAutor(cli, ctx.mod, e.usuario_id); // patente maior modera patente menor
-        const antes = (await cli.query('SELECT moderador_id, voto, motivo FROM votos_moderacao WHERE envio_id = $1 AND moderador_id <> $2', [e.id, usuario.id])).rows;
+        const alvo = await lerAlvo(cli, e, b.voto === 'duplicado' ? b.duplicado_de : null);
+        const antes = (await cli.query('SELECT moderador_id, voto, motivo, dup_meme, dup_tweet, dup_envio FROM votos_moderacao WHERE envio_id = $1 AND moderador_id <> $2 ORDER BY criado_em', [e.id, usuario.id])).rows;
         await cli.query(
-          `INSERT INTO votos_moderacao (envio_id, moderador_id, voto, motivo) VALUES ($1,$2,$3,$4)
-           ON CONFLICT (envio_id, moderador_id) DO UPDATE SET voto = EXCLUDED.voto, motivo = EXCLUDED.motivo, criado_em = now()`,
-          [e.id, usuario.id, b.voto, motivo]);
-        const votos = [...antes.map((v) => ({ ...v, moderador_id: Number(v.moderador_id) })), { moderador_id: Number(usuario.id), voto: b.voto, motivo }];
+          `INSERT INTO votos_moderacao (envio_id, moderador_id, voto, motivo, dup_meme, dup_tweet, dup_envio) VALUES ($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT (envio_id, moderador_id) DO UPDATE SET voto = EXCLUDED.voto, motivo = EXCLUDED.motivo, dup_meme = EXCLUDED.dup_meme, dup_tweet = EXCLUDED.dup_tweet, dup_envio = EXCLUDED.dup_envio, criado_em = now()`,
+          [e.id, usuario.id, b.voto, motivo, alvo.dup_meme, alvo.dup_tweet, alvo.dup_envio]);
+        const votos = [...antes.map((v) => ({ ...v, moderador_id: Number(v.moderador_id) })), { moderador_id: Number(usuario.id), voto: b.voto, motivo, ...alvo }];
         // desempate (voto de minerva): só vale o voto de um admin ou de quem é Dono de comunidade ou mais, dado DEPOIS de já haver 2+ votos sem consenso
         const dividido = antes.length >= 2 && !decidir(antes).resultado;
         const d = decidir(votos, { desempate: dividido && ctx.mod.desempata ? b.voto : null });
