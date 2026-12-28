@@ -88,6 +88,17 @@ test('X fora do ar ou tweet apagado: nunca quebra', async () => {
   assert.deepEqual(await consultarX(lerLink('https://x.com/a/status/502')), { achou: false, motivo: 'nao_existe' });
 });
 
+test('menu Categorias: os números do servidor batem com a conta da página inicial (acervo + tweets), no site e na ala', { skip }, async () => {
+  const [{ id }] = await q("SELECT id FROM memes WHERE status = 'publicado' AND categoria = 'TV' ORDER BY id LIMIT 1"), tw = await q("SELECT id FROM tweets WHERE status = 'publicado' AND lugar_de IS NULL ORDER BY id LIMIT 3");
+  await q("UPDATE tweets SET categorias = '{TV}' WHERE id = ANY($1)", [tw.map((t) => t.id)]); await q('UPDATE tweets SET lugar_de = $1 WHERE id = $2', [id, tw[0].id]); await q('UPDATE tweets SET adulto = true WHERE id = $1', [tw[1].id]);
+  const todos = []; for (let o = 0; ; o += 500) { const r = (await s.get('/api/memes?limite=500&offset=' + o)).json; todos.push(...r.itens); if (todos.length >= r.total) break; }
+  const T = (await s.get('/api/tweets')).json.itens, A = 'LGBTQIAPN+', cats = (m) => [m.categoria, ...(m.categorias || [])], naAla = (m) => cats(m).includes(A) && !m.cuidado && !m.cuidado_tipo;
+  for (const ala of [false, true]) { const L = ala ? todos.filter(naAla) : todos, r = (await s.get('/api/categorias/menu' + (ala ? '?ala=1' : ''))).json, nomes = [...new Set(L.flatMap(cats))].sort();
+    assert.deepEqual([r.imagens, r.videos, r.ala, r.tweets], [L.filter((m) => m.tipo === 'foto').length, L.filter((m) => m.tipo !== 'foto').length, todos.filter(naAla).length, T.length], 'ala ' + ala);
+    assert.deepEqual(Object.fromEntries(r.itens.map((x) => [x.nome, x.total])), Object.fromEntries(nomes.map((c) => [c, L.filter((m) => cats(m).includes(c)).length + T.filter((t) => t.categorias.includes(c) && !L.some((m) => m.tweet === t.id) && !(ala && t.adulto)).length]))); }
+  await q('UPDATE tweets SET lugar_de = NULL, adulto = false, categorias = $1 WHERE id = ANY($2)', [[], tw.map((t) => t.id)]);
+});
+
 test('envio pelo link: consulta, fila com o tweet, 2 votos e vai para o museu com o aviso', { skip }, async () => {
   await pessoa('t_autor', { xp: 200 }); await pessoa('t_novato'); await pessoa('t_m1', { xp: 200, papel: 'moderador' }); await pessoa('t_m2', { papel: 'moderador' }); await pessoa('t_adm', { papel: 'admin' });
   await q("INSERT INTO personalidades (id, nome, tipo) VALUES ('fulano','Fulano','pessoa') ON CONFLICT DO NOTHING"); await q("INSERT INTO memes (id, titulo, ano, categoria, tipo, status) VALUES ('meme-print','Meme print',2010,'TV','foto','publicado'),('meme-18','Adulto',2010,'TV','foto','publicado')"); await q("UPDATE memes SET cuidado_tipo = 'adulto' WHERE id = 'meme-18'");
