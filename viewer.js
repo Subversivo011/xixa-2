@@ -595,9 +595,9 @@ async function buscarAcervo(){
   return"falhou";
 }
 // enquanto vem, as listas ficam em esqueleto (.acervo-vindo, no theme.css); se falhar, aparece o data.js com o aviso de que é só uma parte
-function avisoAcervo(e){const h=document.documentElement;if(e!=="carregando")h.classList.remove("acervo-vindo");document.querySelectorAll(".ac-falhou").forEach(x=>x.remove());
+function avisoAcervo(e){const h=document.documentElement;if(e!=="carregando"&&h.classList.contains("acervo-vindo")){if(window.ESPERA_MAIS&&!window.ESPERA_MAIS.ok){ESPERA_MAIS.then(()=>{ESPERA_MAIS.ok=1;avisoAcervo(ACERVO_ESTADO);document.dispatchEvent(new Event("ns:acervo-visivel"))});return}h.classList.remove("acervo-vindo")}document.querySelectorAll(".ac-falhou").forEach(x=>x.remove());
   if(e!=="falhou")return;const c=["#cur","#stage","#grid","#wm","#mm"].map(s=>document.querySelector(s)).find(x=>x&&x.getClientRects().length);if(!c)return;
-  const p=document.createElement("div");p.className="ac-falhou";p.setAttribute("role","status");p.innerHTML='<span>Não deu para carregar o acervo inteiro agora. O que aparece aqui pode estar desatualizado.</span><button type="button" class="btn ghost">Tentar de novo</button>';p.lastChild.onclick=()=>tentarAcervo();c.before(p)}
+  const p=document.createElement("div");p.className="ac-falhou";p.setAttribute("role","status");p.innerHTML='<span>Não deu para carregar o acervo inteiro agora. O que aparece aqui pode estar desatualizado.</span><button type="button" class="btn ghost">Tentar de novo</button>';p.lastChild.onclick=()=>tentarAcervo();(/grid|flex/.test(getComputedStyle(c.parentNode).display)?c.parentNode:c).before(p)}
 function acervoMudouEstado(e){ACERVO_ESTADO=e;avisoAcervo(e);try{document.dispatchEvent(new CustomEvent("ns:acervo-estado",{detail:e}))}catch(x){}}
 // falhou de vez: tenta de novo quando a internet volta, quando a pessoa volta para a aba ou no botão "Tentar de novo"
 let acervoDeNovo=null;

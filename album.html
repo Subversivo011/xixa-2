@@ -37,6 +37,8 @@
 <link rel="stylesheet" href="theme.css?v=20261231zzzzzzeml">
 <link rel="stylesheet" href="conquistas.css?v=20261231zzzzzzeml">
 <link rel="stylesheet" href="viewer.css?v=20261231zzzzzzeml">
+<script data-cfasync="false">/* as cartas do servidor (nome, imagem, raridade) são pedidas já aqui; até chegarem, as do data.js não aparecem */
+document.documentElement.classList.add("cartas-vindo");window.CARTAS_CEDO=fetch("/api/cartas",{credentials:"same-origin",cache:"no-cache"}).catch(function(){return null});setTimeout(function(){document.documentElement.classList.remove("cartas-vindo")},8000)</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <style>
 :root{--Comum:#8e939c;--Relevante:#2fbf5b;--Raro:#2f86ff;--Relíquia:#a35cff;--Lendário:#e8a317;--Mítico:#ff4a4a}
@@ -784,7 +786,7 @@ const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
 renderWallet();renderAll();lugarFab();
 // cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova do painel entra no fim da coleção. Falhou: fica o data.js.
 async function sincronizarCartas(){
-  let d;try{const r=await fetch("/api/cartas",{credentials:"same-origin"});if(!r.ok)return false;d=await r.json()}catch(e){return false}
+  let d;try{const r=await CARTAS_CEDO;if(!r||!r.ok)return false;d=await r.json()}catch(e){return false}
   if(!d||!Array.isArray(d.itens)||!d.itens.length)return false;
   let novas=false;
   for(const s of d.itens){
@@ -804,7 +806,7 @@ async function sincronizarCartas(){
   if(novas)montarPags();
   return true;
 }
-sincronizarCartas().then(ok=>{if(ok)renderAll()});
+sincronizarCartas().then(ok=>{if(ok)renderAll()}).finally(()=>document.documentElement.classList.remove("cartas-vindo"));
 </script>
 <script src="album-mesa.js?v=20261231zzzzzzeml"></script>
 <script src="/nav.js?v=20261231zzzzzzeml"></script>
