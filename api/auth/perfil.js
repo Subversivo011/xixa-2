@@ -12,19 +12,25 @@ export class ErroPerfil extends ErroNegocio {
 //  fur 15 (9 = Sphynx) · pat 9 · eye 8 · acc 21 · clo 15 · bg 8. Opções novas entram sempre no fim (o gato salvo guarda o índice). Se o criador ganhar opções, atualize aqui (e os testes).
 export const OPCOES_GATO = Object.freeze({ fur: 15, pat: 9, eye: 8, acc: 21, clo: 15, bg: 18 });
 const CHAVES_GATO = Object.keys(OPCOES_GATO);
+// expressão (GATINHO.EXP, no common.js): opcional, porque os gatos salvos antes dela não têm a chave; sem ela vale 0, "Tranquilo"
+export const EXPRESSOES_GATO = 12;
 
-/** Devolve o gato normalizado ({fur,pat,eye,acc,clo,bg}) ou lança 422. Só aceita objeto simples, todas as 6 chaves, inteiros na faixa. */
+/** Devolve o gato normalizado ({fur,pat,eye,acc,clo,bg} e, se veio, exp) ou lança 422. Só aceita objeto simples, todas as 6 chaves (exp é opcional), inteiros na faixa. */
 export function validarAvatarGato(v) {
   const erro = (m) => new ErroPerfil(422, m, 'avatar_gato');
   if (v === null || typeof v !== 'object' || Array.isArray(v)) throw erro('avatar_gato deve ser um objeto');
   const chaves = Object.keys(v);
-  const extra = chaves.find((k) => !CHAVES_GATO.includes(k));
+  const extra = chaves.find((k) => k !== 'exp' && !CHAVES_GATO.includes(k));
   if (extra !== undefined) throw erro('avatar_gato tem uma opção desconhecida');
   const out = {};
   for (const k of CHAVES_GATO) {
     const x = v[k];
     if (!Number.isInteger(x) || x < 0 || x >= OPCOES_GATO[k]) throw erro(`avatar_gato.${k} fora das opções (0 a ${OPCOES_GATO[k] - 1})`);
     out[k] = x;
+  }
+  if ('exp' in v) {
+    if (!Number.isInteger(v.exp) || v.exp < 0 || v.exp >= EXPRESSOES_GATO) throw erro(`avatar_gato.exp fora das opções (0 a ${EXPRESSOES_GATO - 1})`);
+    out.exp = v.exp;
   }
   return out;
 }

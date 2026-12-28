@@ -1,7 +1,8 @@
 // Perfil (PATCH /api/eu): validadores e rotas que respondem ANTES de tocar no banco. Sem banco: rodam no CI.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validarAvatarGato, validarApelido, OPCOES_GATO, ErroPerfil } from '../auth/perfil.js';
+import { validarAvatarGato, validarApelido, OPCOES_GATO, EXPRESSOES_GATO, ErroPerfil } from '../auth/perfil.js';
+import fs from 'node:fs';
 import { servidor } from './helpers.js';
 
 const GATO = { fur: 1, pat: 0, eye: 2, acc: 3, clo: 0, bg: 4 };
@@ -27,6 +28,13 @@ test('avatar_gato: aceita todas as faixas válidas, inclusive os limites', () =>
   const entrada = { bg: 4, clo: 0, acc: 3, eye: 2, pat: 0, fur: 1 };
   const saida = validarAvatarGato(entrada);
   assert.notEqual(saida, entrada); assert.deepEqual(Object.keys(saida), ['fur', 'pat', 'eye', 'acc', 'clo', 'bg']);
+});
+
+test('avatar_gato: a expressão é opcional (gatos de antes não têm), na faixa, e o número bate com o common.js', () => {
+  const js = fs.readFileSync(new URL('../../common.js', import.meta.url), 'utf8'), lista = /const EXP=(\[\[.*\]\]);/.exec(js)[1];
+  assert.equal([...lista.matchAll(/\["[A-ZÀ-Ú][^"]*",\{/g)].length, EXPRESSOES_GATO);
+  assert.equal('exp' in validarAvatarGato(GATO), false); assert.deepEqual(validarAvatarGato({ ...GATO, exp: 11 }), { ...GATO, exp: 11 });
+  for (const exp of [-1, 12, 1.5, '1', null, undefined]) assert.throws(() => validarAvatarGato({ ...GATO, exp }), (e) => e.status === 422 && e.campo === 'avatar_gato');
 });
 
 test('avatar_gato: recusa fora da faixa, tipo errado, chave faltando ou sobrando (422, campo avatar_gato)', () => {
