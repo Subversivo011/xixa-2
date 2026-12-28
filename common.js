@@ -347,7 +347,7 @@ async function iniciarEconomia(){
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
-  }finally{economiaEmCurso=false;novidadesAuto()}
+  }finally{economiaEmCurso=false;retroInicio();novidadesAuto()}
 }
 
 // ---- "Boas novas" (pop-up) e "Novidades" (lista do rodapé): boas-novas.js + .css, carregados só na hora ----
@@ -418,6 +418,7 @@ async function novidadesEscolher(){
 let novEspera=0;
 function novidadesAuto(){
   novidadesBolinha();
+  if(RETRO.janela)return; // no dia em que a retrospectiva abre, as Boas novas ficam para outro
   if(novEspera||navigator.webdriver||!document.body.classList.contains("home")||ALA||/modo-lista|so-envio/.test(document.documentElement.className))return;
   if(SESSAO&&SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)return;
   const noJogo=()=>{const j=document.getElementById("jogos"),b=j&&j.getBoundingClientRect();return !!b&&b.height>0&&b.top<innerHeight/2&&b.bottom>innerHeight/2};
@@ -427,10 +428,46 @@ function novidadesAuto(){
     if(!o){novEspera=0;return}
     let livre=0,vezes=0;const mexeu=()=>{livre=0};["pointerdown","keydown"].forEach(k=>addEventListener(k,mexeu,true));
     const para=()=>{clearInterval(novEspera);["pointerdown","keydown"].forEach(k=>removeEventListener(k,mexeu,true))};
-    novEspera=setInterval(()=>{if(++vezes>240){para();novEspera=0;return}
+    novEspera=setInterval(()=>{if(++vezes>240||RETRO.janela){para();novEspera=0;return}
       livre=ocupado()?0:livre+1;if(livre<4)return; // 3 segundos seguidos sem nada na frente
       para();carregarBoasNovas().then(b=>{if(ocupado()){novEspera=0;return}NOVV.pop=hojeBR();if(o.tipo!=="novas")delete NOVV.volta;novvSave();b.abrir(o)}).catch(()=>{})},750)}).catch(()=>{novEspera=0})}
 
+
+// ---- retrospectiva do ano (retrospectiva.js + retro-arte.js, docs/retrospectiva.md): só para quem está logado, de 20/12/2027 em diante ----
+// Até lá o site não pergunta nada ao servidor. Pronta: janela uma vez, faixa na página inicial por 15 dias (ou até ver ou fechar) e item no menu da conta.
+const RETRO={abre:"2027-12-20",r:null,janela:false};let RETRO_PRONTO=null,RETRO_ARTE=null;
+const retroCarrega=(arq,css)=>new Promise((ok,erro)=>{const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1",s=document.createElement("script");s.src=`/${arq}.js?v=${v}`;s.onerror=erro;
+  if(!css){s.onload=ok;document.head.append(s);return}const l=document.createElement("link");l.rel="stylesheet";l.href=`/${arq}.css?v=${v}`;l.onerror=erro;l.onload=()=>{s.onload=ok;document.head.append(s)};document.head.append(l)});
+function carregarRetroArte(){return RETRO_ARTE=RETRO_ARTE||(window.Conquistas?Promise.resolve():retroCarrega("conquistas").catch(()=>{})).then(()=>retroCarrega("retro-arte")).then(()=>window.RetroArte).catch(e=>{RETRO_ARTE=null;throw e})}
+function carregarRetro(){return RETRO_PRONTO=RETRO_PRONTO||carregarRetroArte().then(()=>retroCarrega("retrospectiva",true)).then(()=>window.Retrospectiva).catch(e=>{RETRO_PRONTO=null;throw e})}
+const retroChave=()=>"ns_retro_"+SESSAO.usuario.id;
+function retroGuardar(m){if(!RETRO.r||!SESSAO||!SESSAO.usuario)return;Object.assign(RETRO.r,m);const{ano,avisada,vista,fechada,desde}=RETRO.r;try{sessionStorage.setItem(retroChave(),JSON.stringify({dia:hojeBR(),r:{ano,avisada,vista,fechada,desde}}))}catch(e){}updateAccount()}
+const retroItem=()=>RETRO.r?`<button type="button" role="menuitem" class="rm" onclick="fecharMenuConta();abrirRetro()">${icon("star")}Minha retrospectiva${RETRO.r.vista?"":" <em>nova</em>"}</button>`:"";
+async function abrirRetro(previa){
+  if(!SESSAO||!SESSAO.usuario)return needAccount("ver a sua retrospectiva");
+  try{const [R,r]=await Promise.all([carregarRetro(),RETRO.r&&RETRO.r.dados&&!previa?RETRO.r:Api.retrospectiva(previa,{silencioso:true})]);
+    if(!r.pronta)return toast(r.faltam?"Veja pelo menos 10 memes para a sua retrospectiva sair.":"A retrospectiva sai no dia 20 de dezembro de 2027.",4000);
+    await R.abrir({ano:r.ano,dados:r.exemplo?R.exemplo(r.ano):r.dados,previa:!!r.previa,vista:!!r.vista})}
+  catch(e){toast(e&&e.status===403?"A prévia é só para admins.":"Não consegui abrir a retrospectiva agora. Tente de novo.",3500)}}
+async function retroInicio(){
+  const u=SESSAO&&SESSAO.usuario;if(!u||u.cadastro_completo===false||RETRO.foi)return;RETRO.foi=true;
+  const url=new URL(location.href),pede=url.searchParams.get("retrospectiva");if(pede){url.searchParams.delete("retrospectiva");history.replaceState(null,"",url.pathname+url.search+url.hash)}
+  if(pede==="previa"){RETRO.janela=true;return abrirRetro(true)}
+  const h=hojeBR();if(h<RETRO.abre)return pede?abrirRetro():undefined;
+  const home=document.body.classList.contains("home")&&!ALA&&!/modo-lista|so-envio/.test(document.documentElement.className);
+  let g=null;try{g=JSON.parse(sessionStorage.getItem(retroChave())||"null")}catch(e){}
+  if(g&&g.dia===h&&g.r)RETRO.r=g.r;const nova=r=>!r.vista&&!r.fechada&&(!r.desde||Date.now()-Date.parse(r.desde)<15*864e5);
+  if(home&&(!RETRO.r||!RETRO.r.avisada)&&NOVV.pop!==h)RETRO.janela=true; // segura as Boas novas até saber
+  if(!RETRO.r||home&&nova(RETRO.r)){let r=null;try{r=await Api.retrospectiva(false,{silencioso:true})}catch(e){}if(!r||!r.pronta){RETRO.r=null;RETRO.janela=false;updateAccount();if(home&&r)novidadesAuto();return pede?abrirRetro():undefined}RETRO.r=r}
+  retroGuardar({});if(pede)return abrirRetro();const r=RETRO.r;if(!home||!nova(r)){RETRO.janela=false;return}
+  let R;try{R=await carregarRetro()}catch(e){RETRO.janela=false;return}
+  R.faixa(r,()=>abrirRetro());if(r.avisada||NOVV.pop===h||navigator.webdriver&&!window.__retro){RETRO.janela=false;return}
+  // a janela abre uma vez, com a tela livre (nada na frente, sem vídeo, sem jogo e sem ninguém digitando) por 2 segundos
+  let livre=0,vezes=0;const T=setInterval(()=>{if(++vezes>400)return clearInterval(T);
+    const jg=document.getElementById("jogos"),b=jg&&jg.getBoundingClientRect(),noJogo=!!b&&b.height>0&&b.top<innerHeight/2&&b.bottom>innerHeight/2;
+    const ocupado=document.hidden||noJogo||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+    livre=ocupado?0:livre+1;if(livre<4)return;clearInterval(T);if(RETRO.r.vista||RETRO.r.fechada)return;
+    NOVV.pop=h;novvSave();R.janela(r,()=>abrirRetro());Api.retroMarca("aviso",{silencioso:true}).catch(()=>{});retroGuardar({avisada:true,desde:r.desde||new Date().toISOString()})},500)}
 
 // ---- o site como aplicativo no celular (manifest.json, /app/, sw.js; o convite fica em app-celular.js + .css, carregados só na hora) ----
 // dentro = aberto pelo ícone da tela inicial. O convite aparece sozinho só na página inicial, no celular, a partir do 3º dia de visita,
@@ -955,6 +992,7 @@ function avatarSessaoHTML(u){
 function contaSessaoHTML(){
   const u=SESSAO.usuario,p=SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
   return `<div class="account-actions"><span class="acct-wrap"><button type="button" class="sg-acct" onclick="abrirMenuConta(event)" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu" title="Meu perfil: ${escapeHtml(u.apelido)}${p?" · "+escapeHtml(p):""}"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido)}${p?"<b>"+escapeHtml(p)+"</b>":""}</span></button><div class="acct-menu" id="acct-menu" role="menu" hidden>
+    ${retroItem()}
     <a role="menuitem" href="perfil.html">${icon("user")}Ver o meu perfil</a>
     <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar o meu perfil</a>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openSignup()">${icon("cat")}Editar gatinho e apelido</button>

@@ -351,3 +351,12 @@ TEST_DB_PORT=54329 TEST_DB_PASSWORD=t TEST_DB_NAME=naosalvo_test npm test
 ```
 
 Sem `TEST_DB_NAME` esses testes são pulados (é o caso do CI, que não tem Postgres).
+
+## Retrospectiva do ano
+
+Todas exigem login. Explicação completa em `docs/retrospectiva.md`.
+
+- `POST /api/retrospectiva/conta` `{ tipo: "meme"|"verbete"|"tweet", ref }` → `{ contou }`. Só conta de 01/01/2027 em diante.
+- `GET /api/retrospectiva` → `{ pronta: false, abre | faltam }` ou `{ pronta: true, ano, dados, avisada, vista, fechada, desde }`. `?previa=1` (só admin) → como está hoje, ou `{ exemplo: true }`.
+- `POST /api/retrospectiva/marca` `{ oque: "aviso"|"vista"|"fechada" }`.
+- `POST /api/retrospectiva/publicar` `{ ano, tela, visual }` → 201 com a publicação. `visual` só vale quando `tela` é `resumo`.
