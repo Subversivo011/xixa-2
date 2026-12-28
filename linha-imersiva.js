@@ -52,7 +52,7 @@
   const YT={};
   const dur=m=>{const x=m.yt&&YT[m.yt];return (x&&x.duracao)||m.dur||null};
   const mmss=s=>s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`:`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época; sem envio, é o Não Salvo
+  // quem mandou o meme (envio aprovado) aparece como dono do perfil na rede da época (menos no Orkut, que mostra o canal do vídeo); sem envio, é o Não Salvo
   const dono=(m,padrao)=>m&&m.env?escapeHtml(m.env):padrao;
   const arr=(m,padrao)=>m&&m.env?"@"+escapeHtml(m.env):padrao; // com arroba
   const av=m=>m&&m.env?`<i class="ii-av ii-gato" aria-hidden="true"${fotoGato(m.env)}></i>`:'<i class="ii-av" aria-hidden="true"></i>';
@@ -171,8 +171,8 @@
   // ===== 2004 e 2006: Orkut =====
   LTI.topo.ork=c=>`<div class="ii-okt" aria-hidden="true"><b>orkut</b><span>Início</span><span>Scraps</span><span>Amigos</span><span>Comunidades</span></div><div class="ii-okh">Página de recados de Não Salvo (${c.L.length})</div>`;
   LTI.lado.ork=()=>`<div class="ii-okp" aria-hidden="true"><i class="ii-okav"></i><b>Não Salvo</b><span>masculino, Brasil</span><dl><dt>fãs</dt><dd><i class="ok2-fa"></i><i class="ok2-fa"></i><i class="ok2-fa"></i></dd><dt>confiável</dt><dd><i class="ok2-sm"></i><i class="ok2-sm"></i><i class="ok2-sm"></i></dd><dt>legal</dt><dd><i class="ok2-cb"></i><i class="ok2-cb"></i><i class="ok2-cb"></i></dd><dt>sexy</dt><dd><i class="ok2-co"></i><i class="ok2-co off"></i><i class="ok2-co off"></i></dd></dl><b>Comunidades (4)</b><span>Eu odeio acordar cedo</span><span>Eu nunca terminei uma borracha</span><span>Eu odeio segunda-feira</span><span>Memes que ninguém salvou</span></div>`;
-  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade, quando a API responde)
-  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=m.env||canal(m)||q,foto=!m.env&&x&&x.foto;
+  // o scrap vem do canal que publicou o vídeo no YouTube (nome e foto de verdade); enquanto a API não responde, ou se o vídeo caiu, do autor cadastrado. Quem mandou o meme para o site não aparece como dono do vídeo
+  LTI.item.ork=(m,j,c)=>{const H=c.H,[q,t]=um(C.ork,m,j),x=m.yt&&YT[m.yt],quem=canal(m)||m.by||!m.yt&&m.env||q,foto=x&&x.foto;
     return art("ork",m,`<i class="ii-av${foto?"":" ii-gato"}" aria-hidden="true"${foto?"":fotoGato(quem)}>${foto?`<img src="${H.esc(foto)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</i><div><div class="ii-de" aria-hidden="true"><b>${H.esc(quem)}</b> ${H.esc(H.data(m))}</div><p class="ii-fala" aria-hidden="true">${T(t,m,H)}</p><h3>${ab(m,H)}</h3>${H.th(m)}${ds(m,H)}<div class="ii-ft" aria-hidden="true">responder · excluir · ★ fã do recado</div></div>`)};
 
   // ===== 2005: Fotolog =====
