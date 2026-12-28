@@ -787,7 +787,7 @@ async function openSubmit(y,de,vde){
   if(nsLogado()&&!ECO.pronto)try{await atualizarCarteira()}catch(e){}
   if(!economiaPronta("enviar um meme"))return;
   $("box").className="box form";
-  if(nivelPatente()<1){
+  if(nivelPatente()<1&&!nsEhAdmin()){
     $("box").innerHTML=`<div class="body lock"><div class="big">${icon("lock","big")}</div><h3>Enviar meme é a partir de <span style="color:${RANKS[1].color}">Banda larga</span></h3>
     <p>Pra não virar bagunça, quem acabou de chegar ainda não envia virais. Você precisa de <b>${fmt(RANKS[1].xp)} XP</b> (tem ${fmt(ECO.xp)}).<br>Ganhe XP visitando todo dia, abrindo pacotes e completando o álbum.</p>
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="album.html" style="text-decoration:none">${icon("pack")}ABRIR PACOTE</a><button class="btn ghost" onclick="closeM()">Fechar</button></div></div>`;
@@ -1104,7 +1104,7 @@ function scheduleApprovals(){NS.subs.filter(s=>s.status==="pending").forEach(s=>
 function saveOldLink(id,u){
   if(needAccount("salvar o link"))return`<div class="chk bad">Entre na sua conta para salvar o link.</div>`;
   if(!ECO.pronto)return`<div class="chk warn">Carregando a sua patente… tente de novo em instantes.</div>`;
-  if(nivelPatente()<2)return`<div class="chk bad">Salvar link é a partir da patente Colaborador (${fmt(RANKS[2].xp)} XP). Você tem ${fmt(ECO.xp)} XP.</div>`;
+  if(nivelPatente()<2&&!nsEhAdmin())return`<div class="chk bad">Salvar link é a partir da patente Colaborador (${fmt(RANKS[2].xp)} XP). Você tem ${fmt(ECO.xp)} XP.</div>`;
   const key=normUrl(u);
   if(!key||!/^https?:\/\//i.test(u)&&!u.includes("."))return`<div class="chk bad">Cole um link válido.</div>`;
   const hit=pool().find(x=>x.key&&x.key===key);
