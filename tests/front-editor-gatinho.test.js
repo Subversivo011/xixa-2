@@ -338,3 +338,19 @@ test("editor: acessórios e roupas fecham as linhas (sem quadro sozinho), acess�
     await ctx.close();
   }
 });
+
+test("fundo: 12 cores em linhas completas; as novas ficam junto das cores (não nas bandeiras) e o gato já salvo não muda", opts, async () => {
+  for (const [w, h, toque] of [[1280, 900, false], [390, 844, true], [360, 740, true], [320, 640, true]]) {
+    const { ctx, page } = await abrir({ w, h, toque });
+    await abrirEditor(page); await page.evaluate(() => { sgTab = 3; sgRender(); });
+    const r = await page.$$eval("#sgOpts .sg-fundos .sg-o", (l) => { const t = {}; l.forEach((b) => { const k = Math.round(b.getBoundingClientRect().top); t[k] = (t[k] || 0) + 1; }); return { nomes: l.map((b) => b.title), linhas: Object.values(t) }; });
+    assert.deepStrictEqual(r.nomes, ["Azul", "Roxo", "Rosa", "Verde", "Sol", "Noite", "Menta", "Vermelho", "Amarelo", "Céu", "Prata", "Chocolate"]);
+    assert.ok(r.linhas.every((n) => n === r.linhas[0]), `${w}px: linhas completas (${r.linhas.join(",")})`);
+    assert.ok(await page.evaluate(() => { const o = document.getElementById("sgOpts"); return o.scrollWidth <= o.clientWidth + 1; }), `${w}px: sem rolar para o lado`);
+    assert.strictEqual(await page.$$eval("#sgOpts .sg-bandeiras .sg-o", (l) => l.length), 10);
+    assert.strictEqual(await page.evaluate(() => SG.bg[8][0] + "|" + SG.bg[17][0]), "Bandeira lésbica|Progress Pride", "números antigos iguais");
+    await page.click("#sgOpts .sg-o[title='Chocolate']");
+    assert.ok(await page.evaluate(() => sgO.bg === 21 && gatoValido(sgO) && catSVG(sgO).includes("#b9794a")));
+    await ctx.close();
+  }
+});
