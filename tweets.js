@@ -215,15 +215,15 @@ async function preparar(f,quadrada,print){
   throw{erro:"Não consegui preparar a imagem."}}
 /** Campo de imagem: { caminho, largura, altura } em d[k]. Aceita arquivo, arrastar e colar. */
 function campoImagem(cx,k,d,o){
-  const id="ntI"+k;let vez=0;
+  const id="ntI"+k;let vez=0,minha=false; // minha: a pessoa escolheu a imagem (o recorte automático do print não mexe nela)
   const pinta=(msg,erro)=>{const v=d[k];cx.innerHTML=`<label for="${id}">${o.rotulo}</label><div class="nt-dz${o.grande?" gr":""}" tabindex="-1">${v&&v.caminho?`<img src="/${esc(v.caminho)}" alt="${o.rotulo}">`:k==="foto"?foto({},"g"):TR('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="m4 18 5-5 3 3 4-5 4 5"/>')}
       <span>${o.dica}</span><span class="nt-dzb"><label class="nt-bt" for="${id}">${v&&v.caminho?"Trocar":o.botao}</label>${v&&v.caminho&&!o.obrigatorio?`<button type="button" class="nt-tira">Tirar</button>`:""}</span><input type="file" id="${id}" accept="image/*" class="sr-only"></div><p class="nt-err${erro?"":" ok"}" id="ntE-${o.campo||k}" role="status">${esc(msg||"")}</p>`;
-    const z=cx.querySelector(".nt-dz");cx.querySelector("input").onchange=e=>{const f=e.target.files[0];f&&manda(f)};const x=cx.querySelector(".nt-tira");if(x)x.onclick=()=>{d[k]=null;pinta();o.mudou&&o.mudou()};
+    const z=cx.querySelector(".nt-dz");cx.querySelector("input").onchange=e=>{const f=e.target.files[0];f&&manda(f)};const x=cx.querySelector(".nt-tira");if(x)x.onclick=()=>{d[k]=null;minha=false;pinta();o.mudou&&o.mudou()};
     z.ondragover=e=>{e.preventDefault();z.classList.add("on")};z.ondragleave=()=>z.classList.remove("on");z.ondrop=e=>{e.preventDefault();z.classList.remove("on");const f=e.dataTransfer.files[0];f&&manda(f)}};
-  async function manda(f){const eu=++vez;pinta("Preparando a imagem…");d.indo=(d.indo||0)+1;
-    try{const r=await Api.enviarImagem(await preparar(f,k==="foto",k==="print"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta("Imagem pronta ✔");o.mudou&&o.mudou()}
+  async function manda(f,auto){const eu=++vez;minha=!auto;if(o.ler)o.ler(f);pinta("Preparando a imagem…");d.indo=(d.indo||0)+1;
+    try{const r=await Api.enviarImagem(await preparar(f,k==="foto",k==="print"),{silencioso:true});if(eu!==vez)return;d[k]={caminho:r.caminho,largura:r.largura,altura:r.altura};pinta(auto?"✂ Recortamos a imagem do print. Confira se ficou certa.":"Imagem pronta ✔");o.mudou&&o.mudou()}
     catch(e){if(eu===vez)pinta((e&&e.erro)||"Não consegui enviar a imagem. Tente de novo.",true)}finally{d.indo--}}
-  cx.colar=manda;pinta()}
+  cx.colar=f=>manda(f);cx.recorte=f=>{if(minha)return;if(f)return manda(f,true);vez++;d[k]=null;pinta()};pinta()}
 document.addEventListener("paste",e=>{if(!FORM)return;const f=[...(e.clipboardData&&e.clipboardData.files||[])].find(x=>/^image\//.test(x.type));if(!f)return;
   e.preventDefault();const z=document.activeElement&&document.activeElement.closest("[data-img]")||FORM.raiz.querySelector(FORM.modo==="print"&&!FORM.d.print?'[data-img="print"]':'[data-img="imagem"]')||FORM.raiz.querySelector('[data-img="foto"]');z&&z.colar&&z.colar(f)});
 
@@ -250,7 +250,7 @@ async function abrirForm(o){
   raiz.innerHTML=`<form class="nt-fz" id="ntF" novalidate aria-labelledby="ntFt">${cab}
     ${o.link?`<p class="nt-lk">${esc(o.link.replace("https://",""))}</p>`:""}
     ${achou?`<p class="nt-av ok" role="status">✓ Dados do tweet encontrados.${x.tem_imagem?" Ele tem vídeo ou imagem: o site mostra sozinho, direto do X.":""}</p>`:o.link?`<p class="nt-av al" role="status">${x.motivo==="nao_existe"?"Não achamos este tweet. Ele pode ter sido apagado, ou o perfil é fechado.":"O X não respondeu agora."} Preencha à mão.</p>`:""}
-    ${modo==="print"?`<div data-img="print"></div>`:""}
+    ${modo==="print"?`<div data-img="print"></div><p class="nt-av" id="ntLeu" role="status" hidden></p>`:""}
     <div class="nt-2">${campo("nome","Nome no perfil",x&&x.nome,inp("nome",' maxlength="80"'),true)}${campo("usuario","@ do perfil",x&&x.usuario,inp("usuario",' maxlength="16" autocapitalize="none" spellcheck="false"'))}</div>
     ${campo("texto","Texto do tweet",x&&x.texto,(ro,v)=>`<textarea id="ntF-texto" name="texto" rows="3" maxlength="4000"${ro} placeholder="Do jeitinho que foi escrito" aria-describedby="ntE-texto">${v}</textarea>`,true)}
     ${achou&&!x.data?`<div class="nt-c"><label for="ntF-data">Data</label><div class="nt-in"><input id="ntF-data" name="data" type="date" min="2006-03-21"></div><p class="nt-err" id="ntE-data"></p></div>`:campo("data","Data",x&&x.data,inp("data",' type="date" min="2006-03-21"'))}
@@ -273,6 +273,23 @@ async function abrirForm(o){
   function pedeFoto(){if(d.foto){pedido.remove();return}const tem=jaTemos();pedido.className="nt-av "+(tem?"ok":"al");pedido.textContent=tem?"✓ Já temos a foto deste perfil: ela entra sozinha.":"Ainda não temos a foto deste perfil. Coloque a foto que ele usa no Twitter.";if(!pedido.isConnected)cxF.before(pedido)}
   pedeFoto();f.elements.usuario.addEventListener("input",pedeFoto);
   f.querySelectorAll("[data-corr]").forEach(b=>b.onclick=()=>{const i=f.elements[b.dataset.corr];i.readOnly=false;i.closest(".nt-in").classList.remove("tr");i.closest(".nt-in").querySelector(".nt-tr").remove();i.dataset.corrigido=1;b.remove();i.focus()});
+  // o print é lido no próprio aparelho e preenche o que estiver em branco (ou o que a leitura anterior colocou); o que a pessoa escreveu fica
+  const AUTO={};let lendo=0,LIDO=null;
+  const poe=(k,v)=>{const i=f.elements[k];if(!i||i.readOnly||i.value.trim()&&i.value!==AUTO[k])return;if(!v&&!AUTO[k])return;i.value=v||"";AUTO[k]=i.value;i.dispatchEvent(new Event("input",{bubbles:true}))};
+  const avisaLeitura=(cls,h)=>{const e=document.getElementById("ntLeu");if(e){e.hidden=false;e.className="nt-av "+cls;e.innerHTML=/^<i/.test(h)?h:`<span>${h}</span>`}};
+  async function lerPrint(arq,quer){const eu=++lendo,ok=()=>eu===lendo&&f.isConnected,c=navigator.connection;
+    try{if(!window.LerPrint)await new Promise((sim,nao)=>{const s=document.createElement("script");s.src="/ler-print.js?v=20261231zzzzzzemh";s.onload=sim;s.onerror=nao;document.head.append(s)})}catch(e){return ok()&&avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.")}
+    if(!ok()||!LerPrint.da())return;
+    if(!quer&&c&&(c.saveData||/2g/.test(c.effectiveType||""))){avisaLeitura("ind",'O site pode ler o print e preencher os campos. Baixa uns 3 MB na primeira vez. <button type="button">Ler o print</button>');document.querySelector("#ntLeu button").onclick=()=>lerPrint(arq,true);return}
+    avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print…');const t=setTimeout(()=>ok()&&avisaLeitura("ind",'<i class="nt-gira"></i>Lendo o print… Na primeira vez demora um pouco mais. Se quiser, já pode ir preenchendo.'),5000);let r=null;
+    try{r=await Promise.race([LerPrint.ler(arq,[...new Set(Tweets.itens.map(t=>t.usuario))]),new Promise((_,no)=>setTimeout(()=>no(Error("demorou")),60000))])}catch(e){}clearTimeout(t);if(!ok())return;
+    if(!r)return avisaLeitura("al","Não deu para ler este print. Preencha os campos à mão.");
+    LIDO=r;const sp=f.elements.so_print;if(sp&&!sp.dataset.mexeu)sp.checked=!!r.conversa;poe("nome",r.nome);poe("usuario",r.usuario);poe("data",r.data);poe("texto",sp&&sp.checked&&r.conversa||r.texto);
+    f.querySelector('[data-img="imagem"]').recorte(r.imagem);
+    const falta=[["nome","o nome"],["usuario","o @"],["texto","o texto"],["data","a data"]].filter(([k])=>!f.elements[k].value.trim()).map(x=>x[1]);
+    avisaLeitura("ok","✓ Lemos o print e preenchemos os campos. <b>Confira antes de enviar</b>: emojis não são lidos, e acentos podem sair errados."+(falta.length?` Falta ${falta.length>1?falta.slice(0,-1).join(", ")+" e "+falta[falta.length-1]:falta[0]}.`:"")+(r.conversa&&sp&&sp.checked?" Parece uma conversa: o print vai aparecer inteiro.":""))}
+  if(!ed)IMG.print.ler=x=>lerPrint(x);
+  if(f.elements.so_print)f.elements.so_print.addEventListener("change",e=>{e.target.dataset.mexeu=1;if(LIDO&&LIDO.conversa)poe("texto",e.target.checked?LIDO.conversa:LIDO.texto)});
   // outro tweet do mesmo @ já tem contexto: oferece o mesmo
   const cxT=f.elements.contexto,cxR=document.getElementById("ntCxR"),reusa=()=>{const u=f.elements.usuario.value.trim().replace(/^@/,"").toLowerCase(),o=u&&!cxT.value.trim()&&Tweets.itens.find(t=>t.contexto&&t.usuario.toLowerCase()===u);
     cxR.innerHTML=o?`<button type="button" class="nt-corr">Usar o mesmo contexto dos outros tweets de @${esc(o.usuario)}</button>`:"";if(o)cxR.firstChild.onclick=()=>{cxT.value=o.contexto;cxT.focus();reusa()}};
