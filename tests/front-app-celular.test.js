@@ -124,6 +124,7 @@ test("Zapeando: tela cheia no app e no computador; cobre a tela, não recarrega 
     await p.evaluate(() => { const f = document.createElement("iframe"); f.className = "prova"; document.querySelector(".jg-tela").prepend(f); });
     await p.waitForTimeout(300);
     await p.evaluate(() => { window.__c = 0; document.querySelector(".prova").onload = () => window.__c++; });
+    const antes = await p.evaluate(() => Math.round(document.querySelector(".jg-tv").getBoundingClientRect().left));
     await p.click(".jg-exp");
     await p.waitForTimeout(500);
     const m = await p.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), t = r(".jg-tv"), dentro = (s) => { const q = r(s); return q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight; };
@@ -138,7 +139,7 @@ test("Zapeando: tela cheia no app e no computador; cobre a tela, não recarrega 
     assert.strictEqual(d.c, 0, "o vídeo não recarrega");
     assert.strictEqual(d.cheia, false);
     assert.match(d.aba, /Zapeando/);
-    assert.ok(d.x >= 0 && d.x < 60, "a TV continua no lugar: " + d.x);
+    assert.ok(Math.abs(d.x - antes) <= 2, `a TV continua no lugar: ${antes} e ${d.x}`);
   });
 });
 
