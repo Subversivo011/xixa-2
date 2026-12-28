@@ -1,4 +1,4 @@
-// Jogos da página inicial, um por slide: Juízo Final, Que ano foi isso?, Zapeando e Copa dos Memes.
+// Jogos da página inicial, um por slide: Juízo Final, Que ano foi isso?, Copa dos Memes e Zapeando.
 // Carregado pelo index.html só quando a parte dos jogos está chegando na tela. Usa ALL, byId, player.js e common.js.
 (function(){
 "use strict";
@@ -400,7 +400,7 @@ const ICONES={
   zap:'<rect x="2.8" y="7.5" width="18.4" height="13" rx="2.8"/><path d="M7.5 2.8 12 7.5l4.5-4.7M15.8 7.5v13M18.5 11.5v.01M18.5 14.8v.01"/>',
   copa:'<path d="M7 3.5h10v5.5a5 5 0 0 1-10 0zM7 5H3.8v1.8A3.7 3.7 0 0 0 7.3 10.5M17 5h3.2v1.8a3.7 3.7 0 0 1-3.5 3.7M12 14v3.5M8 20.5h8M9.5 20.5c0-1.8 1-3 2.5-3s2.5 1.2 2.5 3"/>'},
   icone=k=>`<svg class="jg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[k]}</svg>`;
-const S=[["juizo","Juízo Final",Juizo,"jg-juizo"],["ano","Que ano foi isso?",Ano,"jg-ano"],["zap","Zapeando",TV,"jg-tv"],["copa","Copa dos Memes",Copa,"jg-copa"]];
+const S=[["juizo","Juízo Final",Juizo,"jg-juizo"],["ano","Que ano foi isso?",Ano,"jg-ano"],["copa","Copa dos Memes",Copa,"jg-copa"],["zap","Zapeando",TV,"jg-tv"]];
 sec.innerHTML=`<div class="jg-menu"><div class="jg-abas" role="tablist" aria-label="Escolha o jogo">${S.map((s,i)=>`<button type="button" role="tab" id="jgt-${s[0]}" aria-controls="jgs-${s[0]}" data-i="${i}">${icone(s[0])}<span>${s[1]}</span></button>`).join("")}</div><button type="button" class="jg-sm" data-som></button></div>
 <div class="jg-caixa"><div class="jg-trilho">${S.map(s=>`<div class="jg-s ${s[3]}" role="tabpanel" id="jgs-${s[0]}" aria-labelledby="jgt-${s[0]}"><div class="jg-carga">Carregando…</div></div>`).join("")}</div></div>`;
 const caixa=sec.querySelector(".jg-caixa"),tr=sec.querySelector(".jg-trilho"),paineis=[...tr.children];S.forEach((s,i)=>s[2].el=paineis[i]);
