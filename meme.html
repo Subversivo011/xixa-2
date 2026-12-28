@@ -143,6 +143,7 @@ html[data-theme="dark"] .mm-vers{border-color:#2a4668}
 </head>
 <body>
 <div class="mm-ceu" aria-hidden="true"><div class="ceu"><i class="cm soltas"></i><i class="cm longe"></i><i class="cm perto"></i><i class="cm frente"></i></div></div>
+<script src="redes-sociais.js?v=20261231zzzzzzemk"></script>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
 <script src="common.js?v=20261231zzzzzzemk"></script>
 <script src="patentes.js?v=20261231zzzzzzemk"></script>
@@ -151,7 +152,6 @@ html[data-theme="dark"] .mm-vers{border-color:#2a4668}
 <script src="data.js?v=20261231zzzzzzemk"></script>
 <script src="tweets-dados.js?v=20261231zzzzzzemk"></script>
 <script src="player.js?v=20261231zzzzzzemk"></script>
-<script src="redes-sociais.js?v=20261231zzzzzzemk"></script>
 <script src="viewer.js?v=20261231zzzzzzemk"></script>
 <script src="alertas.js?v=20261231zzzzzzemk"></script>
 <script>
@@ -241,7 +241,7 @@ function creditosHTML(m){
   const nome=c.nome?c.perfil?`<a href="${esc(c.perfil)}" ${fora}>${esc(c.nome)}</a>`:esc(c.nome):c.post?"Autor não identificado":"Ainda não sabemos quem publicou primeiro";
   return `<h2 id="mmCredT">Créditos</h2>
     <div class="mm-cq"><span class="mm-cr" style="--c:${site?"#0b72a8":R.cor}" aria-hidden="true">${site?icon("link"):Redes.icone(c.rede)}</span>
-      <p><small>Publicado originalmente${site?"":" no "+esc(R.nome)} por</small><b>${nome}</b></p>
+      <p>${c.nome||c.post?`<small>Publicado originalmente${site?"":" no "+esc(R.nome)} por</small>`:""}<b>${nome}</b></p>
       ${c.post?`<a class="btn ghost" href="${esc(c.post)}" ${fora}>${icon("link")}Ver publicação</a>`:""}</div>
     <p class="mm-cs">${m.env?`Enviado ao Não Salvo por <a href="/perfil.html?u=${encodeURIComponent(m.env)}">@${esc(m.env)}</a>`:"Adicionado pelo acervo do Não Salvo"}</p>`}
 function buscarCanal(m){
