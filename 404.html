@@ -155,15 +155,14 @@ document.querySelectorAll("#p4 a[data-ic]").forEach(a=>a.insertAdjacentHTML("aft
 // e troca pelo da sessão assim que ela carrega. Mudou o avatar? Na próxima 404 já vem o novo.
 const GATO_PADRAO={fur:1,pat:1,eye:1,acc:3,clo:0,bg:0};
 // sem o fundo do avatar: atrás dele ficam o céu e o fogo
-function gatoSemFundo(o){const d=document.createElement("div");d.innerHTML=catSVG(gatoValido(o)?o:GATO_PADRAO);const g=d.firstElementChild,corpo=[...g.children].findIndex(e=>/^M34 205Q36 156/.test(e.getAttribute("d")||""));
-  [...g.children].slice(0,Math.max(0,corpo)).forEach(e=>{if(!/^(defs|radialGradient|linearGradient|pattern|clipPath)$/i.test(e.tagName))e.remove()});g.setAttribute("width",200);g.setAttribute("height",200);return d.innerHTML}
+function gatoSemFundo(o){return catSVG(gatoValido(o)?o:GATO_PADRAO,"semfundo").replace("<svg ",'<svg width="200" height="200" ')}
 function desenhaGato(o){document.getElementById("gato").innerHTML=gatoSemFundo(o);document.getElementById("gatoInf").innerHTML=gatoSemFundo(o)}
 (function(){let g=null;try{g=JSON.parse(localStorage.getItem("ns_gato404")||"null")}catch(e){}desenhaGato(g)})();
 const _updateAccount404=updateAccount;
 updateAccount=function(){
   _updateAccount404.apply(this,arguments);
   const u=typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario;
-  if(u&&gatoValido(u.avatar_gato)){const o={fur:u.avatar_gato.fur,pat:u.avatar_gato.pat,eye:u.avatar_gato.eye,acc:u.avatar_gato.acc,clo:u.avatar_gato.clo,bg:u.avatar_gato.bg};desenhaGato(o);try{localStorage.setItem("ns_gato404",JSON.stringify(o))}catch(e){}}
+  if(u&&gatoValido(u.avatar_gato)){const o={fur:u.avatar_gato.fur,pat:u.avatar_gato.pat,eye:u.avatar_gato.eye,acc:u.avatar_gato.acc,clo:u.avatar_gato.clo,bg:u.avatar_gato.bg,exp:u.avatar_gato.exp|0};desenhaGato(o);try{localStorage.setItem("ns_gato404",JSON.stringify(o))}catch(e){}}
   else if(typeof ECO!=="undefined"&&ECO.convidado){desenhaGato(null);try{localStorage.removeItem("ns_gato404")}catch(e){}}
 };
 // meme aleatório: um verbete da Memepédia sorteado do acervo
