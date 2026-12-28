@@ -23,9 +23,9 @@ export default function registrar(r) {
       pool.query(`SELECT * FROM (SELECT ${CAPA}, m.publicado_em FROM memes m WHERE m.status = 'publicado' AND m.cuidado_tipo IS NULL ORDER BY m.publicado_em DESC NULLS LAST LIMIT 40) k
                    WHERE youtube_id IS NOT NULL OR imagem IS NOT NULL ORDER BY publicado_em DESC NULLS LAST LIMIT 3`),
       // novidades que chegam por outros PRs: só aparecem quando já estão neste ambiente
-      pool.query("SELECT count(*) FILTER (WHERE redes <> '[]'::jsonb) >= 20 AS redes,
+      pool.query(`SELECT count(*) FILTER (WHERE redes <> '[]'::jsonb) >= 20 AS redes,
                     EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'usuarios' AND column_name = 'foto_gato') AS creditos
-                    FROM personalidades WHERE tipo = 'pessoa'"),
+                    FROM personalidades WHERE tipo = 'pessoa'`),
       u && !u.banido ? doUsuario(pool, u.id, hoje) : null
     ]);
     const limpo = ({ publicado_em, ...m }) => m;
