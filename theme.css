@@ -310,9 +310,9 @@ html.nsp-trava{overflow:hidden}
 .sg-grade .sg-o.sq{display:grid;grid-template-rows:34px auto;place-items:center}
 .sg-grade .sg-o.sq .sg-ic,.sg-grade .sg-o.sq i{margin:0 auto}
 /* gatinho novo: roupa sozinha (mais larga que alta), carinhas das expressões e a quinta aba */
-.sg-grade .sg-o.sq{grid-template-rows:42px auto}.sg-grade .sg-ic{width:42px;height:42px}.sg-grade .sg-o.sq .sg-rp{width:72px;height:35px}
+.sg-grade .sg-o.sq{height:114px;padding-top:9px;align-content:start;grid-template-rows:68px auto}.sg-grade .sg-o.sq .sg-ic{width:68px;height:68px;padding:6px;border-radius:13px;background:linear-gradient(#a9ddf6,#e3f4fc);filter:none!important}
 @media(max-width:430px){.sg-tabs button{padding:9px 2px;letter-spacing:0;text-transform:none;font-size:13px}}
-.sg-exps .sg-o.sq{height:112px;grid-template-rows:72px auto}.sg-exps .sg-rosto{display:block;width:72px;height:72px;border-radius:12px}
+.sg-exps .sg-rosto{display:block;width:68px;height:68px;border-radius:13px}
 .sg-grade .sg-o.sq{font-size:12px;line-height:1.15;overflow-wrap:break-word;hyphens:manual}
 /* bandeiras do orgulho: cada uma com o nome embaixo (legenda), todos os quadros do mesmo tamanho */
 .sg-row.sg-bandeiras{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px 4px;justify-items:center}
