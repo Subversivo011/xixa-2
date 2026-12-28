@@ -329,7 +329,7 @@ const TV={el:null,ligada:false,pausada:false,vol:60,mudo:false,cat:"Todos",visto
     if(st===q.st&&st!==1)return;if(st!==undefined)q.st=st;
     if(res){if(st===1){q.pronto=true;this.errosR=0;this.envia("pauseVideo",[],q)}return} // reserva: carregou o começo, fica pausada esperando a vez
     if(st===1){this.erros=0;if(!this.toca){this.toca=true;clearTimeout(this.tc);this.tc=setTimeout(()=>{this.$(".jg-chuva").classList.remove("on");this.chiar()},Math.max(0,220-(performance.now()-this.t0)));this.preparar()}
-      if(this.pausada||!visivel(2))this.pausar()}
+      if(this.pausada||!visivel(S.findIndex(s=>s[2]===TV)))this.pausar()}
     else if(st===0&&this.toca){this.toca=false;this.canal(1,true)}},
   // o chiado acompanha a tela chiando: liga e para junto com ela, no volume da TV, e respeita o mudo e o botão de efeitos
   chiar(){const v=this.ligada&&!this.pausada&&!this.mudo&&this.$(".jg-chuva").classList.contains("on")&&window.SOM&&SOM.kit&&SOM.ligado()?this.vol/100*.4:0;

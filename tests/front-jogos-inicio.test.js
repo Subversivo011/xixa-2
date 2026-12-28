@@ -28,7 +28,7 @@ async function jogo(o,i){const p=await abrir('/',o);await p.locator('#jogos').sc
 
 test('início: os quatro jogos no lugar dos registros do ano; abas e setas trocam, um ativo por vez, sem passar da tela',async()=>{
   for(const w of [1280,820,390]){const p=await jogo({w},0);assert.equal(await p.locator('#browse').isVisible(),false);
-    assert.deepEqual(await p.locator('.jg-abas button').allTextContents(),['Juízo Final','Que ano foi isso?','Zapeando','Copa dos Memes']);
+    assert.deepEqual(await p.locator('.jg-abas button').allTextContents(),['Juízo Final','Que ano foi isso?','Copa dos Memes','Zapeando']);
     for(const [i,k] of ['juizo','ano','copa','zap'].entries()){await p.locator('.jg-abas button').nth(i).click();await p.waitForTimeout(250);assert.equal(await p.evaluate(()=>Jogos.ativo),k);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert).filter(x=>!x).length),1);
       assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('.jg-trilho').getBoundingClientRect(),s=document.querySelector('.jg-s:not([inert])');return [...s.querySelectorAll('button,h2,.jg-img')].filter(e=>e.offsetParent&&!e.closest('.jg-carta')&&getComputedStyle(e).visibility!=='hidden').map(e=>[e.className,e.getBoundingClientRect()]).filter(([,r])=>r.left<c.left-1||r.right>c.right+1||r.bottom>c.bottom+1).map(x=>x[0])}),[],`${w} ${k}: nada cortado`)}
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.jg-seta,.jg-pontos').count(),0,'só o menu de cima troca');await p.waitForTimeout(700);assert.equal(await p.evaluate(()=>Jogos.ativo),'copa','não troca sozinho');
@@ -237,7 +237,7 @@ test('menu dos jogos usa a mesma letra do menu do site',async()=>{
 });
 
 test('menu dos jogos no celular: baixo (44px), os quatro à vista sem arrastar, e só o jogo aberto mostra o nome',async()=>{
-  const nomes=['Juízo Final','Que ano foi isso?','Zapeando','Copa dos Memes'];
+  const nomes=['Juízo Final','Que ano foi isso?','Copa dos Memes','Zapeando'];
   for(const w of [390,360,320]){const p=await jogo({w},0);
     for(let i=0;i<4;i++){await p.locator('.jg-abas button').nth(i).click();await p.waitForTimeout(400);
       const r=await p.evaluate(()=>{const m=document.querySelector('.jg-abas'),a=m.getBoundingClientRect(),B=[...m.querySelectorAll('button')];return {h:a.height,som:document.querySelector('.jg-sm').getBoundingClientRect().height,rola:m.scrollWidth>m.clientWidth,
@@ -253,8 +253,8 @@ const TELAS=[
   ['juizo',0,async()=>{}],['juizo-fim',0,p=>p.evaluate(()=>{const J=Jogos.Juizo;J.d.memes.forEach(x=>x.voto=true);J.pintar()})],['juizo-convidado',0,async()=>{},{logado:false}],
   ['ano',1,async()=>{}],['ano-acertou',1,p=>p.evaluate(()=>{Jogos.Ano.chute=+Jogos.Ano.a.y;Jogos.Ano.responder()})],['ano-errou',1,p=>p.evaluate(()=>{const A=Jogos.Ano;A.chute=A.a.y>2010?A.de:A.ate;A.responder()})],
   ['ano-resultado',1,async p=>{await p.evaluate(()=>{const A=Jogos.Ano;A.pontos=1500;A.acertos=9;A.acabar()});await p.waitForSelector('.jg-dias')}],
-  ['tv',2,async()=>{}],['tv-ligada',2,async p=>{await p.locator('.jg-liga').click();await p.waitForTimeout(500)}],
-  ['copa',3,async()=>{}],['copa-votou',3,p=>p.evaluate(()=>{const C=Jogos.Copa,j=C.d.jogos[0];j.meu=j.a.id;C.pintar()})],['copa-comparar',3,p=>p.evaluate(()=>{const C=Jogos.Copa,j=C.d.jogos[0];j.meu=j.a.id;C.comparar(1,1)})],['copa-quartas',3,async()=>{},{fase:2}],['copa-encerrada',3,p=>p.evaluate(()=>Jogos.Copa.comparar(1,1)),{fase:2}],['copa-semi',3,async()=>{},{fase:3}],['copa-final',3,async()=>{},{fase:4}]];
+  ['tv',3,async()=>{}],['tv-ligada',3,async p=>{await p.locator('.jg-liga').click();await p.waitForTimeout(500)}],
+  ['copa',2,async()=>{}],['copa-votou',2,p=>p.evaluate(()=>{const C=Jogos.Copa,j=C.d.jogos[0];j.meu=j.a.id;C.pintar()})],['copa-comparar',2,p=>p.evaluate(()=>{const C=Jogos.Copa,j=C.d.jogos[0];j.meu=j.a.id;C.comparar(1,1)})],['copa-quartas',2,async()=>{},{fase:2}],['copa-encerrada',2,p=>p.evaluate(()=>Jogos.Copa.comparar(1,1)),{fase:2}],['copa-semi',2,async()=>{},{fase:3}],['copa-final',2,async()=>{},{fase:4}]];
 for(const tema of ['light','dark'])for(const w of [1280,390])test(`claro e escuro: ${tema} ${w}px, todo texto dos jogos fica legível em todas as telas`,async()=>{
   const ruins=[];
   for(const [nome,i,arma,o={}] of TELAS){const p=await jogo({w,...o},i);await p.evaluate(t=>{document.documentElement.dataset.theme=t},tema);await arma(p);
