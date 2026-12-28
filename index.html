@@ -1150,7 +1150,7 @@ function rkhEuHTML(L,meu,m,uni){
   return `<div class="rkh-eu">${av}<b>Você ainda não está no ranking</b>${bar(4)}<small>${m==="cartas"?'Abra pacotes no <a href="album.html">álbum</a> para entrar no ranking de figurinhas.':"Abra pacotes e complete coleções para ganhar XP."}</small></div>`;
 }
 function renderRankHome(){
-  const el=$("rkHome");if(!el)return;const m=RKH.m,E=RKH[m],uni=m==="xp"?"XP":"figurinhas";
+  const el=$("rkHome");if(!el||window.ABERTURA&&ABERTURA.movendo)return; const m=RKH.m,E=RKH[m],uni=m==="xp"?"XP":"figurinhas";
   const abas=`<div class="rkh-tabs" role="tablist" aria-label="Ranking por">${[["xp","XP"],["cartas","Figurinhas"]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===m}" class="${k===m?"on":""}" onclick="rkhAba('${k}')">${l}</button>`).join("")}</div>`;
   if(E.itens===null&&!E.erro){el.innerHTML=abas+`<p class="rkh-st" role="status">Carregando o ranking…</p>`;
     if(!E.pedindo&&typeof Api!=="undefined"&&Api.ranking){E.pedindo=true;Api.ranking(m,100,{silencioso:true}).then(r=>{E.itens=(r&&r.itens)||[]}).catch(()=>{E.erro=true}).finally(()=>{E.pedindo=false;renderRankHome()})}
