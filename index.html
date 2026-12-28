@@ -680,6 +680,7 @@ function renderGrid(doEndereco){
   if(ds){ds.hidden=!mostraD&&!DEC_F;ds.innerHTML=(mostraD||DEC_F)?[["","Todas as décadas",dAntes.length],...decs].map(([d,l,n])=>`<button type="button" class="${DEC_F===d?"on":""}" aria-pressed="${DEC_F===d}"${n?"":" disabled"} onclick="DEC_F='${d}';renderGrid()">${l} <small>${n}</small></button>`).join(""):""}
   const pc=$("pessoaCard");if(pc){const on=view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA;pc.hidden=!on;pc.innerHTML=on?cabecalhoPessoa(list):""}
   $("chips").style.display=view==="pessoa"?"none":"";
+  notaSelos($("grid"),m=>(view==="ano"&&!query?yKey(m.y)===cur:view!=="pessoa")&&(cat==="Todas"||temCat(m,cat))&&doFormato(m,formato)&&(!DEC_F||view==="ano"||decada(yKey(m.y))===DEC_F)&&(!query||typeof buscarMemes==="function"&&buscarMemes(query,[m]).some(x=>!x.parecido)));
   $("grid").innerHTML=list.length?list.map(a=>card(a,true)).join(""):`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`;
 }
 (function swipe(){let x0=null,y0=0;const c=()=>document.getElementById("cur");

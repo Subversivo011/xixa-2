@@ -657,7 +657,7 @@ function openSignup(){
   document.getElementById("sgU").value=u.apelido||"";
   document.getElementById("sgH").innerHTML=u.cadastro_completo===false?"Crie o seu <em>gatinho.</em>":"Edite o seu <em>gatinho.</em>";
   document.getElementById("sgGoT").textContent=u.cadastro_completo===false?"Salvar e continuar":"Salvar";
-  document.querySelector("#sgm .sg-steps").innerHTML=u.cadastro_completo===false?`<span class="on"><b aria-hidden="true">1</b>Seu gatinho</span><i aria-hidden="true"></i><span><b aria-hidden="true">2</b>Seu perfil</span>`:`<span class="on">Seu perfil e seu gatinho</span>`;
+  document.querySelector("#sgm .sg-steps").innerHTML=u.cadastro_completo===false?`<span class="on"><b aria-hidden="true">1</b>Gatinho</span><i aria-hidden="true"></i><span><b aria-hidden="true">2</b>Perfil</span><i aria-hidden="true"></i><span><b aria-hidden="true">3</b>Selos</span>`:`<span class="on">Seu perfil e seu gatinho</span>`;
   sgErros("","");document.getElementById("sgm").classList.add("open");sgRender();
   // foco no primeiro campo; em tela de toque vai para o próprio diálogo (focar o campo abriria o teclado e cobriria a prévia)
   const alvo=matchMedia("(pointer:coarse)").matches?document.querySelector("#sgm .sg-box"):document.getElementById("sgU");
@@ -789,12 +789,12 @@ addEventListener("message",e=>{if(e.origin!==location.origin||!e.data||e.data.ti
   sgFrPronto=true;const w=document.getElementById("sgFr");if(w)w.classList.add("ok");
   if(e.data.layout!==sgLay)try{sgFr.contentWindow.postMessage({tipo:"previa",layout:sgLay},location.origin)}catch(x){}});
 function sgPasso2(r){
-  sgR2=r;const u=SESSAO.usuario;sgLay=PERFIL_VISUAIS.some(v=>v[0]===u.perfil_layout)?u.perfil_layout:"orkut";
+  carregarSelos().catch(()=>{});sgR2=r;const u=SESSAO.usuario;sgLay=PERFIL_VISUAIS.some(v=>v[0]===u.perfil_layout)?u.perfil_layout:"orkut";
   const box=document.querySelector("#sgm .sg-box");box.classList.add("p2");
   let p2=document.getElementById("sgP2");
   if(!p2){box.insertAdjacentHTML("beforeend",`<section class="sg-p2" id="sgP2" aria-labelledby="sgP2H"></section>`);p2=document.getElementById("sgP2")}
   document.getElementById("sgm").setAttribute("aria-labelledby","sgP2H");
-  p2.innerHTML=`<div class="sg-p2-tx"><div class="sg-steps"><span><b aria-hidden="true">✓</b>Seu gatinho</span><i aria-hidden="true"></i><span class="on"><b aria-hidden="true">2</b>Seu perfil</span></div>
+  p2.innerHTML=`<div class="sg-p2-tx"><div class="sg-steps"><span><b aria-hidden="true">✓</b>Gatinho</span><i aria-hidden="true"></i><span class="on"><b aria-hidden="true">2</b>Perfil</span><i aria-hidden="true"></i><span><b aria-hidden="true">3</b>Selos</span></div>
      <h2 id="sgP2H">Escolha o visual do seu <em>perfil.</em></h2>
      <p class="s">Seu perfil fica igual a uma rede social de antigamente. Suas figurinhas e as trocas aparecem do jeito dela. Dá para mudar quando quiser.</p></div>
     <div class="sg-p2-pv" id="sgP2Pv"></div>
@@ -817,7 +817,9 @@ async function sgFim(salvar){
     b.disabled=false}
   const box=document.querySelector("#sgm .sg-box");box.classList.remove("p2");document.getElementById("sgm").setAttribute("aria-labelledby","sgH");
   sgFr=null;if(sgRO)sgRO.disconnect();const p2=document.getElementById("sgP2");if(p2)p2.innerHTML="";
-  closeSignup();
+  // passo 3: os selos que a pessoa não quer ver; depois dele, os avisos do fim do cadastro
+  const S=await carregarSelos().catch(()=>null);closeSignup();
+  if(S&&SESSAO&&SESSAO.usuario&&SESSAO.usuario.selos_ocultos===null)await new Promise(fim=>S.abrir({modo:"cadastro",fim}));
   if(r.pacote_boas_vindas){toast(salvar?`Visual ${sgVis(sgLay)[1]} salvo! Seu pacote de boas-vindas está esperando.`:"Seu pacote de boas-vindas está esperando!",4200);try{await atualizarCarteira()}catch(e){}renderWallet()}
   else toast(salvar?`Perfil salvo com o visual ${sgVis(sgLay)[1]}!`:"Perfil salvo!");
   if(typeof onAccountChange==="function")onAccountChange();
@@ -891,7 +893,46 @@ const seloNome=m=>ehMais18(m)?"Proibido para menores de 18":"Selo de cuidado";
 // deixa no MEMES só os memes da ala (chamado depois do data.js e de novo quando o acervo do banco chega)
 // MEMES_TODOS guarda o acervo inteiro: as cartas (perfil) e os links para memes de fora da ala ainda precisam dele
 let MEMES_TODOS=null;
-function filtrarAla(){if(!ALA||typeof MEMES==="undefined")return;MEMES_TODOS=MEMES.slice();for(let i=MEMES.length-1;i>=0;i--)if(!naAla(MEMES[i]))MEMES.splice(i,1)}
+function filtrarAla(){if(!ALA&&!SELOS_FORA.size||ALA_FORA||typeof MEMES==="undefined")return;MEMES_TODOS=MEMES.slice();for(let i=MEMES.length-1;i>=0;i--)if(ALA&&!naAla(MEMES[i])||seloFora(MEMES[i]))MEMES.splice(i,1)}
+
+// ---- Selos escondidos: quem não quer ver memes com um selo (racismo, +18…) deixa de ver em todo o site, como na ala: eles saem do MEMES ----
+// A conta manda (usuario.selos_ocultos: null = ainda não respondeu); o localStorage é o espelho, para já abrir a página certa. No álbum nada some.
+let SELOS_FORA=new Set();try{const l=JSON.parse(localStorage.getItem("ns_selos_fora")||"[]");if(Array.isArray(l))SELOS_FORA=new Set(l)}catch(e){}
+const seloFora=m=>!!(m&&m.cuidado&&SELOS_FORA.has(m.cuidado.tipo));
+/** O meme que esta pessoa escondeu, para quem chegou pelo link dele. */
+const memeEscondido=id=>SELOS_FORA.size&&MEMES_TODOS&&MEMES_TODOS.find(m=>m.id===id&&seloFora(m))||null;
+function definirSelos(l){
+  if(l.length===SELOS_FORA.size&&l.every(x=>SELOS_FORA.has(x)))return;
+  if(MEMES_TODOS)MEMES.splice(0,MEMES.length,...MEMES_TODOS);MEMES_TODOS=null;SELOS_FORA=new Set(l);
+  try{l.length?localStorage.setItem("ns_selos_fora",JSON.stringify(l)):localStorage.removeItem("ns_selos_fora")}catch(e){}
+  filtrarAla();if(typeof avisarAcervo==="function")avisarAcervo();if(typeof Tweets!=="undefined"&&Tweets.chegou)document.dispatchEvent(new Event("ns:tweets"));document.dispatchEvent(new Event("ns:selos"))}
+// tweets +18: saem da lista quando a pessoa esconde o +18 (a página do tweet continua abrindo, com o aviso)
+let TWEETS_TODOS=null;
+document.addEventListener("ns:tweets",()=>{const L=Tweets.itens;if(TWEETS_TODOS&&TWEETS_TODOS.de===L)L.splice(0,L.length,...TWEETS_TODOS.l);TWEETS_TODOS={de:L,l:L.slice()};if(SELOS_FORA.has("adulto"))for(let i=L.length-1;i>=0;i--)if(L[i].adulto)L.splice(i,1)});
+const tweetPorId=id=>(TWEETS_TODOS?TWEETS_TODOS.l:Tweets.itens).find(t=>t.id===id);
+// embaixo das listas: quantos ficaram de fora, para ninguém achar que o meme sumiu do site
+function notaSelos(depois,passa){let e=document.getElementById("selosNota");const n=depois&&SELOS_FORA.size&&MEMES_TODOS?MEMES_TODOS.filter(m=>seloFora(m)&&(!ALA||naAla({...m,cuidado:null}))&&passa(m)).length:0;
+  if(!n){e&&e.remove();return}if(!e){e=document.createElement("p");e.id="selosNota";e.className="selos-nota"}if(depois.nextElementSibling!==e)depois.after(e);
+  e.innerHTML=`${icon("eyeoff")}<span>${n===1?"1 meme escondido pelas suas escolhas":fmtN(n)+" memes escondidos pelas suas escolhas"}</span><a href="/perfil.html#selos">Mudar</a>`}
+const fmtN=n=>Number(n).toLocaleString("pt-BR");
+/** Página de um meme escondido: avisa e deixa ver só desta vez. */
+function telaEscondido(el,m,ver){carregarSelos().then(S=>{const s=S.LISTA.find(x=>x[0]===m.cuidado.tipo);
+  el.innerHTML=`<div class="se-esc"><div><i aria-hidden="true">${icon("eyeoff")}</i><small>Escondido por você</small><h1>Este meme tem o selo ${s?s[1]:"de cuidado"}</h1><p>Você escolheu não ver memes com esse selo.</p></div><div><button type="button" class="btn" data-ver>${icon("eye")}Ver só desta vez</button><a class="btn ghost" href="/perfil.html#selos">Mudar minhas escolhas</a><a class="btn ghost" href="/">Voltar ao início</a></div></div>`;
+  el.querySelector("[data-ver]").onclick=ver}).catch(ver)}
+let SELOS_PRONTO=null;
+function carregarSelos(){if(window.Selos)return Promise.resolve(window.Selos);if(SELOS_PRONTO)return SELOS_PRONTO;const v="20261231zzzzzzemh";
+  return SELOS_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{SELOS_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/selos.css?v="+v;l.onerror=falhou;
+    l.onload=()=>{const s=document.createElement("script");s.src="/selos.js?v="+v;s.onload=()=>ok(window.Selos);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
+// a conta chegou: aplica a escolha dela; quem já tem conta e nunca respondeu vê a pergunta uma vez, sem atropelar o que está fazendo
+function selosDaConta(){const u=SESSAO&&SESSAO.usuario;if(!u){definirSelos([]);return}
+  if(!("selos_ocultos" in u))return;definirSelos(u.selos_ocultos||[]);
+  if(u.selos_ocultos!==null||u.cadastro_completo===false||window!==top||/so-envio/.test(document.documentElement.className))return;
+  let n=0;const t=setInterval(()=>{const a=document.activeElement;if(++n>300||!SESSAO||!SESSAO.usuario||SESSAO.usuario.selos_ocultos!==null)return clearInterval(t);
+    if(document.hidden||/^(INPUT|TEXTAREA|SELECT)$/.test(a&&a.tagName||"")||document.querySelector(".vw,.jg-video,.jg-tela iframe,#pop,#abre,.env-pop")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open,#sgm.open')].some(e=>e.getClientRects().length))return;
+    // uma janela sozinha por dia: se as Boas novas ou a retrospectiva já abriram hoje, a pergunta fica para outro dia; e, se ela abre, elas ficam
+    if(NOVV.pop===hojeBR())return clearInterval(t);if(typeof RETRO!=="undefined"&&RETRO.janela)return;
+    clearInterval(t);const cala=()=>{if(novEspera>0)clearInterval(novEspera);novEspera=1e9;NOVV.pop=hojeBR();novvSave()};
+    carregarSelos().then(S=>{cala();S.abrir({modo:"novidade",fim:cala})}).catch(()=>{})},1000)}
 // régua de anos: na ala, só os anos que têm meme
 function anosDaAla(keys,yk){if(!ALA||typeof MEMES==="undefined")return keys;const tem=new Set(MEMES.map(m=>yk(m.y)));for(let i=keys.length-1;i>=0;i--)if(!tem.has(keys[i]))keys.splice(i,1);return keys}
 function entrarNaAla(){try{sessionStorage.setItem("ns_ala","lgbt")}catch(e){}location.href="index.html?ala=lgbt"}
@@ -926,8 +967,8 @@ if(ALA){if(document.readyState==="loading")document.addEventListener("DOMContent
 // ---- Sessão do servidor (login com Discord): GET /api/eu ----
 let SESSAO=null;
 async function carregarSessao(){
-  try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();throw e}
-  updateAccount();prefsPlayerDaConta();avisoCargoAuto();meusEnviosPeloLink();
+  try{SESSAO=await Api.eu()}catch(e){SESSAO=null;updateAccount();if(e&&e.status===401)selosDaConta();throw e}
+  updateAccount();selosDaConta();prefsPlayerDaConta();avisoCargoAuto();meusEnviosPeloLink();
 }
 // sons e alertas da época e a linha do tempo imersiva da home: a conta manda; o localStorage é o espelho que os players leem (e a escolha de quem não entrou).
 // Conta sem escolha + escolha feita neste navegador antes de entrar: leva a escolha para a conta.
@@ -977,7 +1018,7 @@ function contaSessaoHTML(){
   const u=SESSAO.usuario,p=SESSAO.patente&&SESSAO.patente.nome?SESSAO.patente.nome:"";
   return `<div class="account-actions"><span class="acct-wrap"><button type="button" class="sg-acct" onclick="abrirMenuConta(event)" aria-haspopup="menu" aria-expanded="false" aria-controls="acct-menu" title="Meu perfil: ${escapeHtml(u.apelido)}${p?" · "+escapeHtml(p):""}"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido)}${p?"<b>"+escapeHtml(p)+"</b>":""}</span></button><div class="acct-menu" id="acct-menu" role="menu" hidden>
     <a role="menuitem" href="perfil.html">${icon("user")}Ver o meu perfil</a>
-    <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar o meu perfil</a>
+    <a role="menuitem" href="perfil.html#editar">${icon("edit")}Editar perfil / Selos</a>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openSignup()">${icon("cat")}Editar gatinho e apelido</button>
     <button type="button" role="menuitem" onclick="fecharMenuConta();openTestPanel()">${icon("star")}Seu progresso</button>
     <button type="button" role="menuitem" onclick="fecharMenuConta();abrirMeusEnvios()">${icon("send")}Meus envios</button>
@@ -1170,6 +1211,7 @@ const ICONS={
  back:'<path d="M10 6l-6 6 6 6M4 12h16"/>',
  book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/><path d="M9 7.5h7M9 11h5"/>',
  care:'<path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5 4.4-1.3 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="M12 8.5v4.5M12 16h.01"/>',
+ eyeoff:'<path d="M4 4l16 16M9.9 5.2A9.7 9.7 0 0 1 12 5c5 0 8.5 4 9.5 7a11.5 11.5 0 0 1-2.7 4M6.3 6.9A12 12 0 0 0 2.5 12c1 3 4.5 7 9.5 7a9.6 9.6 0 0 0 4.7-1.2M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
  eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/>',
  extlink:'<path d="M14 4h6v6M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>',
  edit:'<path d="M4 20h4L19 9l-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/>',
@@ -1772,7 +1814,7 @@ function abrirAvisoCargo(papelForcado){
         <li><span class="cg-n">1</span><div><b>Clique no seu gatinho</b><small>No topo do site, à direita</small>
           <div class="cg-demo cg-acct" aria-hidden="true"><span class="sg-av">${avatarSessaoHTML(u)}</span><span>${escapeHtml(u.apelido||"")}${pat?`<b>${escapeHtml(pat)}</b>`:""}</span><i class="cg-cur"></i></div></div></li>
         <li><span class="cg-n">2</span><div><b>Escolha “${nome}”</b><small>É a penúltima opção do menu</small>
-          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar o meu perfil</span><span>${icon("cat")}Editar gatinho e apelido</span><span>${icon("star")}Seu progresso</span><span>${icon("send")}Meus envios</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
+          <div class="cg-demo cg-menu" aria-hidden="true"><span>${icon("user")}Ver o meu perfil</span><span>${icon("edit")}Editar perfil / Selos</span><span>${icon("cat")}Editar gatinho e apelido</span><span>${icon("star")}Seu progresso</span><span>${icon("send")}Meus envios</span><span class="cg-alvo">${icon("moderation")}${nome}</span><span>${icon("logout")}Sair</span></div></div></li>
       </ol></div>
     <div class="cg-bts"><a class="btn cg-ir" href="${dest}" data-cg-ir>${icon("moderation")}Abrir a ${nome}</a><button type="button" class="btn ghost" data-cg-x>Entendi</button></div>
   </div>`;

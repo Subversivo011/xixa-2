@@ -214,9 +214,10 @@ function origemDe(m){
   if(m.yt){const ini=m.ini||typeof LINKS_OK!=="undefined"&&LINKS_OK[m.id]&&LINKS_OK[m.id].ini||0;return{de:"do YouTube",url:"https://www.youtube.com/watch?v="+encodeURIComponent(m.yt)+(ini?"&t="+ini+"s":"")}}
   const r=m.rede&&{x:"do X",instagram:"do Instagram",tiktok:"do TikTok"}[m.rede.tipo];
   return r?{de:r,url:m.rede.url}:m.fb?{de:"do Facebook",url:m.fb}:{de:"do meme"}}
-let PINTADO="";
+let PINTADO="",SO_AGORA=false; // SO_AGORA: a pessoa escondeu o selo deste meme, mas pediu para ver desta vez
 function pintar(){
-  const el=document.getElementById("mm"),m=ID&&MEMES.find(x=>x.id===ID);
+  const el=document.getElementById("mm"),fora=ID&&memeEscondido(ID),m=ID&&MEMES.find(x=>x.id===ID)||SO_AGORA&&fora||null;
+  if(!m&&fora){if(PINTADO!=="fora"){PINTADO="fora";document.title="Meme escondido por você · NÃO SALVO";telaEscondido(el,fora,()=>{SO_AGORA=true;pintar()})}return}
   if(!m){
     if(PINTADO==="vazio")return;PINTADO="vazio";meta('meta[name="robots"]',"content","noindex");document.title="Meme não encontrado · NÃO SALVO";
     el.innerHTML=`<div class="mm-vazio"><h1>Meme não encontrado</h1><p>Esse endereço não leva a nenhum meme do acervo. Ele pode ter mudado de nome ou saído do museu.</p>
@@ -259,7 +260,7 @@ function pintar(){
     try{await navigator.clipboard.writeText(lk.url);toast(`Link ${lk.de} copiado: ${lk.url}`,3600)}catch(e){prompt("Copie o link do vídeo:",lk.url)}};
 }
 // meme que só existe no servidor (enviado depois do data.js): espera o acervo antes de dizer que não existe
-if(!ID||MEMES.find(x=>x.id===ID))pintar();else setTimeout(()=>{if(!PINTADO)pintar()},6000);
+if(!ID||MEMES.find(x=>x.id===ID)||memeEscondido(ID))pintar();else setTimeout(()=>{if(!PINTADO)pintar()},6000);
 document.addEventListener("ns:acervo",pintar);
 document.addEventListener("ns:tweets",()=>{if(PINTADO&&PINTADO!=="vazio")pintar()});Tweets.carregar();
 </script>

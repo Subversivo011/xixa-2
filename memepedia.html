@@ -437,7 +437,7 @@ function rota(){const id=decodeURIComponent(location.hash.slice(1));WK.dec="";
   const pes=Pers.achar(id)||Pers.doMeme(id);
   if(pes&&!foraDaAla(id)){if(pes.id!==id)WK.veio={p:pes.id,m:id};else if(WK.veio&&WK.veio.p!==id)WK.veio=null;const veio=WK.veio?MEMES.find(x=>x.id===WK.veio.m):null;if(pes.id!==id)history.replaceState(null,"","#"+pes.id);WK.ano="";lista();pagina({...pes},veio);
     if(window.Conquistas){Conquistas.evento("verbete",veio?veio.id:pes.memes[0]||pes.id);Conquistas.evento("pessoa",pes.id)}$("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"});return}
-  if(foraDaAla(id))return sairDaAla();const m=MEMES.find(x=>x.id===id);WK.ano="";lista();if(m){verbete(m);if(window.Conquistas)Conquistas.evento("verbete",m.id)}else home();
+  if(foraDaAla(id))return sairDaAla();const fora=memeEscondido(id),m=MEMES.find(x=>x.id===id)||(WK.soAgora===id?fora:null);WK.ano="";lista();if(!m&&fora){document.title="Meme escondido por você · Memepédia";telaEscondido($("wm"),fora,()=>{WK.soAgora=id;rota()})}else if(m){verbete(m);if(window.Conquistas)Conquistas.evento("verbete",m.id)}else home();
   $("side").classList.remove("open");window.scrollTo({top:0,behavior:"instant"})}
 addEventListener("hashchange",rota);
 function onAccountChange(){rota()}

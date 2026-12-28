@@ -695,6 +695,7 @@ function palco(){
   st.querySelectorAll(".lt-ab").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.id)});
   st.querySelectorAll("[data-ver]").forEach(b=>b.onclick=ev=>{ev.stopPropagation();ver(b.dataset.ver)});
   st.querySelectorAll(".lt-it").forEach(a=>a.onclick=ev=>{if(ev.target.closest("a,button"))return;const b=a.querySelector(".lt-ab");b&&b.click()});
+  notaSelos(st,m=>yKey(m.y)===k&&(ST.cat==="Todas"||temCat(m,ST.cat))&&doFormato(m,ST.fmt));
   $("imvBtn").setAttribute("aria-checked",String(imv));$("imvBtn").hidden=false;
   // os memes entram com animação conforme aparecem na tela
   const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}}),{rootMargin:"0px 0px -40px"});

@@ -56,7 +56,7 @@
 
 <dialog class="pf-dlg" id="dlg" aria-labelledby="dlgT" aria-modal="true">
   <form method="dialog" id="dlgF">
-    <h2 id="dlgT">Editar o meu perfil</h2>
+    <h2 id="dlgT">Editar perfil</h2>
     <div class="dlg-corpo" id="dlgCorpo">
     <p>Escolha a rede da sua época e a carta que vai ficar em destaque. A foto do perfil é o seu gatinho.</p>
     <fieldset><legend><span id="laysL">Visual do perfil</span> <span class="dica" id="laysN" aria-live="polite"></span></legend><div class="pf-lays" id="lays" role="radiogroup" aria-labelledby="laysL"></div></fieldset>
@@ -793,8 +793,9 @@ $("dlgMfF").onsubmit=async ev=>{ev.preventDefault();const r=$("mfLista").querySe
 // depois de salvar o gatinho/apelido no criador, o perfil é recarregado (o apelido pode ter mudado)
 function onAccountChange(){if(!P||!P.perfil.eh_meu||!SESSAO||!SESSAO.usuario)return;const ap=SESSAO.usuario.apelido;history.replaceState(null,"","perfil.html?u="+encodeURIComponent(ap));carregar(ap).then(()=>{ // o perfil é redesenhado: devolve o foco ao lápis do gatinho (ou ao título), não ao body
     const l=document.querySelector(".pf-edw-av")||document.querySelector("#pf h1");if(l){if(!l.matches("button"))l.tabIndex=-1;l.focus()}})}
-function abrirEdicao(foco){
-  const p=P.perfil;
+async function abrirEdicao(foco,aba){
+  const p=P.perfil;for(let i=0;i<50&&!SESSAO;i++)await new Promise(ok=>setTimeout(ok,100)); // as escolhas de selos vêm da sessão
+  const S=await carregarSelos().catch(()=>null);if(S)S.abas($("dlg"),$("dlgCorpo"),aba); // abas "Perfil" e "Selos" (selos.js)
   // cada opção: miniatura do perfil naquela rede (com o seu gatinho) e o nome na letra típica da época (sem logo)
   const av=gatoValido(p.avatar_gato)?catSVG(p.avatar_gato):"";
   $("lays").innerHTML=Object.entries(LAYOUTS).map(([k,v])=>`<label class="pf-lay l-${k}"><input type="radio" name="lay" value="${k}" ${k===p.layout?"checked":""}><span class="mini mini-${k}" aria-hidden="true"><b class="t"></b><span class="av">${av}</span><b class="x1"></b><b class="x2"></b><b class="x3"></b></span><span class="nm">${esc(v.nome)}</span><small>${esc(v.dica)}</small></label>`).join("");
@@ -803,7 +804,7 @@ function abrirEdicao(foco){
   const fid=P.carta_favorita?P.carta_favorita.id:"";
   $("fav").innerHTML=l.length?`<label class="pf-fav nenhuma"><input type="radio" name="fav" value="" ${fid?"":"checked"}><span class="pf-fv-n"><b>Nenhuma</b></span></label>`+l.map(c=>`<label class="pf-fav"><input type="radio" name="fav" value="${esc(c.id)}" ${fid===c.id?"checked":""}>${carta(c)}</label>`).join(""):`<p class="pf-vazio">Você ainda não tem figurinhas. Abra um pacote no álbum!</p>`;
   $("mostrarTrocas").checked=!!p.mostrar_trocas;
-  $("dlgErro").textContent="";$("dlg").showModal();
+  $("dlgErro").textContent="";if(!$("dlg").open)$("dlg").showModal();if(S&&aba==="selos"){contarVisual();return $("dlg").querySelector(".se-aba").focus({preventScroll:true})}
   const sel=$(foco==="fav"?"fav":"lays").querySelector("input:checked")||$("lays").querySelector("input:checked");sel&&sel.focus({preventScroll:foco!=="fav"}); // foco na rede atual (ou na favorita, pelo lápis da carta)
   $("favN").textContent=l.length?`${l.length} carta${l.length===1?"":"s"}`:"";contarVisual();
   rolarAtivo($("fav"));if(foco!=="fav")rolarVisual();
@@ -822,7 +823,8 @@ $("btGato").onclick=()=>{$("dlg").close();if(typeof openSignup==="function")open
 $("dlgF").onsubmit=async ev=>{ev.preventDefault();
   const lay=($("dlgF").querySelector("input[name=lay]:checked")||{}).value||P.perfil.layout,fav=(($("dlgF").querySelector("input[name=fav]:checked")||{}).value)||null;
   const corpo={perfil_layout:lay,carta_favorita:fav},bt=$("btSalvar");if($("mostrarTrocas").checked!==!!P.perfil.mostrar_trocas)corpo.mostrar_trocas=$("mostrarTrocas").checked;bt.disabled=true;$("dlgErro").textContent="";
-  try{await Api.perfil(corpo);$("dlg").close();toast("Perfil salvo!");await carregar(P.perfil.apelido);avisar("Perfil salvo")}
+  const selos=window.Selos?Selos.corpo():{};Object.assign(corpo,selos);
+  try{const r=await Api.perfil(corpo);if(r&&r.usuario&&SESSAO)SESSAO.usuario=r.usuario;if(selos.selos_ocultos)definirSelos(selos.selos_ocultos);$("dlg").close();toast(selos.selos_ocultos&&$("dlg").dataset.aba==="selos"?"Selos salvos!":"Perfil salvo!");await carregar(P.perfil.apelido);avisar("Perfil salvo")}
   catch(e){$("dlgErro").textContent=(e&&e.erro)||"Não consegui salvar agora. Tente de novo."}
   finally{bt.disabled=false}};
 
@@ -850,7 +852,7 @@ if(PREVIA)addEventListener("message",e=>{if(e.origin!==location.origin||!e.data|
 (async()=>{
   if(pedido){if(!/^[A-Za-z0-9_.\-]{3,20}$/.test(pedido))return estado("Perfil não encontrado","Esse nome não existe por aqui.","");await carregar(pedido);abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados();if(location.hash==="#publicacoes")irParaRecados("posts");return}
   // sem ?u= : o próprio perfil
-  try{const eu=await Api.eu({silencioso:true});if(eu&&eu.usuario){history.replaceState(null,"","perfil.html?u="+encodeURIComponent(eu.usuario.apelido)+location.hash);await carregar(eu.usuario.apelido);if(location.hash==="#editar"&&P&&P.perfil.eh_meu)abrirEdicao();abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados()}}
+  try{const eu=await Api.eu({silencioso:true});if(eu&&eu.usuario){history.replaceState(null,"","perfil.html?u="+encodeURIComponent(eu.usuario.apelido)+location.hash);await carregar(eu.usuario.apelido);if(/^#(editar|selos)$/.test(location.hash)&&P&&P.perfil.eh_meu)abrirEdicao("",location.hash.slice(1));abrirConquistaDoLink();if(location.hash==="#recados")irParaRecados()}}
   catch(e){estado("Entre para ver o seu perfil","Os perfis são só para quem entrou com o Discord.",`<br><a class="pf-bt pri" href="/entrar.html?voltar=%2Fperfil.html">Entrar com Discord</a>`)}
 })();
 </script>
