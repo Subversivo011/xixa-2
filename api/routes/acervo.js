@@ -38,6 +38,7 @@ const COLUNAS = `m.id, m.titulo, m.ano, m.data, m.categoria, m.tipo, m.raridade,
   (SELECT o.id FROM memes o WHERE o.id = m.versao_de AND o.status = 'publicado') AS versao_de, m.versao_tipo, m.adicionado_em, m.publicado_em,
   (SELECT w.id::int FROM tweets w WHERE w.lugar_de = m.id AND w.status = 'publicado') AS tweet,
   (SELECT u.apelido FROM envios e JOIN usuarios u ON u.id = e.usuario_id WHERE e.meme_id = m.id AND u.removida_em IS NULL ORDER BY e.id LIMIT 1) AS enviado_por,
+  (SELECT u.foto_gato FROM envios e JOIN usuarios u ON u.id = e.usuario_id WHERE e.meme_id = m.id AND u.removida_em IS NULL ORDER BY e.id LIMIT 1) AS enviado_gato,
   COALESCE((SELECT json_agg(t.e ORDER BY t.e) FROM (
       SELECT 'copa:' || to_char(c.inicio + CASE c.fases WHEN 3 THEN 13 ELSE 27 END, 'YYYY') AS e FROM copas c WHERE c.campeao = m.id
       UNION SELECT 'juizo:' || to_char(j.dia + 6, 'YYYY') FROM juizo_memes j WHERE j.meme_id = m.id AND j.fechado_em IS NOT NULL AND j.salvo > j.nao_salvo) t), '[]'::json) AS etiquetas,
