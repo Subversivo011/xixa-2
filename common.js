@@ -466,7 +466,7 @@ async function retroInicio(){
   let livre=0,vezes=0;const T=setInterval(()=>{if(++vezes>400)return clearInterval(T);
     const jg=document.getElementById("jogos"),b=jg&&jg.getBoundingClientRect(),noJogo=!!b&&b.height>0&&b.top<innerHeight/2&&b.bottom>innerHeight/2;
     const ocupado=document.hidden||noJogo||!!document.querySelector(".jg-video,.jg-tela iframe,#pop,#abre")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
-    livre=ocupado?0:livre+1;if(livre<4)return;clearInterval(T);if(RETRO.r.vista||RETRO.r.fechada)return;
+    livre=ocupado?0:livre+1;if(livre<4)return;clearInterval(T);if(RETRO.r.vista||RETRO.r.fechada||NOVV.pop===h)return;
     NOVV.pop=h;novvSave();R.janela(r,()=>abrirRetro());Api.retroMarca("aviso",{silencioso:true}).catch(()=>{});retroGuardar({avisada:true,desde:r.desde||new Date().toISOString()})},500)}
 
 // ---- o site como aplicativo no celular (manifest.json, /app/, sw.js; o convite fica em app-celular.js + .css, carregados só na hora) ----
