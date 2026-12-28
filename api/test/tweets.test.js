@@ -15,9 +15,10 @@ const ADM = { headers: { authorization: 'Bearer ' + 'token-de-teste' } };
 const POST = (c, corpo, u) => s.post(c, corpo, como(u));
 const img = () => `midias/envio-${String(++n).padStart(12, '0')}.webp`;
 const oembed = (o = {}) => ({ author_name: 'Fulano &amp; Cia', author_url: 'https://twitter.com/fulano', html: `<blockquote class="twitter-tweet"><p lang="pt" dir="ltr">${o.p ?? 'Oi <a href="https://twitter.com/x">@amigo</a><br>tudo &quot;bem&quot;?'}</p>&mdash; Fulano (@fulano) <a href="https://twitter.com/fulano/status/1?ref_src=x">June 25, 2010</a></blockquote>\n` });
+const CURTOS = {}; // link curto -> para onde aponta
 const X = {}; // post_id -> resposta de mentira
 before(async () => {
-  usarBuscaTweet(async (u) => { const id = /status%2F(\d+)/.exec(u)[1], r = X[id]; if (!r) return { ok: false, status: 404 }; if (r === 'fora') throw new Error('sem rede'); return { ok: true, status: 200, json: async () => r }; });
+  usarBuscaTweet(async (u, o) => { const c = /^https:\/\/t\.co\/(\w+)$/.exec(u); if (c) { assert.equal(o.redirect, 'manual', 'não segue o link'); if (CURTOS[c[1]] === 'fora') throw new Error('sem rede'); return { status: 301, headers: new Headers(CURTOS[c[1]] ? { location: CURTOS[c[1]] } : {}) }; } const id = /status%2F(\d+)/.exec(u)[1], r = X[id]; if (!r) return { ok: false, status: 404 }; if (r === 'fora') throw new Error('sem rede'); return { ok: true, status: 200, json: async () => r }; });
   if (skip) return; db = await bancoDeTeste({ seed: true }); s = await servidor(db.pool, { adminToken: 'token-de-teste', autenticar: criarAutenticadorStub({ AUTH_STUB: '1', DB_NAME: 'naosalvo_test' }) });
 });
 after(async () => { if (skip) return; await s.fechar(); await db.fechar(); });
@@ -40,6 +41,15 @@ test('resposta do X: texto limpo, data certa e aviso de imagem', () => {
   assert.equal(lerOembed(oembed({ p: '&lt;script&gt;' }), '1').texto, '<script>', 'vira texto; quem mostra escapa');
   assert.equal(lerOembed({ html: 'outra coisa' }, '1'), null); assert.equal(lerOembed(null, '1'), null);
   assert.equal(diaDoPost('1342622242329526277'), '2020-12-25', 'dia no horário do Brasil'); assert.equal(diaDoPost('17029418162'), null);
+});
+
+test('tweet que comenta outro: acha o citado pelo link curto; se o X não libera, avisa de quem era', async () => {
+  const com = (t, c) => oembed({ p: `${t} <a href="https://t.co/${c}">https://t.co/${c}</a>` }), ver = (id) => consultarX(lerLink('https://x.com/a/status/' + id));
+  Object.assign(CURTOS, { cit: 'https://twitter.com/beltrano/status/602', sumiu: 'https://twitter.com/Anitta/status/699', site: 'https://exemplo.com/x', eu: 'https://twitter.com/a/status/605/video/1', caiu: 'fora' });
+  X[602] = { author_name: 'Beltrano', author_url: 'https://twitter.com/beltrano', html: '<blockquote><p>a pergunta <a href="https://t.co/z">https://t.co/z</a></p>x</blockquote>' };
+  X[601] = com('resposta', 'cit'); let r = await ver(601); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['resposta', { nome: 'Beltrano', usuario: 'beltrano', texto: 'a pergunta' }, undefined]);
+  X[603] = com('jogo cancelado', 'sumiu'); r = await ver(603); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['jogo cancelado', undefined, 'Anitta']);
+  for (const [id, c] of [[604, 'site'], [605, 'eu'], [606, 'caiu'], [607, 'nada']]) { X[id] = com('leia', c); r = await ver(id); assert.deepEqual([r.texto, r.citado, r.citado_faltou], ['leia https://t.co/' + c, undefined, undefined], c); }
 });
 
 test('campos: o que veio do X não se troca; a equipe corrige nome e texto, nunca o @ e a data', () => {

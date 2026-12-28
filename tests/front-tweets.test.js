@@ -77,6 +77,15 @@ test("no resto do site: busca, menu, Hoje na história, meme e Memepédia", opts
   a = await abrir("/memepedia.html#gretchen", { largura: 390 }); await a.page.waitForSelector("#s-tweets .tw-card"); assert.ok(!(await vaza(a.page))); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
 });
 
+test("tweet que comenta outro: o citado já vem preenchido e vai junto; se o X não libera, avisa de quem é", opts, async () => {
+  const base2 = { achou: true, nome: "N", usuario: "u", texto: "t", data: "2020-10-28", tem_imagem: false, perfil: { foto: "midias/envio-000000000001.webp" } };
+  const abre = async (consulta) => { const a = await abrir("/tweets", { logado: true, consulta, largura: 390 }); await a.page.waitForSelector(".sg-acct", { state: "attached" }); await a.page.fill("#ntU", "x.com/u/status/9"); await a.page.click("#ntCx [type=submit]"); await a.page.waitForSelector("#ntF"); return a; };
+  let a = await abre({ ...base2, citado: { nome: "Beltrano", usuario: "beltrano", texto: "a <b>pergunta</b>" } }); assert.ok(await a.page.locator("#ntF-qtexto").isVisible()); assert.strictEqual(await a.page.inputValue("#ntF-qtexto"), "a <b>pergunta</b>");
+  await a.page.click("#ntF .nt-env .nt-bt"); await a.page.waitForSelector(".nt-fim"); assert.deepStrictEqual(a.feitos.find((x) => x[1] === "/api/envios/tweet")[2].citado, { nome: "Beltrano", usuario: "beltrano", texto: "a <b>pergunta</b>" }); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+  a = await abre({ ...base2, citado_faltou: "Anitta" }); assert.match(await a.page.textContent(".nt-citf"), /tweet de @Anitta.*não deixa/s); assert.ok(await a.page.locator("#ntF-qtexto").isVisible()); assert.ok(!(await vaza(a.page)));
+  await a.page.click("#ntF .nt-env .nt-bt"); await a.page.waitForSelector(".nt-fim"); assert.deepStrictEqual(a.erros, []); await a.ctx.close();
+});
+
 test("vídeo ou imagem que só está no X: vem sozinho na página do tweet; sem resposta, a nossa versão fica; na lista também vem sozinho", opts, async () => {
   const msg = (m, p = {}) => `parent.postMessage({"twttr.embed":{jsonrpc:"2.0",method:"twttr.private.${m}",id:"embed-0",params:[${JSON.stringify(p)}]}},"*");`; // as mensagens que o quadro oficial manda
   const quadro = (ctx, corpo) => ctx.route("https://platform.twitter.com/**", (r) => r.fulfill({ contentType: "text/html", body: `<p>do X</p><script>${corpo}</script>` }));
