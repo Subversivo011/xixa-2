@@ -3,6 +3,7 @@
 import { send, sendCacheavel, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
 import { transacao, ErroNegocio } from '../economia/servico.js';
+import { premiarTweetDireto } from '../economia/equipe.js';
 import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfilConhecido, tituloDoTweet, COLUNAS_TWEET } from '../lib/tweets.js';
 
 // foto: sempre a do Twitter. Tweet sem foto usa a que já temos de outro tweet do mesmo @; sem nenhuma, fica o bonequinho
@@ -82,6 +83,7 @@ export default function registrar(r) {
     try {
       const id = await criarTweet(pool, v.dados, ctx.adminPorSessao ? ctx.adminPorSessao.id : null);
       await auditar(ctx, 'tweet.criar', 'tweets:' + id, { usuario: v.dados.usuario });
+      await premiarTweetDireto(pool, ctx.adminPorSessao ? ctx.adminPorSessao.id : null, id);
       return send(res, 201, { ok: true, id });
     } catch (e) { if (repetido(e)) return invalido(res, repetido(e)); if (e.code === '23505') { const ja = await jaTem(pool, v.dados.post_id); return send(res, 409, { erro: ja && ja.status === 'oculto' ? 'esse tweet já existe, mas está escondido' : 'esse tweet já está no museu', tweet: ja && ja.id }); } throw e; }
   });

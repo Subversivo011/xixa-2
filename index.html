@@ -734,6 +734,11 @@ function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if(s
   const volta=document.activeElement;d.addEventListener("close",()=>{d.remove();if(envAberto()&&volta&&volta.isConnected)volta.focus({preventScroll:true})});
   d.querySelector("[data-fica]").onclick=()=>d.close();d.querySelector("[data-sai]").onclick=()=>{closeM();d.close()};
   document.body.append(d);d.showModal()}
+// admin: o meme já está no site. A janela diz isso, quanto ele ganhou e leva para o meme
+function envPublicado(p,t){
+  $("box").innerHTML=`<div class="body lock env-no-ar"><div class="big">${icon("check","big")}</div><h3 tabindex="-1">Meme publicado!</h3><p><b>${escapeHtml(t)}</b> já está no site.<br>Você ganhou <b>${fmt(p.xp)} XP</b> e <b>${fmt(p.moedas)} moedas</b>.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" href="/meme/${encodeURIComponent(p.meme_id)}" target="_top" style="text-decoration:none">VER O MEME</a><button class="btn ghost" type="button" data-outro>Enviar outro</button><button class="btn ghost" type="button" data-fecha>Fechar</button></div></div>`;
+  $("box").querySelector("[data-outro]").onclick=()=>openSubmit();$("box").querySelector("[data-fecha]").onclick=closeM;$("box").querySelector("h3").focus();atualizarCarteira().catch(()=>{})}
 // ?envio=1: só a janela de enviar meme, aberta por cima do player em outra página (viewer.js, abrirEnvioAqui)
 var SO_ENVIO=document.documentElement.classList.contains("so-envio");
 if(SO_ENVIO)addEventListener("message",e=>{if(e.source===parent&&e.origin===location.origin&&e.data&&e.data.ns==="envio-sair")sairM()}); // X e Esc de fora do quadro
@@ -794,7 +799,7 @@ async function openSubmit(y,de,vde){
   ENV_IMG=null;
   $("box").innerHTML=`<form class="body f env" id="envF" novalidate>
    <h2 class="disp">${icon("cloud","h")}Salvar viral no acervo</h2>
-   <p class="env-intro">A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo. Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros, ou que tenham ligação direta com o Brasil.</strong></p>
+   <p class="env-intro">${nsEhAdmin()?"<b>Você é admin: o meme entra no site na hora</b>, sem passar pela moderação, e vale 25 XP e 25 moedas.":"A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo."} Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros, ou que tenham ligação direta com o Brasil.</strong></p>
    <div class="env-tipo" role="radiogroup" aria-label="O meme é um vídeo ou uma imagem?">
     <label class="env-tp"><input type="radio" name="sT" value="video" checked><span>${icon("video","in")}<b>Vídeo</b><small>YouTube, TikTok, X ou Instagram</small></span></label>
     <label class="env-tp"><input type="radio" name="sT" value="imagem"><span>${icon("photo","in")}<b>Imagem</b><small>Foto, print ou montagem</small></span></label>
@@ -842,7 +847,7 @@ async function openSubmit(y,de,vde){
    </fieldset>
    <div id="conf" aria-live="polite"></div>
    <div id="dup" aria-live="polite"></div>
-   <div class="env-acts"><button class="btn" id="sGo" type="submit">ENVIAR PARA MODERAÇÃO</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
+   <div class="env-acts"><button class="btn" id="sGo" type="submit">${nsEhAdmin()?"PUBLICAR NO SITE":"ENVIAR PARA MODERAÇÃO"}</button><button class="btn ghost" type="button" onclick="sairM()">Cancelar</button></div></form>`;
   envCats();envDias();envVersao(vde);await envDonos(de);
   ENV_RX=null;ENV_MINI={id:null,img:null,vez:0,indo:null};CONF={chave:"",dados:null,t:0,seq:0,resposta:"",nota:""};
   $("sU").addEventListener("input",()=>{envLink();liveCheck();confAgendar()});$("sN").addEventListener("input",()=>{liveCheck();confAgendar()});$("sN").addEventListener("blur",envSemCaps);
@@ -1079,7 +1084,7 @@ async function sendSub(){
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
   const go=$("sGo");go.disabled=true;
   try{
-    await Api.enviar(corpo,{silencioso:true});
+    const r=await Api.enviar(corpo,{silencioso:true});if(r&&r.publicado)return envPublicado(r.publicado,t);
     const ok="Envio recebido! Ele entra na fila da moderação ⏳";if(SO_ENVIO)avisarPai("envio-fim",ok);else{closeM();toast(ok,3600)}
   }catch(e){
     go.disabled=false;
