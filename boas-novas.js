@@ -52,6 +52,8 @@ const TELAS={
   fora:{t:"Que bom que você voltou!",p:"Olha o que aconteceu com você enquanto esteve fora.",cena:d=>`<div class="bn-fo">${d.conta.avisos.map(a=>{const [c,i]=COR_AVISO[a.tipo]||["#7b2fd1","bell"];return aviso(c,I(i),E(String(a.texto).slice(0,90)))}).join("")}</div>`,ic:"bell",bt:"Abrir o sininho",cam:()=>"No alto da tela",vai:sininho},
   novos:{t:d=>`${fmt(d.total)} ${d.total===1?"meme novo":"memes novos"}`,p:"Foi isso que entrou no museu desde a sua última visita.",
     cena:d=>`${(d.memes||[]).map((m,i)=>`<span class="bn-m m${i}">${capa(m)}</span>`).join("")}<div class="bn-pp">${d.total===1?"Chegou":"Chegaram"}<b>${fmt(d.total)}</b>${d.total===1?"meme":"memes"}</div>`,ic:"home",bt:"Ver os recém-chegados",cam:()=>"Página inicial › Recém-chegados ao céu",vai:rolar(".pn-ceu","/")},
+  // tudo o que mudou e não coube nas outras telas: uma lista curta, cada linha leva até a novidade
+  mais:{t:d=>`E mais ${d.mais.length} mudanças`,p:"Toque em uma para ver onde ela fica.",lista:d=>`<ul class="bn-ms" tabindex="0" aria-label="Outras mudanças">${d.mais.filter(k=>TELAS[k]).map(k=>`<li><button type="button" data-mais="${k}"><i>${I(TELAS[k].ic)}</i><span>${val(TELAS[k].t,d)}</span><u aria-hidden="true">›</u></button></li>`).join("")}</ul>`},
   volta:{t:"Crie sua conta e guarde tudo",p:"Com ela você joga valendo XP, coleciona figurinhas e ainda ganha um pacote ao entrar.",cena:conta,ic:"login",bt:"Entrar com o Discord",vai:()=>openLogin(),fim:"Agora não"},
   // ---- novidades (as chaves são as do common.js) ----
   "gatinho-novo":{g:"Conta",t:"Seu gatinho está de cara nova",p:"Ele foi todo redesenhado e agora tem 12 expressões: feliz, bravo, apaixonado e muito mais. Também chegaram fundos novos.",r:"Desenho novo, 12 expressões para escolher e mais cores de fundo.",
@@ -109,11 +111,13 @@ function abrir(o){
     ${tour?"":`<div class="bn-mais"><button type="button" class="bn-lk" data-todas>Ver todas as novidades</button><button type="button" class="bn-lk" data-off>Não mostrar novamente as novidades</button></div>`}`);
   const $=s=>m.querySelector(s),tela=$(".bn-tela"),px=$(".bn-px"),vo=$(".bn-vo");
   const pintar=()=>{const k=L[i],t=TELAS[k],ult=i===L.length-1,cam=val(t.cam);
-    tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${val(t.bt)}</button><small class="bn-cam">${cam}</small></div>`;
+    tela.classList.toggle("com-lista",!!t.lista);
+    if(t.lista){tela.innerHTML=`${ceu("")}<div class="bn-tx"><span class="bn-selo">Boas novas</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p>${t.lista(d)}</div>`;tela.querySelectorAll("[data-mais]").forEach(b=>b.onclick=()=>{nspFechar("bnPop");TELAS[b.dataset.mais].vai()})}
+    else tela.innerHTML=`${ceu(t.cena(d))}<div class="bn-tx"><span class="bn-selo">${tour?"Conheça o museu":"Boas novas"}</span><h2 id="bnPop-t">${val(t.t,d)}</h2><p>${val(t.p,d)}</p><button type="button" class="bn-ir" data-bn-ir>${I(t.ic)}${val(t.bt)}</button><small class="bn-cam">${cam}</small></div>`;
     m.querySelectorAll(".bn-pts i").forEach((e,j)=>e.classList.toggle("on",j===i));$(".bn-pts").hidden=L.length<2;
     px.textContent=ult?t.fim||"Entendi!":"Próxima";vo.textContent=i?"Voltar":"Pular";vo.style.visibility=!i&&L.length<2?"hidden":"";
     if(!tour)$("[data-todas]").hidden=!ult;
-    $("[data-bn-ir]").onclick=()=>{nspFechar("bnPop");t.vai()}};
+    if(!t.lista)$("[data-bn-ir]").onclick=()=>{nspFechar("bnPop");t.vai()}};
   const mover=s=>{if(i+s<0||i+s>=L.length)return nspFechar("bnPop");i+=s;pintar()};
   px.onclick=()=>mover(1);vo.onclick=()=>mover(-1);
   if(!tour){$("[data-todas]").onclick=()=>{nspFechar("bnPop");lista()};$("[data-off]").onclick=()=>{nspFechar("bnPop");desligarNovidades(true);combinado()}}

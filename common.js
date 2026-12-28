@@ -435,8 +435,8 @@ async function novidadesEscolher(){
   const ult=u?c&&c.ultima_visita:v.volta;
   if(ult&&diasEntre(ult,h)>=NOV_VOLTA&&!vistas.has("volta-"+ult)){
     const n=(d&&d.dias||[]).filter(x=>x.dia>ult).reduce((t,x)=>t+x.n,0),antes=[...(c&&c.avisos&&c.avisos.length?["fora"]:[]),...(n?["novos"]:[])],fim=u?[]:["volta"];
-    const mudou=novidadesDaPessoa(d&&d.tem).filter(([k,dia])=>dia>=ult&&!vistas.has(k)).sort((a,b)=>b[2]-a[2]||(a[1]<b[1]?1:-1)).map(x=>x[0]),telas=[...antes,...mudou.slice(0,NOV_MAX-antes.length-fim.length)];
-    if(telas.length)return{tipo:"volta",telas:[...telas,...fim],marcar:["volta-"+ult,...mudou],dados:{...d,desde:ult,total:n}}}
+    const mudou=novidadesDaPessoa(d&&d.tem).filter(([k,dia])=>dia>=ult&&!vistas.has(k)).sort((a,b)=>b[2]-a[2]||(a[1]<b[1]?1:-1)).map(x=>x[0]),cabem=NOV_MAX-antes.length-fim.length,sobra=mudou.length>cabem,telas=[...antes,...mudou.slice(0,cabem-sobra),...(sobra?["mais"]:[])]; // o que não coube vai junto na tela "E mais…"
+    if(telas.length)return{tipo:"volta",telas:[...telas,...fim],marcar:["volta-"+ult,...mudou],dados:{...d,desde:ult,total:n,mais:sobra?mudou.slice(cabem-1):[]}}}
   const L=abre(d&&d.tem).map(x=>x[0]).slice(0,NOV_MAX);
   return L.length?{tipo:"novas",telas:L,marcar:L,dados:d}:null}
 // sozinho: só na página inicial e nunca por cima de outra janela, de um vídeo, de quem está digitando, jogando (os jogos no meio da tela) ou clicando

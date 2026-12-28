@@ -112,3 +112,15 @@ test('28/12: o gatinho novo abre sozinho e leva para as expressões; selos e as 
     else{await p.evaluate(()=>abrirNovidades());await p.waitForSelector('#nvPop.open .nv-i');const t=await p.locator('#nvPop').innerText();for(const x of ['Seu gatinho está de cara nova','Esconda o que você não quer ver','Comente nos vídeos também'])assert.ok(t.includes(x),x);assert.ok(!t.includes('Juízo Final a cada 3 dias')&&!t.includes('Quem fez e quem mandou'))}
     assert.deepEqual(p.er,[]);await fim(p)}
 });
+
+test('duas semanas fora: até 6 telas e a última traz tudo o que não coube; tocar em uma leva até ela',async()=>{
+  for(const [w,h,logado] of [[390,700,true],[1280,800,true],[390,844,false]]){
+    const visita={ult:'2026-12-14'},p=await abrir({w,h,logado,visita,agora:'2026-12-28T15:00:00Z',tem:{redes:true,conquistas:true,juizo3:true,creditos:true},conta:{criada:'2026-12-01',ultima_visita:'2026-12-14',avisos:[]}});await aparece(p);
+    const esperado=await p.evaluate(()=>NOVIDADES.filter(x=>x[1]>='2026-12-14'&&!x[5]&&(!x[3]||novUsuario())).length),n=await p.locator('.bn-pts i').count();assert.equal(n,6);
+    let telas=0;while(!(await p.locator('.bn-ms').count())){if(await p.locator('[data-bn-ir]').count()&&!/memes? novos?/.test(await tit(p)))telas++;await p.locator('.bn-px').click()}
+    const L=await p.locator('.bn-ms button span').allInnerTexts();assert.equal(telas+L.length,esperado,'nada fica de fora');assert.equal(await tit(p),`E mais ${L.length} mudanças`);assert.equal(new Set(L).size,L.length);
+    assert.ok(await p.evaluate(()=>{const c=document.querySelector('#bnPop .bn').getBoundingClientRect(),u=document.querySelector('.bn-ms'),x=document.querySelector('.bn-px').getBoundingClientRect();return document.documentElement.scrollWidth<=innerWidth&&u.scrollWidth<=u.clientWidth&&c.bottom<=innerHeight&&x.bottom<=innerHeight}),'cabe na tela, com o botão à vista');
+    if(!logado){await p.locator('.bn-px').click();assert.equal(await tit(p),'Crie sua conta e guarde tudo')}
+    else{await p.locator('.bn-ms [data-mais="todos"]').click();await p.waitForURL('**/?ver=todos');assert.ok(guardadas(p).includes('todos'))}
+    assert.deepEqual(p.er,[]);await fim(p)}
+});
