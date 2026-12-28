@@ -528,7 +528,7 @@ function detHTML(c,opt={}){
   // identidade da coleção: faixa com ícone e progresso + palco na cor da coleção atrás da carta
   const faixa=`<div class="det-col" style="--cc:${col.c}"><span class="ic" aria-hidden="true">${icon(COL_IC[col.id]||"album")}</span><span class="tx"><b>${escapeHtml(col.n)}</b><small>${tenho} de ${daCol.length} na coleção${COLOK[col.id]?" · completa":""}</small></span><span class="pc" aria-hidden="true"><i style="width:${pc}%"></i></span></div>`;
   const palco=`<div class="det-palco t-${col.id}${has?"":" vazio"}" style="--cc:${col.c};--b0:${col.bg[0]};--b1:${col.bg[1]};--rc:var(--${c.r})"><div class="h"><b>Nº ${c.num}</b><span class="chipR" style="--rc:var(--${c.r})">⬢ ${c.r}</span></div>${cardHTML(c,{semTopo:true})}</div>`;
-  const kv=`<div class="det-kv"><div style="--rc:var(--${c.r})"><small>Raridade</small><b class="r" data-r="${c.r}">${c.r}</b></div>${chance==null?"":`<div><small>Chance por carta</small><b>${chance<.1?chance.toFixed(3):chance.toFixed(2)}%</b></div>`}<div><small>${has?"Suas cópias":"Você tem"}</small><b>${has?owned(c):"nenhuma"}</b></div></div>`;
+  const kv=`<div class="det-kv"><div style="--rc:var(--${c.r})"><small>Raridade</small><b class="r" data-r="${c.r}">${c.r}</b></div>${chance==null?"":`<div><small>Chance por carta</small><b>${chance<.1?chance.toFixed(3):chance.toFixed(2)}%</b></div>`}<div><small>${has?"Suas cópias":"Você tem"}</small><b>${has?owned(c):0}</b></div></div>`;
   if(!has)return `${faixa}${palco}<h2${opt.mesa?' id="mzDetT"':""}>???</h2><p>Você ainda não tem esta carta. Abra pacotes para descobrir quem é.</p>${kv}`;
   const n=owned(c);
   return `${faixa}${palco}
