@@ -377,6 +377,8 @@ async function iniciarEconomia(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
+  ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
   ["admin-direto","2026-12-27",1,1,null,1],
   ["tweets","2026-12-27",1,0],["tweets-enviar","2026-12-27",1,0],
   ["app","2026-12-24",1,0],["leve","2026-12-24",0,0],
