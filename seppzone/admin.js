@@ -661,7 +661,7 @@ function listaPaginada(box, { buscar, desenhar, vazio: txtVazio, resumo }) {
 
 // ---------- quem alterou: "Última alteração: fulano · quando" em tudo que se edita no painel ----------
 // autoria("memes:nyan-cat") devolve a linha; os pedidos da tela saem juntos (GET /api/admin/historico?alvos=…). Clicar mostra o histórico.
-const ACAO_ROT = { "meme.criar": "Criou o meme", "meme.editar": "Editou o meme", "link.direto": "Trocou o link", "carta.criar": "Criou a carta", "carta.editar": "Editou a carta", "carta.arte_aprovar": "Aprovou uma arte", "carta.arte_rejeitar": "Recusou uma arte",
+const ACAO_ROT = { "meme.criar": "Criou o meme", "meme.editar": "Editou o meme", "tweet.criar": "Colocou o tweet", "tweet.editar": "Editou o tweet", "tweet.apagar": "Apagou o tweet", "link.direto": "Trocou o link", "carta.criar": "Criou a carta", "carta.editar": "Editou a carta", "carta.arte_aprovar": "Aprovou uma arte", "carta.arte_rejeitar": "Recusou uma arte",
   "colecao.editar": "Editou a coleção", "era.editar": "Editou a era", "memepedia.direto": "Escreveu na Memepédia", "memepedia.moderar": "Moderou um texto da Memepédia", "memepedia.restaurar": "Restaurou um texto da Memepédia",
   "personalidade.criar": "Criou a página", "personalidade.editar": "Editou a página", "personalidade.memes": "Mudou os memes da página", "personalidade.moderar": "Moderou um texto", "personalidade.texto": "Escreveu um texto",
   "sobre.editar": "Editou o Sobre", "sobre.restaurar": "Restaurou uma versão", "texto.editar": "Editou o texto", "texto.restaurar": "Restaurou uma versão", "usuario.papel": "Mudou o papel", "usuario.banir": "Baniu", "usuario.desbanir": "Desbaniu", "usuario.moderacao_bloquear": "Pausou a moderação", "usuario.moderacao_liberar": "Devolveu a moderação" };
@@ -1853,7 +1853,75 @@ async function abrirMeme(m, aoSalvar) {
   aviso(criando ? "Meme criado." : "Meme salvo.", "ok"); aoSalvar(r.data.meme);
 }
 
+// tweets (nãotwitter), na mesma aba dos memes: editar o que mais se corrige, ocultar e apagar. O que falta (memes ligados, página da pessoa) fica no "Corrigir" da página do tweet
+const SIM_NAO = [["nao", "Não"], ["sim", "Sim"]];
+async function abrirTweet(t, aoSalvar) {
+  const cats = await carregaCategorias(), ci = t.citado || {};
+  const orig = { ...t, foto: t.foto_propria, citado_nome: ci.nome || "", citado_usuario: ci.usuario || "", citado_texto: ci.texto || "", categorias: t.categorias || [] };
+  const MARCAS = ["apagado", "adulto", "nao_oficial"]; for (const k of MARCAS) orig[k] = t[k] ? "sim" : "nao";
+  const r = await formulario({ titulo: "Editar tweet de @" + t.usuario, valores: orig, ok: "Salvar tweet",
+    intro: t.conferido ? "O @ e a data foram conferidos no X, por isso não mudam." : "",
+    campos: [{ n: "_s1", t: "secao", r: "1. O tweet" }, { n: "nome", r: "Nome", t: "texto", req: true, max: 80, meia: true }, { n: "usuario", r: "@ do perfil", t: "texto", req: true, max: 16, ro: t.conferido, meia: true },
+      { n: "texto", r: "Texto", t: "area", max: 4000 }, { n: "data", r: "Data", t: t.conferido ? "texto" : "data", req: true, ro: t.conferido, meia: true },
+      ...(t.conferido ? [] : [{ n: "precisao", r: "A data está certa?", t: "sel", meia: true, ops: [["dia", "Sim, o dia certo"], ["mes", "Só o mês e o ano"], ["ano", "Só mais ou menos o ano"]] }]),
+      { n: "contexto", r: "Contexto (opcional)", t: "area", nulo: true, max: 1500, dica: "A história por trás. Aparece no botão \"Ver contexto\"." },
+      { n: "categorias", r: "Categorias (opcional)", t: "multi", ops: cats.filter((c) => !["Tweets", "Vídeos", "Imagens"].includes(c)), dica: "\"Tweets\" já vale para todos." },
+      { n: "_s2", t: "secao", r: "2. Imagens" }, { n: "foto", r: "Foto do perfil no Twitter", t: "foto" }, { n: "imagem", r: "Imagem do tweet", t: "foto" },
+      { n: "_s3", t: "secao", r: "3. Tweet citado (opcional)", dica: "O tweet que ele estava comentando. Para tirar, deixe os três vazios." },
+      { n: "citado_nome", r: "Nome", t: "texto", max: 80, meia: true }, { n: "citado_usuario", r: "@", t: "texto", max: 16, meia: true }, { n: "citado_texto", r: "Texto do citado", t: "area", max: 4000, rows: 3 },
+      { n: "_s4", t: "secao", r: "4. Situação" }, { n: "status", r: "No site", t: "sel", ops: Object.entries(STATUS_TWEET), meia: true }, { n: "apagado", r: "Foi apagado no Twitter?", t: "sel", ops: SIM_NAO, meia: true },
+      { n: "adulto", r: "É +18?", t: "sel", ops: SIM_NAO, meia: true }, { n: "nao_oficial", r: "Perfil não oficial?", t: "sel", ops: SIM_NAO, meia: true }],
+    salvar: async (v) => {
+      const c = {}; for (const k of ["nome", "texto", "contexto", "status", "foto", "imagem", ...(t.conferido ? [] : ["usuario", "data", "precisao"])]) if (norm(v[k]) !== norm(orig[k])) c[k] = v[k];
+      if (c.usuario) c.usuario = c.usuario.replace(/^@/, ""); if ("imagem" in c) c.imagem_largura = c.imagem_altura = null;
+      for (const k of MARCAS) if (v[k] !== orig[k]) c[k] = v[k] === "sim";
+      if ([...v.categorias].sort().join("|") !== [...orig.categorias].sort().join("|")) c.categorias = v.categorias;
+      if (["nome", "usuario", "texto"].some((k) => norm(v["citado_" + k]) !== norm(orig["citado_" + k]))) c.citado = v.citado_nome || v.citado_usuario || v.citado_texto ? { nome: v.citado_nome, usuario: v.citado_usuario, texto: v.citado_texto } : null;
+      if (!Object.keys(c).length) return { ok: true, data: { semMudanca: true } };
+      const x = await api("PATCH", "/api/admin/tweets/" + t.id, c);
+      if (!x.ok && x.data && x.data.campos && x.data.campos.citado) { x.data.campos.citado_texto = x.data.campos.citado; delete x.data.campos.citado; }
+      return x;
+    } });
+  if (!r) return;
+  if (r.data.semMudanca) { aviso("Nada mudou.", "ok"); return; }
+  aviso("Tweet salvo.", "ok"); aoSalvar();
+}
+const STATUS_TWEET = { publicado: "Publicado", oculto: "Oculto" };
+/** Lista de tweets da aba Memes. O servidor manda todos de uma vez; os filtros são feitos aqui. */
+function listaTweets(box, f) {
+  const palavras = semAcento(f.busca).split(/\s+/).filter(Boolean).map((w) => w.replace(/^@/, "")); let todos = null;
+  const lp = listaPaginada(box, { vazio: "Nenhum tweet encontrado com esses filtros.",
+    buscar: async (off) => {
+      if (!off || !todos) { const r = await api("GET", "/api/admin/tweets"); if (!r.ok) return r;
+        todos = (r.data.itens || []).filter((t) => (!f.ano || t.data.startsWith(f.ano)) && (!f.status || t.status === f.status) && (!f.cat || f.cat === "Tweets" || (t.categorias || []).includes(f.cat)) && palavras.every((w) => semAcento([t.texto, t.nome, t.usuario, t.citado && t.citado.texto].join(" ")).includes(w)));
+        if (f.ordem) todos.sort((a, b) => b.id - a.id); }
+      const i = off || 0; return { ok: true, itens: todos.slice(i, i + 50), proximo: i + 50 < todos.length ? i + 50 : null }; },
+    desenhar: linha, resumo: (r, n) => n + " de " + todos.length + (todos.length === 1 ? " tweet." : " tweets.") });
+  function linha(t) {
+    const nome = "tweet de @" + t.usuario, dt = t.data.split("-").reverse().join("/");
+    const mudar = async (s) => {
+      const c = await confirmar({ titulo: s === "publicado" ? "Publicar de novo?" : "Ocultar o tweet?", texto: s === "publicado" ? "O " + nome + " volta a aparecer no site." : "O " + nome + " sai do site, mas continua aqui: dá para publicar de novo depois.", ok: s === "publicado" ? "Publicar" : "Ocultar" });
+      if (!c) return; const r = await api("PATCH", "/api/admin/tweets/" + t.id, { status: s }); if (!r.ok) { aviso(msgErro(r), "erro"); return; }
+      aviso("Tweet agora está " + STATUS_TWEET[s].toLowerCase() + ".", "ok"); const n = linha({ ...t, status: s }); li.replaceWith(n); $("button", n).focus(); };
+    const apagar = async () => {
+      const c = await confirmar({ titulo: "Apagar o tweet de vez?", texto: "O " + nome + " (" + dt + ") é apagado do site, com as curtidas e os retweets nos perfis. Não dá para desfazer. Se for só para tirar do ar, use Ocultar.", ok: "Apagar de vez", perigo: true });
+      if (!c) return; const r = await api("DELETE", "/api/admin/tweets/" + t.id); if (!r.ok) { aviso(msgErro(r), "erro"); return; }
+      aviso("Tweet apagado.", "ok"); lp.recarregar(); };
+    const li = h("li", { class: "item meme-lin st-" + t.status + (t.status !== "publicado" ? " feito" : "") },
+      h("div", { class: "item-h" }, h("h3", null, t.nome + " · @" + t.usuario), chip(STATUS_TWEET[t.status] || t.status, t.status === "publicado" ? "ok" : "warn")),
+      h("p", { class: "tw-lin" }, t.foto ? h("img", { src: "/" + t.foto, alt: "", loading: "lazy", width: 40, height: 40 }) : null, h("span", null, t.texto || "Tweet só com imagem")),
+      h("div", { class: "meta" }, chip(dt), (t.categorias || []).map((c) => chip(c)), t.adulto ? chip("+18", "warn") : null, t.apagado ? chip("Apagado no Twitter") : null, t.contexto ? chip("Tem contexto") : null,
+        t.status === "publicado" ? h("a", { class: "chip info mem-link", href: "/tweet/" + t.id, target: "_blank", rel: "noopener", "aria-label": "Ver no site: " + nome }, "Ver no site ↗") : null),
+      autoria("tweets:" + t.id, nome),
+      h("div", { class: "acts" }, h("button", { class: "b", type: "button", on: { click: () => abrirTweet(t, () => lp.recarregar()) } }, "Editar"),
+        t.status === "publicado" ? h("button", { class: "b", type: "button", on: { click: () => mudar("oculto") } }, "Ocultar") : h("button", { class: "b ok", type: "button", on: { click: () => mudar("publicado") } }, "Publicar"),
+        h("button", { class: "b bad", type: "button", on: { click: apagar } }, "Apagar")));
+    return li;
+  }
+}
+
 function abaMemes(p) {
+  const idT = uid("mt"), tipo = h("select", { id: idT }, h("option", { value: "" }, "Memes"), h("option", { value: "tweets" }, "Tweets"));
   const idB = uid("mb"), idA = uid("ma"), idC = uid("mc"), idS = uid("ms"), idK = uid("mk");
   const idL = uid("ml"), idO = uid("mo");
   const link = h("select", { id: idL }, h("option", { value: "" }, "Todos"), [["youtube", "YouTube"], ["x", "X (Twitter)"], ["instagram", "Instagram"], ["tiktok", "TikTok"]].map(([v, t]) => h("option", { value: v }, t)), h("option", { value: "sem" }, "Só vídeos sem link"));
@@ -1868,6 +1936,7 @@ function abaMemes(p) {
   function filtrar() {
     erroA.textContent = ""; ano.removeAttribute("aria-invalid");
     const a = ano.value.trim(); if (a && !/^\d{4}$/.test(a)) { erroA.textContent = "Digite o ano com 4 dígitos."; ano.setAttribute("aria-invalid", "true"); ano.focus(); return; }
+    if (tipo.value) { listaTweets(box, { busca: busca.value.trim(), ano: a, cat: cat.value, status: st.value, ordem: ordem.value }); return; }
     lp = listaPaginada(box, {
       vazio: "Nenhum meme encontrado com esses filtros.",
       buscar: async (off) => { off = off || 0; const q = new URLSearchParams({ limite: "50", offset: String(off) });
@@ -1903,13 +1972,18 @@ function abaMemes(p) {
     return li;
   }
   trocar(p, h("form", { class: "filtros mem-filtros", role: "search", on: { submit: (e) => { e.preventDefault(); filtrar(); } } },
-    h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
-    h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st), h("div", { class: "campo" }, h("label", { for: idK }, "Selo de cuidado"), selo),
-    h("div", { class: "campo" }, h("label", { for: idL }, "Link"), link), h("div", { class: "campo" }, h("label", { for: idO }, "Ordem"), ordem),
+    h("div", { class: "campo" }, h("label", { for: idT }, "Mostrar"), tipo), h("div", { class: "campo larg" }, h("label", { for: idB }, "Título contém"), busca),
+    h("div", { class: "campo" }, h("label", { for: idA }, "Ano"), ano, erroA), h("div", { class: "campo" }, h("label", { for: idC }, "Categoria"), cat), h("div", { class: "campo" }, h("label", { for: idS }, "Situação"), st), h("div", { class: "campo so-meme" }, h("label", { for: idK }, "Selo de cuidado"), selo),
+    h("div", { class: "campo so-meme" }, h("label", { for: idL }, "Link"), link), h("div", { class: "campo" }, h("label", { for: idO }, "Ordem"), ordem),
     h("button", { class: "b pri", type: "submit" }, "Filtrar"),
-    h("button", { class: "b mem-novo", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
-    h("button", { class: "b", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
+    h("button", { class: "b mem-novo so-meme", type: "button", on: { click: () => abrirMeme(null, () => filtrar()) } }, "Novo meme"),
+    h("button", { class: "b so-meme", type: "button", on: { click: () => videosQueNaoTocam(box, filtrar) } }, "Vídeos que não tocam")), box);
   [link, ordem].forEach((s) => s.addEventListener("change", filtrar));
+  const novoTw = h("a", { class: "b mem-novo", href: "/tweets", target: "_blank", rel: "noopener" }, "Novo tweet ↗");
+  tipo.addEventListener("change", () => { const tw = !!tipo.value;
+    p.querySelectorAll(".so-meme").forEach((e) => { e.hidden = tw; }); if (tw) $(".mem-novo", p).before(novoTw); else novoTw.remove();
+    p.querySelector('label[for="' + idB + '"]').textContent = tw ? "Texto, nome ou @" : "Título contém";
+    const rem = [...st.options].find((o) => o.value === "removido"); rem.hidden = rem.disabled = tw; if (tw && st.value === "removido") st.value = ""; filtrar(); });
   carregaCategorias().then((cs) => cs.forEach((c) => cat.append(h("option", { value: c }, c))));
   const verCaidos = () => videosQueNaoTocam(box, () => { if (location.hash === "#videos-caidos") history.replaceState(null, "", "#memes"); filtrar(); });
   window.addEventListener("ver-videos-caidos", verCaidos);

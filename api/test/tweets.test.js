@@ -158,6 +158,15 @@ test('foto: tweet sem foto usa a de outro tweet do mesmo @; a da Memepédia nunc
   assert.equal(f('novo do mesmo perfil'), 'tweets/foto-neymarjr.webp'); assert.equal(f('com pagina na memepedia'), null);
 });
 
+test('admin apaga o tweet de vez: some do site, leva as curtidas, fica no registro; só a equipe', { skip }, async () => {
+  const [{ id }] = await q("INSERT INTO tweets (modo, usuario, nome, texto, data) VALUES ('print', 'apagavel', 'Apagável', 'vou sumir', '2012-01-02') RETURNING id::int AS id"), url = '/api/admin/tweets/' + id;
+  await pessoa('fa_do_tweet'); const [{ id: u }] = await q("SELECT id FROM usuarios WHERE apelido = 'fa_do_tweet'"); await q('INSERT INTO votos_usuario (usuario_id, meme_id, voto) VALUES ($1, $2, 1)', [u, 'tweet-' + id]);
+  assert.equal((await s.del(url)).status, 401); assert.equal((await s.del(url, como('fa_do_tweet'))).status >= 401, true);
+  assert.equal((await s.del(url, ADM)).status, 200); assert.equal((await s.del(url, ADM)).status, 404);
+  assert.ok(!(await s.get('/api/tweets')).json.itens.some((t) => t.id === id)); assert.equal((await q('SELECT 1 FROM votos_usuario WHERE meme_id = $1', ['tweet-' + id])).length, 0);
+  const [log] = await q("SELECT detalhe FROM log_auditoria WHERE acao = 'tweet.apagar' AND alvo = $1", ['tweets:' + id]); assert.equal(log.detalhe.texto, 'vou sumir');
+});
+
 test('prévia: escapa o texto, não mostra o +18, e o mapa do site ganha os tweets', () => {
   const t = { id: 3, nome: '<b>Oi', usuario: 'oi', texto: 'a "b" <script>', data: '2012-01-02', imagem: 'midias/a.webp', adulto: false };
   const h = htmlDoTweet(t, 'https://ns.test'); assert.ok(!/<script>|<b>Oi/.test(h)); assert.match(h, /og:url" content="https:\/\/ns\.test\/tweet\/3"/); assert.match(h, /midias\/a\.webp/);
