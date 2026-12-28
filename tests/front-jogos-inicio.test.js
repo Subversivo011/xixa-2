@@ -31,7 +31,7 @@ test('início: os quatro jogos no lugar dos registros do ano; abas e setas troca
     assert.deepEqual(await p.locator('.jg-abas button').allTextContents(),['Juízo Final','Que ano foi isso?','Copa dos Memes','Zapeando']);
     for(const [i,k] of ['juizo','ano','copa','zap'].entries()){await p.locator('.jg-abas button').nth(i).click();await p.waitForTimeout(250);assert.equal(await p.evaluate(()=>Jogos.ativo),k);assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert).filter(x=>!x).length),1);
       assert.deepEqual(await p.evaluate(()=>{const c=document.querySelector('.jg-trilho').getBoundingClientRect(),s=document.querySelector('.jg-s:not([inert])');return [...s.querySelectorAll('button,h2,.jg-img')].filter(e=>e.offsetParent&&!e.closest('.jg-carta')&&getComputedStyle(e).visibility!=='hidden').map(e=>[e.className,e.getBoundingClientRect()]).filter(([,r])=>r.left<c.left-1||r.right>c.right+1||r.bottom>c.bottom+1).map(x=>x[0])}),[],`${w} ${k}: nada cortado`)}
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.jg-seta,.jg-pontos').count(),0,'só o menu de cima troca');await p.waitForTimeout(700);assert.equal(await p.evaluate(()=>Jogos.ativo),'copa','não troca sozinho');
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.equal(await p.locator('.jg-seta,.jg-pontos').count(),0,'só o menu de cima troca');await p.waitForTimeout(700);assert.equal(await p.evaluate(()=>Jogos.ativo),'zap','não troca sozinho');
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
 test('Juízo Final: votar passa para o próximo, vídeo toca dentro da carta e no fim avisa quando sai o veredicto',async()=>{
@@ -144,7 +144,7 @@ test('um jogo por vez: nada carrega antes de a rolagem chegar; cada aba carrega 
     await p.locator('.jg-abas button').nth(0).click();await p.waitForTimeout(200);assert.equal(await p.locator('.jg-abre').count(),0,'voltar não carrega de novo');assert.equal(p.req.length,2);
     // trocar no meio do carregamento: some a auréola do jogo que ficou para trás e o novo aceita clique
     await p.locator('.jg-abas button').nth(1).click();await p.locator('.jg-abas button').nth(3).click();assert.equal(await p.locator('.jg-abre').count(),1);await p.waitForSelector('.jg-abre',{state:'detached'});
-    assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert)),[true,true,false,true]);await p.locator('.jg-liga').click();await p.waitForSelector('.jg-tela iframe');
+    assert.deepEqual(await p.evaluate(()=>[...document.querySelectorAll('.jg-s')].map(x=>x.inert)),[true,true,true,false]);await p.locator('.jg-liga').click();await p.waitForSelector('.jg-tela iframe');
     assert.deepEqual(p.er,[]);await p.context().close()}
 });
 test('efeitos sonoros: cada jogada tem som, nada toca antes de um toque e o botão desliga (e fica desligado ao voltar)',async()=>{
