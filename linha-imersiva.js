@@ -13,6 +13,10 @@
   const ds=(m,H)=>m.d?`<p class="ii-dsc">${H.esc(m.d)}</p>`:"";
   const num=(m,a,b)=>a+hs(m.id)%b;
   const vid=m=>m.tipo!=="foto";
+  // quantos comentários o meme tem de verdade: um pedido só para a página inteira; os cartões já desenhados são preenchidos quando ele chega
+  let NC=null,ncPed=null;
+  const nc=(m,H)=>{ncPed=ncPed||fetch("/api/comentarios/totais",{headers:{accept:"application/json"}}).then(r=>r.ok?r.json():null).then(d=>{NC=d&&d.totais||{};document.querySelectorAll("[data-nc]").forEach(e=>{e.textContent=H.short(NC[e.dataset.nc]||0)})}).catch(()=>{});
+    return`<b data-nc="${H.esc(m.id)}" style="font:inherit">${NC?H.short(NC[m.id]||0):""}</b>`};
   const art=(e,m,html,extra="")=>`<article class="lt-it ii ii-${e}${extra}">${html}</article>`;
   const mesmos=(c,n)=>c.todos.slice(0,n);
   // números reais: curtidas = votos "curti" do site; visualizações = visitas registradas (1 por pessoa e dia); visitantes = soma das visitas
@@ -90,7 +94,7 @@
     return art(e,m,`${av(m)}<div class="ii-pb"><div class="ii-nm" aria-hidden="true"><b>${dono(m,"Não Salvo")}</b> <span>${m.env?(e==="thr"?"":"@")+dono(m)+(e==="bsky"?".bsky.social":""):o.arroba} · ${num(m,1,23)}h</span></div>
       ${o.pill&&j%5===0?`<span class="ii-pill" aria-hidden="true">${o.pill}</span>`:""}<p class="ii-txt" aria-hidden="true">${T(um(C[e],m,j),m,H).replace(/\n/g,"<br>")}</p>
       <div class="ii-card">${H.th(m)}<div class="ii-cx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div></div>
-      <div class="ii-acs" aria-hidden="true"><span>${H.icon("comment")}${H.short(Math.round(lk/7))}</span><span class="rt">${H.icon("reblog")}${H.short(Math.round(lk/2))}</span><span class="lk">${H.icon("heart")}${H.short(lk)}</span><span>${H.icon("share")}</span></div></div>`)};
+      <div class="ii-acs" aria-hidden="true"><span>${H.icon("comment")}${nc(m,H)}</span><span class="rt">${H.icon("reblog")}${H.short(Math.round(lk/2))}</span><span class="lk">${H.icon("heart")}${H.short(lk)}</span><span>${H.icon("share")}</span></div></div>`)};
 
   const LTI={
     // anos que só existem no imersivo (desligado, continuam como estão)
@@ -250,7 +254,7 @@
     <div class="ii-lch" aria-hidden="true"><b>Chat ao vivo</b><div class="ii-lr">${[...ch,...ch].map(([q,t])=>`<p><b>${q}</b> ${H.esc(t)}</p>`).join("")}</div></div><div class="ii-lx"><h3>${ab(m,H)}</h3>${ds(m,H)}</div>`)};
 
   // ===== 2021: Kwai e 2025/2026: vídeo curto (TikTok) =====
-  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true">${av(m)}<span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${H.short(lk)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
+  const curto=(e,m,j,c,extra)=>{const H=c.H,lk=LK(m);return art(e,m,`${H.th(m)}<div class="ii-rail" aria-hidden="true">${av(m)}<span>${H.icon("heart")}${H.short(LK(m))}</span><span>${H.icon("comment")}${nc(m,H)}</span><span>${H.icon("share")}${H.short(Math.round(lk/2))}</span></div>
     <div class="ii-cap"><b aria-hidden="true">${arr(m,"@naosalvo")}</b><h3>${ab(m,H)}</h3>${ds(m,H)}<span class="ii-som" aria-hidden="true">${H.icon("music")}${extra}</span></div>`)};
   // moedas: as da conta de quem está vendo (convidado não tem)
   LTI.topo.kwai=()=>{const eco=typeof ECO!=="undefined"&&ECO.pronto&&!ECO.convidado?ECO:null;
