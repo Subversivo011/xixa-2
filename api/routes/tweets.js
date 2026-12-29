@@ -2,6 +2,7 @@
 // Admin: publicar direto, corrigir e esconder. Regras dos campos em lib/tweets.js; a aprovação do envio fica em routes/envios.js.
 import { send, sendCacheavel, lerJson, limited } from '../lib/http.js';
 import { auditar } from '../lib/auditoria.js';
+import { recusaTrava } from '../lib/recusas.js';
 import { transacao, ErroNegocio } from '../economia/servico.js';
 import { premiarTweetDireto } from '../economia/equipe.js';
 import { lerLink, consultarX, validarTweet, conferirLigacoes, criarTweet, perfilConhecido, tituloDoTweet, COLUNAS_TWEET } from '../lib/tweets.js';
@@ -49,6 +50,8 @@ export default function registrar(r) {
     const ja = await jaTem(pool, d.post_id);
     if (ja) return send(res, 409, ja.status === 'publicado' ? { erro: 'esse tweet já está no museu', tweet: ja.id } : { erro: 'esse tweet já passou pela equipe' });
     const norm = d.post_id ? 'tweet:' + d.post_id : '/' + d.print;
+    const { rows: [rec] } = d.post_id ? await pool.query("SELECT motivo, motivo_tipo FROM envios WHERE url_normalizada = $1 AND status = 'rejeitado' ORDER BY decidido_em DESC NULLS LAST, id DESC LIMIT 1", [norm]) : { rows: [] };
+    if (rec && recusaTrava(rec.motivo_tipo)) return send(res, 409, { erro: `esse tweet já foi enviado e não entrou: ${rec.motivo}` });
     try {
       const e = await transacao(pool, async (cli) => {
         await cli.query('SELECT id FROM usuarios WHERE id = $1 FOR UPDATE', [usuario.id]); // conta os abertos sem corrida

@@ -326,3 +326,19 @@ test("começar em: minutos e segundos em caixas separadas (teclado numérico do 
   assert.strictEqual(log.filter((l) => l.m === "POST" && l.p === "/api/envios").at(-1).corpo.inicio, "0:45");
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("envio do que já foi rejeitado: diz o motivo ao colar o link ou escolher a imagem; definitivo trava, os outros só avisam", opts, async () => {
+  const { ctx, page, log, erros } = await abrir("/index.html"); await page.setViewportSize({ width: 390, height: 844 });
+  const R = { trava: { motivo: "Não é brasileiro", trava: true, parecida: false, meu: false }, avisa: { motivo: "Ainda não é conhecido o bastante", trava: false, parecida: false, meu: false } };
+  await ctx.route("**/api/envios/conferir", (r) => { const u = r.request().postDataJSON().url || ""; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ nivel: "ok", maior_pct: 0, semelhantes: [], na_fila: false, ...(/trava/.test(u) ? { recusado: R.trava } : /avisa/.test(u) ? { recusado: R.avisa } : {}) }) }); });
+  await ctx.route("**/api/envios/imagem", (r) => r.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, caminho: "midias/envio-0123456789ab.webp", largura: 3, altura: 3, recusado: { ...R.trava, motivo: "Não é um meme", meu: true } }) }));
+  await page.evaluate(() => openSubmit()); await page.waitForSelector("#envF");
+  await page.fill("#sU", "https://youtu.be/trava678901"); await page.waitForSelector("#sUrec .bad"); assert.match(await page.textContent("#sUrec"), /já foi enviado e não entrou.*Motivo: Não é brasileiro\..*não dá para enviar de novo/s); assert.strictEqual(await page.isDisabled("#sGo"), true);
+  if (process.env.FOTO) { await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; document.activeElement.blur(); }); await page.waitForTimeout(300); await page.screenshot({ path: process.env.FOTO + "-trava.png" }); }
+  await page.fill("#sU", "https://youtu.be/avisa678901"); await page.waitForSelector("#sUrec .warn"); assert.match(await page.textContent("#sUrec"), /pode enviar/); assert.strictEqual(await page.isDisabled("#sGo"), false);
+  if (process.env.FOTO) await page.screenshot({ path: process.env.FOTO + "-avisa.png" });
+  await page.fill("#sU", "https://youtu.be/novinho8901"); await page.waitForFunction(() => !document.querySelector("#sUrec").innerHTML);
+  await page.click(".env-tp:nth-child(2)"); await page.setInputFiles("#sIf", { name: "a.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64") });
+  await page.waitForSelector("#sIrec .bad"); assert.match(await page.textContent("#sIrec"), /Você já mandou essa imagem.*Não é um meme/s); assert.strictEqual(await page.isDisabled("#sGo"), true);
+  await page.click(".env-tp:nth-child(1)"); assert.strictEqual(await page.isDisabled("#sGo"), false, "no vídeo novo pode"); assert.ok(!log.some((l) => l.m === "POST" && l.p === "/api/envios")); assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true); assert.deepStrictEqual(erros, []); await ctx.close();
+});

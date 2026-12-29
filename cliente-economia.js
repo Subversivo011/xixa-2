@@ -56,6 +56,7 @@
     var e = erro(r.status, texto);
     if (r.json && typeof r.json.campo === 'string') e.campo = r.json.campo; // 422 do PATCH /api/eu: qual campo falhou
     if (r.json && r.json.campos && typeof r.json.campos === 'object') e.campos = r.json.campos; // 422 de envio/remoção: qual campo falhou
+    if (r.json && r.json.recusado && typeof r.json.recusado === 'object') e.recusado = r.json.recusado; // 409 do envio: o mesmo meme já foi recusado, com o motivo
     if (r.json && typeof r.json.codigo === 'string') e.codigo = r.json.codigo; // erro de regra (troca): código estável (limite_diario, carta_unica...)
     if (r.json && typeof r.json.tente_em_segundos === 'number') e.tente_em_segundos = r.json.tente_em_segundos; // 429 do apelido: quanto falta
     var quieto = opcoes && opcoes.silencioso;

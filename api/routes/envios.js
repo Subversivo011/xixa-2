@@ -35,6 +35,7 @@ import { notificar } from '../lib/notificacoes.js';
 import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/personalidades.js';
 import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
 import { criarTweet, conferirLigacoes } from '../lib/tweets.js';
+import { motivoDaRecusa, recusaDoLink, recusaDaImagem, guardarImpressao } from '../lib/recusas.js';
 import { lerAlvo, alvoDaDecisao, avisoDuplicado, duplicadoSql, alvoDoVotoSql } from '../lib/duplicado.js';
 import { normalizadoSql, escaparLike, palavrasDaBusca } from './acervo.js';
 
@@ -65,7 +66,8 @@ async function slugLivre(cli, titulo) {
 
 /** Fecha o envio com `resultado`: grava o meme (se aprovado), as recompensas e o log. Roda dentro da transação do voto. */
 async function fechar(cli, ctx, envio, votos, resultado, por, { avisar = true } = {}) {
-  const motivo = votos.find((v) => v.voto === resultado && v.motivo)?.motivo || null;
+  // recusa: vale o primeiro voto com motivo pronto (o texto e o tipo saem do mesmo voto)
+  const doMotivo = votos.find((v) => v.voto === resultado && v.motivo_tipo) || votos.find((v) => v.voto === resultado && v.motivo), motivo = doMotivo?.motivo || null, motivoTipo = resultado === 'rejeitado' ? doMotivo?.motivo_tipo || null : null;
   let memeId = null, original = null, tweetId = null, ganho = null;
   if (envio.versao_de) original = (await cli.query('SELECT id, titulo, status, tipo FROM memes WHERE id = $1 FOR UPDATE', [envio.versao_de])).rows[0] || null;
   if (resultado === 'aprovado' && envio.versao_de) {
@@ -126,8 +128,8 @@ async function fechar(cli, ctx, envio, votos, resultado, por, { avisar = true } 
   }
   const dup = await alvoDaDecisao(cli, resultado === 'duplicado' ? votos : []);
   await cli.query(
-    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, tweet_id = $5, dup_meme = $6, dup_tweet = $7, dup_envio = $8, decidido_em = now() WHERE id = $1',
-    [envio.id, resultado, motivo, memeId, tweetId, dup.dup_meme, dup.dup_tweet, dup.dup_envio]);
+    'UPDATE envios SET status = $2, motivo = $3, meme_id = $4, tweet_id = $5, dup_meme = $6, dup_tweet = $7, dup_envio = $8, motivo_tipo = $9, decidido_em = now() WHERE id = $1',
+    [envio.id, resultado, motivo, memeId, tweetId, dup.dup_meme, dup.dup_tweet, dup.dup_envio, motivoTipo]);
   const tit = String(envio.titulo || '').slice(0, 80);
   // os avisos levam para "Meus envios", já no envio decidido (lá estão a situação, o motivo inteiro e o link do meme)
   const link = `/#envios/${envio.id}`, porque = motivo ? ': ' + String(motivo).slice(0, 90) : '.';
@@ -159,6 +161,13 @@ async function fechar(cli, ctx, envio, votos, resultado, por, { avisar = true } 
     }
   }
   return { memeId, tweetId, motivo, por, ganho };
+}
+
+/** Imagem que acabou de subir: guarda a impressão dela e avisa se a mesma já foi recusada (corpo.recusado). */
+async function comRecusa(pool, usuario, out) {
+  if (out.status !== 201) return out;
+  const impressao = await guardarImpressao(pool, out.corpo.caminho, out.buffer), recusado = impressao && await recusaDaImagem(pool, { impressao }, usuario.id);
+  return recusado ? { ...out, corpo: { ...out.corpo, recusado } } : out;
 }
 
 /** Caminho de uma imagem mandada por POST /api/envios/imagem, ou null. */
@@ -280,10 +289,14 @@ export default function registrar(r) {
       const { rows: [jaMeme] } = await pool.query("SELECT id, titulo FROM memes WHERE youtube_id = $1 AND status <> 'removido' LIMIT 1", [yt]);
       if (jaMeme) return send(res, 409, { erro: 'esse vídeo já está no acervo', duplicado_de: { meme: jaMeme.id, titulo: jaMeme.titulo } });
     }
+    // o mesmo link ou a mesma imagem já foi recusado: motivo definitivo não entra de novo; os outros passam, e a moderação vê (admin só é avisado na tela)
+    const recusado = ehImagem ? await recusaDaImagem(pool, { caminho: imagem }, usuario.id) : await recusaDoLink(pool, url, usuario.id);
+    if (recusado && recusado.trava && !admin) return send(res, 409, { erro: `esse meme já foi enviado e não entrou: ${recusado.motivo}`, recusado });
     const conf = await conferirEnvio(pool, { titulo, ano: b.ano, categoria, categorias: extras, descricao, url, inicio });
-    const conferencia = conf.semelhantes.length || resposta ? {
+    const conferencia = conf.semelhantes.length || resposta || recusado ? {
       resposta: resposta || (conf.maior_pct >= FAIXAS.parecido ? 'sem_resposta' : null), nota, maior_pct: conf.maior_pct, na_fila: conf.na_fila,
-      viu: conf.semelhantes.map(({ id, titulo: t, ano, pct, nivel }) => ({ id, titulo: t, ano, pct, nivel })), em: new Date().toISOString()
+      viu: conf.semelhantes.map(({ id, titulo: t, ano, pct, nivel }) => ({ id, titulo: t, ano, pct, nivel })), em: new Date().toISOString(),
+      ...(recusado ? { recusado: { motivo: recusado.motivo, em: recusado.em, parecida: recusado.parecida } } : {})
     } : null;
     const gravar = async (db) => (await db.query(
         `INSERT INTO envios (usuario_id, titulo, ano, categoria, url, url_normalizada, descricao, data, inicio, vertical, categorias, cuidado_tipo, tipo, imagem, imagem_largura, imagem_altura, credito_por, credito_url, conferencia, video_corte, personalidades, programa_novo, ligado_a, versao_tipo, fim)
@@ -373,26 +386,27 @@ export default function registrar(r) {
     const ano = Number.isInteger(b.ano) ? b.ano : null;
     const categorias = Array.isArray(b.categorias) ? b.categorias.filter((c) => typeof c === 'string').slice(0, 8).map((c) => c.slice(0, 40)) : [];
     const inicio = segundosDoTempo(typeof b.inicio === 'number' ? b.inicio : String(b.inicio || '')) || 0;
+    const recusado = url ? await recusaDoLink(pool, url, usuario.id) : null;
     const out = await conferirEnvio(pool, { titulo, url, ano, categorias, descricao: str(b.descricao, 2000), inicio });
-    return send(res, 200, out);
+    return send(res, 200, recusado ? { ...out, recusado } : out);
   }, { patente: 'banda_larga' });
 
   // imagem do envio: o arquivo (já convertido pelo navegador para webp, jpeg ou png) ou o link dela; o servidor otimiza e guarda
-  r.post('/api/envios/imagem', async ({ req, res, usuario }) => {
+  r.post('/api/envios/imagem', async ({ req, res, pool, usuario }) => {
     if (limited('envimg:' + usuario.id, 20)) return send(res, 429, { erro: 'Muitas imagens seguidas. Aguarde um pouco.' });
     const tipo = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(tipo)) return send(res, 415, { erro: 'envie a imagem como jpeg, png ou webp' });
     if (Number(req.headers['content-length'] || 0) > MAX_UPLOAD) return send(res, 413, { erro: 'imagem maior que 10 MB' }, { Connection: 'close' });
     let buf;
     try { buf = await readBodyBuffer(req, MAX_UPLOAD); } catch (e) { return send(res, e.message === 'too-large' ? 413 : 400, { erro: e.message === 'too-large' ? 'imagem maior que 10 MB' : 'não consegui ler o arquivo' }); }
-    const out = await guardarImagem(buf, { perfil: 'meme', prefixo: 'envio' });
+    const out = await comRecusa(pool, usuario, await guardarImagem(buf, { perfil: 'meme', prefixo: 'envio' }));
     return send(res, out.status, out.corpo);
   }, { patente: 'banda_larga' });
-  r.post('/api/envios/imagem-link', async ({ req, res, usuario }) => {
+  r.post('/api/envios/imagem-link', async ({ req, res, pool, usuario }) => {
     if (limited('envimg:' + usuario.id, 20)) return send(res, 429, { erro: 'Muitas imagens seguidas. Aguarde um pouco.' });
     const b = await corpo(req, res); if (!b) return;
     if (typeof b.url !== 'string' || b.url.length > 1000) return send(res, 422, { erro: 'campos inválidos', campos: { url: 'link da imagem' } });
-    const out = await guardarImagemDoLink(b.url, { perfil: 'meme', prefixo: 'envio' });
+    const out = await comRecusa(pool, usuario, await guardarImagemDoLink(b.url, { perfil: 'meme', prefixo: 'envio' }));
     return send(res, out.status, out.status === 422 ? { erro: out.corpo.erro, campos: { url: out.corpo.erro } } : out.corpo);
   }, { patente: 'banda_larga' });
 
@@ -464,14 +478,17 @@ export default function registrar(r) {
     return send(res, 200, { itens: [...fila.rows.map(({ url: u, ...f }) => ({ ...f, youtube_id: tw ? null : youtubeId(u) || null })), ...site.rows] });
   }, { moderacao: true });
 
-  // voto: { voto: aprovado | rejeitado | ajuste | duplicado, motivo?: texto até 300, duplicado_de?: { tipo: meme | tweet | envio, id } }. Pode trocar o voto enquanto o envio estiver aberto.
+  // voto: { voto: aprovado | rejeitado | ajuste | duplicado, motivo?: texto até 300, motivo_tipo?: id de lib/recusas.js (só na recusa), duplicado_de?: { tipo: meme | tweet | envio, id } }. Pode trocar o voto enquanto o envio estiver aberto.
   r.post(/^\/api\/mod\/fila\/(\d{1,18})\/voto$/, async (ctx) => {
     const { req, res, pool, params, usuario } = ctx;
     if (limited('modvoto:' + usuario.id, 120)) return send(res, 429, { erro: 'Muitas ações. Aguarde um pouco.' });
     const b = await corpo(req, res); if (!b) return;
     if (!VOTOS.includes(b.voto)) return send(res, 400, { erro: 'voto inválido', validos: VOTOS });
-    const motivo = b.motivo == null || b.motivo === '' ? null : texto(b.motivo, 1, 300);
-    if (b.motivo != null && b.motivo !== '' && !motivo) return send(res, 422, { erro: 'motivo de 1 a 300 caracteres' });
+    const escrito = b.motivo == null || b.motivo === '' ? null : texto(b.motivo, 1, 300);
+    if (b.motivo != null && b.motivo !== '' && !escrito) return send(res, 422, { erro: 'motivo de 1 a 300 caracteres' });
+    const recusa = motivoDaRecusa(b.voto === 'rejeitado' ? b.motivo_tipo : null, escrito);
+    if (recusa.erro) return send(res, 422, { erro: recusa.erro });
+    const motivo = recusa.motivo, motivo_tipo = recusa.tipo;
     let memeAprovado = null;
     try {
       const out = await transacao(pool, async (cli) => {
@@ -481,12 +498,12 @@ export default function registrar(r) {
         if (Number(e.usuario_id) === Number(usuario.id)) throw new ErroNegocio(403, 'você não vota no próprio envio');
         await conferirAutor(cli, ctx.mod, e.usuario_id); // patente maior modera patente menor
         const alvo = await lerAlvo(cli, e, b.voto === 'duplicado' ? b.duplicado_de : null);
-        const antes = (await cli.query('SELECT moderador_id, voto, motivo, dup_meme, dup_tweet, dup_envio FROM votos_moderacao WHERE envio_id = $1 AND moderador_id <> $2 ORDER BY criado_em', [e.id, usuario.id])).rows;
+        const antes = (await cli.query('SELECT moderador_id, voto, motivo, motivo_tipo, dup_meme, dup_tweet, dup_envio FROM votos_moderacao WHERE envio_id = $1 AND moderador_id <> $2 ORDER BY criado_em', [e.id, usuario.id])).rows;
         await cli.query(
-          `INSERT INTO votos_moderacao (envio_id, moderador_id, voto, motivo, dup_meme, dup_tweet, dup_envio) VALUES ($1,$2,$3,$4,$5,$6,$7)
-           ON CONFLICT (envio_id, moderador_id) DO UPDATE SET voto = EXCLUDED.voto, motivo = EXCLUDED.motivo, dup_meme = EXCLUDED.dup_meme, dup_tweet = EXCLUDED.dup_tweet, dup_envio = EXCLUDED.dup_envio, criado_em = now()`,
-          [e.id, usuario.id, b.voto, motivo, alvo.dup_meme, alvo.dup_tweet, alvo.dup_envio]);
-        const votos = [...antes.map((v) => ({ ...v, moderador_id: Number(v.moderador_id) })), { moderador_id: Number(usuario.id), voto: b.voto, motivo, ...alvo }];
+          `INSERT INTO votos_moderacao (envio_id, moderador_id, voto, motivo, dup_meme, dup_tweet, dup_envio, motivo_tipo) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
+           ON CONFLICT (envio_id, moderador_id) DO UPDATE SET voto = EXCLUDED.voto, motivo = EXCLUDED.motivo, motivo_tipo = EXCLUDED.motivo_tipo, dup_meme = EXCLUDED.dup_meme, dup_tweet = EXCLUDED.dup_tweet, dup_envio = EXCLUDED.dup_envio, criado_em = now()`,
+          [e.id, usuario.id, b.voto, motivo, alvo.dup_meme, alvo.dup_tweet, alvo.dup_envio, motivo_tipo]);
+        const votos = [...antes.map((v) => ({ ...v, moderador_id: Number(v.moderador_id) })), { moderador_id: Number(usuario.id), voto: b.voto, motivo, motivo_tipo, ...alvo }];
         // desempate (voto de minerva): só vale o voto de um admin ou de quem é Dono de comunidade ou mais, dado DEPOIS de já haver 2+ votos sem consenso
         const dividido = antes.length >= 2 && !decidir(antes).resultado;
         const d = decidir(votos, { desempate: dividido && ctx.mod.desempata ? b.voto : null });

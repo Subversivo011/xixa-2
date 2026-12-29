@@ -229,6 +229,7 @@ html.so-envio,html.so-envio body{background:none!important}html.so-envio body>*:
 .chk button{color:var(--brand-text);text-decoration:underline;font-size:12.5px}
 .chk label{display:flex;gap:8px;align-items:center;margin-top:6px;color:var(--warn);font-size:12px;text-transform:none;letter-spacing:0;font-weight:500}
 .chk label input{width:auto}
+.env-rec{font-size:14px;color:var(--txt)}.env-rec p{font-size:14px;margin-top:4px}.env-rec svg{color:var(--bad)}.env-rec.warn svg{color:var(--warn)}
 .conf-l{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px}
 .conf-l li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
 .conf-l .pct{font-weight:800;color:var(--txt);min-width:42px}
@@ -811,7 +812,7 @@ async function openSubmit(y,de,vde){
    <fieldset class="env-s" id="envV"><legend><span class="env-n">1</span>O vídeo</legend>
     <label for="sU">Link do vídeo ${req}</label>
     <div class="env-link"><input id="sU" type="url" inputmode="url" autocomplete="off" aria-required="true" aria-describedby="sUh sUe" placeholder="Cole o link do vídeo"><span class="env-rede" id="sUr" aria-live="polite"></span></div>
-    <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p>
+    <p class="env-hint" id="sUh">YouTube, TikTok, X (Twitter) ou Instagram.</p><p class="env-err" id="sUe"></p><div id="sUrec" role="status"></div>
     <div id="sMi" hidden></div>
     <div class="env-ig" id="sIg" hidden><label for="sIp">@ de quem publicou no Instagram</label><input id="sIp" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" placeholder="@perfil" aria-describedby="sIph sIpe"><p class="env-hint" id="sIph" role="status"></p><p class="env-err" id="sIpe"></p></div>
     <div id="sXr"></div>
@@ -832,7 +833,7 @@ async function openSubmit(y,de,vde){
      <label for="sIf" class="env-dropin" id="sIprev">${icon("photo","art")}<b>Escolher imagem</b><small>Do celular ou do computador. Qualquer formato de imagem.</small></label></div>
     <p class="env-hint" id="sIfh">Ou cole o link de uma imagem:</p>
     <div class="env-lnk"><input id="sIl" type="url" inputmode="url" autocomplete="off" placeholder="https://…/imagem.jpg" aria-label="Link da imagem" aria-describedby="sIfe"><button type="button" class="btn ghost" id="sIlb">Usar link</button></div>
-    <p class="env-err" id="sIfe" role="status"></p>
+    <p class="env-err" id="sIfe" role="status"></p><div id="sIrec" role="status"></div>
     <div class="two"><div><label for="sCp">Fonte: quem fez ou publicou</label><input id="sCp" maxlength="120" autocomplete="off" placeholder="ex.: perfil, site ou autor"><p class="env-hint">Opcional.</p></div>
      <div><label for="sCu">Fonte: link</label><input id="sCu" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="sCue"><p class="env-err" id="sCue"></p></div></div>
    </fieldset>
@@ -873,7 +874,7 @@ async function openSubmit(y,de,vde){
 // vídeo ou imagem: troca o bloco 1 do formulário
 const envTipoAtual=()=>(($("envF")||document).querySelector("input[name=sT]:checked")||{}).value||"video";
 function envTipo(){const img=envTipoAtual()==="imagem";$("envV").hidden=img;$("envI").hidden=!img;$("dup").innerHTML="";
-  if(img)$("sIf").focus({preventScroll:true});else $("sU").focus({preventScroll:true});liveCheck();confAgendar()}
+  if(img)$("sIf").focus({preventScroll:true});else $("sU").focus({preventScroll:true});liveCheck();envRecusaRender();confAgendar()}
 // imagem: qualquer formato que o navegador abre (no iPhone, até HEIC) vira WebP aqui mesmo (até 2400 px) e vai para o servidor
 let ENV_IMG=null;
 async function paraWebp(f){
@@ -885,7 +886,7 @@ async function paraWebp(f){
   let b=await new Promise(ok=>c.toBlob(ok,"image/webp",.9));if(!b||b.type!=="image/webp")b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.9));
   if(!b)throw new Error("Não consegui preparar a imagem.");return b}
 function envImgEstado(msg,erro){const e=$("sIfe");if(!e)return;e.textContent=msg||"";e.classList.toggle("ok",!erro&&!!msg)}
-function envImgPrev(d){ENV_IMG=d;const p=$("sIprev");if(!p)return;
+function envImgPrev(d){ENV_IMG=d;envRecusaRender();const p=$("sIprev");if(!p)return;
   p.innerHTML=d?`<img src="/${escapeHtml(d.caminho)}" alt="Imagem escolhida"><small>Trocar imagem</small>`:`${icon("photo","art")}<b>Escolher imagem</b><small>Do celular ou do computador. Qualquer formato de imagem.</small>`;
   $("sIdrop").classList.toggle("tem",!!d)}
 async function envImagemArquivo(f){
@@ -1026,12 +1027,19 @@ function confCorpo(){const img=envTipoAtual()==="imagem",ini=img?"":inicioTxt();
   return{titulo:$("sN").value.trim(),url:img?"":$("sU").value.trim(),ano:+$("sY").value||undefined,descricao:$("sD").value.trim()||undefined,inicio:ini||undefined}}
 function confAgendar(){if(!CONF)return;clearTimeout(CONF.t);CONF.t=setTimeout(confBuscar,700)}
 async function confBuscar(){if(!CONF||!$("conf"))return;const c=confCorpo();
-  if(c.titulo.length<3&&!c.url){CONF.chave="";CONF.dados=null;confRender();liveCheck();return}
+  if(c.titulo.length<3&&!c.url){CONF.chave="";CONF.dados=null;confRender();liveCheck();envRecusaRender();return}
   const chave=JSON.stringify(c);if(chave===CONF.chave&&CONF.dados)return;CONF.chave=chave;const seq=++CONF.seq;
   try{const d=await Api.conferirEnvio(c,{silencioso:true});if(!CONF||seq!==CONF.seq)return;CONF.dados=d&&Array.isArray(d.semelhantes)?d:null}
   catch(e){if(!CONF||seq!==CONF.seq)return;CONF.dados=null;CONF.chave=""}
-  confRender();liveCheck()}
+  confRender();liveCheck();envRecusaRender()}
 const confPrecisaResposta=()=>!!(CONF&&CONF.dados&&CONF.dados.maior_pct>=60);
+// o mesmo link (d.recusado, da conferência) ou a mesma imagem (ENV_IMG.recusado) já foi enviado e não entrou: diz o motivo. Motivo definitivo não envia de novo
+const envRecusado=()=>envTipoAtual()==="imagem"?ENV_IMG&&ENV_IMG.recusado||null:CONF&&CONF.dados&&CONF.dados.recusado||null;
+const envTravado=()=>{const r=envRecusado();return !!(r&&r.trava&&!nsEhAdmin())};
+function envRecusaRender(){const r=envRecusado(),img=envTipoAtual()==="imagem";[["sUrec",!img],["sIrec",img]].forEach(([k,e])=>{const el=$(k);if(!el)return;if(!r||!e){el.innerHTML="";return}
+    const trava=envTravado(),que=img?"Essa imagem":"Esse meme",m=String(r.motivo||"").trim();
+    el.innerHTML=`<div class="chk ${trava?"bad":"warn"} env-rec">${icon(trava?"xmark":"alert","in")}<b>${r.parecida?"Uma imagem muito parecida já foi enviada e não entrou.":r.meu?`Você já mandou ${img?"essa imagem":"esse meme"}, e não entrou.`:`${que} já foi ${img?"enviada":"enviado"} e não entrou.`}</b><p>${m?`Motivo: <b>${escapeHtml(m)}${/[.!?…]$/.test(m)?"":"."}</b>`:"A moderação não escreveu o motivo."}</p><p>${trava?"Por isso não dá para enviar de novo. Se você acha que foi um engano, fale com a equipe.":"Se agora for diferente, pode enviar. A moderação vai avaliar de novo."}</p></div>`});
+  const go=$("sGo");if(go)go.disabled=envTravado()||!!(CONF&&CONF.resposta==="mesmo"&&confPrecisaResposta())}
 const linkRepetido=()=>!!(lastDup&&lastDup.lvl==="bad"&&lastDup.why==="link");
 function confRender(){const el=$("conf");if(!el)return;const d=CONF&&CONF.dados;
   if(!d||linkRepetido()){el.innerHTML="";return}
@@ -1048,7 +1056,7 @@ function confRender(){const el=$("conf");if(!el)return;const d=CONF&&CONF.dados;
   el.innerHTML=`<div class="chk ${cls}">${icon(cls==="bad"?"xmark":cls==="warn"?"alert":"check","in")}${tit}<ul class="conf-l">${lista}</ul>${fila?`<p>${fila.trim()}</p>`:""}${pergunta}</div>`;
   el.querySelectorAll("input[name=sCf]").forEach(i=>i.addEventListener("change",()=>{CONF.resposta=i.value;confRender();const n=$("sCfn");if(n)n.focus()}));
   const n=$("sCfn");if(n)n.addEventListener("input",()=>{CONF.nota=n.value});
-  const go=$("sGo");if(go)go.disabled=r==="mesmo"&&confPrecisaResposta()}
+  const go=$("sGo");if(go)go.disabled=envTravado()||r==="mesmo"&&confPrecisaResposta()}
 
 // título em CAIXA ALTA: o site corrige sozinho (a mesma regra da API, em api/lib/envios.js)
 const CAPS_MIN=new Set("a o as os e é de da do das dos em na no nas nos num numa um uma com por pra pro pras pros para que se ou à ao aos às".split(" "));
@@ -1079,6 +1087,7 @@ async function sendSub(){
   if(erro){$("dup").innerHTML=`<div class="chk bad">Confira os campos marcados.</div>`;const el=$(erro==="sI"||erro==="sK"?erro+"m":erro);el&&el.focus();return}
   if(!img&&ENV_MINI.indo)await ENV_MINI.indo; // a miniatura ainda estava subindo
   if(CONF){clearTimeout(CONF.t);await confBuscar()}
+  envRecusaRender();if(envTravado()){const el=$(img?"sIrec":"sUrec");el.scrollIntoView({block:"center"});return}
   liveCheck();
   if(lastDup&&lastDup.lvl==="bad"&&!(CONF&&CONF.dados&&lastDup.why!=="link"))return;
   if(CONF&&CONF.dados){
@@ -1104,6 +1113,7 @@ async function sendSub(){
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
     campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
+    if(e&&e.recusado){if(img&&ENV_IMG)ENV_IMG.recusado=e.recusado;else if(CONF)CONF.dados={semelhantes:[],maior_pct:0,...CONF.dados,recusado:e.recusado};envRecusaRender()}
     $("dup").innerHTML=`<div class="chk bad">${escapeHtml(msg)}</div>`;
     const f=campos.find(([k])=>C[k]);if(f)$(["sI","sK"].includes(C[f[0]])?C[f[0]]+"m":C[f[0]]).focus();
   }
