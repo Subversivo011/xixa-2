@@ -235,11 +235,11 @@ const CANAIS={}; // canal do vídeo no YouTube (/api/yt-info): dá o link do can
 const arrobaDe=n=>/^@[\w.-]{1,60}$/.test(n||"")?n.slice(1):null;
 function creditoDe(m){
   const w=tweetNoLugar(m);if(w)return{rede:"x",nome:w.nome||"@"+w.usuario,perfil:"https://x.com/"+encodeURIComponent(w.usuario),post:w.url&&!w.apagado?w.url:null};
-  if(m.yt){const c=CANAIS[m.yt]||{},n=m.by||c.canal||null,mesmo=c.canal&&n&&c.canal.trim().toLowerCase().startsWith(n.trim().toLowerCase());return{rede:"youtube",nome:n,perfil:mesmo?c.canal_url:null,post:origemDe(m).url}}
-  if(m.rede){const a=arrobaDe(m.by),base={x:"https://x.com/",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[m.rede.tipo];return{rede:m.rede.tipo,nome:m.by||null,perfil:a&&base?base+encodeURIComponent(a):null,post:m.rede.url}}
-  if(m.fb)return{rede:"facebook",nome:m.by||null,perfil:null,post:m.fb};
-  const url=[m.credit&&m.credit.url,m.srcImg].find(u=>/^https?:/.test(u||"")&&!u.startsWith(ORIGEM))||null,rede=url?Redes.reconhecer(url):null;
-  return{rede,nome:m.by||m.credit&&m.credit.by||(url&&rede==="site"?new URL(url).hostname.replace(/^www\./,""):null),perfil:null,post:url}}
+  if(m.yt){const c=CANAIS[m.yt]||{},n=m.by||c.canal||null,mesmo=c.canal&&n&&c.canal.trim().toLowerCase().startsWith(n.trim().toLowerCase());return{rede:"youtube",nome:n,perfil:m.byUrl||(mesmo?c.canal_url:null),post:origemDe(m).url}}
+  if(m.rede){const a=arrobaDe(m.by),base={x:"https://x.com/",tiktok:"https://www.tiktok.com/@",instagram:"https://www.instagram.com/"}[m.rede.tipo];return{rede:m.rede.tipo,nome:m.by||null,perfil:m.byUrl||(a&&base?base+encodeURIComponent(a):null),post:m.rede.url}}
+  if(m.fb)return{rede:"facebook",nome:m.by||null,perfil:m.byUrl||null,post:m.fb};
+  const dono=m.by?m.byUrl:m.credit&&m.credit.byUrl,url=[m.credit&&m.credit.url,m.srcImg].find(u=>/^https?:/.test(u||"")&&u!==dono&&!u.startsWith(ORIGEM))||null,rede=url||dono?Redes.reconhecer(url||dono):null;
+  return{rede,nome:m.by||m.credit&&m.credit.by||(url&&rede==="site"?new URL(url).hostname.replace(/^www\./,""):null),perfil:dono||null,post:url}}
 function creditosHTML(m){
   const c=creditoDe(m),R=c.rede&&Redes.LISTA[c.rede],site=!R||c.rede==="site",esc=escapeHtml,fora='target="_blank" rel="noopener nofollow"';
   const nome=c.nome?c.perfil?`<a href="${esc(c.perfil)}" ${fora}>${esc(c.nome)}</a>`:esc(c.nome):c.post?"Autor não identificado":"Ainda não sabemos quem publicou primeiro";

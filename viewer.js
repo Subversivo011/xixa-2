@@ -516,13 +516,19 @@ function abrirNovaVersao(m){
 const ytDaUrl=u=>{const x=String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);return x?x[1]:null};
 // imagem que é captura de outro vídeo (o link do meme foi trocado depois): não serve mais de miniatura
 const capturaVelha=(d,yt)=>{const y=ytDaUrl(d.origem_url)||ytDaUrl(d.credito_url);return !!(y&&yt&&y!==yt)};
+// crédito escrito como link ("https://www.instagram.com/fulano/"): mostra o @ (ou o nome do site) e o link vira o destino do clique
+const REDE_COM_ARROBA=/(^|\.)(instagram\.com|x\.com|twitter\.com|tiktok\.com|youtube\.com|threads\.(com|net)|kwai\.com)$/,NAO_E_ARROBA=/^(p|reels?|tv|explore|stories|share|i|watch|shorts|channel|c|user|video|playlist|search|hashtag|home|intent)$/i;
+function creditoDoLink(t){t=String(t||"").trim();if(!/^(https?:\/\/)?([\w-]+\.)+[a-z]{2,}(\/\S*)?$/i.test(t)||!/^https?:|\//i.test(t))return null;
+  let u;try{u=new URL(/^https?:/i.test(t)?t:"https://"+t)}catch(e){return null}
+  const h=u.hostname.replace(/^(www|m|mobile)\./,""),p=u.pathname.split("/").filter(Boolean)[0]||"",a=/^@?([\w.-]{1,60})$/.exec(p),comArroba=/^(tiktok|youtube|threads|kwai)\./.test(h);
+  return{nome:REDE_COM_ARROBA.test(h)&&a&&!NAO_E_ARROBA.test(p)&&(!comArroba||p[0]==="@")?"@"+a[1]:h,url:u.href}}
 function memeDoServidor(m,s){
   const yt=s.youtube_id&&/^[\w-]{11}$/.test(s.youtube_id)?s.youtube_id:undefined;
   m.t=s.titulo;m.y=s.ano;m.c=s.categoria==="Fotos"?"Imagens":s.categoria;m.r=s.raridade;
   if(s.tipo==="foto")m.tipo="foto";else delete m.tipo;
   const data=s.data?String(s.data).slice(0,10):"";if(/^\d{4}-\d{2}-\d{2}$/.test(data))m.date=data;
   if(s.emoji)m.e=s.emoji;if(s.descricao)m.d=s.descricao;
-  if(s.autor)m.by=s.autor;else delete m.by;
+  delete m.by;delete m.byUrl;if(s.autor){const l=creditoDoLink(s.autor);m.by=l?l.nome:s.autor;if(l)m.byUrl=l.url}
   if(s.enviado_por)m.env=String(s.enviado_por);else delete m.env; // quem mandou o meme pelo site (vira o nome do perfil na linha do tempo imersiva)
   if(m.env&&Number.isInteger(s.enviado_gato))m.envg=s.enviado_gato;else delete m.envg; // a foto de gato só dessa pessoa
   if(Number.isFinite(s.duracao))m.dur=s.duracao;
@@ -542,11 +548,11 @@ function memeDoServidor(m,s){
   const md=Array.isArray(s.midias)?s.midias:[];
   const im=md.find(d=>d.tipo==="imagem"&&d.caminho&&!capturaVelha(d,yt));
   if(im){m.img=im.caminho;if(im.origem_url)m.srcImg=im.origem_url;else delete m.srcImg;
-    if(im.credito_por||im.credito_url)m.credit={by:im.credito_por||"",url:im.credito_url||""};else delete m.credit}
+    if(im.credito_por||im.credito_url){const l=creditoDoLink(im.credito_por);m.credit={by:l?l.nome:im.credito_por||"",url:im.credito_url||(l?l.url:""),...(l?{byUrl:l.url}:{})}}else delete m.credit}
   else{delete m.img;delete m.srcImg;delete m.credit}
   // versões (remixes) de um meme de imagem: as imagens dele, na ordem; a primeira é a original
   const ims=s.tipo==="foto"?md.filter(d=>d.tipo==="imagem"&&d.caminho):[];
-  if(ims.length>1)m.vs=ims.map((d,i)=>({src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:i&&d.credito_por||"",url:i&&d.credito_url||""}));else delete m.vs;
+  if(ims.length>1)m.vs=ims.map((d,i)=>{const l=i&&creditoDoLink(d.credito_por);return{src:"/"+String(d.caminho).replace(/^\/+/,""),nome:d.nome||(i?"Versão "+(i+1):s.titulo),por:l?l.nome:i&&d.credito_por||"",url:i&&d.credito_url||(l?l.url:"")}});else delete m.vs;
   // versão de outro meme (só quando a resposta traz o campo: resposta antiga não apaga)
   if(Number.isInteger(s.tweet))m.tw=s.tweet;else delete m.tw; // o meme era o print de um tweet: abre o tweet (nãotwitter)
   if("versao_de" in s){VV_MAPA=null;if(s.versao_de){m.vde=s.versao_de;m.vtp=s.versao_tipo||"outra"}else{delete m.vde;delete m.vtp}}
