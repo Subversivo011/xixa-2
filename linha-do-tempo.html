@@ -560,6 +560,7 @@ body.ep-ns .lt-marcas{display:none}
   <p class="lt-marcas">Visual inspirado na internet de cada época. Marcas, nomes e estilos citados pertencem aos seus donos.</p>
 </main>
 
+<script src="busca-motor.js?v=20261231zzzzzzemn"></script>
 <script src="common.js?v=20261231zzzzzzemn"></script>
 <script src="patentes.js?v=20261231zzzzzzemn"></script>
 <script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
@@ -742,11 +743,10 @@ function marcarAchado(foco){if(!ACHADO||Date.now()>ACHADO.ate){ACHADO=null;retur
   setTimeout(()=>it.classList.remove("achado"),Math.max(0,ACHADO.ate-Date.now()));return true}
 // buscar um meme em todos os anos: escolher leva ao ano dele e marca o meme na tela
 (function(){const bt=$("ltBusca");bt.parentNode.querySelectorAll("[data-ic]").forEach(e=>e.outerHTML=icon(e.dataset.ic));let d=null;
-  const limpa=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  const achar=q=>{const t=limpa(q).trim(),ps=t.split(/\s+/).filter(Boolean);if(!t)return[];
-    return ALL.map(m=>{const ti=limpa(m.t),tudo=ti+" "+limpa(m.d||m.lido)+" "+limpa(catsDo(m).join(" "))+" "+m.y;if(!ps.every(p=>tudo.includes(p)))return null;return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).filter(Boolean).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};
+  const achar=q=>{const t=Busca.norm(q);if(!t)return[];const R=Busca.filtrar(q,ALL,m=>[m.t,[m.d||m.lido,catsDo(m).join(" "),m.y].join(" ")]);if(R.parecido)return R;
+    const ps=t.split(" ");return R.map(m=>{const ti=Busca.norm(m.t);return{m,s:ti.startsWith(t)?4:ti.includes(t)?3:ps.every(p=>ti.includes(p))?2:1}}).sort((a,b)=>b.s-a.s||a.m.y-b.m.y).map(x=>x.m)};
   function pintar(){const q=d.querySelector("input").value,L=achar(q),st=d.querySelector(".lb-st"),l=d.querySelector(".lb-l");
-    st.textContent=!q.trim()?"Digite o nome do meme, um assunto ou o ano.":L.length?`${L.length} ${L.length===1?"meme encontrado":"memes encontrados"}${L.length>40?" · mostrando os 40 primeiros":""}`:"Nenhum meme com essas palavras. Tente outro nome.";
+    st.textContent=!q.trim()?"Digite o nome do meme, um assunto ou o ano.":L.length?`${L.parecido?"Nada escrito assim. ":""}${L.length} ${L.length===1?(L.parecido?"meme parecido":"meme encontrado"):L.parecido?"memes parecidos":"memes encontrados"}${L.length>40?" · mostrando os 40 primeiros":""}`:"Nenhum meme com essas palavras. Tente outro nome.";
     l.innerHTML=L.slice(0,40).map(m=>`<li><button type="button" data-ir="${escapeHtml(m.id)}"><i${m.cuidado?' class="cdo"':""}${foto(m)?` style="background-image:url('${escapeHtml(miniImg(foto(m)).replace(/'/g,"%27"))}')"`:""}></i><span>${escapeHtml(m.t)}<small>${escapeHtml(m.c||"")}</small></span><em>${escapeHtml(String(m.y))}</em></button></li>`).join("")}
   function irMeme(id){const m=ALL.find(x=>x.id===id);if(!m)return;d.close();if(!semVersoes([m]).length)return ver(id); /* versão: não está na linha, abre direto */const k=yKey(m.y);if(k!==ST.ano)ir(k);else{ST.cat="Todas";ST.fmt="todos";palco()}
     ACHADO={id,ate:Date.now()+5000,titulo:m.t};if(!marcarAchado(true)){ACHADO=null;return ver(id)}avisar(`${m.t}, ${yLab(k)}`)}

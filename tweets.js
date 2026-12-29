@@ -50,7 +50,8 @@ const verPrints=()=>PrintEscuro.cuidar([...NT.querySelectorAll("img[data-pe]")].
 new MutationObserver(()=>{verPrints();doXNaLista()}).observe(NT,{childList:true,subtree:true});
 
 // ---------- lista ----------
-function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;
+let PARECIDO=false; // a busca só achou por erro de digitação
+function filtrados(){let L=F.q?Tweets.buscar(F.q):Tweets.itens;PARECIDO=!!L.parecido;
   if(F.ano)L=L.filter(t=>t.data.startsWith(F.ano));if(F.apagados)L=L.filter(t=>t.apagado);
   if(F.perfil)L=L.filter(t=>t.usuario.toLowerCase()===F.perfil);
   const s=NOVOS?-1:1;return[...L].sort((a,b)=>s*(a.data<b.data?-1:a.data>b.data?1:a.id-b.id))}
@@ -73,7 +74,7 @@ function porAnos(){const v=document.getElementById("ntA");if(v)v.remove();const 
   else NT.querySelector('.nt-lado label[for="ntQ"]').insertAdjacentHTML("beforebegin",`<div id="ntA"><h2>Escolha o ano</h2>${h}</div>`);centrarAno()}
 function corpoLista(){const L=filtrados(),v=L.slice(0,F.n);
   const filtro=[F.perfil&&"@"+F.perfil,F.apagados&&"apagados",F.q&&`“${F.q}”`].filter(Boolean).concat(F.ano&&(F.perfil||F.apagados||F.q)?F.ano:[]).join(" · ");
-  return `${filtro?`<div class="nt-cab"><p class="nt-fil">${L.length} tweet${L.length===1?"":"s"}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>${L.length>1?ordemHTML():""}</div>`:L.length?`<div class="nt-cab"><h2>${F.ano?"Tweets de "+F.ano:"Todos os tweets"}</h2><span>${L.length} tweet${L.length===1?"":"s"}</span>${L.length>1?ordemHTML():""}</div>`:""}
+  return `${filtro?`<div class="nt-cab"><p class="nt-fil">${PARECIDO&&L.length?"Nada escrito assim. ":""}${L.length} tweet${L.length===1?"":"s"}${PARECIDO&&L.length?(L.length===1?" parecido":" parecidos"):""}: ${esc(filtro)} <button type="button" data-limpar>ver todos</button></p>${L.length>1?ordemHTML():""}</div>`:L.length?`<div class="nt-cab"><h2>${F.ano?"Tweets de "+F.ano:"Todos os tweets"}</h2><span>${L.length} tweet${L.length===1?"":"s"}</span>${L.length>1?ordemHTML():""}</div>`:""}
     ${v.length?`<ol>${v.map(linha).join("")}</ol>${L.length>v.length?`<button type="button" class="nt-bt nt-mais" data-mais>mais</button>`:""}`:`<p class="nt-nada">${Tweets.itens.length?"Nenhum tweet aqui.":Tweets.chegou?"Ainda não tem nenhum tweet. Mande o primeiro!":"Não deu para carregar os tweets agora. Recarregue a página."}</p>`}`}
 function lateral(){const I=Tweets.itens,P=new Map();for(const t of I){const k=t.usuario.toLowerCase(),x=P.get(k)||{u:t.usuario,n:0};x.n++;P.set(k,x)}
   const top=[...P.values()].sort((a,b)=>b.n-a.n||a.u.localeCompare(b.u)).slice(0,6),n=I.filter(t=>t.apagado).length;

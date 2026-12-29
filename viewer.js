@@ -400,7 +400,7 @@ function avisarAcervo(){if(typeof buildAll==="function"){buildAll();if(typeof re
 // Flogão, We Heart It). Setas do teclado e arrastar funcionam em todas. Só a imagem da vez e as vizinhas são carregadas.
 var VS_BUSCA=""; // o que a pessoa procurou: se for o nome de uma versão, o player já abre nela
 function versaoDaBusca(m,q){const t=vSemAcento(q).trim();if(!t||!m.vs||vSemAcento(m.t).includes(t))return 0;
-  const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));return Math.max(0,i)}
+  const n=m.vs.map(v=>vSemAcento(v.nome));let i=n.indexOf(t);if(i<0)i=n.findIndex(x=>x.startsWith(t));if(i<0)i=n.findIndex(x=>x.includes(t));if(i<0&&!Busca.casa(t,Busca.norm(m.t).split(" "))){const v=Busca.filtrar(q,m.vs,x=>x.nome)[0];if(v)i=m.vs.indexOf(v)}return Math.max(0,i)}
 function montarVersoes(el,m,q,ini){ // ini: já abrir nesta versão (página do meme)
   const im=el.querySelector("img.pimg");if(!im)return;const k=redeFoto(m),V=m.vs||[],N=V.length,um=h=>{const t=document.createElement("template");t.innerHTML=h.trim();return t.content.firstElementChild};
   const barra=um(`<div class="vs-bar"><b aria-live="polite"></b><small></small><span class="vs-bts">${N>6?`<button type="button" data-vs-todas>Ver todas (${N})</button>`:""}<button type="button" data-vs-nova>+ Mandar outra versão</button></span></div>`);
@@ -501,7 +501,7 @@ function montarFamilia(el,m){
 // todas as versões em grade, com busca pelo nome
 function todasAsVersoes(m,at,escolher){
   const p=nspAbrir("vsPop","nsp-vs",nspCab("vsPop","photo","Todas as versões",`${m.vs.length} versões de ${escapeHtml(m.t)}.`)+`<div class="nsp-bd"><input type="search" class="vs-q" placeholder="Procurar versão…" aria-label="Procurar versão"><div class="vs-gr"></div><p class="vs-0" role="status" hidden>Nenhuma versão com esse nome.</p></div>`),g=p.querySelector(".vs-gr"),q=p.querySelector(".vs-q");
-  const pinta=()=>{const t=vSemAcento(q.value).trim(),L=m.vs.map((v,i)=>[v,i]).filter(([v])=>vSemAcento(v.nome).includes(t));
+  const pinta=()=>{const L=Busca.filtrar(q.value,m.vs.map((v,i)=>[v,i]),([v])=>v.nome);
     g.innerHTML=L.map(([v,i])=>`<button type="button" data-i="${i}"${i===at?' aria-current="true"':""}><img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><span>${escapeHtml(v.nome)}</span></button>`).join("");p.querySelector(".vs-0").hidden=L.length>0};
   q.addEventListener("input",pinta);g.addEventListener("click",ev=>{const b=ev.target.closest("[data-i]");if(b){nspFechar("vsPop");escolher(+b.dataset.i)}});pinta()}
 // "+ Mandar outra versão": o formulário só é baixado quando alguém toca no botão
@@ -639,9 +639,8 @@ function abrirMeuPerfil(){const u=contaPlayer();if(!u){if(typeof openLogin==="fu
 // abrirEnviarMeme(de, vde), o botão + do player, fica em common.js: vale em qualquer página
 // busca do player: no vídeo só acha vídeos; na foto, só fotos. O resultado aparece no jeito da página (a lista da época/rede)
 const vSemAcento=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const ps=t.split(/\s+/);
-  return MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado).map(x=>{const h=vSemAcento(x.t+" "+(x.d||"")+" "+(x.c||"")+" "+x.y+" "+(x.vs||[]).map(v=>v.nome).join(" ")),ti=vSemAcento(x.t);
-    if(!ps.every(p=>h.includes(p)))return null;return {x,s:(ti.startsWith(t)?3:ti.includes(t)?2:1)}}).filter(Boolean).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
+function buscarNoAcervo(q,foto,atual){const t=vSemAcento(q).trim();if(!t||typeof MEMES==="undefined")return[];const R=Busca.filtrar(q,MEMES.filter(x=>x.id!==atual&&(x.tipo==="foto")===foto&&!x.cuidado),x=>[x.t+" "+(x.vs||[]).map(v=>v.nome).join(" "),(x.d||"")+" "+(x.c||"")+" "+x.y]);
+  if(R.parecido)return R.slice(0,24);return R.map(x=>{const ti=vSemAcento(x.t);return{x,s:ti.startsWith(t)?3:ti.includes(t)?2:1}}).sort((a,b)=>b.s-a.s).slice(0,24).map(r=>r.x)}
 function ligarBuscaPlayer(el,m){const foto=m.tipo==="foto";
   el.querySelectorAll("header .sr").forEach(sr=>{const i=sr.querySelector("input");if(!i)return;i.setAttribute("enterkeyhint","search");
     if(!i.placeholder)i.placeholder=foto?"Buscar fotos":"";

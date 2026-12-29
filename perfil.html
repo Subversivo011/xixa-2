@@ -82,6 +82,7 @@
   </form>
 </dialog>
 
+<script src="busca-motor.js?v=20261231zzzzzzemn"></script>
 <script src="common.js?v=20261231zzzzzzemn"></script>
 <script src="patentes.js?v=20261231zzzzzzemn"></script>
 <script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
@@ -786,9 +787,9 @@ const semAcento=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"")
 function listarMemes(q,marcado){
   const todos=typeof MEMES!=="undefined"?(MEMES_TODOS||MEMES):[],k=semAcento(q).trim();
   if(marcado===undefined)marcado=(($("mfLista").querySelector("input:checked"))||{}).value||"";
-  const ps=k.split(/[^a-z0-9]+/).filter(Boolean);let l=todos.filter(m=>{const t=semAcento(m.t+" "+m.y);return ps.every(w=>t.includes(w))}).sort((a,b)=>(a.id===marcado?-1:b.id===marcado?1:0)||String(a.t).localeCompare(String(b.t),"pt"));
+  const R=k?Busca.filtrar(q,todos,m=>[m.t,m.y]):[...todos],par=!!R.parecido;let l=par?R:R.sort((a,b)=>(a.id===marcado?-1:b.id===marcado?1:0)||String(a.t).localeCompare(String(b.t),"pt"));
   const n=l.length;l=l.slice(0,80);
-  $("mfN").textContent=k?`${n} encontrado${n===1?"":"s"}`:`${todos.length} memes`;
+  $("mfN").textContent=k?`${n} ${par?"parecido":"encontrado"}${n===1?"":"s"}`:`${todos.length} memes`;
   $("mfLista").innerHTML=(k?"":`<label class="pf-mfo nenhum"><input type="radio" name="mf" value="" ${marcado?"":"checked"}><span class="pf-mfo-c" aria-hidden="true"></span><span class="pf-mfo-t"><b>Nenhum</b><small>Sem meme favorito no perfil</small></span></label>`)
     +l.map(m=>`<label class="pf-mfo"><input type="radio" name="mf" value="${esc(m.id)}" ${m.id===marcado?"checked":""}><span class="pf-mfo-c" aria-hidden="true">${capaMeme({id:m.id})}</span><span class="pf-mfo-t"><b>${esc(m.t)}</b><small>${esc(m.y||"")}</small></span></label>`).join("")
     +(n>80?`<p class="pf-mf-mais">Mostrando 80 de ${n}. Digite para achar o seu.</p>`:"")+(k&&!n?`<p class="pf-mf-mais">Nenhum meme com esse nome.</p>`:"")}

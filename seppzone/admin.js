@@ -1656,9 +1656,10 @@ function abaMudancas(p) {
         : `${filtrados.length} de ${todos.length} mudanças com esses filtros · mostrando ${mostrados}`;
     }
     function filtrar() {
-      const q = semAcento(busca.value.trim()).replace(/^#/, ""), quem = pessoa.value, t = tipo.value;
-      filtrados = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
-        && (!q || String(m.pr) === q || semAcento(m.titulo).includes(q) || (m.commits || []).some((c) => semAcento(c.titulo).includes(q) || c.sha.startsWith(q))));
+      const q = busca.value.trim().replace(/^#/, ""), sha = q.toLowerCase(), quem = pessoa.value, t = tipo.value;
+      const base = todos.filter((m) => (!t || m.tipo === t) && (!quem || m.autor === quem || (m.colaboradores || []).includes(quem))
+        ), direto = q ? base.filter((m) => String(m.pr) === q || (m.commits || []).some((c) => c.sha.startsWith(sha))) : [];
+      filtrados = direto.length ? direto : Busca.filtrar(q, base, (m) => [m.titulo, (m.commits || []).map((c) => c.titulo).join(" ")]);
       mostrados = 0; ultimoDia = ""; ul.replaceChildren();
       if (!filtrados.length) { ul.append(h("li", { class: "estado" }, "Nenhuma mudança com esses filtros.")); pager.hidden = true; contagem.textContent = "0 mudanças com esses filtros."; return; }
       pintarMais();
@@ -1986,11 +1987,12 @@ async function abrirTweet(t, aoSalvar) {
 const STATUS_TWEET = { publicado: "Publicado", oculto: "Oculto" };
 /** Lista de tweets da aba Memes. O servidor manda todos de uma vez; os filtros são feitos aqui. */
 function listaTweets(box, f) {
-  const palavras = semAcento(f.busca).split(/\s+/).filter(Boolean).map((w) => w.replace(/^@/, "")); let todos = null;
+  let todos = null;
   const lp = listaPaginada(box, { vazio: "Nenhum tweet encontrado com esses filtros.",
     buscar: async (off) => {
       if (!off || !todos) { const r = await api("GET", "/api/admin/tweets"); if (!r.ok) return r;
-        todos = (r.data.itens || []).filter((t) => (!f.ano || t.data.startsWith(f.ano)) && (!f.status || t.status === f.status) && (!f.cat || f.cat === "Tweets" || (t.categorias || []).includes(f.cat)) && palavras.every((w) => semAcento([t.texto, t.nome, t.usuario, t.citado && t.citado.texto].join(" ")).includes(w)));
+        todos = (r.data.itens || []).filter((t) => (!f.ano || t.data.startsWith(f.ano)) && (!f.status || t.status === f.status) && (!f.cat || f.cat === "Tweets" || (t.categorias || []).includes(f.cat)));
+        todos = Busca.filtrar(f.busca, todos, (t) => [t.nome + " " + t.usuario, t.texto + " " + (t.citado && t.citado.texto || "")]);
         if (f.ordem) todos.sort((a, b) => b.id - a.id); }
       const i = off || 0; return { ok: true, itens: todos.slice(i, i + 50), proximo: i + 50 < todos.length ? i + 50 : null }; },
     desenhar: linha, resumo: (r, n) => n + " de " + todos.length + (todos.length === 1 ? " tweet." : " tweets.") });
@@ -2127,7 +2129,7 @@ function abaPersonalidades(p) {
   }
   const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, x.tipo === "programa" ? h("img", { class: "ps-bl", src: "/" + x.foto, alt: "", loading: "lazy" }) : null, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
   function desenhar() {
-    const q = Pers.dobra(busca.value), l = itens.filter((x) => (!tipo.value || x.tipo === tipo.value) && (!q || Pers.casa(x, q)));
+    const l = Pers.filtrar(itens.filter((x) => !tipo.value || x.tipo === tipo.value), busca.value);
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
       l.length ? h("ul", { class: "lista ps-grade" }, l.map((x) => h("li", { class: "item ps-item" }, retrato(x),
         h("div", { class: "ps-dados" }, h("h3", null, x.nome), h("p", { class: "mini" }, (TIPOS_PERS.find(([v]) => v === x.tipo) || ["", x.tipo])[1] + " · " + x.memes + (x.memes === 1 ? " meme" : " memes") + (x.foto ? "" : " · sem foto")), autoria("personalidades:" + x.id, x.nome),
@@ -2574,9 +2576,7 @@ function listaCliente(box, cfg) {
     }
   };
   function desenhar() {
-    const q = busca.value.trim().toLowerCase();
-    const lista = itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!tipo2 || !tipo2.value || cfg.filtro2.valor(i) === tipo2.value)
-      && (!q || cfg.texto(i).toLowerCase().includes(q)));
+    const lista = Busca.filtrar(busca.value, itens.filter((i) => (!tipo || !tipo.value || cfg.filtro.valor(i) === tipo.value) && (!tipo2 || !tipo2.value || cfg.filtro2.valor(i) === tipo2.value)), (i) => cfg.texto(i));
     cont.textContent = lista.length + " de " + itens.length + " " + cfg.rotulo + "." + (itens.length >= (cfg.limite || 1000) ? " Atenção: o servidor entrega no máximo " + (cfg.limite || 1000) + " itens, os mais recentes; os mais antigos não aparecem aqui." : "");
     if (cfg.resumo) trocar(resumo, itens.length ? cfg.resumo(itens) : null);
     if (!itens.length) return trocar(area, vazio(cfg.vazio));

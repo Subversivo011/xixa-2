@@ -149,6 +149,7 @@ html[data-theme="dark"] .mm-vers{border-color:#2a4668}
 <div class="mm-ceu" aria-hidden="true"><div class="ceu"><i class="cm soltas"></i><i class="cm longe"></i><i class="cm perto"></i><i class="cm frente"></i></div></div>
 <script src="redes-sociais.js?v=20261231zzzzzzemn"></script>
 <main class="mm" id="mm"><div class="mm-carregando" role="status">Carregando o meme…</div></main>
+<script src="busca-motor.js?v=20261231zzzzzzemn"></script>
 <script src="common.js?v=20261231zzzzzzemn"></script>
 <script src="patentes.js?v=20261231zzzzzzemn"></script>
 <script src="sons-pacote.js?v=20261231zzzzzzemn"></script>
@@ -199,12 +200,11 @@ function cardRel(x,selo){const c=capaDe(x);
 // versões que são memes próprios (funk, remix…): na página do original, todas; na página de uma versão, o original vem primeiro.
 // Mais de 6: aparecem as 5 primeiras e um "+N"; "Ver todas" abre o resto ali mesmo, com busca pelo nome
 const VERS_MAX=6,VERS_INI=5;let VERS_TODAS=location.hash==="#versoes",VERS_Q="";
-const foldV=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 // as imagens que são versões dentro do próprio meme (Desumano: Ema, Mano…) abrem no player; as que são memes próprios têm página
 function versoesDo(m){const F=familiaDe(m),o=F[0];
   return [...(ehFoto(m)&&m.vs||[]).map((v,i)=>({t:v.nome,h:()=>cardImagem(m,v,i)})).slice(1),...F.filter(x=>x.id!==m.id).map(x=>({t:x.t,h:()=>cardRel(x,x===o?"Original":TIPO_VERSAO[x.vtp]||"Versão")}))]}
 const cardImagem=(m,v,i)=>`<li class="mm-it"><button type="button" data-vs="${i}" aria-label="Ver a versão ${escapeHtml(v.nome)}"><span class="th">${m.cuidado?"":`<img src="${escapeHtml(v.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">`}</span><b>${escapeHtml(v.nome)}</b><small>${v.por?`por ${escapeHtml(v.por)}`:"Imagem"}</small></button></li>`;
-function versoesLista(m){const q=foldV(VERS_Q.trim());let L=versoesDo(m),mais="";const n=L.length;if(q)L=L.filter(x=>foldV(x.t).includes(q));
+function versoesLista(m){const q=VERS_Q.trim();let L=versoesDo(m),mais="";const n=L.length;if(q)L=Busca.filtrar(q,L,x=>x.t);
   else if(!VERS_TODAS&&n>VERS_MAX){L=L.slice(0,VERS_INI);mais=`<li class="mm-it"><button type="button" data-mais><span class="th mais">+${n-VERS_INI}</span><b>Ver todas</b></button></li>`}
   return L.map(x=>x.h()).join("")+mais||`<li class="mm-nada">Nenhuma versão com esse nome.</li>`}
 function versoesHTML(m){
