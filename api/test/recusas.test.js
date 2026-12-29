@@ -6,7 +6,7 @@ import http from 'node:http';
 import sharp from 'sharp';
 import { servidor, bancoDeTeste, semBanco } from './helpers.js';
 import { criarAutenticadorStub } from '../auth-stub.js';
-import { MOTIVOS_RECUSA, motivoDaRecusa, impressaoDaImagem, diferenca, igual, parecida, completarImpressoes } from '../lib/recusas.js';
+import { MOTIVOS_RECUSA, motivoDaRecusa, impressaoDaImagem, diferenca, igual, parecida, completarImpressoes, mesmoPrint } from '../lib/recusas.js';
 
 const skip = semBanco(); let db, s, falso;
 const q = async (sql, v = []) => (await db.pool.query(sql, v)).rows, como = (u) => ({ headers: { 'X-Test-User': u } }), POST = (c, corpo, u) => s.post(c, corpo, como(u));
@@ -64,4 +64,30 @@ test('imagem: a mesma, em outro tamanho, é reconhecida ao subir e travada no en
   assert.equal((await env(de.caminho, 'r_caio')).status, 409); const outra = await subir(await png(5), 'r_caio'); assert.equal(outra.recusado, undefined);
   await q('DELETE FROM impressoes_imagem WHERE caminho = $1', [up.caminho]); assert.equal((await subir(a, 'r_caio')).recusado, undefined);
   assert.equal(await completarImpressoes(db.pool, async (c) => { assert.equal(c, up.caminho); return a; }), 1); assert.equal((await subir(a, 'r_caio')).recusado.trava, true);
+});
+
+test('tweet: pelo link, pelo print ou pelo mesmo @, texto e data, reconhece o que está no museu, na fila ou já foi rejeitado', { skip }, async () => {
+  // dois prints de tweets diferentes do mesmo perfil têm quase a mesma cara e não podem ser confundidos
+  const print = (l) => sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="420"><rect width="1000" height="420" fill="#fff"/><circle cx="80" cy="80" r="45" fill="#2255aa"/><text x="150" y="75" font-size="34" font-weight="bold">Fulana de Tal</text><text x="150" y="115" font-size="28" fill="#666">@fulana</text>${l.map((x, i) => `<text x="40" y="${200 + i * 60}" font-size="42">${x}</text>`).join('')}</svg>`)).png().toBuffer();
+  const A = await print(['hoje acordei e resolvi que nao vou', 'mais discutir com ninguem']), B = await print(['hoje acordei e percebi que o cafe', 'tinha acabado de novo']), hA = await impressaoDaImagem(A);
+  assert.ok(mesmoPrint(diferenca(hA, await impressaoDaImagem(await sharp(A).jpeg({ quality: 80 }).toBuffer())))); assert.ok(!mesmoPrint(diferenca(hA, await impressaoDaImagem(B))));
+  const a = (await subir(A, 'r_ana')).caminho, base = { modo: 'print', usuario: 'fulana', nome: 'Fulana', texto: 'hoje acordei e resolvi que não vou mais discutir', data: '2012-05-03' };
+  let r = await POST('/api/envios/tweet', { ...base, print: a }, 'r_ana'); assert.equal(r.status, 201, JSON.stringify(r.json)); const id = r.json.envio.id;
+  const conf = async (c, u = 'r_bia') => (await POST('/api/tweets/conferir', c, u)).json, a2 = (await subir(await sharp(A).jpeg({ quality: 85 }).toBuffer().then((x) => sharp(x).png().toBuffer()), 'r_bia')).caminho, b = (await subir(B, 'r_bia')).caminho;
+  assert.deepEqual(await conf({ print: a2 }), { na_fila: true }); assert.deepEqual(await conf({ print: b }), {}); assert.deepEqual(await conf({ usuario: '@Fulana', texto: 'Hoje acordei e resolvi que NAO vou mais discutir!' }), { na_fila: true, parecido: true });
+  assert.equal((await POST('/api/envios/tweet', { ...base, print: b }, 'r_bia')).status, 409, 'mesmo @, texto e data');
+  await recusar(id, 'nao-meme'); r = await conf({ print: a2 }); assert.deepEqual([r.recusado.trava, r.recusado.motivo, r.recusado.meu], [true, 'Não é um meme', false]);
+  r = await POST('/api/envios/tweet', { ...base, texto: 'outro jeito de escrever', print: a2 }, 'r_bia'); assert.equal(r.status, 409); assert.match(r.json.erro, /não entrou: Não é um meme/);
+  // outra data: pode ser outro tweet. Só avisa, e a moderação vê
+  r = await POST('/api/envios/tweet', { ...base, data: '2013-01-01', print: b }, 'r_bia'); assert.equal(r.status, 201, JSON.stringify(r.json));
+  assert.equal((await s.get('/api/mod/fila', como('r_m1'))).json.itens.find((x) => x.id === r.json.envio.id).conferencia.recusado.motivo, 'Não é um meme');
+  // leitura do print com erros: letra trocada, sem acento e sem emoji; data vizinha; e conversa que traz o tweet dentro
+  assert.deepEqual(await conf({ usuario: 'fulana', texto: 'hoje acordei e resolvl que nao vou mais discutir 🙃', data: '2013-01-02' }), { na_fila: true });
+  assert.deepEqual(await conf({ usuario: 'fu1ana', texto: 'hoje acordei e resolvi que não vou mais discutir' }), { na_fila: true, parecido: true }); assert.deepEqual(await conf({ usuario: 'fulana', texto: 'hoje acordei com muita fome e fui comer pão' }), {}); assert.deepEqual(await conf({ usuario: 'fulana', texto: 'kkkkk' }), {});
+  assert.equal((await conf({ usuario: 'fulana', texto: 'beltrano: o que houve? fulana: hoje acordei e resolvi que não vou mais discutir' })).parecido, true);
+  // link que o X não confirmou, do mesmo tweet que entrou por print
+  assert.deepEqual(await conf({ url: 'https://x.com/fulana/status/999888777', usuario: 'fulana', texto: base.texto, data: '2013-01-01' }), { na_fila: true });
+  await q("INSERT INTO tweets (modo, usuario, nome, texto, data, status, post_id, url) VALUES ('link','sicrano','Sicrano','um tweet que já está no museu','2011-01-01','publicado','555666777','https://x.com/sicrano/status/555666777')");
+  assert.deepEqual(await conf({ url: 'https://x.com/sicrano/status/111', usuario: 'sicrano', texto: 'Um tweet que ja esta no museu', data: '2011-01-01' }), {}, 'outro link é outro tweet, mesmo com o texto igual');
+  assert.equal(typeof (await conf({ usuario: 'sicrano', texto: 'Um tweet que ja esta no museu', data: '2011-01-01' })).ja, 'number');
 });

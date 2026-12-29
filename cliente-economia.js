@@ -114,6 +114,7 @@
     discordEnviar: function (blob, canal, texto, o) { return pedir('POST', '/api/discord/compartilhar?canal=' + encodeURIComponent(canal) + '&texto=' + encodeURIComponent(texto || ''), blob, o); },
     // nãotwitter: consultar o link no X, mandar para a fila; publicar e corrigir são só de admin
     tweetConsultar: function (url, o) { return pedir('POST', '/api/tweets/consultar', { url: url }, o); },
+    tweetConferir: function (d, o) { return pedir('POST', '/api/tweets/conferir', d, o); },
     tweetEnviar: function (d, o) { return pedir('POST', '/api/envios/tweet', d, o); },
     tweetPublicar: function (d, o) { return pedir('POST', '/api/admin/tweets', d, o); },
     tweetCorrigir: function (id, d, o) { return pedir('PATCH', '/api/admin/tweets/' + encodeURIComponent(id), d, o); },
