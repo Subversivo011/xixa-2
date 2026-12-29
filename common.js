@@ -389,9 +389,9 @@ const NOVIDADES=[
   ["app","2026-12-24",1,0],["leve","2026-12-24",0,0],
   ["conquistas-19","2026-12-24",1,1,"conquistas"],["redes","2026-12-24",0,0,"redes"],
   ["tv-cheia","2026-12-28",0,0],["versoes","2026-12-23",1,0],["pessoas","2026-12-23",1,0],
-  ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
+  ["jogos","2026-12-22",1,0],["todos","2026-12-22",1,0],["ceu","2026-12-22",0,0],["ja-rejeitado","2026-12-29",0,1],["recusa-motivos","2026-12-29",0,1,null,1],["envios","2026-12-22",0,1],["progresso","2026-12-22",0,1],["sininho","2026-12-22",0,1],
   ["insta-arroba","2026-12-28",0,1],
-  ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
+  ["apagar","2026-12-20",0,1],["perfis","2026-12-17",1,1],["envio-versoes","2026-12-29",0,1],["conquistas","2026-12-12",1,1],["trocas","2026-12-02",1,1],["moedas","2026-12-02",0,1]];
 const NOV_TOUR=["bem","linha","wiki","busca","jogos0","conta"],NOV_TOUR_CONTA=["beml","linha","wiki","jogos0","album","premios","perfil"]; // primeira visita, sem e com conta
 const NOV_CHAVE="ns_novidades",NOV_ESTADO="ns_nov_visita",NOV_VOLTA=5,NOV_MAX=6; // volta: dias fora; máximo de telas
 const NOV_ESTREIA="2026-12-24",NOV_DESDE="2026-12-22"; // tour só para conta criada da estreia em diante; novidade mais velha que isso não abre sozinha
@@ -1216,7 +1216,7 @@ function envItem(x){
     :x.status==="aprovado"&&x.meme_id?`<a class="tp-bt" href="/meme/${encodeURIComponent(x.meme_id)}">${icon("eye")}Ver no acervo</a>`
     :x.status==="ajuste"?`<button type="button" class="tp-bt" data-me-novo>${icon("send")}Enviar de novo</button>`:"";
   return `<li class="me-it me-${cls}" id="me-${escapeHtml(x.id)}" tabindex="-1">${envCapa(x)}<div class="me-tx"><span class="me-st">${icon(ic)}${rot}</span><h3>${escapeHtml(x.titulo)}</h3>
-    ${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.tipo==="tweet"?"Tweet":x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
+    ${x.versoes?`<small>Com ${x.versoes===1?"mais 1 versão":`mais ${x.versoes} versões`}</small>`:""}${x.versao_titulo?`<small>Versão de <b>${escapeHtml(x.versao_titulo)}</b></small>`:""}<small>${[x.ano,x.tipo==="tweet"?"Tweet":x.categoria].filter(Boolean).map(escapeHtml).join(" · ")} · enviado em ${envData(x.criado_em)}${x.decidido_em?` · decidido em ${envData(x.decidido_em)}`:""}</small>${razao}${bt}</div></li>`}
 async function abrirMeusEnvios(id){
   if(!SESSAO||!SESSAO.usuario)return avisoLogin("ver os seus envios");
   const m=nspAbrir("envPop","nsp-env",nspCab("envPop","send","Meus envios","Os memes que você mandou e o que a moderação decidiu.")+`<div class="nsp-bd"><p class="me-vazio" role="status">Carregando os seus envios…</p></div>`),bd=m.querySelector(".nsp-bd");
