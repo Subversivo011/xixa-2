@@ -139,7 +139,7 @@ Estado do perfil (todos em `usuario` de `GET /api/eu`):
 | `avatar_gato` | objeto | O gato (**avatar padrão**), sempre completo: `{ fur, pat, eye, acc, clo, bg }`, inteiros (lista fechada abaixo), e `exp`, a expressão, opcional: 0 a 11; sem ela vale 0, "Tranquilo" |
 | `cadastro_completo` | bool | `false` até o gato ser salvo pela primeira vez (fim do criador de gato) |
 
-**Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 7 (8 roupas), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
+**Lista fechada do `avatar_gato`** (as mesmas opções do criador de gato em `common.js`): `fur` 0 a 9 (10 pelos; 9 = Sphynx), `pat` 0 a 4 (5 padrões), `eye` 0 a 4 (5 olhos), `acc` 0 a 8 (9 acessórios), `clo` 0 a 42 (15 roupas e 28 uniformes de time), `bg` 0 a 7 (8 fundos). Todas as 6 chaves são obrigatórias, todas inteiros JSON (não strings) dentro da faixa; qualquer chave extra ou valor fora da faixa é recusado.
 
 ### `POST /api/eu/excluir` 🔒 (exige `X-CSRF`) — LGPD: excluir a própria conta
 Corpo `{ confirmar: "<seu apelido>" }` (sem diferenciar maiúsculas, com `trim`). **Anonimiza** a conta numa única transação; não apaga em cascata. Só atua na conta da sessão (não há id na rota nem no corpo, então não existe IDOR). Limite de 5 tentativas por pessoa em 10 min (`429`).

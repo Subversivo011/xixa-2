@@ -1213,3 +1213,11 @@ html.info-off-imersao :is(.imv-i,.imv-tip),html.info-off-album :is(.exp-i,.exp-t
 .cartas-vindo :is(#cards,#det)::before{content:"Carregando as figurinhas…"!important}.cartas-vindo #det::before{content:""!important}
 .wk-esq{display:grid;gap:9px;padding:6px 0 10px}.wk-esq i{height:13px;border-radius:7px;background:#77a9c6;opacity:.3;animation:acPulsa 1.2s ease-in-out infinite alternate}.wk-esq i:nth-of-type(2){width:92%}.wk-esq i:nth-of-type(3){width:58%}@media(prefers-reduced-motion:reduce){.wk-esq i{animation:none}}
 .ac-falhou{max-width:1200px;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:14px auto;padding:12px 14px;border-radius:14px;background:var(--sunk);font-size:14px;text-align:center}
+/* roupa: "Pelado" vira uma faixa no fim (as linhas fecham com o quadro "Uniforme de time"); o quadro abre as cores do uniforme no lugar da grade */
+.sg-roupas .sg-o[onclick*="'clo',7)"]{grid-column:1/-1;order:1}.sg-roupas .sg-o.sq[onclick*="'clo',7)"]{height:48px;padding:6px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:13px}.sg-roupas .sg-o.sq[onclick*="'clo',7)"] .sg-ic{width:26px;height:26px;margin:0;padding:0;background:none}
+.sg-uni{position:relative}.sg-qt{position:absolute;right:7px;top:7px;min-width:24px;height:22px;box-sizing:border-box;padding:0 6px;border-radius:99px;display:grid;place-items:center;background:var(--brand-fill);color:var(--on-brand);font:800 12px/1 Inter,sans-serif}
+.sg-volta{display:flex;align-items:center;gap:12px;margin-top:10px}.sg-volta h5{margin:0}.sg-volta button{min-height:44px;padding:0 14px 0 11px;border-radius:12px;background:var(--sunk);color:var(--txt);font-weight:800;font-size:13px}.sg-volta button span{font-size:19px;margin-right:4px}
+.sg-dica{margin:6px 0 10px;font-size:13px;color:var(--mut)}
+.sg-row.sg-unis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sg-unis .sg-o.sq{min-width:0;padding:5px;aspect-ratio:1;border-radius:14px}
+.sg-unis .sg-o .sg-ic{display:block;width:100%;height:100%;margin:0;padding:3px;border-radius:10px;background:linear-gradient(#a9ddf6,#e3f4fc);filter:none!important}
+@media(min-width:981px){.sg-row.sg-unis{grid-template-columns:repeat(7,minmax(0,1fr))}}
