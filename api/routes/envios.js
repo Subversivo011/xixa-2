@@ -4,6 +4,7 @@
 //  - 2 votos iguais fecham o envio; votos divididos esperam o desempate de um admin;
 //  - aprovado: o meme entra no acervo, o autor ganha XP e moedas e quem votou com o resultado ganha XP;
 //  - tudo grava em log_auditoria; XP e moedas só pelo razão (economia/servico.js), valores vindos de regras_economia.
+import { idsDaBusca } from '../lib/busca-tolerante.js';
 import { send, lerJson, limited, readBodyBuffer } from '../lib/http.js';
 import { guardarImagem, guardarImagemDoLink, MAX_UPLOAD } from './admin-uploads.js';
 import { maisParecidos, candidatosDoAcervo, candidatosDaFila, FAIXAS } from '../lib/semelhantes.js';
@@ -36,7 +37,7 @@ import { lerIds, criarPersonalidade, esquecerPersonalidades } from '../lib/perso
 import { abaixoDoTeto, conferirAutor } from '../lib/moderacao.js';
 import { criarTweet, conferirLigacoes } from '../lib/tweets.js';
 import { lerAlvo, alvoDaDecisao, avisoDuplicado, duplicadoSql, alvoDoVotoSql } from '../lib/duplicado.js';
-import { normalizadoSql, escaparLike, palavrasDaBusca } from './acervo.js';
+import { palavrasDaBusca } from './acervo.js';
 
 const MAX_ABERTOS = 5;
 const MAX_VERSOES_ABERTAS = 10; // versões de memes aguardando moderação, por pessoa (não contam no limite de memes)
@@ -451,16 +452,16 @@ export default function registrar(r) {
     try { await conferirAutor(pool, mod, e.usuario_id); } catch (x) { if (x instanceof ErroNegocio) return send(res, x.status, { erro: x.message }); throw x; }
     const bruto = (url.searchParams.get('busca') || '').slice(0, 300), tw = e.tipo === 'tweet', link = /\/(meme|tweet)\/([a-z0-9-]{1,80})(?:[?#/]|$)/.exec(bruto), ps = link ? [] : palavrasDaBusca(bruto);
     if (!link && !ps.length) return send(res, 200, { itens: [] });
-    const val = [], filtro = (alvo) => ps.map((p) => { val.push(`%${escaparLike(p)}%`); return `${normalizadoSql(alvo)} LIKE $${val.length}`; }).join(' AND ');
-    const nada = { rows: [] };
+    // pelo título (tweet: @, nome e texto), aceitando erro de digitação; ou o link do meme
+    const busca = ps.join(' '), nada = { rows: [] };
+    const ids = link ? [link[2]] : (await idsDaBusca(pool, busca, tw ? "SELECT id::text AS id, usuario || ' ' || nome AS principal, texto AS resto FROM tweets WHERE status = 'publicado'" : "SELECT id, titulo AS principal FROM memes WHERE status = 'publicado'")).slice(0, 200);
     const site = tw
       ? link && !/^\d{1,15}$/.test(link[2]) ? nada : await pool.query(`SELECT 'tweet' AS tipo, t.id::text AS id, 'Tweet de @' || t.usuario || ': ' || left(t.texto, 90) AS titulo, extract(year FROM t.data)::int AS ano, t.foto AS imagem, NULL AS youtube_id
-          FROM tweets t WHERE t.status = 'publicado' AND ${link ? 't.id = $1' : filtro("t.usuario || ' ' || t.nome || ' ' || t.texto")} ORDER BY t.data DESC LIMIT 12`, link ? [link[2]] : val)
+          FROM tweets t WHERE t.status = 'publicado' AND t.id::text = ANY($1) ORDER BY t.data DESC LIMIT 12`, [ids])
       : await pool.query(`SELECT 'meme' AS tipo, m.id, m.titulo, m.ano, m.youtube_id, (SELECT d.caminho FROM midias d WHERE d.meme_id = m.id AND d.tipo = 'imagem' ORDER BY d.ordem, d.id LIMIT 1) AS imagem
-          FROM memes m WHERE m.status = 'publicado' AND ${link ? 'm.id = $1' : filtro('m.titulo')} ORDER BY m.ano, m.titulo LIMIT 12`, link ? [link[2]] : val);
-    val.length = 0; const onde = link ? '' : filtro('f.titulo');
-    const fila = link ? nada : await pool.query(`SELECT 'envio' AS tipo, f.id::text AS id, f.titulo, f.ano, f.imagem, f.url FROM envios f
-        WHERE f.status = 'aberto' AND f.versao_de IS NULL AND f.id < $${val.length + 1} AND (f.tipo = 'tweet') = $${val.length + 2} AND ${onde} ORDER BY f.id LIMIT 8`, [...val, e.id, tw]);
+          FROM memes m WHERE m.status = 'publicado' AND m.id = ANY($1) ORDER BY m.ano, m.titulo LIMIT 12`, [ids]);
+    const naFila = link ? [] : await idsDaBusca(pool, busca, "SELECT id::text AS id, titulo AS principal FROM envios WHERE status = 'aberto' AND versao_de IS NULL AND id < $1 AND (tipo = 'tweet') = $2", [e.id, tw]);
+    const fila = !naFila.length || naFila.parecido && site.rows.length && !ids.parecido ? nada : await pool.query(`SELECT 'envio' AS tipo, f.id::text AS id, f.titulo, f.ano, f.imagem, f.url FROM envios f WHERE f.id::text = ANY($1) ORDER BY f.id LIMIT 8`, [naFila]);
     return send(res, 200, { itens: [...fila.rows.map(({ url: u, ...f }) => ({ ...f, youtube_id: tw ? null : youtubeId(u) || null })), ...site.rows] });
   }, { moderacao: true });
 
