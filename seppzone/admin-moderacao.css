@@ -98,3 +98,6 @@
 /* tweets na aba Memes */
 .tw-lin{display:flex;gap:10px;align-items:flex-start;margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}.tw-lin img{width:40px;height:40px;border-radius:6px;object-fit:cover;flex:none}
 .mem-filtros [hidden]{display:none!important}
+
+/* meme enviado com outras versões */
+.mod-vs{margin:0 14px 10px;padding:10px;border:1px solid var(--line2);border-radius:10px}.mod-vs[hidden]{display:none}.mod-vs ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.mod-vs li{display:flex;align-items:center;gap:8px;min-width:0}.mod-vs img{display:block;width:48px;height:48px;object-fit:cover;border-radius:7px}.mod-vs span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:13.5px}.mod-vs small{display:block;font-weight:400;color:var(--mut-strong)}

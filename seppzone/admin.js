@@ -1206,6 +1206,7 @@ function cartaoEnvio(i, box, saiu) {
     h("p", { class: "mod-dados" }, [i.ano, tw ? "Tweets" : i.categoria, ...((tw ? tw.categorias : i.categorias) || [])].filter(Boolean).join(" · ")),
     i.versao_de ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.versao_de.id), target: "_blank", rel: "noopener" }, i.versao_de.imagem ? h("img", { src: "/" + i.versao_de.imagem, alt: "Imagem original", loading: "lazy" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.versao_de.titulo), h("small", null, i.versao_de.imagens > 1 ? "Já tem " + i.versao_de.imagens + " imagens. Ver ↗" : "Seria a primeira versão. Ver ↗"))) : null,
+    versoesDoEnvio(i),
     i.ligado_a ? h("a", { class: "mod-versao", href: "/meme/" + encodeURIComponent(i.ligado_a.id), target: "_blank", rel: "noopener" }, i.ligado_a.imagem || i.ligado_a.youtube_id ? h("img", { src: i.ligado_a.imagem ? "/" + i.ligado_a.imagem : "https://i.ytimg.com/vi/" + i.ligado_a.youtube_id + "/mqdefault.jpg", alt: "Meme original", loading: "lazy", referrerpolicy: "no-referrer" }) : null,
       h("span", null, h("b", null, "Versão de: " + i.ligado_a.titulo), h("small", null, ((TIPOS_VERSAO.find(([v]) => v === i.ligado_a.tipo) || [])[1] || "Outro tipo") + ". Vira um meme próprio, ligado ao original. Ver ↗"))) : null,
     h("p", { class: "mini mod-quem" }, "Por " + (i.autor || "—") + " · " + quando(i.criado_em) + " · " + (i.votos || 0) + (i.votos === 1 ? " voto" : " votos")),
@@ -1228,6 +1229,21 @@ function cartaoEnvio(i, box, saiu) {
       h("div", { class: "campo" }, h("label", { for: idM }, "Mensagem, até 300 caracteres"), motivo)),
     h("div", { class: "acts" }, botoes));
   return li;
+}
+
+// meme de imagem que veio com outras versões: todas entram junto se for aprovado. Uma que não serve pode sair antes (o resto continua na fila)
+function versoesDoEnvio(i) {
+  const L = Array.isArray(i.versoes) ? i.versoes : []; if (!L.length) return null;
+  const cx = h("div", { class: "mod-vs" }), pinta = () => { cx.hidden = !L.length; trocar(cx, h("b", null, L.length === 1 ? "Vem com mais 1 versão" : "Vem com mais " + L.length + " versões"), h("ul", null, L.map((v) => h("li", null,
+    h("a", { href: "/" + v.imagem, target: "_blank", rel: "noopener", "aria-label": "Ver a versão " + v.nome }, h("img", { src: "/" + v.imagem, alt: "", loading: "lazy" })), h("span", null, v.nome, v.credito_por ? h("small", null, v.credito_por) : null),
+    i.meu_voto ? null : h("button", { class: "b bad peq", type: "button", "aria-label": "Tirar a versão " + v.nome, on: { click: (e) => tirar(e.currentTarget, v) } }, "×"))))); };
+  async function tirar(b, v) {
+    if (!(await confirmar({ titulo: "Tirar esta versão?", texto: "“" + v.nome + "” sai do envio. Quem enviou recebe um aviso de que a moderação ajustou.", ok: "Tirar", perigo: true }))) return;
+    b.disabled = true; const r = await api("PATCH", "/api/mod/fila/" + encodeURIComponent(i.id), { versoes: L.filter((x) => x !== v).map((x) => x.imagem) });
+    if (!r.ok) { b.disabled = false; return aviso(msgErro(r), "erro"); }
+    L.splice(L.indexOf(v), 1); pinta(); aviso("Versão tirada do envio.", "ok");
+  }
+  pinta(); return cx;
 }
 
 // semelhantes do envio (GET /api/mod/fila → semelhantes): os até 4 memes do acervo ou envios da fila mais parecidos, com a
