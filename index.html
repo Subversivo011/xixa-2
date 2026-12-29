@@ -916,7 +916,7 @@ async function envVersoes(F){const eu=ENV_VS,vale=()=>ENV_VS===eu&&$("sVsl");F=F
 let VS_SEQ=0;
 function envVsNova(d){const k="sVx"+(++VS_SEQ),li=document.createElement("li"),x={d,li};
   li.innerHTML=`<b class="env-vn"></b><img src="/${escapeHtml(d.caminho)}" alt=""><div><label class="sr-only" for="${k}"></label><input id="${k}" maxlength="40" autocomplete="off" placeholder="Nome da versão" aria-describedby="${k}e"><label class="sr-only" for="${k}p"></label><input id="${k}p" maxlength="120" autocomplete="off" placeholder="Quem fez (opcional)"><p class="env-err" id="${k}e"></p></div><button type="button" data-v="sobe">↑</button><button type="button" data-v="tira">×</button>`;
-  x.n=li.querySelector("#"+k);x.p=li.querySelector("#"+k+"p");x.e=li.querySelector(".env-err");x.n.oninput=()=>envVsErro(x,"");
+  x.n=li.querySelector("#"+k);x.p=li.querySelector("#"+k+"p");x.e=li.querySelector(".env-err");x.n.oninput=()=>{envVsErro(x,"");if(!ENV_VS.indo&&ENV_VS.L.every(y=>y.n.value.trim().length>1))envVsDiz("")};
   li.querySelector("[data-v=sobe]").onclick=()=>{const L=ENV_VS.L,i=L.indexOf(x);if(i<1)return;L.splice(i,1);L.splice(i-1,0,x);L[i].li.before(li);envVsNumeros();(i>1?li.querySelector("[data-v=sobe]"):x.n).focus()};
   li.querySelector("[data-v=tira]").onclick=()=>{ENV_VS.L.splice(ENV_VS.L.indexOf(x),1);li.remove();envVsNumeros();envVsBotao();envVsDiz("");$("sVsb").focus()};
   ENV_VS.L.push(x);$("sVsl").append(li);envVsNumeros();return x}

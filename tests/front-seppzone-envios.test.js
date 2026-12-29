@@ -326,3 +326,27 @@ test("começar em: minutos e segundos em caixas separadas (teclado numérico do 
   assert.strictEqual(log.filter((l) => l.m === "POST" && l.p === "/api/envios").at(-1).corpo.inicio, "0:45");
   assert.deepStrictEqual(erros, []); await ctx.close();
 });
+
+test("envio por imagem com outras versões: várias de uma vez, cada uma com nome, dá para reordenar e tirar, e vão no mesmo envio", opts, async () => {
+  const { ctx, page, log, erros } = await abrir("/index.html");
+  let n = 0; await ctx.route("**/api/envios/imagem", (r) => r.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ ok: true, caminho: `midias/envio-${String(++n).padStart(12, "0")}.webp`, largura: 300, altura: 200 }) }));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => openSubmit()); await page.waitForSelector("#envF"); await page.click(".env-tp:nth-child(2)");
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64"), f = (name) => ({ name, mimeType: "image/png", buffer: png });
+  await page.setInputFiles("#sIf", f("a.png")); await page.waitForFunction(() => /pronta/.test(document.getElementById("sIfe").textContent));
+  await page.setInputFiles("#sVsf", [f("b.png"), f("c.png"), f("d.png")]);
+  await page.waitForFunction(() => /3 imagens prontas/.test(document.getElementById("sVse").textContent));
+  assert.strictEqual(await page.locator(".env-vl li").count(), 3);
+  assert.strictEqual(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const nomes = page.locator('.env-vl input[maxlength="40"]');
+  await page.fill("#sN", "Meme com Remix"); await page.selectOption("#sY", "2009");
+  await nomes.nth(0).fill("Funk"); await nomes.nth(1).fill("Errada"); await page.click("#sGo");
+  assert.match(await page.locator(".env-vl li").nth(2).innerText(), /Escreva o nome da versão/); assert.ok(!log.some((l) => l.m === "POST" && l.p === "/api/envios"), "sem nome não envia");
+  await nomes.nth(2).fill("Natal"); await page.locator('.env-vl input[maxlength="120"]').nth(2).fill("@quem");
+  await page.getByRole("button", { name: "Tirar a versão 3" }).click(); await page.getByRole("button", { name: "Subir a versão 3" }).click();
+  await page.click("#sGo"); await page.waitForFunction(() => /Envio recebido/.test(document.getElementById("toast")?.textContent || ""));
+  assert.deepStrictEqual(log.find((l) => l.m === "POST" && l.p === "/api/envios").corpo.versoes, [
+    { imagem: "midias/envio-000000000004.webp", largura: 300, altura: 200, nome: "Natal", credito_por: "@quem" }, { imagem: "midias/envio-000000000002.webp", largura: 300, altura: 200, nome: "Funk" }]);
+  await page.evaluate(() => openSubmit()); await page.waitForSelector("#envF"); assert.strictEqual(await page.locator(".env-vl li").count(), 0, "o próximo começa vazio");
+  assert.deepStrictEqual(erros, []); await ctx.close();
+});
