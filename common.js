@@ -511,7 +511,8 @@ const APP=(()=>{
   const hoje=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   let v={};try{v=JSON.parse(localStorage.getItem(CH)||"{}")||{}}catch(e){}if(typeof v!=="object")v={};
   const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(v))}catch(e){}};
-  const a={dentro,ios,evento:null,
+  const casca=dentro&&window.parent===window; // a janela do app: barra embaixo, menu que arrasta e gestos (o envio, que abre num quadro, fica sem)
+  const a={dentro,casca,ios,evento:null,
     // dá para oferecer: celular, no navegador, ainda não instalado
     pode:()=>celular&&!dentro&&!embutido&&!v.tem,
     convida:()=>a.pode()&&(ios||!!a.evento)&&(v.dias||0)>=3&&(v.fechou||0)<2&&hoje()>=(v.ate||""),
@@ -520,11 +521,32 @@ const APP=(()=>{
   if(celular&&!dentro&&v.ult!==hoje()){v.ult=hoje();v.dias=Math.min(99,(v.dias||0)+1);salvar()}
   if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
     // puxar para atualizar e atualizar ao voltar (app-atualizar.js)
-    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s)}
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s);
+    // menu que arrasta, voltar que fecha a janela e janela que fecha arrastando para baixo (app-toque.js)
+    if(casca){document.documentElement.classList.add("app-casca");const t=document.createElement("script");t.src=s.src.replace("app-atualizar","app-toque");document.head.appendChild(t)}}
   // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
   return a})();
+// barra fixa embaixo, só no app: Início, Linha do tempo, Enviar, Álbum e Perfil. Tocar na aba em que a pessoa já está volta ao topo.
+function appBarra(){
+  if(!APP.casca)return;const u=SESSAO&&SESSAO.usuario,p=location.pathname,CH="ns_app_gato";
+  let g=u&&u.avatar_gato;try{if(gatoValido(g))localStorage.setItem(CH,JSON.stringify(g));else if(!u&&!ECO.pronto)g=JSON.parse(localStorage.getItem(CH)||"null")}catch(e){g=null}
+  const q=new URLSearchParams(location.search).get("u"),meu=!q||!!u&&q.toLowerCase()===String(u.apelido||"").toLowerCase();
+  const aba=/^\/(index\.html)?$/.test(p)?"inicio":/^\/linha-do-tempo/.test(p)?"tl":/^\/album/.test(p)?"album":/^\/perfil/.test(p)&&meu?"perfil":"";
+  let b=document.getElementById("app-barra");const nova=!b;if(nova){b=document.createElement("nav");b.id="app-barra";b.className="ab";b.setAttribute("aria-label","Atalhos do app")}
+  const rosto=gatoValido(g)?catSVG(g):"",chave=aba+JSON.stringify(rosto&&g);if(b._k===chave)return;b._k=chave;
+  const it=(k,url,txt,ic,rot)=>`<a href="${url}" data-ab="${k}"${k===aba?' class="on" aria-current="page"':""}${rot?` aria-label="${rot}"`:""}><i>${ic}</i><span>${txt}</span></a>`;
+  b.innerHTML=it("inicio","/index.html","Início",icon("home"))+it("tl","/linha-do-tempo.html","Linha",icon("timeline"),"Linha do tempo")+
+    `<button type="button" data-ab="send" class="en" aria-label="Enviar meme"><i>${icon("upload")}</i><span>Enviar</span></button>`+
+    it("album","/album.html","Álbum",icon("album"),"Álbum de figurinhas")+it("perfil","/perfil.html","Perfil",rosto?`<b class="gt">${rosto}</b>`:icon("user"),"Meu perfil");
+  if(!nova)return;document.body.append(b);document.documentElement.classList.remove("app-espera");
+  b.addEventListener("click",e=>{const t=e.target.closest("[data-ab]");if(!t)return;const k=t.dataset.ab;
+    if(k==="send"){if(barrarSemPapel("enviar um meme"))return;if(typeof openSubmit==="function")openSubmit();else abrirEnviarMeme();return}
+    if((k==="album"||k==="perfil")&&barrarSemPapel(k==="album"?"abrir o álbum":"ver o seu perfil")){e.preventDefault();return}
+    // na lista de memes (/?ver=, /?busca=…) o Início leva para o início de verdade
+    if(t.classList.contains("on")&&!(k==="inicio"&&location.search)){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+}
 let APP_PRONTO=null;
 function abrirConviteApp(sozinho){
   if(!APP_PRONTO){const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
@@ -1089,7 +1111,7 @@ document.addEventListener("keydown",e=>{const m=document.getElementById("acct-me
   if(e.key==="Escape"){fecharMenuConta(true);return}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const it=[...m.querySelectorAll("[role=menuitem]")],i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length].focus()}});
 function updateAccount(){
-  const el=document.getElementById("acct");if(!el)return;
+  appBarra();const el=document.getElementById("acct");if(!el)return;
   if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();if(typeof Notif!=="undefined")Notif.pintar();return}
   if(typeof Notif!=="undefined")Notif.pintar();
   el.innerHTML=`<div class="account-actions">
@@ -1359,7 +1381,7 @@ function renderHeader(page,opt={}){
       <nav class="sub" id="sub" aria-label="Menu principal"></nav><div class="account-tools"></div>
     </div>`);
   hd.querySelector(".account-tools").append(hd.querySelector("#wallet"),hd.querySelector("#acct"));
-  renderSub(opt.sub);
+  renderSub(opt.sub);appBarra();
   const menu=hd.querySelector(".menu-toggle");
   const panel=hd.querySelector(".header-menu");
   const search=hd.querySelector(".srch");

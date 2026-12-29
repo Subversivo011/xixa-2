@@ -4,6 +4,13 @@
 // Obs.: é só UX. A proteção de verdade dos dados fica nas rotas da API; arquivos estáticos continuam públicos.
 (function(){
   var h=document.documentElement;
+  // aberto pelo ícone da tela inicial (app): a página já nasce com o espaço da barra de baixo, e o fundo vai até a borda do iPhone.
+  // O resto do app fica em common.js (APP), app-toque.js e no fim do theme.css. No navegador e dentro de outra janela nada disso liga.
+  try{if(window.parent===window&&!/^\/entrar/.test(location.pathname)&&matchMedia("(pointer:coarse)").matches&&(navigator.standalone===true||matchMedia("(display-mode:standalone)").matches)){
+    h.classList.add("app-casca","app-espera");
+    var borda=function(){var m=document.querySelector('meta[name="viewport"]');if(!m)return false;if(!/viewport-fit/.test(m.content))m.content+=", viewport-fit=cover";return true};
+    if(!borda()){var ob=new MutationObserver(function(){if(borda())ob.disconnect()});ob.observe(h,{childList:true,subtree:true})}
+  }}catch(e){}
   // quem já entrou há pouco (sessão confirmada nas últimas 12 h neste navegador) vê a página na hora, sem tela em branco
   // esperando o /api/eu: a navegação fica mais rápida e a transição entre páginas fica suave. Se a sessão tiver
   // caído, o 401 abaixo manda para o login do mesmo jeito.
