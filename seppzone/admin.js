@@ -2125,7 +2125,7 @@ function abaPersonalidades(p) {
     if (!r.ok) return trocar(grade, erroEstado(msgErro(r), carregar));
     itens = r.data.itens || []; Pers.carregar(true); desenhar();
   }
-  const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
+  const retrato = (x) => (x.foto ? (() => { const i = h("img", { src: "/" + x.foto, alt: "", loading: "lazy" }); i.style.cssText = Pers.encaixe(x.foto_ajuste); return h("span", { class: "ps-foto" + (x.tipo === "programa" ? " prog" : "") }, x.tipo === "programa" ? h("img", { class: "ps-bl", src: "/" + x.foto, alt: "", loading: "lazy" }) : null, i); })() : h("span", { class: "ps-foto vazia", "aria-hidden": "true" }, x.nome.charAt(0)));
   function desenhar() {
     const q = Pers.dobra(busca.value), l = itens.filter((x) => (!tipo.value || x.tipo === tipo.value) && (!q || Pers.casa(x, q)));
     trocar(grade, h("p", { class: "mini", role: "status" }, l.length + " de " + itens.length + ". Sem foto: " + itens.filter((x) => !x.foto).length + "."),
