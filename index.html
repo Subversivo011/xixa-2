@@ -730,7 +730,7 @@ const envAberto=()=>!!$("envF")&&$("modal").classList.contains("open");
 let ENV_INI="";
 /** o que está preenchido agora (o que já vem pronto ao abrir, como o ano da página, fica guardado em ENV_INI) */
 function envPreenchido(){const L=[...$("envF").elements].filter(e=>e.name!=="sT"&&e.type!=="file"&&/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)&&(/radio|checkbox/.test(e.type)?e.checked&&e.value:e.value.trim())).map(e=>[e.id||e.name,e.value.trim()]);
-  return JSON.stringify([L,ENV_IMG&&ENV_IMG.caminho,typeof ENV_MINI==="object"&&ENV_MINI.img&&ENV_MINI.img.caminho||null,ENV_PE&&ENV_PE.ler(),ENV_PR&&[ENV_PR.ler(),ENV_PR.novo()],ENV_VO&&ENV_VO.id])}
+  return JSON.stringify([L,ENV_IMG&&ENV_IMG.caminho,ENV_VS.L.map(x=>x.d.caminho),typeof ENV_MINI==="object"&&ENV_MINI.img&&ENV_MINI.img.caminho||null,ENV_PE&&ENV_PE.ler(),ENV_PR&&[ENV_PR.ler(),ENV_PR.novo()],ENV_VO&&ENV_VO.id])}
 // depois do close() a pergunta ainda fica na página até o próximo quadro; só conta se estiver aberta
 const saindo=()=>!!$("envSair")?.open;
 function sairM(){if(!envAberto()||envPreenchido()===ENV_INI)return closeM();if(saindo())return;$("envSair")?.remove();
@@ -801,7 +801,7 @@ async function openSubmit(y,de,vde){
   const ANO_MAX=new Date().getFullYear(),yrs=[];for(let i=ANO_MAX;i>=1990;i--)yrs.push(i);
   const ano0=y&&/^\d{4}$/.test(String(y))?String(y):"";
   const req=`<span class="env-req" aria-hidden="true">*</span>`;
-  ENV_IMG=null;
+  ENV_IMG=null;ENV_VS={L:[],indo:0};
   $("box").innerHTML=`<form class="body f env" id="envF" novalidate>
    <h2 class="disp">${icon("cloud","h")}Salvar viral no acervo</h2>
    <p class="env-intro">${nsEhAdmin()?"<b>Você é admin: o meme entra no site na hora</b>, sem passar pela moderação, e vale 25 XP e 25 moedas.":"A moderação revisa antes de entrar. Se o link ou o nome já existir, não abre ticket novo."} Campos com ${req} são obrigatórios. <strong class="env-br">Só serão aceitos memes brasileiros, ou que tenham ligação direta com o Brasil.</strong></p>
@@ -836,6 +836,8 @@ async function openSubmit(y,de,vde){
     <p class="env-err" id="sIfe" role="status"></p><div id="sIrec" role="status"></div>
     <div class="two"><div><label for="sCp">Fonte: quem fez ou publicou</label><input id="sCp" maxlength="120" autocomplete="off" placeholder="ex.: perfil, site ou autor"><p class="env-hint">Opcional.</p></div>
      <div><label for="sCu">Fonte: link</label><input id="sCu" type="url" inputmode="url" maxlength="500" autocomplete="off" placeholder="https://…" aria-describedby="sCue"><p class="env-err" id="sCue"></p></div></div>
+    <div class="env-vs" role="group" aria-labelledby="sVst" aria-describedby="sVsh"><span class="env-lb" id="sVst">Outras versões (opcional)</span><ul id="sVsl" class="env-vl"></ul><div class="env-va" id="sVsa"><input type="file" id="sVsf" accept="image/*" multiple class="env-file" tabindex="-1" aria-hidden="true"><button type="button" class="btn ghost" id="sVsb">${icon("photo")}Escolher imagens</button><small>ou arraste várias de uma vez para cá</small></div>
+     <p class="env-hint" id="sVsh">Remixes desta imagem, até 20. A imagem de cima é sempre a primeira.</p><p class="env-err" id="sVse" role="status"></p></div>
    </fieldset>
    <fieldset class="env-s"><legend><span class="env-n">2</span>O meme</legend>
     <div class="env-ti" id="sNt"><div class="ti-lin"><label for="sN">Nome do meme / viral ${req}</label></div></div><input id="sN" autocomplete="off" maxlength="200" aria-required="true" aria-describedby="sNe" placeholder="ex.: Luiza que está no Canadá"><p class="env-err" id="sNe"></p><p class="env-dica" id="sNc" aria-live="polite" hidden></p>
@@ -868,6 +870,7 @@ async function openSubmit(y,de,vde){
   drop.addEventListener("drop",e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)envImagemArquivo(f)});
   $("sIlb").addEventListener("click",()=>envImagemLink($("sIl").value.trim()));
   $("sIl").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();envImagemLink($("sIl").value.trim())}});
+  envVersoesLiga();
   ["sN","sI","sD","sCu"].forEach(k=>$(k).addEventListener("input",()=>envErro(k,"")));$("sM").addEventListener("change",()=>envErro("sM",""));
   ENV_INI=envPreenchido();$("modal").classList.add("open");$("envF").querySelector("input[name=sT]").focus();if(SO_ENVIO)avisarPai("envio-pronto");
 }
@@ -899,6 +902,27 @@ async function envImagemLink(u){
   envImgEstado("Baixando a imagem…");
   try{const d=await Api.enviarImagemLink(u,{silencioso:true});envImgPrev(d);ENV_IMG.origem=u;envImgEstado("Imagem pronta ✔")}
   catch(e){envImgEstado((e&&e.erro)||"Não consegui baixar a imagem desse link.",true)}}
+// outras versões (remixes) da mesma imagem, enviadas junto com o meme: várias de uma vez, cada uma com o nome dela
+let ENV_VS={L:[],indo:0};const VS_MAX=20;
+function envVsDiz(t,ok){const e=$("sVse");if(e){e.textContent=t||"";e.classList.toggle("ok",!!ok)}}
+function envVersoesLiga(){const a=$("sVsa"),f=$("sVsf");$("sVsb").onclick=()=>f.click();f.onchange=()=>{const L=[...f.files];f.value="";envVersoes(L)};
+  ["dragenter","dragover"].forEach(k=>a.addEventListener(k,e=>{e.preventDefault();a.classList.add("on")}));["dragleave","drop"].forEach(k=>a.addEventListener(k,e=>{e.preventDefault();a.classList.remove("on")}));
+  a.addEventListener("drop",e=>{if(!ENV_VS.indo&&e.dataTransfer)envVersoes([...e.dataTransfer.files])})}
+function envVsBotao(){const b=$("sVsb");if(b){b.disabled=ENV_VS.indo>0;$("sVsa").hidden=ENV_VS.L.length>=VS_MAX&&!ENV_VS.indo}}
+async function envVersoes(F){const eu=ENV_VS,vale=()=>ENV_VS===eu&&$("sVsl");F=F.filter(f=>/^image\//.test(f.type||"")||/\.(heic|heif|avif|jxl|bmp|tiff?)$/i.test(f.name||""));if(!F.length)return envVsDiz("Escolha arquivos de imagem.");
+  const L=F.slice(0,VS_MAX-eu.L.length),sobra=F.length-L.length;let falha="",ok=0,prim=null;eu.indo++;envVsBotao();
+  for(const [i,f] of L.entries()){if(!vale())return;envVsDiz(`Enviando ${i+1} de ${L.length}…`,true);
+    try{const d=await Api.enviarImagem(await paraWebp(f),{silencioso:true});if(!vale())return;const x=envVsNova(d);prim=prim||x;ok++}catch(e){falha=(e&&(e.erro||e.message))||"Não consegui enviar uma das imagens."}}
+  eu.indo--;if(!vale())return;envVsBotao();envVsDiz(falha?`${falha}${ok?` ${ok===1?"1 imagem entrou":ok+" imagens entraram"}.`:""}`:sobra>0?`O limite é ${VS_MAX} versões: as primeiras entraram.`:`${ok===1?"1 imagem pronta":ok+" imagens prontas"}. Falta o nome de cada uma.`,!falha&&!sobra);if(prim)prim.n.focus()}
+let VS_SEQ=0;
+function envVsNova(d){const k="sVx"+(++VS_SEQ),li=document.createElement("li"),x={d,li};
+  li.innerHTML=`<b class="env-vn"></b><img src="/${escapeHtml(d.caminho)}" alt=""><div><label class="sr-only" for="${k}"></label><input id="${k}" maxlength="40" autocomplete="off" placeholder="Nome da versão" aria-describedby="${k}e"><label class="sr-only" for="${k}p"></label><input id="${k}p" maxlength="120" autocomplete="off" placeholder="Quem fez (opcional)"><p class="env-err" id="${k}e"></p></div><button type="button" data-v="sobe">↑</button><button type="button" data-v="tira">×</button>`;
+  x.n=li.querySelector("#"+k);x.p=li.querySelector("#"+k+"p");x.e=li.querySelector(".env-err");x.n.oninput=()=>{envVsErro(x,"");if(!ENV_VS.indo&&ENV_VS.L.every(y=>y.n.value.trim().length>1))envVsDiz("")};
+  li.querySelector("[data-v=sobe]").onclick=()=>{const L=ENV_VS.L,i=L.indexOf(x);if(i<1)return;L.splice(i,1);L.splice(i-1,0,x);L[i].li.before(li);envVsNumeros();(i>1?li.querySelector("[data-v=sobe]"):x.n).focus()};
+  li.querySelector("[data-v=tira]").onclick=()=>{ENV_VS.L.splice(ENV_VS.L.indexOf(x),1);li.remove();envVsNumeros();envVsBotao();envVsDiz("");$("sVsb").focus()};
+  ENV_VS.L.push(x);$("sVsl").append(li);envVsNumeros();return x}
+function envVsErro(x,t){x.e.textContent=t;if(t)x.n.setAttribute("aria-invalid","true");else x.n.removeAttribute("aria-invalid")}
+function envVsNumeros(){ENV_VS.L.forEach((x,i)=>{const n=i+2;x.li.firstChild.textContent=n;const [a,b]=x.li.querySelectorAll("label");a.textContent="Nome da versão "+n;b.textContent="Quem fez a versão "+n;const s=x.li.querySelector("[data-v=sobe]");s.disabled=!i;s.setAttribute("aria-label","Subir a versão "+n);x.li.querySelector("[data-v=tira]").setAttribute("aria-label","Tirar a versão "+n)})}
 // ---- "Enviar meme": o link diz a rede (e o minuto do YouTube), o ano completa a data, categorias em chips ----
 const MES_ENV=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
 function redeDoLink(u){u=String(u||"").trim();let m;
@@ -1077,6 +1101,8 @@ async function sendSub(){
   ["sU","sN","sY","sI","sK","sD","sC","sM","sCu"].forEach(k=>envErro(k,""));
   let erro=null;const marca=(k,m)=>{envErro(k,m);erro=erro||k};
   if(img){if(!ENV_IMG){envImgEstado("Escolha a imagem (arquivo ou link).",true);erro=erro||"sIf"}
+    if(ENV_VS.indo){envVsDiz("Espere as imagens das versões terminarem de subir.");erro=erro||"sVsb"}
+    for(const x of ENV_VS.L){const r=x.n.value.trim().length<2;envVsErro(x,r?"Escreva o nome da versão (2 letras ou mais).":"");if(r)erro=erro||x.n.id}
     const cu=$("sCu").value.trim();if(cu&&!/^https?:\/\/\S+$/i.test(cu))marca("sCu","Link da fonte começa com http.")}
   else if(!url)marca("sU","Cole o link do vídeo.");else if(!r)marca("sU","Use um link de vídeo do YouTube, TikTok, X (Twitter) ou Instagram.");
   if(t.length<3)marca("sN","Escreva o nome do meme (pelo menos 3 letras).");
@@ -1099,7 +1125,7 @@ async function sendSub(){
   const donos=ENV_PE?[...ENV_PE.ler(),...ENV_PR.ler()]:[];
   const base={versao_de:ENV_VO&&ENV_VO.id||undefined,versao_tipo:ENV_VO&&ENV_VO.id&&ENV_VO.tipo||undefined,personalidades:donos.length?donos:undefined,programa_novo:ENV_PR&&ENV_PR.novo()||undefined,titulo:t,ano:+y,descricao:d||undefined,categorias:cats.length?cats:undefined,data:mes?`${y}-${mes}-${dia||"01"}`:undefined,cuidado_tipo:$("sS").value||undefined};
   const corpo=img?{...base,tipo:"imagem",imagem:ENV_IMG.caminho,imagem_largura:ENV_IMG.largura,imagem_altura:ENV_IMG.altura,origem_url:ENV_IMG.origem||undefined,
-      credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined}
+      credito_por:$("sCp").value.trim()||undefined,credito_url:$("sCu").value.trim()||undefined,versoes:ENV_VS.L.length?ENV_VS.L.map(x=>({imagem:x.d.caminho,largura:x.d.largura,altura:x.d.altura,nome:x.n.value.trim(),credito_por:x.p.value.trim()||undefined})):undefined}
     :{...base,url,credito_por:r.rede==="instagram"&&$("sIp").value.trim()||undefined,inicio:ini||undefined,fim:ate||undefined,vertical:vert===""?undefined:vert==="true",video_corte:r.rede==="x"&&ENV_RX&&ENV_RX.ctl&&ENV_RX.ctl.ler()||undefined};
   const mini=!img&&r.rede==="x"&&ENV_MINI.img;if(mini)Object.assign(corpo,{imagem:mini.caminho,imagem_largura:mini.largura,imagem_altura:mini.altura});
   if(CONF&&CONF.resposta==="outro_meme"&&confPrecisaResposta())corpo.conferencia={resposta:"outro_meme",nota:CONF.nota.trim()||undefined};
@@ -1111,7 +1137,7 @@ async function sendSub(){
     go.disabled=false;
     const C={url:"sU",titulo:"sN",ano:"sY",inicio:"sI",fim:"sK",data:"sM",categorias:"sC",categoria:"sC",video_corte:"sU",descricao:"sD",credito_url:"sCu",credito_por:img?"sCp":"sIp",origem_url:"sIfe",imagem:img?"sIfe":"sMb"};
     const campos=e&&e.campos?Object.entries(e.campos):[];if(ENV_PE){const c=e&&e.campos||{};if(c.versao_de&&$("sVoe"))$("sVoe").textContent=c.versao_de;ENV_PE.erro(c.personalidades);ENV_PR.erro(c.programa_novo)}
-    campos.forEach(([k,m])=>C[k]&&envErro(C[k],m.charAt(0).toUpperCase()+m.slice(1)+"."));
+    campos.forEach(([k,m])=>{const t=m.charAt(0).toUpperCase()+m.slice(1)+".",v=/^versoes\.(\d+)\./.exec(k);if(v&&ENV_VS.L[v[1]])envVsErro(ENV_VS.L[v[1]],t);else if(k==="versoes")envVsDiz(t);else if(C[k])envErro(C[k],t)});
     const msg=!e||e.status===0?"Sem conexão: o envio NÃO foi feito. Tente de novo.":e.status===429?(e.erro||"Muitos envios seguidos. Tente de novo daqui a pouco."):e.status===403?"Para enviar você precisa da patente Banda larga ou maior.":e.status===409?(e.erro||"Esse vídeo já foi enviado."):campos.length?"Confira os campos marcados.":(e.erro||"Não consegui enviar. Tente de novo.");
     if(e&&e.recusado){if(img&&ENV_IMG)ENV_IMG.recusado=e.recusado;else if(CONF)CONF.dados={semelhantes:[],maior_pct:0,...CONF.dados,recusado:e.recusado};envRecusaRender()}
     $("dup").innerHTML=`<div class="chk bad">${escapeHtml(msg)}</div>`;

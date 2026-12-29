@@ -106,3 +106,6 @@
 .rec-g{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:6px}.rec-g legend{padding:0;margin-bottom:6px;font-weight:700;font-size:14px}
 .rec-op{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 12px;border:1px solid var(--line2);border-radius:10px;cursor:pointer;font-size:14.5px;font-weight:500}.rec-op:hover{border-color:var(--brand)}.rec-op:has(input:checked){border-color:var(--brand);background:var(--brand-soft);box-shadow:0 0 0 1px var(--brand)}.rec-op input{flex:none;width:18px;height:18px;min-height:0;margin:0}
 .rec-er{margin:4px 0 0;color:var(--bad);font-size:13.5px;font-weight:600}.rec-er:empty{display:none}
+
+/* meme enviado com outras versões */
+.mod-vs{margin:0 14px 10px;padding:10px;border:1px solid var(--line2);border-radius:10px}.mod-vs[hidden]{display:none}.mod-vs ul{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}.mod-vs li{display:flex;align-items:center;gap:8px;min-width:0}.mod-vs img{display:block;width:48px;height:48px;object-fit:cover;border-radius:7px}.mod-vs span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600;font-size:13.5px}.mod-vs small{display:block;font-weight:400;color:var(--mut-strong)}
