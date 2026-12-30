@@ -247,6 +247,15 @@ O dia vira à meia-noite de Brasília. O fechamento (que grava os totais e paga 
 | `GET /api/novidades` | Números das “Boas novas” e da lista “Novidades”: `dias` (memes por dia desde 01/12/2026, no fuso do Brasil), os 3 mais novos, `tem` (novidades que já existem neste ambiente) e, com login, `conta` (criação, última visita antes de hoje e até 3 avisos não lidos desde então). |
 | `GET /api/novidades/memes?dia=AAAA-MM-DD` | Os memes que entraram naquele dia (até 300). Dia inválido = `400`. |
 
+**Nota de pesar** (migração 113, `lib/nota-pesar.js`): homenagem em tela cheia quando alguém da Memepédia morre. O `common.js` abre uma vez por nota para cada pessoa, em qualquer página (guarda `nota-<id>` nas `novidades_vistas` da conta e no navegador); a tela é a `nota-pesar.js` + `.css`, baixada só quando há nota.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/nota-de-pesar` | `{ itens }`: as notas no ar (até 5), com nome, tratamento, data, foto, textos e memes escolhidos. Cache de 60 s. Sem data de falecimento no cadastro a nota não sai. |
+| `GET /api/admin/personalidades/:id/nota` | `{ nota, recente, foto, faleceu_em, memes }` para o formulário do painel. |
+| `POST /api/admin/personalidades/:id/nota` (`X-CSRF`) | Publica ou corrige: `{ tratamento: "ela"\|"ele"\|"nome", foto, foto_ajuste, causa, info, mensagem, memes (até 4, da página da pessoa), dias: 3\|7\|15\|30, noticia, confirmado: true }`. Só até 30 dias depois do falecimento (`422`). Corrigir não mostra de novo a quem já viu. |
+| `DELETE /api/admin/personalidades/:id/nota` (`X-CSRF`) | Tira do ar na hora. Apagar a data do falecimento no cadastro faz o mesmo. |
+
 ## Página de cada meme e mapa do site
 
 - `/meme/<id>` (nginx → `meme.html`): página própria do meme. Robôs de prévia de link (Discord, WhatsApp, Telegram...) recebem
