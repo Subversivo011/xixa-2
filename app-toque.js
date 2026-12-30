@@ -3,7 +3,8 @@
 // 2) o voltar (botão ou gesto do aparelho) fecha primeiro a janela aberta e só depois sai da página;
 // 3) meme e janelas fecham arrastando para baixo, a partir do topo.
 // O que já anda para o lado (carrosséis, listas, jogos, álbum) continua com o gesto dele: ali o menu abre pela borda direita.
-(()=>{
+// Este arquivo pode chegar antes de o cabeçalho ser desenhado: aí espera a página ser lida até o fim.
+{const liga=()=>{
   const d=document,h=d.documentElement,BORDA=56;if(window.parent!==window)return;
   const menu=()=>d.querySelector(".menu-toggle"),painel=()=>d.getElementById("header-menu"),menuAberto=()=>{const m=menu();return!!m&&m.getAttribute("aria-expanded")==="true"};
   const vis=e=>e.getClientRects().length>0,estreita=()=>innerWidth<1200;
@@ -104,4 +105,5 @@
 
   // ---- com o teclado aberto, a barra de baixo sai da frente ----
   const vv=window.visualViewport;if(vv)vv.addEventListener("resize",()=>h.classList.toggle("app-tecla",vv.scale<1.05&&vv.height<innerHeight*.78));
-})();
+};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",liga,{once:true});else liga()}

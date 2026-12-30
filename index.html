@@ -470,12 +470,13 @@ function abrirLista(o,aplicar){
   aplicar();renderNav();if(LISTA)history.pushState(null,"",urlAtual());renderGrid();
   if(LISTA)scrollTo(0,0);else $("browse").scrollIntoView({behavior:"smooth"})}
 // conquistas da lista com todos os anos juntos: abriu a lista completa e rolou até o último meme (sem nenhum filtro)
-let FIM_OBS=null;
+let FIM_OBS=null,FIM_QUER=false;
+function olhaFim(){const u=$("grid").lastElementChild;if(!FIM_QUER||!u||!window.IntersectionObserver||FIM_OBS||GR.obs)return; // GR.obs: no app, a lista ainda não chegou ao fim
+  FIM_OBS=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||scrollY<innerHeight)return;Conquistas.evento("todosfim");FIM_OBS.disconnect()});FIM_OBS.observe(u)}
 function marcaTodosAnos(on){
-  if(FIM_OBS){FIM_OBS.disconnect();FIM_OBS=null}if(!on||!window.Conquistas)return;
+  if(FIM_OBS){FIM_OBS.disconnect();FIM_OBS=null}FIM_QUER=on&&!!window.Conquistas;if(!FIM_QUER)return;
   Conquistas.evento("todosanos");
-  setTimeout(()=>{const u=$("grid").lastElementChild;if(!u||!window.IntersectionObserver||FIM_OBS)return;
-    FIM_OBS=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||scrollY<innerHeight)return;Conquistas.evento("todosfim");FIM_OBS.disconnect()});FIM_OBS.observe(u)},300);
+  setTimeout(olhaFim,300);
 }
 const conquistaCat=c=>{if(c!=="Todas"&&window.Conquistas)Conquistas.evento("categoria",slugCat(c))}; // conquista: categorias abertas
 function pickCat(c,f){
@@ -632,7 +633,7 @@ function renderYears(){
   $("decs").innerHTML=DECADAS.filter(([k])=>anosDaDecada(k).length).map(([k,l])=>`<button type="button" class="${k===d?"on":""}" aria-pressed="${k===d}" onclick="irDecada('${k}')">${l}</button>`).join("");
   if(teclado){const b=$("decs").querySelector("button.on");if(b)b.focus({preventScroll:true})} // innerHTML destrói o botão focado: devolve o foco à aba ativa
   $("years").innerHTML=anosDaDecada(d).map(y=>`<button class="y ${y===cur?'on':''}" onclick="go('${y}')">${yLab(y)}</button>`).join("");
-  const ys=$("years"),el=ys.querySelector(".on");if(el)ys.scrollTo({left:el.offsetLeft-ys.clientWidth/2+el.clientWidth/2,behavior:"smooth"});
+  const ys=$("years"),el=ys.querySelector(".on");if(el)requestAnimationFrame(()=>{if(el.isConnected)ys.scrollTo({left:el.offsetLeft-ys.clientWidth/2+el.clientWidth/2,behavior:"smooth"})}); // medir agora obrigava a montar a página duas vezes
 }
 // prévia da linha do tempo: 3 memes sorteados a cada visita (e a cada volta ao ano), misturando vídeo e foto quando houver
 // às vezes (metade dos sorteios) um dos 3 é um tweet do ano, no balão; nunca mais de um, e nada de +18
@@ -659,7 +660,7 @@ function renderCur(){
   $("prev").innerHTML=p?`<span class="arw">‹</span><b>${yLab(p)}</b>`:"";
   $("next").innerHTML=n?`<span class="arw">›</span><b>${yLab(n)}</b>`:"";
   $("prev").onclick=()=>p&&go(p);$("next").onclick=()=>n&&go(n);
-  const el=$("cur");el.classList.remove("fade");void el.offsetWidth;el.classList.add("fade");
+  const el=$("cur");el.classList.remove("fade");void getComputedStyle(el).animationName;el.classList.add("fade"); // recomeça a animação sem obrigar a medir a página toda
   const items=prevDoAno(cur);
   const fill=items.map(a=>card(a));while(fill.length<3)fill.push(addCard(parseInt(cur)));
   const exp=`location.href='linha-do-tempo.html#'+encodeURIComponent('${cur}')`;
@@ -702,8 +703,24 @@ function renderGrid(doEndereco){
   const pc=$("pessoaCard");if(pc){const on=view==="pessoa"&&typeof PESSOA!=="undefined"&&PESSOA;pc.hidden=!on;pc.innerHTML=on?cabecalhoPessoa(list):""}
   $("chips").style.display=view==="pessoa"?"none":"";
   notaSelos($("grid"),m=>(view==="ano"&&!query?yKey(m.y)===cur:view!=="pessoa")&&(cat==="Todas"||temCat(m,cat))&&doFormato(m,formato)&&(!DEC_F||view==="ano"||decada(yKey(m.y))===DEC_F)&&(!query||typeof buscarMemes==="function"&&buscarMemes(query,[m]).some(x=>!x.parecido)));
-  $("grid").innerHTML=list.length?list.map(a=>card(a,true)).join(""):`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`;
+  pintarGrade(list,`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`);
 }
+// a lista completa tem mais de mil cartões, e cada resposta do servidor (acervo, pessoas, tweets) pede para refazer: igual ao que já está na tela, não refaz.
+// No app ela entra aos poucos, conforme a pessoa rola; no navegador vem inteira, para o "procurar na página" achar tudo.
+const GR={h:null,k:null,n:0,quer:0,L:[],obs:null},GR_LOTE=60,GR_CH="ns_lista_n";
+function pintarGrade(L,vazio){
+  const g=$("grid"),app=APP.casca,k=LISTA?location.search:[view,cat,formato,DEC_F,query].join("|");if(GR.obs){GR.obs.disconnect();GR.obs=null}
+  let n=L.length;if(app){
+    // voltou de outra página (ou atualizou): traz de uma vez o tanto que já estava na tela, para a rolagem cair no mesmo lugar
+    if(GR.k===null)try{const v=JSON.parse(sessionStorage.getItem(GR_CH)||"null"),t=(performance.getEntriesByType("navigation")[0]||{}).type;if(v&&v.u===k&&t!=="navigate")GR.quer=v.n}catch(e){}
+    else if(GR.k!==k)GR.n=GR.quer=0;
+    n=Math.min(L.length,Math.max(GR_LOTE,GR.n,GR.quer))}
+  const h=L.length?L.slice(0,n).map(a=>card(a,true)).join(""):vazio;if(h!==GR.h){g.innerHTML=h;GR.h=h}
+  GR.L=L;GR.k=k;GR.n=n;maisGrade(n)}
+function maisGrade(n){if(n>=GR.L.length)return;const g=$("grid");
+  GR.obs=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GR.obs.disconnect();GR.obs=null;const h=GR.L.slice(n,n+GR_LOTE).map(a=>card(a,true)).join("");g.insertAdjacentHTML("beforeend",h);GR.h+=h;GR.n=n=Math.min(GR.L.length,n+GR_LOTE);
+    n<GR.L.length?maisGrade(n):olhaFim()},{rootMargin:"1600px 0px"});GR.obs.observe(g.lastElementChild)}
+addEventListener("pagehide",()=>{if(APP.casca&&LISTA)try{sessionStorage.setItem(GR_CH,JSON.stringify({u:location.search,n:GR.n}))}catch(e){}});
 (function swipe(){let x0=null,y0=0;const c=()=>document.getElementById("cur");
   document.addEventListener("touchstart",e=>{if(innerWidth>860||!c()||!c().contains(e.target)||e.target.closest(".mini"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   document.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const i=KEYS.indexOf(cur),k=KEYS[i+(dx<0?1:-1)];if(k)go(k)},{passive:true});})();
@@ -1174,8 +1191,10 @@ function openRank(metrica){abrirRanking(metrica)} // o pop-up é o mesmo em toda
 const PARTES=[()=>{SUB=SUB_ITEMS;renderNav()},()=>renderPulse(),()=>renderYears(),()=>renderCur(),()=>renderGrid(),()=>renderRankHome()];
 // com a abertura na tela: nada enquanto ela se mexe; depois do pouso, uma parte de cada vez, para não segurar o celular
 let MONTA_VEZ=0;
-function renderAll(){const A=window.ABERTURA,vez=++MONTA_VEZ;if(!A||!document.documentElement.classList.contains("abrindo"))return PARTES.forEach(f=>f());
-  if(!A.movendo)A.monta=(async()=>{for(const f of PARTES){if(vez!==MONTA_VEZ)return;f();await new Promise(r=>setTimeout(r))}})()}
+function renderAll(){const A=window.ABERTURA,vez=++MONTA_VEZ;const abrindo=A&&document.documentElement.classList.contains("abrindo");
+  // no app, da segunda vez em diante (o acervo chegou, a conta mudou) também vai uma parte de cada vez: a tela não congela no meio de um toque
+  if(!abrindo&&(!APP.casca||vez===1||LISTA))return PARTES.forEach(f=>f());
+  if(!A||!A.movendo)(A||{}).monta=(async()=>{for(const f of PARTES){if(vez!==MONTA_VEZ)return;f();await new Promise(r=>setTimeout(r))}})()}
 if(window.ABERTURA&&ABERTURA.movendo)ABERTURA.pousou.then(async()=>{const vez=MONTA_VEZ;placeRays();if(typeof ACERVO_PRONTO!=="undefined")await Promise.race([ACERVO_PRONTO,new Promise(r=>setTimeout(r,400))]);if(vez===MONTA_VEZ)renderAll()});
 // Ranking de XP na página inicial: os 5 primeiros (cabe na altura dos outros cards) e, para quem entrou, a própria posição
 // abas XP e Figurinhas (o ranking do álbum); cada uma busca uma vez e guarda

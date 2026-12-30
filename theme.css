@@ -1251,3 +1251,9 @@ html.app-casca :is(.vw,#sgm,#fbm,.nsp-ov,.nsp-bd,.tp-bd,.cg-ov,.modal,dialog){ov
   html.app-casca .header-menu .account-tools{margin-top:auto}html.app-casca .acct-wrap{display:contents}html.app-casca .acct-menu{position:static;order:9;flex:1 1 100%;margin-top:8px;min-width:0;box-shadow:0 0 0 1px var(--line)}
 }
 @media(prefers-reduced-motion:reduce){html.app-casca :is(.header-menu,.mn-fundo){transition-duration:0s!important;transition-delay:0s!important}}
+/* toque de app: sem o destaque cinza, sem selecionar o texto dos botões sem querer, e o botão afunda na hora. Textos, comentários e campos continuam copiáveis */
+html.app-casca{-webkit-tap-highlight-color:transparent}
+html.app-casca :is(button,summary,label,[role=button],[role=tab],[role=menuitem],.btn,.hd,.ab,.sub a,.card,.chip){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.app-casca :is(input,textarea,select,[contenteditable=true]){-webkit-user-select:text;user-select:text}
+html.app-casca :is(button,.btn,[role=button],.sub a,.acct-menu a,.ab>*):not(:disabled,.vs-cx *,.vp *,.jg-s *,.mesa *,.card,.hj-dot):active{scale:.96}
+html.app-casca :is(.card,.lt-it,.row.lt,.tw-card,.rkh-i,.sd-i):active{scale:.985}

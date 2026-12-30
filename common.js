@@ -522,8 +522,8 @@ const APP=(()=>{
   if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
     // puxar para atualizar e atualizar ao voltar (app-atualizar.js)
     const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s);
-    // menu que arrasta, voltar que fecha a janela e janela que fecha arrastando para baixo (app-toque.js)
-    if(casca){document.documentElement.classList.add("app-casca");const t=document.createElement("script");t.src=s.src.replace("app-atualizar","app-toque");document.head.appendChild(t)}}
+    // menu que arrasta, voltar que fecha a janela e janela que fecha arrastando para baixo (app-toque.js); animações e páginas adiantadas (app-leve.js)
+    if(casca){document.documentElement.classList.add("app-casca");for(const n of ["app-toque","app-leve"]){const t=document.createElement("script");t.src=s.src.replace("app-atualizar",n);document.head.appendChild(t)}}}
   // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
@@ -1640,7 +1640,7 @@ function botaoTopo(){
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
   document.body.appendChild(b);let q=0;
   const ver=()=>{q=0;const sobra=document.documentElement.scrollHeight-innerHeight;b.hidden=sobra<240||scrollY<Math.min(innerHeight*(document.querySelector(".lt-stage")?.5:1.5),sobra*.5)};
-  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
+  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});q=requestAnimationFrame(ver); // na hora de desenhar: medir a altura agora montava a página duas vezes
   b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
 }
 function renderFooter(){
