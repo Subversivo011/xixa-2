@@ -44,7 +44,11 @@ else if(/[?&](categoria|busca|pessoa|ver)=/.test(location.search)&&!(()=>{try{re
 <link rel="stylesheet" href="viewer.css?v=20261231zzzzzzemo">
 <script data-cfasync="false">/* o acervo é pedido já aqui, todas as partes juntas; até chegar, nada do data.js aparece (viewer.js) */
 document.documentElement.classList.add("acervo-vindo");(function(){var n=3,i,o=window.ACERVO_CEDO={};try{n=Math.min(12,+localStorage.getItem("ns_ac_partes")||3)}catch(e){}
-for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:"no-cache"}).catch(function(){return null});
+/* nesta visita a lista já foi conferida há pouco (menos de 5 min): usa a que está no aparelho, sem esperar, e o viewer.js confere por trás */
+var m="no-cache";try{var q=performance.getEntriesByType("navigation")[0];if(Date.now()-(+sessionStorage.getItem("ns_ac_em")||0)<3e5&&!(q&&q.type==="reload"))m="force-cache"}catch(e){}window.ACERVO_GUARDADO=m==="force-cache";
+for(i=0;i<n;i++)o[i*500]=fetch("/api/memes?limite=500&offset="+i*500,{headers:{accept:"application/json"},cache:m}).catch(function(){return null});
+/* o resto que a página mostra também sai já, junto (quem usa pega em cedo(), no cliente-economia.js) */
+var C=window.CEDO={},pede=function(u){C[u]=fetch(u,{headers:{accept:"application/json"}}).catch(function(){return null})};pede("/api/links/aprovados");if(!/[?&](envio|ala)=/.test(location.search)){pede("/api/tweets");if(!/[?&](categoria|busca|pessoa|ver)=/.test(location.search)){pede("/api/ranking?metrica=xp&limite=100");var s={};try{s=JSON.parse(localStorage.getItem("ns_sd")||"{}")||{}}catch(e){}pede("/api/sobedesce?tipo="+(s.tipo||"visitados")+"&periodo="+(s.periodo||"hoje"))}}
 setTimeout(function(){if(typeof ACERVO_ESTADO==="undefined")document.documentElement.classList.remove("acervo-vindo")},20000)})()</script>
 <script data-cfasync="false">try{var t=localStorage.getItem("ns_theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"</script>
 <script>
@@ -309,7 +313,7 @@ main{display:flex;flex-direction:column}
 </div>
 </div>
 <script>
-// fecha quando a animação terminou E o acervo do servidor já está na tela com as fotos visíveis; nunca passa de 4 s.
+// fecha quando a animação terminou E tudo já está na tela (acervo, tweets, sobe.desce, ranking, a conta e as fotos visíveis); nunca passa de 4 s.
 // Toque, clique ou qualquer tecla pula. O logo vetorial tem o mesmo desenho do logo-word.png.
 (()=>{const h=document.documentElement,a=document.getElementById("abre");window.AUREOLA=a.innerHTML;if(!h.classList.contains("abrindo")){a.remove();return}
   // as nuvens do chão entram juntas, já baixadas, para não aparecerem aos pedaços
@@ -317,7 +321,9 @@ main{display:flex;flex-direction:column}
   const espera=ms=>new Promise(r=>setTimeout(r,ms)),calmo=h.classList.contains("calmo");
   // ABERTURA: vai() põe a auréola para andar (o fim da página chama, com os scripts já lidos; nunca espera mais de 0,7 s); movendo = não montar nada
   // agora; pousou = pode montar; monta = o que está sendo montado, aos poucos, entre o pouso e o fim
-  let pousar;const A=window.ABERTURA={movendo:!calmo,monta:null,pousou:new Promise(r=>pousar=r),vai(){if(A.foi)return;A.foi=true;requestAnimationFrame(()=>requestAnimationFrame(()=>a.classList.add("vai")))}};
+  let pousar;const A=window.ABERTURA={movendo:!calmo,monta:null,pousou:new Promise(r=>pousar=r),vai(){if(A.foi)return;A.foi=true;requestAnimationFrame(()=>requestAnimationFrame(()=>{a.classList.add("vai");
+    // tudo 25% mais rápido, junto: os desenhos continuam no mesmo compasso e a página aparece antes
+    try{a.getAnimations({subtree:true}).forEach(x=>x.updatePlaybackRate(1.25))}catch(e){}}))}};
   const pousou=()=>{A.movendo=false;h.classList.remove("movendo");pousar()};if(calmo)pousou();
   // a unidade em px, já calculada: com unidades que dependem da tela o Safari pode refazer a conta a cada quadro
   const c=a.querySelector(".cena"),u=()=>{c.style.removeProperty("--u");c.style.setProperty("--u",c.getBoundingClientRect().width/100+"px")};u();addEventListener("resize",u);
@@ -330,8 +336,9 @@ main{display:flex;flex-direction:column}
   const animou=calmo?espera(500):new Promise(r=>a.addEventListener("animationend",e=>{if(e.animationName!=="abVolta")return;espera(230).then(()=>{pousou();r()})}));
   // o viewer.js pode rodar bem depois desta página montar (a Cloudflare adia os scripts): espera ele aparecer. As fotos são conferidas
   // de novo a cada volta, porque o acervo novo troca as que estavam na tela
-  const faltaFoto=()=>[...document.images].some(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0&&b.left<innerWidth&&b.right>0}),aberta=()=>!a.classList.contains("sai");
-  const carregou=(async()=>{while(typeof ACERVO_PRONTO==="undefined"&&aberta())await espera(50);if(aberta())await ACERVO_PRONTO;await espera(50);for(let x=0;x!==A.monta;){x=A.monta;await x}while(faltaFoto()&&aberta())await espera(80)})().catch(()=>0);
+  const faltaFoto=()=>[...document.images].some(i=>{const b=i.getBoundingClientRect();return !i.complete&&b.width&&b.top<innerHeight&&b.bottom>0&&b.left<innerWidth&&b.right>0}),aberta=()=>!a.classList.contains("sai"),
+    faltaDado=()=>!!document.querySelector("main [data-vindo]")||typeof Tweets!=="undefined"&&Tweets.vindo||typeof economiaEmCurso!=="undefined"&&economiaEmCurso;
+  const carregou=(async()=>{while(typeof ACERVO_PRONTO==="undefined"&&aberta())await espera(50);if(aberta())await ACERVO_PRONTO;await espera(50);for(let x=0;x!==A.monta;){x=A.monta;await x}while((faltaDado()||faltaFoto())&&aberta())await espera(80)})().catch(()=>0);
   Promise.all([animou,carregou]).then(fechar)})();
 </script>
 <div class="rays-wrap" aria-hidden="true"><svg class="rays" id="rays" viewBox="-1300 -1300 2600 2600" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs><radialGradient id="rfade" cx="0" cy="0" r="1300" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#fff"/><stop offset=".42" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="rmask" maskUnits="userSpaceOnUse" x="-1300" y="-1300" width="2600" height="2600"><circle r="1300" fill="url(#rfade)"/></mask></defs><path mask="url(#rmask)" fill="currentColor" d="M0 0L0.0 -1304.4L159.0 -1294.7ZM0 0L315.6 -1265.7L467.5 -1217.8ZM0 0L612.4 -1151.7L748.2 -1068.5ZM0 0L872.8 -969.4L984.5 -855.8ZM0 0L1081.4 -729.4L1162.3 -592.2ZM0 0L1225.8 -446.1L1271.0 -293.4ZM0 0L1297.3 -136.3L1304.2 22.8ZM0 0L1291.7 181.5L1260.0 337.6ZM0 0L1209.4 488.6L1140.9 632.4ZM0 0L1055.3 766.7L954.0 889.6ZM0 0L838.5 999.3L710.4 1094.0ZM0 0L571.8 1172.4L424.7 1233.4ZM0 0L271.2 1275.9L113.7 1299.5ZM0 0L-45.5 1303.6L-204.1 1288.4ZM0 0L-359.5 1253.9L-509.7 1200.7ZM0 0L-652.2 1129.7L-785.0 1041.8ZM0 0L-906.1 938.3L-1013.7 820.9ZM0 0L-1106.2 691.2L-1182.2 551.3ZM0 0L-1240.6 403.1L-1280.5 248.9ZM0 0L-1301.3 91.0L-1302.6 -68.3ZM0 0L-1284.6 -226.5L-1247.4 -381.4ZM0 0L-1191.7 -530.6L-1118.1 -671.8ZM0 0L-1027.9 -803.1L-922.4 -922.4ZM0 0L-803.1 -1027.9L-671.8 -1118.1ZM0 0L-530.6 -1191.7L-381.4 -1247.4ZM0 0L-226.5 -1284.6L-68.3 -1302.6Z"/></svg></div>
@@ -592,7 +599,7 @@ function sdLocal(){
 }
 async function sdDados(){
   const key=SD.tipo+"|"+SD.periodo;if(SD.cache[key]&&Date.now()-SD.cache[key].t<60000)return SD.cache[key].d;
-  let d=null;try{const r=await fetch(`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
+  let d=null;try{const r=await cedo(`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
   if(!d||!Array.isArray(d.sobe))d=sdLocal();SD.cache[key]={t:Date.now(),d};return d;
 }
 function sdSet(k,v){SD[k]=v;try{localStorage.setItem("ns_sd",JSON.stringify({tipo:SD.tipo,periodo:SD.periodo}))}catch(e){}renderSobeDesce()}
@@ -602,7 +609,7 @@ async function renderSobeDesce(){
   const head=`<div class="sd-h"><span class="sd-logo"><span class="su">sobe</span><i>.</i><span class="de">desc<span class="ee">e${HORNS}</span></span></span>
     <div class="sd-seg" role="group" aria-label="Período do ranking">${[["hoje","clock","Hoje"],["sempre","ranking","Todos os tempos"]].map(([k,ic,t])=>`<button type="button" aria-controls="sd-painel" aria-pressed="${SD.periodo===k}" class="${SD.periodo===k?"on":""}" onclick="sdSet('periodo','${k}')"><span class="pl">${icon(ic,"in")}${t}</span></button>`).join("")}</div></div>
     <div class="sd-tabs" role="tablist"><button role="tab" id="sd-tab-visitados" aria-controls="sd-painel" aria-selected="${SD.tipo==="visitados"}" class="${SD.tipo==="visitados"?"on":""}" onclick="sdSet('tipo','visitados')">${icon("eye","in")}Mais visitados</button><button role="tab" id="sd-tab-clicados" aria-controls="sd-painel" aria-selected="${SD.tipo==="clicados"}" class="${SD.tipo==="clicados"?"on":""}" onclick="sdSet('tipo','clicados')">${icon("cursor","in")}Mais clicados</button></div>`;
-  const keep=el.querySelector(".sd");el.innerHTML=head+(keep?keep.outerHTML:`<div class="sd" id="sd-painel" role="tabpanel"><div class="sd-load">carregando…</div></div>`);
+  const keep=el.querySelector(".sd");el.innerHTML=head+(keep?keep.outerHTML:`<div class="sd" id="sd-painel" role="tabpanel"><div class="sd-load" data-vindo>carregando…</div></div>`);
   { const p=el.querySelector(".sd"); if(p){p.id="sd-painel";p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","sd-tab-"+SD.tipo)} }
   const d=await sdDados();if(acervoVindo())return; // sem o acervo, os memes novos do ranking sumiriam da lista; refaz quando ele chegar
   if(typeof ACERVO_ESTADO!=="undefined"&&ACERVO_ESTADO==="falhou"){el.querySelector(".sd").innerHTML='<div class="sd-load">Não deu para carregar agora.</div>';return}
@@ -1220,7 +1227,7 @@ function rkhEuHTML(L,meu,m,uni){
 function renderRankHome(){
   const el=$("rkHome");if(!el||window.ABERTURA&&ABERTURA.movendo)return;const m=RKH.m,E=RKH[m],uni=m==="xp"?"XP":"figurinhas";
   const abas=`<div class="rkh-tabs" role="tablist" aria-label="Ranking por">${[["xp","XP"],["cartas","Figurinhas"]].map(([k,l])=>`<button type="button" role="tab" aria-selected="${k===m}" class="${k===m?"on":""}" onclick="rkhAba('${k}')">${l}</button>`).join("")}</div>`;
-  if(E.itens===null&&!E.erro){el.innerHTML=abas+`<p class="rkh-st" role="status">Carregando o ranking…</p>`;
+  if(E.itens===null&&!E.erro){el.innerHTML=abas+`<p class="rkh-st" role="status" data-vindo>Carregando o ranking…</p>`;
     if(!E.pedindo&&typeof Api!=="undefined"&&Api.ranking){E.pedindo=true;Api.ranking(m,100,{silencioso:true}).then(r=>{E.itens=(r&&r.itens)||[]}).catch(()=>{E.erro=true}).finally(()=>{E.pedindo=false;renderRankHome()})}
     return}
   if(E.erro){el.innerHTML=abas+`<p class="rkh-st">Não consegui carregar o ranking agora. <button type="button" class="lnk" onclick="RKH[RKH.m].erro=false;renderRankHome()">Tentar de novo</button></p>`;return}

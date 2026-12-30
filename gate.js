@@ -21,13 +21,16 @@
   // páginas abertas a quem ainda não entrou (o botão "Conheça o Não Salvo" da tela de login leva ao Sobre)
   if(/^\/sobre(\.html)?$/.test(location.pathname))convidado=true;
   var timer=setTimeout(mostrar,6000); // rede morta: não deixa a tela em branco para sempre
-  fetch("/api/eu",{credentials:"same-origin",cache:"no-store"}).then(function(r){
+  // a resposta também serve para o resto da página (cliente-economia.js): sem perguntar a conta duas vezes seguidas
+  var eu=fetch("/api/eu",{credentials:"same-origin",cache:"no-store"});window.EU_CEDO=eu.catch(function(){return null});
+  eu.then(function(r){
     clearTimeout(timer);
     if(r.ok){try{localStorage.setItem("ns_gate_ok",String(Date.now()))}catch(e){}}
     if(r.status===401){
       try{localStorage.removeItem("ns_gate_ok")}catch(e){}
       if(convidado){mostrar();return}
       var vai=location.pathname+location.search+location.hash;
+      window.NS_INDO_ENTRAR=true; // o cliente-economia.js recebe a mesma resposta: um só manda para a entrada
       location.replace("/entrar.html?voltar="+encodeURIComponent(vai));
       return;
     }

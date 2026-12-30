@@ -7,7 +7,7 @@ const Tweets=(()=>{
   const dobra=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   function carregar(denovo){
     if(pedido&&!denovo)return pedido;
-    return pedido=fetch("/api/tweets",{headers:{accept:"application/json"},cache:denovo?"reload":"default"}).then(r=>r.ok?r.json():Promise.reject(r.status))
+    return pedido=(denovo||!window.cedo?fetch:cedo)("/api/tweets",{headers:{accept:"application/json"},cache:denovo?"reload":"default"}).then(r=>r.ok?r.json():Promise.reject(r.status))
       .then(d=>{if(!d||!Array.isArray(d.itens))throw 0;itens=d.itens;chegou=true;document.dispatchEvent(new Event("ns:tweets"));return itens}).catch(()=>{pedido=null;return itens})}
   const link=t=>"/tweet/"+t.id;
   const dia=(iso,curto)=>new Date(iso+"T12:00:00Z").toLocaleDateString("pt-BR",{day:"numeric",month:curto?"short":"long",year:"numeric",timeZone:"UTC"});
@@ -50,5 +50,5 @@ const Tweets=(()=>{
       return[[t.nome,t.usuario,p&&p.nome].filter(Boolean).join(" "),[t.adulto?"":t.texto,t.citado&&!t.adulto?t.citado.texto+" "+t.citado.usuario:"",t.data.slice(0,4)].join(" ")]})}
   /** Os tweets de uma categoria do site (Esportes, Música…), no formato dos memes, sem os que já são um meme cadastrado. */
   const daCategoria=(c,memes)=>{const ja=new Set(memes.map(m=>m.tw).filter(Boolean));return itens.filter(t=>(c==="Tweets"||(t.categorias||[]).includes(c))&&!ja.has(t.id)).map(comoMeme)};
-  return{carregar,comoMeme,daCategoria,POMBA,link,dia,quando,foto,texto,resumo,cartao,buscar,esc,dobra,daPessoa:id=>itens.filter(t=>t.pessoa===id),doMeme:id=>itens.filter(t=>t.memes.some(m=>m.id===id)),get itens(){return itens},get chegou(){return chegou}}
+  return{carregar,comoMeme,daCategoria,POMBA,link,dia,quando,foto,texto,resumo,cartao,buscar,esc,dobra,daPessoa:id=>itens.filter(t=>t.pessoa===id),doMeme:id=>itens.filter(t=>t.memes.some(m=>m.id===id)),get itens(){return itens},get chegou(){return chegou},get vindo(){return!!pedido&&!chegou}}
 })();
