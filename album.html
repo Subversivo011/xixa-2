@@ -263,7 +263,8 @@ async function carregarTipos(){try{const r=await Api.tipos({silencioso:true});TI
 
 // cartas
 const CARDS=[];
-COLLECTIONS.forEach((c,ci)=>c.cards.forEach((x,i)=>CARDS.push({id:c.id+"-"+i,ci,i,num:String(i+1).padStart(3,"0"),...x,desc:x.meme?(MEMES.find(m=>m.id===x.meme)||{}).d:`${x.name}: ${c.about}`})));
+// o id não depende da posição: quando uma carta sai do álbum, as outras mudam de número e continuam com o mesmo id
+COLLECTIONS.forEach((c,ci)=>c.cards.forEach((x,i)=>CARDS.push({id:x.id||c.id+"-"+i,ci,i,num:String(i+1).padStart(3,"0"),...x,desc:x.meme?(MEMES.find(m=>m.id===x.meme)||{}).d:`${x.name}: ${c.about}`})));
 const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
 const COL_IC={orkut:"heart",lendas:"star",expansao:"reblog",comunidades:"user",plataformas:"tv",blogs:"comment",sites:"link",fotolog:"photo",youtube:"video",redes:"share",grupinhos:"mic"};
 const cardYt=c=>{const m=c.meme&&MEMES.find(x=>x.id===c.meme);return m&&m.yt};
@@ -306,7 +307,7 @@ function cardHTML(c,opt={}){
 }
 function renderCols(){
   $("cols").innerHTML=COLLECTIONS.map((c,k)=>{
-    const tot=c.cards.length,n=CARDS.filter(x=>x.ci===k&&owned(x)>0).length,p=Math.round(n/tot*100);
+    const minhas=CARDS.filter(x=>x.ci===k),tot=minhas.length,n=minhas.filter(x=>owned(x)>0).length,p=Math.round(n/tot*100);
     return `<button class="col ${k===ci?'on':''}" style="--cc:${c.c}" onclick="setCol(${k})"><div class="ic" style="--cc:${c.c}">${icon(COL_IC[c.id]||"album")}</div><span class="pc" aria-hidden="true">${p}%</span>
     <div><b>${c.n}${COLOK[c.id]?" "+icon("check","in"):""}</b><small>${n} / ${tot} cartas</small><div class="prow"><div class="bar"><i style="width:${p}%;background:${c.c}"></i></div><span>${p}%</span></div></div></button>`}).join("");
   const tot=CARDS.filter(c=>owned(c)>0);
@@ -785,26 +786,26 @@ async function onEconomiaPronta(){
 }
 const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
 renderWallet();renderAll();lugarFab();
-// cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova do painel entra no fim da coleção. Falhou: fica o data.js.
+// cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova entra na coleção e a que foi apagada sai. Falhou: fica o data.js.
 async function sincronizarCartas(){
   let d;try{const r=await CARTAS_CEDO;if(!r||!r.ok)return false;d=await r.json()}catch(e){return false}
   if(!d||!Array.isArray(d.itens)||!d.itens.length)return false;
-  let novas=false;
+  let mudou=false;const nCol={},noBanco=new Set();
   for(const s of d.itens){
     const ci=COLLECTIONS.findIndex(k=>k.id===s.colecao_id);if(ci<0||!s.numero)continue;
     const i=s.numero-1,col=COLLECTIONS[ci];
-    let c=CARDS.find(x=>x.ci===ci&&x.i===i);
-    if(!c){
-      if(i!==col.cards.length)continue;
-      col.cards.push({name:s.nome,e:s.emoji||"❓",r:s.raridade});
-      c={id:s.id,ci,i,num:String(i+1).padStart(3,"0"),...col.cards[i]};CARDS.push(c);byId[c.id]=c;novas=true;
-    }
+    let c=byId[s.id];
+    if(!c){c={id:s.id,ci,i:-1,e:"❓"};CARDS.push(c);byId[c.id]=c}
+    if(c.i!==i){c.i=i;c.num=String(s.numero).padStart(3,"0");mudou=true}
+    noBanco.add(s.id);nCol[ci]=(nCol[ci]||0)+1;
     c.name=s.nome;if(s.emoji)c.e=s.emoji;c.r=s.raridade;
     if(s.meme_id)c.meme=s.meme_id;else delete c.meme;
     if(s.imagem)c.img=s.imagem;else delete c.img;
     const m=c.meme&&MEMES.find(x=>x.id===c.meme);c.desc=m&&m.d?m.d:`${c.name}: ${col.about}`;
   }
-  if(novas)montarPags();
+  // só mexe em coleção que veio na resposta
+  for(let k=CARDS.length-1;k>=0;k--){const c=CARDS[k];if(nCol[c.ci]&&!noBanco.has(c.id)){CARDS.splice(k,1);delete byId[c.id];mudou=true}}
+  if(mudou){CARDS.sort((a,b)=>a.ci-b.ci||a.i-b.i);COLLECTIONS.forEach((k,j)=>{if(nCol[j])k.cards=CARDS.filter(c=>c.ci===j)});if(!byId[sel])sel=(CARDS.find(c=>c.ci===ci)||CARDS[0]).id;montarPags()}
   return true;
 }
 sincronizarCartas().then(ok=>{if(ok)renderAll()}).finally(()=>document.documentElement.classList.remove("cartas-vindo"));
