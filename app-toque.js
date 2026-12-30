@@ -1,4 +1,4 @@
-// Só no site aberto pelo ícone da tela inicial (common.js carrega): os gestos de app.
+// Só no site aberto pelo ícone da tela inicial (common.js carrega; no painel, o seppzone/index.html): os gestos de app.
 // 1) arrastar para a esquerda abre o menu, que acompanha o dedo; para a direita, fecha;
 // 2) o voltar (botão ou gesto do aparelho) fecha primeiro a janela aberta e só depois sai da página;
 // 3) meme e janelas fecham arrastando para baixo, a partir do topo.
@@ -6,12 +6,14 @@
 // Este arquivo pode chegar antes de o cabeçalho ser desenhado: aí espera a página ser lida até o fim.
 {const liga=()=>{
   const d=document,h=d.documentElement,BORDA=56;if(window.parent!==window)return;
-  const menu=()=>d.querySelector(".menu-toggle"),painel=()=>d.getElementById("header-menu"),menuAberto=()=>{const m=menu();return!!m&&m.getAttribute("aria-expanded")==="true"};
-  const vis=e=>e.getClientRects().length>0,estreita=()=>innerWidth<1200;
+  // no painel (seppzone) o menu é outro, com os mesmos gestos: #side é a gaveta e #scrim, o fundo escuro
+  const adm=d.getElementById("adm"),hd=adm||d.querySelector("header.hd"),FORTE=adm?1:.55;
+  const menu=()=>d.querySelector(adm?"#menu-btn":".menu-toggle"),painel=()=>d.getElementById(adm?"side":"header-menu"),menuAberto=()=>{const m=menu();return!!m&&m.getAttribute("aria-expanded")==="true"};
+  const vis=e=>e.getClientRects().length>0,estreita=()=>innerWidth<(adm?901:1200);
 
   // ---- fundo escuro atrás do menu ----
-  let fundo=null;const hd=d.querySelector("header.hd");
-  if(hd&&painel()){fundo=d.createElement("div");fundo.className="mn-fundo";fundo.setAttribute("aria-hidden","true");painel().after(fundo)}
+  let fundo=adm?d.getElementById("scrim"):null;
+  if(!adm&&hd&&painel()){fundo=d.createElement("div");fundo.className="mn-fundo";fundo.setAttribute("aria-hidden","true");painel().after(fundo)}
 
   // ---- janelas abertas ----
   // menus pequenos ficam por cima de tudo (peso maior); as outras valem pela altura delas na tela
@@ -24,6 +26,8 @@
   /** fecha só esta janela, do jeito dela: quem pergunta antes de fechar continua perguntando */
   function fecha(e){
     const foco=e.contains(d.activeElement)?d.activeElement:e;
+    // formulário do painel em que alguém já mexeu: pergunta antes
+    if(adm&&e._mexeu&&window.NS_CONFIRMAR){NS_CONFIRMAR({titulo:"Sair sem salvar?",texto:"O que você mudou nesta janela vai se perder.",ok:"Sair sem salvar",perigo:true}).then(r=>{if(r&&e.open)e.close()});return}
     if(e.matches("dialog")){ // o mesmo caminho do Esc de verdade: a tecla, o "cancel" e o fechar. A tecla não passa daqui (fecharia também o que está atrás)
       e.addEventListener("keydown",x=>x.stopPropagation(),{once:true});
       if(tecla(foco)&&e.open&&e.dispatchEvent(new Event("cancel",{cancelable:true}))&&e.open)e.close();return}
@@ -37,6 +41,7 @@
     if(e.matches(".hd .srch")){const b=d.querySelector(".search-toggle");return b&&b.click()}
     tecla(e.matches(".modal")?e:foco)}
   const algoAberto=()=>menuAberto()||abertas().length>0;
+  if(adm)for(const k of ["input","change"])d.addEventListener(k,e=>{const j=e.target.closest&&e.target.closest("dialog");if(j&&e.target.type!=="search")j._mexeu=true},true);
   function fechaDeCima(){const L=abertas(),t=L[L.length-1];if(menuAberto()&&(!t||t.id==="acct-menu")){if(t)return fecha(t);const c=painel().querySelector("#pop");return c?tecla(c):fecharMenu()}if(t)fecha(t)} // as Categorias abertas no menu fecham antes dele
 
   // ---- voltar fecha a janela ----
@@ -45,7 +50,7 @@
   const empurra=history.pushState;history.pushState=function(...a){marca=false;return empurra.apply(this,a)};
   function poe(){if(marca)return;onde=location.href;
     try{history.scrollRestoration="manual";empurra.call(history,{nsJanela:1},"");history.scrollRestoration="auto";marca=true}catch(e){}} // manual: o voltar não pode rolar a página para onde ela estava quando a janela abriu
-  addEventListener("popstate",e=>{const era=marca;marca=!!(e.state&&e.state.nsJanela);if(!era||marca||location.href!==onde)return;
+  addEventListener("popstate",e=>{const era=marca;marca=!!(e.state&&e.state.nsJanela);if(marca)onde=location.href;if(!era||marca||location.href!==onde)return;
     e.stopImmediatePropagation();
     if(!algoAberto()){history.back();return} // a janela já tinha sido fechada no X: segue para a página anterior
     fechaDeCima();setTimeout(()=>{if(algoAberto())poe();else try{history.scrollRestoration="auto"}catch(x){}},80)},true);
@@ -58,7 +63,7 @@
 
   // ---- menu ----
   const larg=()=>painel().offsetWidth||320;
-  function poeMenu(p){const q=painel();q.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;if(fundo)fundo.style.opacity=(p*.55).toFixed(3)}
+  function poeMenu(p){const q=painel();q.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;if(fundo)fundo.style.opacity=(p*FORTE).toFixed(3)}
   function soltaMenu(abre){hd.classList.remove("puxa");if(menuAberto()!==abre)menu().click();painel().style.transform="";if(fundo)fundo.style.opacity=""}
   function fecharMenu(){if(menuAberto())menu().click()}
 
@@ -71,7 +76,7 @@
   // a janela desce se tudo entre o dedo e ela está no topo, e se ninguém está no meio de um texto (o envio de meme pergunta antes de fechar)
   const DESCE='.vw,#sgm.open,#fbm.open,.nsp-ov.open,.cg-ov.open,.modal.open,dialog[open]:not(.cf18,.rt,.cq-zoom)';
   function podeDescer(e,j){for(let n=e;n&&n.nodeType===1;n=n.parentElement){if(n.matches(PRESO)||n.matches(":focus")&&n.matches("input")||n.scrollTop>0||getComputedStyle(n).touchAction==="none")return false;if(n===j)break}
-    return!j.querySelector(".pkstage,.rx-ed.cheio")&&(j.matches(".modal")||![...j.querySelectorAll("textarea")].some(t=>t.value.trim()&&vis(t)))}
+    return!j.querySelector(".pkstage,.rx-ed.cheio")&&!j._mexeu&&(adm||j.matches(".modal")||![...j.querySelectorAll("textarea")].some(t=>t.value.trim()&&vis(t)))}
   const caixa=j=>j.matches("dialog")?j:j.firstElementChild;
 
   // ---- os gestos ----
@@ -82,7 +87,7 @@
   function larga(){if(quadro)cancelAnimationFrame(quadro);quadro=0;const x=g;g=null;return x}
   addEventListener("touchstart",e=>{if(g&&g.modo)cancela();g=null;if(e.touches.length!==1)return;const t=e.touches[0],el=e.target;if(!el||el.nodeType!==1||!el.closest)return;
     const n={x:t.clientX,y:t.clientY,dx:0,dy:0,modo:false,tipo:"",ult:[[e.timeStamp,t.clientX,t.clientY]]},j=el.closest(DESCE);
-    if(menuAberto()){if(!estreita()||!painel().contains(el))return;n.tipo="fecha"}
+    if(menuAberto()){if(!estreita()||!painel().contains(el)&&el!==fundo)return;n.tipo="fecha";n.fora=el===fundo}
     else if(j){if(!podeDescer(el,j))return;n.tipo="desce";n.j=j;n.cx=caixa(j);if(!n.cx)return}
     else{if(!hd||!fundo||!estreita()||abertas().length||t.clientX<innerWidth-BORDA&&andaDeLado(el))return;n.tipo="abre"}
     g=n},{passive:true,capture:true});
@@ -94,7 +99,8 @@
     g.ult.push([e.timeStamp,t.clientX,t.clientY]);if(g.ult.length>5)g.ult.shift();if(!quadro)quadro=requestAnimationFrame(pinta)},{passive:true,capture:true});
   function volta(cx){cx.style.transition="translate .24s cubic-bezier(.22,.8,.24,1)";cx.style.translate="0 0";setTimeout(()=>{cx.style.transition=cx.style.translate=""},260)}
   function cancela(){const x=larga();if(!x||!x.modo)return;if(x.tipo==="desce")volta(x.cx);else soltaMenu(x.tipo==="fecha")}
-  addEventListener("touchend",e=>{const x=larga();if(!x||!x.modo)return;e.stopImmediatePropagation(); // o gesto foi nosso: o carrossel que está embaixo não troca junto
+  addEventListener("touchend",e=>{const x=larga();if(x&&!x.modo&&x.fora)return fecharMenu(); // tocou fora do menu
+    if(!x||!x.modo)return;e.stopImmediatePropagation(); // o gesto foi nosso: o carrossel que está embaixo não troca junto
     const a=x.ult[0],b=x.ult[x.ult.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt; // velocidade em px/ms no fim do gesto
     if(x.tipo!=="desce"){soltaMenu(x.tipo==="abre"?vx<-.35||vx<.2&&-x.dx>x.w*.33:!(vx>.35||vx>-.2&&x.dx>x.w*.33));return}
     if(!(x.dy>130&&vy>-.2||vy>.55&&x.dy>28))return volta(x.cx);

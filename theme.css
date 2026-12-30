@@ -1173,10 +1173,10 @@ html.app-casca :is(.vw,#sgm,#fbm,.nsp-ov,.nsp-bd,.tp-bd,.cg-ov,.modal,dialog){ov
 @media(prefers-reduced-motion:reduce){html.app-casca :is(.header-menu,.mn-fundo){transition-duration:0s!important;transition-delay:0s!important}}
 /* toque de app: sem o destaque cinza, sem selecionar o texto dos botões sem querer, e o botão afunda na hora. Textos, comentários e campos continuam copiáveis */
 html.app-casca{-webkit-tap-highlight-color:transparent}
-html.app-casca :is(button,summary,label,[role=button],[role=tab],[role=menuitem],.btn,.hd,.ab,.sub a,.card,.chip){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.app-casca :is(button,summary,label,[role=button],[role=tab],[role=menuitem],.btn,.hd,.ab,.sub a){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html.app-casca :is(input,textarea,select,[contenteditable=true]){-webkit-user-select:text;user-select:text}
-html.app-casca :is(button,.btn,[role=button],.sub a,.acct-menu a,.ab>*):not(:disabled,.vs-cx *,.vp *,.jg-s *,.mesa *,.card,.hj-dot):active{scale:.96}
-html.app-casca :is(.card,.lt-it,.row.lt,.tw-card,.rkh-i,.sd-i):active{scale:.985}
+html.app-casca :is(button,.btn,[role=button],.sub a,.acct-menu a,.ab>*):not(:disabled,.vs-cx *,.vp *,.jg-s *,.mesa *,.card,.hj-dot,.ec-mold,.rx *):active{scale:.96}
+html.app-casca :is(button.card,.lt-it,.row.lt,.tw-card,.rkh-i,.sd-i):active{scale:.985}
 /* voltar ao topo */
 .ns-topo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;border:2px solid #fff;background:linear-gradient(180deg,var(--btn-a),var(--btn-b));color:var(--on-brand);box-shadow:0 6px 18px #0005;cursor:pointer}
 .ns-topo[hidden]{display:none}.ns-topo svg{width:24px;height:24px}

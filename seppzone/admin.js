@@ -3002,4 +3002,5 @@ temaB.addEventListener("click", () => { const n = document.documentElement.datas
 pintaTema();
 ligarShell();
 boot();
+window.NS_CONFIRMAR = confirmar; // app-toque.js: "Sair sem salvar?" quando o voltar do aparelho fecharia um formulário já mexido
 })();
