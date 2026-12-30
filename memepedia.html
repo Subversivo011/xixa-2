@@ -315,7 +315,7 @@ function pagina(p,veio){
       <section class="wk-sec" id="s-memes"><h2>Memes ${prog?"do programa":"de "+nome}</h2>${n?`<div class="wk-rel">${ms.slice(0,6).map(cartaoMeme).join("")}</div>${n>6?`<button type="button" class="wk-btn wk-mais" data-todos>Ver todos os ${n} memes</button>`:""}`:`<p class="vz">Ainda não tem nenhum meme aqui. Mande o primeiro!</p>`}</section></div>
       <aside class="wk-box wk-pbox"><div class="wk-foto">${Pers.avatar(p)}</div>
         <h3>${nome}</h3>${emMemoria(p)}${p.tipo==="personagem"?"":Redes.linha(p.redes,p.nome)}<dl><dt>Tipo</dt><dd>${Pers.TIPO[p.tipo]}</dd><dt>Memes</dt><dd>${n}</dd>${anosM.length?`<dt>Anos</dt><dd>${de===ate?de:de+" a "+ate}</dd>`:""}${p.foto&&p.foto_credito_por?`<dt>${prog?"Imagem":"Foto"}</dt><dd>${/^https?:/.test(p.foto_credito_url||"")?`<a href="${escapeHtml(p.foto_credito_url)}" target="_blank" rel="noopener">${escapeHtml(p.foto_credito_por)}</a>`:escapeHtml(p.foto_credito_por)}</dd>`:""}</dl>
-        ${n?`<button type="button" class="wk-play" data-todos>${icon("album","in")}Ver todos os memes</button>`:""}
+        ${n?`<button type="button" class="wk-play" data-todos>${icon("categories","in")}Ver todos os memes</button>`:""}
         <a class="wk-lnk wk-env" href="index.html#send/${p.id}">${icon("send","in")}<span>Enviar meme ${prog?"do programa":"de "+nome}</span></a>
         <button type="button" class="wk-lnk" id="wkLink" aria-live="polite">${icon("link","in")}<span>Copiar link da página</span></button></aside></div>`;
   $("wkLink").onclick=()=>copiarLinkVerbete(p,"Copiar link da página");
