@@ -578,7 +578,8 @@ const APP=(()=>{
   const hoje=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
   let v={};try{v=JSON.parse(localStorage.getItem(CH)||"{}")||{}}catch(e){}if(typeof v!=="object")v={};
   const salvar=()=>{try{localStorage.setItem(CH,JSON.stringify(v))}catch(e){}};
-  const a={dentro,ios,evento:null,
+  const casca=dentro&&window.parent===window; // a janela do app: barra embaixo, menu que arrasta e gestos (o envio, que abre num quadro, fica sem)
+  const a={dentro,casca,ios,evento:null,
     // dá para oferecer: celular, no navegador, ainda não instalado
     pode:()=>celular&&!dentro&&!embutido&&!v.tem,
     convida:()=>a.pode()&&(ios||!!a.evento)&&(v.dias||0)>=3&&(v.fechou||0)<2&&hoje()>=(v.ate||""),
@@ -587,11 +588,32 @@ const APP=(()=>{
   if(celular&&!dentro&&v.ult!==hoje()){v.ult=hoje();v.dias=Math.min(99,(v.dias||0)+1);salvar()}
   if(dentro){document.documentElement.classList.add("app-ns");if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
     // puxar para atualizar e atualizar ao voltar (app-atualizar.js)
-    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s)}
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),s=document.createElement("script");s.src="/app-atualizar.js?v="+(s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1");document.head.appendChild(s);
+    // menu que arrasta, voltar que fecha a janela e janela que fecha arrastando para baixo (app-toque.js); animações e páginas adiantadas (app-leve.js)
+    if(casca){document.documentElement.classList.add("app-casca");for(const n of ["app-toque","app-leve"]){const t=document.createElement("script");t.src=s.src.replace("app-atualizar",n);document.head.appendChild(t)}}}
   // o Android avisa que dá para instalar: guardamos para o nosso botão, no lugar da barrinha do navegador (se avisou, não está instalado)
   addEventListener("beforeinstallprompt",e=>{if(!celular)return;e.preventDefault();a.evento=e;if(v.tem){v.tem=0;salvar();if(SUB.length)renderSub()}});
   addEventListener("appinstalled",()=>a.instalou());
   return a})();
+// barra fixa embaixo, só no app: Início, Linha do tempo, Enviar, Álbum e Perfil. Tocar na aba em que a pessoa já está volta ao topo.
+function appBarra(){
+  if(!APP.casca)return;const u=SESSAO&&SESSAO.usuario,p=location.pathname,CH="ns_app_gato";
+  let g=u&&u.avatar_gato;try{if(gatoValido(g))localStorage.setItem(CH,JSON.stringify(g));else if(!u&&!ECO.pronto)g=JSON.parse(localStorage.getItem(CH)||"null")}catch(e){g=null}
+  const q=new URLSearchParams(location.search).get("u"),meu=!q||!!u&&q.toLowerCase()===String(u.apelido||"").toLowerCase();
+  const aba=/^\/(index\.html)?$/.test(p)?"inicio":/^\/linha-do-tempo/.test(p)?"tl":/^\/album/.test(p)?"album":/^\/perfil/.test(p)&&meu?"perfil":"";
+  let b=document.getElementById("app-barra");const nova=!b;if(nova){b=document.createElement("nav");b.id="app-barra";b.className="ab";b.setAttribute("aria-label","Atalhos do app")}
+  const rosto=gatoValido(g)?catSVG(g):"",chave=aba+JSON.stringify(rosto&&g);if(b._k===chave)return;b._k=chave;
+  const it=(k,url,txt,ic,rot)=>`<a href="${url}" data-ab="${k}"${k===aba?' class="on" aria-current="page"':""}${rot?` aria-label="${rot}"`:""}><i>${ic}</i><span>${txt}</span></a>`;
+  b.innerHTML=it("inicio","/index.html","Início",icon("home"))+it("tl","/linha-do-tempo.html","Linha",icon("timeline"),"Linha do tempo")+
+    `<button type="button" data-ab="send" class="en" aria-label="Enviar meme"><i>${icon("upload")}</i><span>Enviar</span></button>`+
+    it("album","/album.html","Álbum",icon("album"),"Álbum de figurinhas")+it("perfil","/perfil.html","Perfil",rosto?`<b class="gt">${rosto}</b>`:icon("user"),"Meu perfil");
+  if(!nova)return;document.body.append(b);document.documentElement.classList.remove("app-espera");
+  b.addEventListener("click",e=>{const t=e.target.closest("[data-ab]");if(!t)return;const k=t.dataset.ab;
+    if(k==="send"){if(barrarSemPapel("enviar um meme"))return;if(typeof openSubmit==="function")openSubmit();else abrirEnviarMeme();return}
+    if((k==="album"||k==="perfil")&&barrarSemPapel(k==="album"?"abrir o álbum":"ver o seu perfil")){e.preventDefault();return}
+    // na lista de memes (/?ver=, /?busca=…) o Início leva para o início de verdade
+    if(t.classList.contains("on")&&!(k==="inicio"&&location.search)){e.preventDefault();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}});
+}
 let APP_PRONTO=null;
 function abrirConviteApp(sozinho){
   if(!APP_PRONTO){const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
@@ -1156,7 +1178,7 @@ document.addEventListener("keydown",e=>{const m=document.getElementById("acct-me
   if(e.key==="Escape"){fecharMenuConta(true);return}
   if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const it=[...m.querySelectorAll("[role=menuitem]")],i=it.indexOf(document.activeElement);it[(i+(e.key==="ArrowDown"?1:it.length-1))%it.length].focus()}});
 function updateAccount(){
-  const el=document.getElementById("acct");if(!el)return;
+  appBarra();const el=document.getElementById("acct");if(!el)return;
   if(SESSAO&&SESSAO.usuario){el.innerHTML=contaSessaoHTML();if(typeof Notif!=="undefined")Notif.pintar();return}
   if(typeof Notif!=="undefined")Notif.pintar();
   el.innerHTML=`<div class="account-actions">
@@ -1341,7 +1363,7 @@ const ICONS={
  random:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>',
  ranking:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
  moderation:'<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8 7.5 9.5 4.4-1.5 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
- album:'<rect x="7" y="3.5" width="12" height="16" rx="2" transform="rotate(8 13 11.5)"/><rect x="4" y="5" width="12" height="16" rx="2"/><path d="M7.5 9.5h5M7.5 13h3"/>',
+ album:'<path d="M5.5 3.5 7.1 5l1.7-1.5L10.4 5 12 3.5 13.6 5l1.6-1.5L16.9 5l1.6-1.5v17L16.9 19l-1.7 1.5-1.6-1.5L12 20.5 10.4 19l-1.6 1.5L7.1 19l-1.6 1.5Z"/><path d="M12.00 8.30L13.00 10.62L15.52 10.86L13.62 12.53L14.17 14.99L12.00 13.70L9.83 14.99L10.38 12.53L8.48 10.86L11.00 10.62Z" fill="currentColor" stroke-width="1"/>', // pacotinho de figurinhas
  send:'<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>',
  collections:'<path d="M12 3.5 3.5 8 12 12.5 20.5 8 12 3.5Z"/><path d="m3.5 12 8.5 4.5 8.5-4.5"/><path d="m3.5 16 8.5 4.5 8.5-4.5"/>',
  pack:'<rect x="3.5" y="8.5" width="17" height="12" rx="1.5"/><path d="M3.5 12.5h17M12 8.5v12"/><path d="M12 8.5C10 4 6.5 4.5 7 7c.3 1.4 2.7 1.5 5 1.5ZM12 8.5c2-4.5 5.5-4 5-1.5-.3 1.4-2.7 1.5-5 1.5Z"/>',
@@ -1426,7 +1448,7 @@ function renderHeader(page,opt={}){
       <nav class="sub" id="sub" aria-label="Menu principal"></nav><div class="account-tools"></div>
     </div>`);
   hd.querySelector(".account-tools").append(hd.querySelector("#wallet"),hd.querySelector("#acct"));
-  renderSub(opt.sub);
+  renderSub(opt.sub);appBarra();
   const menu=hd.querySelector(".menu-toggle");
   const panel=hd.querySelector(".header-menu");
   const search=hd.querySelector(".srch");
@@ -1685,7 +1707,7 @@ function botaoTopo(){
   b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>';
   document.body.appendChild(b);let q=0;
   const ver=()=>{q=0;const sobra=document.documentElement.scrollHeight-innerHeight;b.hidden=sobra<240||scrollY<Math.min(innerHeight*(document.querySelector(".lt-stage")?.5:1.5),sobra*.5)};
-  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});ver();
+  addEventListener("scroll",()=>{if(!q)q=requestAnimationFrame(ver)},{passive:true});q=requestAnimationFrame(ver); // na hora de desenhar: medir a altura agora montava a página duas vezes
   b.onclick=()=>{scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});const a=document.querySelector("header a,main");if(a)a.focus({preventScroll:true})};
 }
 function renderFooter(){
