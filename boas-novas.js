@@ -15,7 +15,7 @@ const quadro=k=>`<div class="bn-qd"><img src="${print(k)}" alt=""></div>`;
 const aviso=(cor,ic,t,s)=>`<div class="bn-av"><i style="--c:${cor}">${ic}</i><div>${t}${s?`<small>${s}</small>`:""}</div></div>`;
 const capa=m=>{const u=m.imagem?miniImg(/^(https?:|\/)/.test(m.imagem)?m.imagem:"/"+m.imagem):m.youtube_id?`https://i.ytimg.com/vi/${encodeURIComponent(m.youtube_id)}/mqdefault.jpg`:"";return u?`<img src="${E(u)}" alt="" loading="lazy" decoding="async">`:`<span class="bn-sem">${I("video")}</span>`};
 const jogos=()=>`<div class="bn-4">${["juizo","ano","zap","copa"].map(k=>`<span><img src="${print(k)}" alt=""></span>`).join("")}</div>`;
-const conta=()=>`<div class="bn-li">${[["#c2255c","album","Álbum"],["#0b72b0","send","Enviar memes"],["#7b2fd1","star","XP e patentes"],["#a85d00","ranking","Conquistas"],["#1a7f4b","comment","Comentar e votar"],["#c2410c","user","Seu perfil"]].map(([c,i,t])=>aviso(c,I(i),t)).join("")}</div>`;
+const conta=()=>`<div class="bn-li">${[["#c2255c","album","Álbum"],["#0b72b0","send","Enviar memes"],["#7b2fd1","star","XP e patentes"],["#a85d00","medalha","Conquistas"],["#1a7f4b","comment","Comentar e votar"],["#c2410c","user","Seu perfil"]].map(([c,i,t])=>aviso(c,I(i),t)).join("")}</div>`;
 const emblemas=l=>()=>`<div class="bn-3">${l.map(([id,r,n])=>`<span>${window.Conquistas?Conquistas.emblema({id,raridade:r},{tam:138}):""}${n}</span>`).join("")}</div>`;
 // só gente de verdade e com foto, na ordem da Memepédia: personagem e programa não entram
 const gente=()=>typeof Pers==="undefined"?[]:Pers.itens.filter(p=>p.tipo==="pessoa"&&p.foto).sort((a,b)=>a.nome.localeCompare(b.nome,"pt"));

@@ -1242,7 +1242,7 @@ const nspCab=(id,ic,tit,sub)=>`<header class="nsp-hd"><span class="nsp-ic" aria-
 function abrirRanking(metrica,o){
   if(barrarSemPapel("ver o ranking"))return;
   o=o||{};
-  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","ranking",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
+  const m=nspAbrir("rkPop","nsp-rank",nspCab("rkPop","fieis",escapeHtml(o.titulo||"Ranking dos fiéis"),escapeHtml(o.sub||"Quem mais salvou a internet brasileira. Pacote aberto, carta nova e coleção completa contam."))+
     `<div class="nsp-bd"><div id="rkBox"></div></div>`);
   carregarRanking(m.querySelector("#rkBox"),metrica==="cartas"?"cartas":"xp");
 }
@@ -1266,7 +1266,7 @@ function openTestPanel(){
      <span class="tp-bar" role="progressbar" aria-label="Progresso até a próxima patente" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
    <div class="tp-cards">${card("coin","Moedas",fmt(ECO.moedas),"moeda")}${card("star","XP",fmt(xp))}<button type="button" class="tp-card tp-env" data-tp-env><span aria-hidden="true">${icon("send")}</span><b data-tp-envn>…</b><small>Envios</small><i aria-hidden="true">ver todos →</i></button></div>
    <h3 class="tp-h">Patentes</h3><ol class="tp-trilha">${trilha}</ol>
-   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("ranking")}Ver o ranking</button></div>
+   <div class="tp-btns">${u?`<a class="tp-bt pri" href="perfil.html">${icon("user")}Ver o meu perfil</a>`:""}<button type="button" class="tp-bt" data-tp-rk>${icon("fieis")}Ver o ranking</button></div>
    <p class="tp-note">Moedas, XP e cartas ficam no servidor, ligados à sua conta do Discord. <button type="button" class="tp-reset" data-tp-reset>Limpar dados deste navegador</button></p></div>`);
   m.querySelector("[data-tp-env]").onclick=()=>{nspFechar("tp");abrirMeusEnvios()};
   // o número vem do servidor (todos os envios da conta)
@@ -1349,7 +1349,7 @@ window.addEventListener("hashchange",meusEnviosPeloLink);
 // ícone de cada categoria (chips, busca, envio de meme, linha do tempo). Categoria nova: ponha o ícone aqui e em seppzone/admin.js
 // etiquetas que o meme ganha nos jogos (campeão da Copa dos Memes e sobrevivente do Juízo Final): aparecem na página dele (/meme/...)
 const HALO='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><ellipse cx="12" cy="6" rx="8.5" ry="3"/><path d="M6 17l4 4 8-9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("ranking"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
+function etiquetasHTML(m){return((m&&m.etq)||[]).map(e=>{const [t,ano]=e.split(":");return `<span class="etq etq-${t}">${t==="copa"?icon("trofeu"):HALO}${t==="copa"?"Campeão da Copa dos Memes":"Sobreviveu ao Juízo Final"} ${ano}</span>`}).join("")}
 const CAT_IC={"Vídeos":"video","TV":"tv","Música":"music","Cultura":"culture","Zoeira":"zoeira","Imagens":"photo","Fotos":"photo","Esportes":"sports","LGBTQIAPN+":"orgulho","Política":"politica","Games":"games","Tweets":"tweets"};
 // ---- Ícones dos menus (SVG próprios, traço único) ----
 const ICONS={
@@ -1379,7 +1379,10 @@ const ICONS={
  timeline:'<path d="M3 12h18"/><circle cx="6" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="18" cy="12" r="1.9" fill="currentColor"/><path d="M6 8.5V5M12 15.5V19M18 8.5V5"/>',
  categories:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="3.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="3.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
  random:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>',
- ranking:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+ trofeu:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4"/><path d="M12 13v4M8.5 20h7M10 17h4v3h-4z"/>',
+ fieis:'<circle cx="12" cy="8" r="3.2"/><path d="M6.500 19.500c.5-3.900 2.500-5.800 5.500-5.800s5 1.900 5.500 5.800"/><path d="M6.600 12.300a2.200 2.200 0 1 1 .3-4M17.400 12.300a2.200 2.200 0 1 0-.3-4"/><path d="M2.200 18.300c.2-1.900 1-3.100 2.400-3.600M21.800 18.300c-.2-1.900-1-3.100-2.400-3.600"/>',
+ grafico:'<path d="M3.500 17.500l6-6 3.700 3.700L20.500 7"/><path d="M15.300 7h5.200v5.200"/>',
+ medalha:'<circle cx="12" cy="15.300" r="5.200"/><path d="M9.300 10.800 6 3.500h4.200L12 7.800l1.800-4.300H18l-3.300 7.300"/><path d="M12 13v4.400"/>',
  moderation:'<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8 7.5 9.5 4.4-1.5 7.5-5.1 7.5-9.5V6L12 3Z"/><path d="m8.8 12 2.3 2.3 4.2-4.6"/>',
  album:'<path d="M5.5 3.5 7.1 5l1.7-1.5L10.4 5 12 3.5 13.6 5l1.6-1.5L16.9 5l1.6-1.5v17L16.9 19l-1.7 1.5-1.6-1.5L12 20.5 10.4 19l-1.6 1.5L7.1 19l-1.6 1.5Z"/><path d="M12.00 8.30L13.00 10.62L15.52 10.86L13.62 12.53L14.17 14.99L12.00 13.70L9.83 14.99L10.38 12.53L8.48 10.86L11.00 10.62Z" fill="currentColor" stroke-width="1"/>', // pacotinho de figurinhas
  send:'<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/>',
@@ -1431,6 +1434,7 @@ const ICONS={
  photo:'<path d="M4 8.5h3l1.5-2.5h7L17 8.5h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/>',
  sports:'<circle cx="12" cy="12" r="8.5"/><path d="m12 7.5 3.5 2.6-1.3 4.1H9.8L8.5 10.1 12 7.5Z"/><path d="M12 3.5v4M15.5 10.1l4.5-1.4M14.2 14.2l2.6 3.8M9.8 14.2l-2.6 3.8M8.5 10.1 4 8.7"/>',
 };
+ICONS.ranking=ICONS.medalha; // nome antigo, que o Pacote Ouro ainda usa no banco. A taça (trofeu) é só da Copa dos Memes
 const icon=(k,cls)=>`<svg class="ico ${cls||""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]||""}</svg>`;
 
 // ---- Tema claro / escuro ----
@@ -1560,7 +1564,7 @@ function menuSite(extra){return[
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>abrirCategorias(b)},
   {k:"rand",ic:"random",label:"Aleatório",href:"index.html#rand"},
-  {k:"rank",ic:"ranking",label:"Ranking",fn:()=>abrirRanking()},
+  {k:"rank",ic:"fieis",label:"Ranking",fn:()=>abrirRanking()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
   ...(extra||[]),

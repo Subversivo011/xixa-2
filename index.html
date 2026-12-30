@@ -361,7 +361,7 @@ main{display:flex;flex-direction:column}
   <section class="pulse">
     <div class="panel sdp"><div id="hot"></div></div>
     <div class="panel pn-ceu"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="chegou"></i>Recém-chegados ao céu</span><a href="#" data-gate="moderador" onclick="openMod();return false">Ver fila</a></div><div id="latest"></div></div>
-    <div class="panel rkh-panel pn-ceu"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="ranking"></i>Ranking dos fiéis</span><a role="button" tabindex="0" onclick="openRank(RKH.m)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Ver ranking</a></div><div id="rkHome" aria-live="polite"></div></div>
+    <div class="panel rkh-panel pn-ceu"><div class="sec-title"><span role="heading" aria-level="2"><i data-ic="fieis"></i>Ranking dos fiéis</span><a role="button" tabindex="0" onclick="openRank(RKH.m)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click()}">Ver ranking</a></div><div id="rkHome" aria-live="polite"></div></div>
   </section>
 
   <section class="timeline" id="tl">
@@ -455,7 +455,7 @@ const SUB_ITEMS=[
   {k:"tl",ic:"timeline",label:"Linha do tempo",href:"linha-do-tempo.html"},
   {k:"cat",ic:"categories",label:"Categorias",dd:1,fn:(e,b)=>openPop(b,menuCategorias())},
   {k:"rand",ic:"random",label:"Aleatório",fn:()=>randomPick()},
-  {k:"rank",ic:"ranking",label:"Ranking",fn:()=>openRank()},
+  {k:"rank",ic:"fieis",label:"Ranking",fn:()=>openRank()},
   {k:"wiki",ic:"book",label:"Memepédia",href:"memepedia.html"},
   {k:"album",ic:"album",label:"Álbum de figurinhas",href:"album.html"},
   {sp:1},
@@ -607,7 +607,7 @@ async function renderSobeDesce(){
   const el=$("hot");if(!el)return;
   const per=SD.periodo==="hoje"?"Hoje":"Todos os tempos";
   const head=`<div class="sd-h"><span class="sd-logo"><span class="su">sobe</span><i>.</i><span class="de">desc<span class="ee">e${HORNS}</span></span></span>
-    <div class="sd-seg" role="group" aria-label="Período do ranking">${[["hoje","clock","Hoje"],["sempre","ranking","Todos os tempos"]].map(([k,ic,t])=>`<button type="button" aria-controls="sd-painel" aria-pressed="${SD.periodo===k}" class="${SD.periodo===k?"on":""}" onclick="sdSet('periodo','${k}')"><span class="pl">${icon(ic,"in")}${t}</span></button>`).join("")}</div></div>
+    <div class="sd-seg" role="group" aria-label="Período do ranking">${[["hoje","clock","Hoje"],["sempre","grafico","Todos os tempos"]].map(([k,ic,t])=>`<button type="button" aria-controls="sd-painel" aria-pressed="${SD.periodo===k}" class="${SD.periodo===k?"on":""}" onclick="sdSet('periodo','${k}')"><span class="pl">${icon(ic,"in")}${t}</span></button>`).join("")}</div></div>
     <div class="sd-tabs" role="tablist"><button role="tab" id="sd-tab-visitados" aria-controls="sd-painel" aria-selected="${SD.tipo==="visitados"}" class="${SD.tipo==="visitados"?"on":""}" onclick="sdSet('tipo','visitados')">${icon("eye","in")}Mais visitados</button><button role="tab" id="sd-tab-clicados" aria-controls="sd-painel" aria-selected="${SD.tipo==="clicados"}" class="${SD.tipo==="clicados"?"on":""}" onclick="sdSet('tipo','clicados')">${icon("cursor","in")}Mais clicados</button></div>`;
   const keep=el.querySelector(".sd");el.innerHTML=head+(keep?keep.outerHTML:`<div class="sd" id="sd-painel" role="tabpanel"><div class="sd-load" data-vindo>carregando…</div></div>`);
   { const p=el.querySelector(".sd"); if(p){p.id="sd-painel";p.setAttribute("role","tabpanel");p.setAttribute("aria-labelledby","sd-tab-"+SD.tipo)} }
