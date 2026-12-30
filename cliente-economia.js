@@ -37,9 +37,9 @@
         body: corpo === undefined ? undefined : arquivo ? corpo : JSON.stringify(corpo)
       });
     } catch (e) { throw erro(0, 'sem conexão'); }
-    var json = null;
-    try { json = await r.json(); } catch (e) { /* corpo vazio ou não-JSON */ }
-    return { status: r.status, ok: r.ok, json: json };
+    var json = null, lido = true;
+    try { json = await r.json(); } catch (e) { lido = false; /* corpo vazio, não-JSON ou cortado */ }
+    return { status: r.status, ok: r.ok, json: json, lido: lido };
   }
 
   async function pedir(metodo, caminho, corpo, opcoes) {
@@ -51,6 +51,8 @@
       await eu({ silencioso: true });
       r = await bruto(metodo, caminho, corpo, true);
     }
+    // a resposta chegou pela metade (a conexão caiu ou o celular pausou a página): vale como sem conexão, e não como "veio vazio"
+    if (r.ok && !r.lido && !escrita) throw erro(0, 'sem conexão');
     if (r.ok) return r.json;
     var texto = (r.json && (r.json.erro || r.json.error)) || '';
     var e = erro(r.status, texto);

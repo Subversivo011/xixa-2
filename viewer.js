@@ -44,7 +44,7 @@ const short=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace(".",",")+" mi":n>=1e3?
 // ---- sons da época (gerados na hora, sem arquivos) ----
 const SND={on:true,ctx:null};
 try{const s=localStorage.getItem("ns_snd");if(s)SND.on=s==="1"}catch(e){}
-function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==="suspended")SND.ctx.resume();return SND.ctx}
+function actx(){if(!SND.ctx){try{SND.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(SND.ctx&&SND.ctx.state==="suspended"){const p=SND.ctx.resume();if(p&&p.catch)p.catch(()=>{})}/* aparelho sem som disponível (Safari): segue mudo */return SND.ctx}
 function tone(c,fs,t,d,v,type){fs.forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+d-.02);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)})}
 function sweep(c,f1,f2,t,d,v,type){const o=c.createOscillator(),g=c.createGain();o.type=type||"square";o.frequency.setValueAtTime(f1,t);o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(0,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.02)}
 function hiss(c,t,d,v,f){const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=Math.random()*2-1;const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();s.buffer=b;bp.type="bandpass";bp.frequency.value=f||1800;bp.Q.value=.7;g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(0,t+d);s.connect(bp).connect(g).connect(c.destination);s.start(t)}
