@@ -439,8 +439,25 @@ async function iniciarEconomia(){
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
-  }finally{economiaEmCurso=false;retroInicio();novidadesAuto()}
+  }finally{economiaEmCurso=false;retroInicio();notaPesarAuto().then(viu=>viu||novidadesAuto())}
 }
+
+// ---- nota de pesar (nota-pesar.js + .css, carregados só se houver uma): homenagem em tela cheia quando alguém da Memepédia morre ----
+// Aparece em qualquer página, uma vez por nota para cada pessoa (na conta e neste navegador), e no dia dela nenhuma outra janela abre sozinha.
+let NOTA_VEZ=null;
+function notaPesarAuto(){
+  if(NOTA_VEZ)return NOTA_VEZ;if(window!==top||!SESSAO&&!Api.convidado())return Promise.resolve(false);
+  return NOTA_VEZ=(async()=>{
+    const corta=new AbortController(),t=setTimeout(()=>corta.abort(),6000);let r;try{r=await fetch("/api/nota-de-pesar",{headers:{accept:"application/json"},signal:corta.signal})}finally{clearTimeout(t)}
+    const d=r.ok?await r.json():null,vistas=novidadesVistas(),n=(d&&Array.isArray(d.itens)?d.itens:[]).find(x=>!vistas.has("nota-"+x.id));if(!n)return false;
+    const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
+    await Promise.all([["link",{rel:"stylesheet",href:"/nota-pesar.css?v="+v}],["script",{src:"/nota-pesar.js?v="+v}]].map(([tag,o])=>new Promise((ok,erro)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>erro({});document.head.appendChild(e)})));
+    // espera a tela ficar livre: sem outra janela, vídeo, jogo ou alguém digitando
+    const ocupado=()=>document.hidden||!!document.querySelector(".vw,.jg-video,.jg-tela iframe,iframe.vp-yt,#pop,#abre,.env-pop")||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")||[...document.querySelectorAll('[aria-modal="true"],dialog[open],.modal.open,.nsp-ov.open')].some(e=>e.getClientRects().length);
+    for(let i=0;ocupado();i++){if(i>600)return true;await new Promise(ok=>setTimeout(ok,500))}
+    if(novEspera>0)clearInterval(novEspera);novEspera=1e9;NOVV.pop=hojeBR();novvSave();
+    marcarNovidades(["nota-"+n.id]);NotaPesar.abrir(n);return true
+  })().catch(()=>{NOTA_VEZ=null;return false})}
 
 // ---- "Boas novas" (pop-up) e "Novidades" (lista do rodapé): boas-novas.js + .css, carregados só na hora ----
 // Para anunciar algo: ponha a linha aqui (a mais nova em cima) e o texto com o desenho em boas-novas.js. Vale para o pop-up e para a lista.
@@ -448,6 +465,7 @@ async function iniciarEconomia(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["nota-pesar","2026-12-30",0,1,null,1],
   ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
   ["admin-direto","2026-12-27",1,1,null,1],
