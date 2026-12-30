@@ -382,7 +382,7 @@ async function holdWallet(on){
 // Se o servidor cair (5xx ou rede), avisa e oferece "Tentar de novo" em vez de deixar a tela vazia sem explicação.
 // Convidado (marca ns_convidado): navega, mas álbum, moedas, pacotes e perfil exigem conta. Sem laço de redirecionamento.
 function entrarComoConvidado(){
-  ECO.convidado=true;ECO.pronto=false;SESSAO=null;
+  ECO.convidado=true;ECO.pronto=false;SESSAO=null;ECO.indisponivel=false;avisoEconomiaOff(false);
   renderWallet();updateAccount();renderSub();
   if(typeof onConvidado==="function")onConvidado();
 }
@@ -392,13 +392,17 @@ function avisoLogin(acao){
   openLogin(`Entre para ${acao}.`);
 }
 let economiaEmCurso=false;
+// a visita (login do dia e moedas de comentário) já foi contada há menos de meia hora neste aparelho: a próxima página não pede de novo e a carteira chega antes
+const VISITA="ns_visita",visitaMarca=()=>(novUsuario()||{}).id+":"+hojeBR();
+function visitaDevida(){try{const v=JSON.parse(localStorage.getItem(VISITA)||"null");return!(v&&v.de===visitaMarca()&&Date.now()-v.em<18e5&&v.em<=Date.now())}catch(e){return true}}
+function visitaFeita(){try{localStorage.setItem(VISITA,JSON.stringify({de:visitaMarca(),em:Date.now()}))}catch(e){}}
 // sem conexão com o servidor: faixa fina embaixo, no centro (não cobre o menu nem a página) que tenta de novo sozinha, cada vez esperando um
 // pouco mais (5s, 10s, 20s, 30s...). Volta na hora quando a internet do aparelho volta. Some quando o servidor responde.
 let ecoRetry=0,ecoTentativa=0;
 function avisoEconomiaOff(on){
   let b=document.getElementById("ecooff");
   clearTimeout(ecoRetry);
-  if(!on){ecoTentativa=0;if(b){b.classList.add("sai");setTimeout(()=>b.remove(),260)}return}
+  if(!on){ecoTentativa=0;if(b){b.classList.add("sai");setTimeout(()=>b.remove(),260);document.dispatchEvent(new Event("ns:voltou"))}return} // "ns:voltou": o que falhou na página (acervo, tweets, textos, perfil) busca de novo sozinho
   const espera=[5,10,20,30][Math.min(ecoTentativa,3)];ecoTentativa++;
   if(!b){
     b=document.createElement("div");b.id="ecooff";b.className="ecooff";b.setAttribute("role","status");b.setAttribute("aria-live","polite");
@@ -429,7 +433,7 @@ async function iniciarEconomia(){
     if(!SESSAO)throw {status:0};
     renderSub();
     let visita=null;
-    try{visita=await Api.visita({silencioso:true})}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
+    if(visitaDevida())try{visita=await Api.visita({silencioso:true});visitaFeita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
     await atualizarCarteira();
     ECO.indisponivel=false;avisoEconomiaOff(false);
     renderWallet();avisoLoginDiario(visita);
