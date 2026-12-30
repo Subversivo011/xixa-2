@@ -119,7 +119,7 @@ A entrada é **só pelo Discord** (OAuth2, em `entrar.html`; não existe cadastr
 O criador tem 4 abas (os limites são `OPCOES_GATO` em `api/auth/perfil.js`; opções novas entram sempre no fim, porque o gato salvo guarda o índice):
 1. **Pelo:** 15 cores de pelo (a **Rosa** vira um gato **Sphynx**, sem pelo, com orelhas grandes e rugas), 9 padrões (Liso, Tigrado, Pintado, Smoking, Máscara, Tartaruga, Tricolor, Siamês e Peludo; os padrões ficam desativados no Sphynx) e 8 cores de olhos (inclui heterocromia).
 2. **Acessórios (opcional):** 18 opções, entre óculos, boné, gorro, fone, bandana, coroa, cartola, laço e outros, com ícones desenhados.
-3. **Roupa (opcional):** 14 opções, de hoodie e jaqueta a camisa canarinho, terno e suéter de tricô, ou sem roupa.
+3. **Roupa (opcional):** 14 opções, de hoodie e jaqueta a camisa canarinho, terno e suéter de tricô, ou sem roupa. Mais um quadro **Uniforme de time**, que abre 28 camisas só com as cores (sem nome, escudo nem patrocínio de nenhum time).
 4. **Fundo:** 8 fundos em degradê (Azul, Roxo, Rosa, Verde, Sol, Noite, Menta e Vermelho).
 
 O cabeçalho mostra o gato, o nome e *Gato nível N* (nível = posição da patente). Conta, avatar, XP e moedas ficam no servidor.
