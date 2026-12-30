@@ -6,8 +6,9 @@
 // Este arquivo pode chegar antes de o cabeçalho ser desenhado: aí espera a página ser lida até o fim.
 {const liga=()=>{
   const d=document,h=d.documentElement,BORDA=56;if(window.parent!==window)return;
-  // no painel (seppzone) o menu é outro, com os mesmos gestos: #side é a gaveta e #scrim, o fundo escuro
-  const adm=d.getElementById("adm"),hd=adm||d.querySelector("header.hd"),FORTE=adm?1:.55;
+  // no painel (seppzone) o menu é outro, com os mesmos gestos: #side é a gaveta e #scrim, o fundo escuro. Lá ele fica do lado esquerdo,
+  // então o gesto é ao contrário: para a direita abre, para a esquerda fecha (LADOM: 1 = gaveta na direita, -1 = na esquerda)
+  const adm=d.getElementById("adm"),hd=adm||d.querySelector("header.hd"),FORTE=adm?1:.55,LADOM=adm?-1:1;
   const menu=()=>d.querySelector(adm?"#menu-btn":".menu-toggle"),painel=()=>d.getElementById(adm?"side":"header-menu"),menuAberto=()=>{const m=menu();return!!m&&m.getAttribute("aria-expanded")==="true"};
   const vis=e=>e.getClientRects().length>0,estreita=()=>innerWidth<(adm?901:1200);
 
@@ -63,7 +64,7 @@
 
   // ---- menu ----
   const larg=()=>painel().offsetWidth||320;
-  function poeMenu(p){const q=painel();q.style.transform=`translateX(${((1-p)*100).toFixed(2)}%)`;if(fundo)fundo.style.opacity=(p*FORTE).toFixed(3)}
+  function poeMenu(p){const q=painel();q.style.transform=`translateX(${(LADOM*(1-p)*100).toFixed(2)}%)`;if(fundo)fundo.style.opacity=(p*FORTE).toFixed(3)}
   function soltaMenu(abre){hd.classList.remove("puxa");if(menuAberto()!==abre)menu().click();painel().style.transform="";if(fundo)fundo.style.opacity=""}
   function fecharMenu(){if(menuAberto())menu().click()}
 
@@ -83,17 +84,17 @@
   let g=null,quadro=0;
   const pinta=()=>{quadro=0;if(!g||!g.modo)return;
     if(g.tipo==="desce"){g.cx.style.translate=`0 ${Math.max(0,g.dy)}px`;return}
-    poeMenu(Math.max(0,Math.min(1,(g.tipo==="abre"?-g.dx:g.w-g.dx)/g.w)))};
+    poeMenu(Math.max(0,Math.min(1,(g.tipo==="abre"?-g.dx*LADOM:g.w-g.dx*LADOM)/g.w)))};
   function larga(){if(quadro)cancelAnimationFrame(quadro);quadro=0;const x=g;g=null;return x}
   addEventListener("touchstart",e=>{if(g&&g.modo)cancela();g=null;if(e.touches.length!==1)return;const t=e.touches[0],el=e.target;if(!el||el.nodeType!==1||!el.closest)return;
     const n={x:t.clientX,y:t.clientY,dx:0,dy:0,modo:false,tipo:"",ult:[[e.timeStamp,t.clientX,t.clientY]]},j=el.closest(DESCE);
     if(menuAberto()){if(!estreita()||!painel().contains(el)&&el!==fundo)return;n.tipo="fecha";n.fora=el===fundo}
     else if(j){if(!podeDescer(el,j))return;n.tipo="desce";n.j=j;n.cx=caixa(j);if(!n.cx)return}
-    else{if(!hd||!fundo||!estreita()||abertas().length||t.clientX<innerWidth-BORDA&&andaDeLado(el))return;n.tipo="abre"}
+    else{if(!hd||!fundo||!estreita()||abertas().length||(adm?t.clientX>BORDA:t.clientX<innerWidth-BORDA)&&andaDeLado(el))return;n.tipo="abre"}
     g=n},{passive:true,capture:true});
   addEventListener("touchmove",e=>{if(!g)return;if(e.touches.length!==1)return cancela();const t=e.touches[0];g.dx=t.clientX-g.x;g.dy=t.clientY-g.y;
     if(!g.modo){const ax=Math.abs(g.dx),ay=Math.abs(g.dy);if(ax<9&&ay<9)return;
-      if(!(g.tipo==="abre"?g.dx<0&&ax>ay*1.25:g.tipo==="fecha"?g.dx>0&&ax>ay*1.25:g.dy>0&&ay>ax*1.25)){g=null;return}
+      if(!(g.tipo==="abre"?g.dx*LADOM<0&&ax>ay*1.25:g.tipo==="fecha"?g.dx*LADOM>0&&ax>ay*1.25:g.dy>0&&ay>ax*1.25)){g=null;return}
       g.modo=true;g.x=t.clientX;g.y=t.clientY;g.dx=g.dy=0; // o começo do gesto não dá tranco
       if(g.tipo==="desce"){g.cx.style.transition="none"}else{g.w=larg();hd.classList.add("puxa");poeMenu(g.tipo==="abre"?0:1)}}
     g.ult.push([e.timeStamp,t.clientX,t.clientY]);if(g.ult.length>5)g.ult.shift();if(!quadro)quadro=requestAnimationFrame(pinta)},{passive:true,capture:true});
@@ -102,7 +103,7 @@
   addEventListener("touchend",e=>{const x=larga();if(x&&!x.modo&&x.fora)return fecharMenu(); // tocou fora do menu
     if(!x||!x.modo)return;e.stopImmediatePropagation(); // o gesto foi nosso: o carrossel que está embaixo não troca junto
     const a=x.ult[0],b=x.ult[x.ult.length-1],dt=Math.max(1,b[0]-a[0]),vx=(b[1]-a[1])/dt,vy=(b[2]-a[2])/dt; // velocidade em px/ms no fim do gesto
-    if(x.tipo!=="desce"){soltaMenu(x.tipo==="abre"?vx<-.35||vx<.2&&-x.dx>x.w*.33:!(vx>.35||vx>-.2&&x.dx>x.w*.33));return}
+    if(x.tipo!=="desce"){const v=vx*LADOM,dx=x.dx*LADOM;soltaMenu(x.tipo==="abre"?v<-.35||v<.2&&-dx>x.w*.33:!(v>.35||v>-.2&&dx>x.w*.33));return}
     if(!(x.dy>130&&vy>-.2||vy>.55&&x.dy>28))return volta(x.cx);
     const fim=()=>{fecha(x.j);setTimeout(()=>{if(x.j.isConnected&&vis(x.j)&&vis(x.cx))volta(x.cx);else x.cx.style.transition=x.cx.style.translate=""},60)}; // continuou aberta (perguntou antes de fechar): volta para o lugar
     if(matchMedia("(prefers-reduced-motion:reduce)").matches)return fim();

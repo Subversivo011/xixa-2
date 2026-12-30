@@ -25,17 +25,18 @@ async function abrir(hash, { app = true, vp = { width: 390, height: 780 } } = {}
   const page = await ctx.newPage(), erros = []; page.on("pageerror", (e) => erros.push(e.message)); await page.goto(`${base}/seppzone/#${hash}`); await page.waitForSelector("#nav [role=tab]", { state: "attached" }); await page.waitForLoadState("load"); await page.waitForTimeout(250);
   const cdp = await ctx.newCDPSession(page), T = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
   const arrasta = async (x0, y0, x1, y1) => { await T("touchStart", x0, y0); for (let i = 1; i <= 10; i++) { await T("touchMove", x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10); await page.waitForTimeout(12); } await T("touchEnd"); await page.waitForTimeout(350); };
-  const menu = () => page.evaluate(() => [document.querySelector("#menu-btn").getAttribute("aria-expanded") === "true", Math.round(document.querySelector("#side").getBoundingClientRect().right), getComputedStyle(document.querySelector("#side")).visibility].join()), voltar = async () => { await page.evaluate(() => { history.back(); }); await page.waitForTimeout(250); };
+  const menu = () => page.evaluate(() => [document.querySelector("#menu-btn").getAttribute("aria-expanded") === "true", Math.round(document.querySelector("#side").getBoundingClientRect().left), getComputedStyle(document.querySelector("#side")).visibility].join()), voltar = async () => { await page.evaluate(() => { history.back(); }); await page.waitForTimeout(250); };
   return { ctx, page, erros, arrasta, menu, voltar };
 }
-const ABERTO = "true,390,visible", janelas = (page) => page.evaluate(() => document.querySelectorAll("dialog[open]").length);
+const ABERTO = "true,0,visible", janelas = (page) => page.evaluate(() => document.querySelectorAll("dialog[open]").length);
 
-test("painel no app: arrastar para a esquerda abre o menu, para a direita fecha; a página não ganha rolagem lateral nem a barra do site", opts, async () => {
+test("painel no app: o menu fica à esquerda; arrastar para a direita abre, para a esquerda fecha; a página não ganha rolagem lateral nem a barra do site", opts, async () => {
   const { ctx, page, erros, arrasta, menu } = await abrir("erros"); assert.match(await menu(), /^false,.*hidden$/);
-  await arrasta(340, 640, 120, 644); assert.strictEqual(await menu(), ABERTO); assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector("#scrim")).opacity), "1");
-  await arrasta(200, 500, 380, 504); assert.match(await menu(), /^false,.*hidden$/); assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector("#scrim")).visibility), "hidden");
-  await arrasta(340, 640, 120, 644); await page.touchscreen.tap(20, 500); await page.waitForTimeout(200); assert.match(await menu(), /^false/);
-  assert.deepStrictEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, !!document.querySelector(".ab"), document.querySelector("#menu-btn").getBoundingClientRect().left > innerWidth / 2]), [true, false, true]); assert.deepStrictEqual(erros, []); await ctx.close();
+  await arrasta(340, 640, 120, 644); assert.match(await menu(), /^false/, "para a esquerda não abre");
+  await arrasta(80, 640, 300, 644); assert.strictEqual(await menu(), ABERTO); assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector("#scrim")).opacity), "1");
+  await arrasta(250, 500, 60, 504); assert.match(await menu(), /^false,.*hidden$/); assert.strictEqual(await page.evaluate(() => getComputedStyle(document.querySelector("#scrim")).visibility), "hidden");
+  await arrasta(80, 640, 300, 644); await page.touchscreen.tap(370, 500); await page.waitForTimeout(200); assert.match(await menu(), /^false/);
+  assert.deepStrictEqual(await page.evaluate(() => [document.documentElement.scrollWidth <= innerWidth, !!document.querySelector(".ab"), document.querySelector("#menu-btn").getBoundingClientRect().left < innerWidth / 2]), [true, false, true]); assert.deepStrictEqual(erros, []); await ctx.close();
 });
 test("painel no app: voltar fecha o menu; depois de trocar de seção, volta para a seção anterior", opts, async () => {
   const { ctx, page, erros, menu, voltar } = await abrir("erros"), secao = () => page.evaluate(() => location.hash + document.querySelector("#titulo").textContent);
@@ -49,6 +50,6 @@ test("painel no app: a janela de editar fecha arrastando ou voltando; se alguém
   await voltar(); assert.strictEqual(await janelas(page), 1, "voltar fecha só a pergunta"); assert.strictEqual(await page.inputValue("dialog[open] textarea"), "mudei"); await voltar(); await page.click("dialog[role=alertdialog] button[type=submit]"); await page.waitForTimeout(200); assert.strictEqual(await janelas(page), 0); assert.deepStrictEqual(erros, []); await ctx.close();
 });
 test("painel no navegador comum: menu à esquerda como sempre, sem gestos", opts, async () => {
-  const { ctx, page, erros, arrasta, menu } = await abrir("erros", { app: false }); await arrasta(340, 640, 100, 644); assert.match(await menu(), /^false/); await page.click("#menu-btn"); await page.waitForTimeout(150);
+  const { ctx, page, erros, arrasta, menu } = await abrir("erros", { app: false }); await arrasta(80, 640, 320, 644); assert.match(await menu(), /^false/); await page.click("#menu-btn"); await page.waitForTimeout(150);
   assert.deepStrictEqual(await page.evaluate(() => [Math.round(document.querySelector("#side").getBoundingClientRect().left), history.state, document.documentElement.className, [...document.scripts].some((s) => /app-/.test(s.src))]), [0, null, "", false]); assert.deepStrictEqual(erros, []); await ctx.close();
 });
