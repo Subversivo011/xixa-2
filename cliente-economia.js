@@ -118,6 +118,11 @@
     trocaAceitar: function (id, o, carta) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/aceitar', carta ? { carta_entregue: carta } : {}, o); },
     trocaRecusar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/recusar', {}, o); },
     trocaCancelar: function (id, o) { return pedir('POST', '/api/trocas/' + encodeURIComponent(id) + '/cancelar', {}, o); },
+    // bafo: disputa de repetidas no álbum expandido (album-bafo.js). acao = encarar { cartas } | bater { n, pc } | desistir | recusar
+    bafos: function (o) { return pedir('GET', '/api/bafo', undefined, o); },
+    bafoVer: function (id, o) { return pedir('GET', '/api/bafo/' + encodeURIComponent(id), undefined, o); },
+    bafoCriar: function (p, o) { return pedir('POST', '/api/bafo', p, o); },
+    bafoAcao: function (id, acao, p, o) { return pedir('POST', '/api/bafo/' + encodeURIComponent(id) + '/' + acao, p || {}, o); },
     // votos: um por pessoa e por meme (POST exige login); meusVotos marca o botão de curtir/as estrelas
     votar: function (p, o) { return pedir('POST', '/api/votos', p, o); },
     // envio de meme para a moderação (patente Banda larga+); o pedido de remoção é público e usa fetch direto (common.js)
