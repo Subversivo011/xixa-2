@@ -469,7 +469,7 @@ function notaPesarAuto(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
-  ["bafo","2026-12-31",1,1],
+  ["bafo-como","2026-12-31",1,1],
   ["nota-pesar","2026-12-30",0,1,null,1],
   ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
@@ -515,6 +515,12 @@ function carregarBoasNovas(){if(window.BoasNovas)return Promise.resolve(window.B
   const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1";
   return NOV_PRONTO=new Promise((ok,erro)=>{const falhou=()=>{NOV_PRONTO=null;erro(new Error("falhou"))},l=document.createElement("link");l.rel="stylesheet";l.href="/boas-novas.css?v="+v;l.onerror=falhou;
     l.onload=()=>{const s=document.createElement("script");s.src="/boas-novas.js?v="+v;s.onload=()=>ok(window.BoasNovas);s.onerror=falhou;document.head.appendChild(s)};document.head.appendChild(l)})}
+// A tela que apresenta e explica o bafo (bafo-tela.js): Boas novas, primeira vez no bafo e "Como se joga"
+let BAFO_TELA=null;
+function abrirBafoTela(){return BAFO_TELA=BAFO_TELA||(async()=>{const s0=[...document.scripts].find(s=>/common\.js(\?|$)/.test(s.src)),v=s0&&(/[?&]v=([^&]+)/.exec(s0.src)||[])[1]||"1",
+    poe=(tag,o)=>new Promise((ok,erro)=>{const e=Object.assign(document.createElement(tag),o);e.onload=ok;e.onerror=()=>erro(new Error("falhou"));document.head.append(e)}),css=f=>[...document.styleSheets].some(x=>(x.href||"").includes("/"+f))?0:poe("link",{rel:"stylesheet",href:`/${f}?v=${v}`});
+    await Promise.all([css("album-bafo.css"),css("bafo-tela.css"),window.BafoPecas||poe("script",{src:"/bafo-pecas.js?v="+v})]);await poe("script",{src:"/bafo-tela.js?v="+v})})().catch(e=>{BAFO_TELA=null;throw e});}
+function verBafoTela(){return abrirBafoTela().then(()=>{BafoTela.abrir();return true}).catch(()=>false)}
 // link "Novidades" do rodapé: a lista com tudo desde 1º de dezembro
 function abrirNovidades(){carregarBoasNovas().then(b=>b.lista()).catch(()=>toast("Não deu para abrir as novidades agora. Tente de novo."))}
 // O que mostrar para esta pessoa agora: { tipo: tour | volta | novas, telas, marcar, dados } ou null
