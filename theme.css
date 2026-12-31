@@ -45,8 +45,10 @@ a{color:inherit}
 
 /* ---------- cabeçalho ---------- */
 /* o menu do topo é criado pelo common.js: até ele chegar, a página guarda o lugar dele, para não descer de uma vez */
-html.sem-menu body{padding-top:57px}@media(min-width:1200px){html.sem-menu body{padding-top:65px}}@media print{html.sem-menu body{padding-top:0}}
+html.sem-menu body{padding-top:57px}@media(min-width:1200px){html.sem-menu body{padding-top:75px}}@media(min-width:1850px){html.sem-menu body{padding-top:77px}}@media print{html.sem-menu body{padding-top:0}}
 .hd{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px 24px;background:color-mix(in srgb,var(--bg) 95%,transparent);border-bottom:1px solid var(--line)}
+/* no computador, a mesma altura com e sem conta: o gatinho chega depois e a página inteira descia 10px */
+@media(min-width:1200px){.hd{min-height:75px}}@media(min-width:1850px){.hd{min-height:77px}}
 .brand{display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;flex:none}
 .brand img{height:38px;width:auto;display:block;filter:drop-shadow(0 2px 3px #05566930);transition:filter .3s}
 :root[data-theme="dark"] .brand img{filter:drop-shadow(0 0 1px #9be1fb88) drop-shadow(0 0 12px #25aae366)}

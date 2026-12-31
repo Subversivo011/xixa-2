@@ -275,7 +275,7 @@ const $=id=>document.getElementById(id);
 const PER=6;
 // PC: a página do álbum mostra 18 vagas (6 x 3); celular e tablet seguem com 6. O álbum expandido continua com 6 por página.
 const DESK=matchMedia("(min-width:1101px)"),perV=()=>DESK.matches?18:PER;
-let ci=0,page=0,sel=CARDS[0].id,packOpen=false;
+let ci=0,page=0,sel=CARDS[0].id,packOpen=false,AL_ABRIU=false;const AL_INI="ns_al_ini";
 let FR=""; // filtro de raridade: "" = a coleção; senão mostra todas as figurinhas dessa raridade (clique nas raridades)
 // quantidade por carta e coleções completas: vêm de GET /api/album (nada é guardado no navegador)
 let QTD={},COLOK={};
@@ -560,7 +560,7 @@ function irTrocar(id){if(ECO.convidado)return avisoLogin("trocar figurinhas");
   location.href="trocas.html?dar="+encodeURIComponent(id)}
 const renderAll=()=>{renderCols();renderAlbum();renderDet()};
 function pick(id){sel=id;renderAlbum();renderDet()}
-function setCol(k){ci=k;page=0;FR="";sel=CARDS.find(c=>c.ci===k).id;renderAll()}
+function setCol(k){AL_ABRIU=true;ci=k;page=0;FR="";sel=CARDS.find(c=>c.ci===k).id;renderAll()}
 function pg(p){const pages=Math.ceil(listaAtual().length/perV());if(p<0||p>=pages)return;page=p;renderAlbum()}
 // favorita oficial = a do servidor (perfil); NS.fav só como reserva enquanto a sessão carrega
 function favId(){return (typeof SESSAO!=="undefined"&&SESSAO&&SESSAO.usuario&&"carta_favorita" in SESSAO.usuario)?SESSAO.usuario.carta_favorita:NS.fav}
@@ -782,11 +782,12 @@ async function onEconomiaPronta(){
   let albumOk=true;
   await Promise.all([carregarAlbum().catch(()=>{albumOk=false}),carregarTipos(),carregarHojeTr()]);
   if(!albumOk){ECO.indisponivel=true;avisoEconomiaOff(true)}
-  const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
+  if(!AL_ABRIU){AL_ABRIU=true;const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}try{localStorage.setItem(AL_INI,COLLECTIONS[ci].id)}catch(e){}} // só na abertura: se a conexão cair e voltar, fica onde a pessoa está
   renderAll();
   if(invCount())setTimeout(()=>{bumpFab();const t=$("toast");if(!albumOk||(t&&t.style.display==="block"))return;toast(ECO.pacotes.some(p=>p.tipo==="boas")?"Seu pacote de boas-vindas está esperando!":`Você tem ${invCount()} pacote${invCount()>1?"s":""} para abrir`,3200)},600);
 }
-const first=CARDS.find(c=>owned(c));if(first){ci=first.ci;sel=first.id}
+// enquanto a conta carrega já aparece a coleção em que o álbum vai abrir (a mesma da última vez): antes abria na primeira e trocava em seguida
+try{const k=COLLECTIONS.findIndex(c=>c.id===localStorage.getItem(AL_INI)),c=k>0&&CARDS.find(x=>x.ci===k);if(c){ci=k;sel=c.id}}catch(e){}
 renderWallet();renderAll();lugarFab();
 // cartas do banco (painel): nome, emoji, raridade, meme e imagem; carta nova entra na coleção e a que foi apagada sai. Falhou: fica o data.js.
 async function sincronizarCartas(){

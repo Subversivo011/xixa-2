@@ -479,7 +479,7 @@ function abrirLista(o,aplicar){
   if(LISTA)scrollTo(0,0);else $("browse").scrollIntoView({behavior:"smooth"})}
 // conquistas da lista com todos os anos juntos: abriu a lista completa e rolou até o último meme (sem nenhum filtro)
 let FIM_OBS=null,FIM_QUER=false;
-function olhaFim(){const u=$("grid").lastElementChild;if(!FIM_QUER||!u||!window.IntersectionObserver||FIM_OBS||GR.obs)return; // GR.obs: no app, a lista ainda não chegou ao fim
+function olhaFim(){const u=$("grid").lastElementChild;if(!FIM_QUER||!u||!window.IntersectionObserver||FIM_OBS||GR.n<GR.L.length)return; // a lista entra aos poucos e ainda não chegou ao fim
   FIM_OBS=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting)||scrollY<innerHeight)return;Conquistas.evento("todosfim");FIM_OBS.disconnect()});FIM_OBS.observe(u)}
 function marcaTodosAnos(on){
   if(FIM_OBS){FIM_OBS.disconnect();FIM_OBS=null}FIM_QUER=on&&!!window.Conquistas;if(!FIM_QUER)return;
@@ -507,9 +507,10 @@ function lerLista(){
 function pintarListaTopo(tit,base,versoes){
   const e=$("listaTopo");if(!LISTA||!e)return;const pes=view==="pessoa";e.hidden=pes;document.title=`${pes?PESSOA.n:tit} · NÃO SALVO`;if(pes)return;
   const tws=cat==="Todas"&&!query&&formato==="todos"&&!DEC_F&&!ALA?tweetsDaCat("Tweets"):[],nTw=tws.length;base=base.concat(tws); // o tweet também conta como meme
+  const falta=acervoVindo()&&cat==="Todas"&&!query?'<p class="ltp-v">&nbsp;</p>':""; // as duas linhas de baixo já com o lugar delas
   const anos=base.map(a=>+a.y).filter(Boolean),de=Math.min(...anos),ate=Math.max(...anos),n=base.length;
   const sel=query?["Busca","search",`“${query}”`]:cat!=="Todas"?["Categoria",CAT_IC[cat]||"video",cat]:formato!=="todos"?["Formato",formato==="video"?"video":"photo",formato==="video"?"Vídeos":"Imagens"]:["Acervo","all","Todos os memes"];
-  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p data-do-acervo>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:""}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:""}</div></div>`}
+  e.innerHTML=`<a class="lt-volta" href="/">‹ Página inicial</a><div class="ltp"><span class="ltp-ic" aria-hidden="true">${icon(sel[1])}</span><div><small>${sel[0]}</small><h1>${escapeHtml(sel[2])}</h1><p data-do-acervo>${n?`${fmt(n)} ${n===1?"meme guardado":"memes guardados"}${anos.length&&de!==ate?`, de ${de} a ${ate}`:anos.length?`, de ${de}`:""}`:"Nenhum meme por aqui ainda"}</p>${versoes?`<p class="ltp-v">${versoes===1?"1 deles é versão e fica":`${fmt(versoes)} deles são versões e ficam`} dentro do meme original.</p>`:falta}${nTw?`<p class="ltp-v">${nTw===1?"1 deles é tweet e fica":`${fmt(nTw)} deles são tweets e ficam`} no <a href="/tweets">nãotwitter</a>.</p>`:falta}</div></div>`}
 function randomPick(){const a=ALL[Math.floor(Math.random()*ALL.length)];if(window.Conquistas&&a)Conquistas.evento("aleatorio",a.id);if(!LISTA)go(yKey(a.y));openM(a.id)}
 
 // ---- Hoje na história / Em alta / Últimos ----
@@ -598,10 +599,12 @@ function sdLocal(){
   if(SD.periodo==="hoje")return{sobe:L.filter(x=>x.hoje).sort((a,b)=>b.hoje-a.hoje).slice(0,5),desce:L.filter(x=>x.ontem>x.hoje).sort((a,b)=>(b.ontem-b.hoje)-(a.ontem-a.hoje)).slice(0,5),local:1};
   return{sobe:L.filter(x=>x.total).sort((a,b)=>b.total-a.total).slice(0,5),desce:[...L].sort((a,b)=>a.total-b.total||a.id.localeCompare(b.id)).slice(0,5),local:1};
 }
-async function sdDados(){
-  const key=SD.tipo+"|"+SD.periodo;if(SD.cache[key]&&Date.now()-SD.cache[key].t<60000)return SD.cache[key].d;
-  let d=null;try{const r=await cedo(`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
-  if(!d||!Array.isArray(d.sobe))d=sdLocal();SD.cache[key]={t:Date.now(),d};return d;
+// o pedido fica guardado enquanto não chega: a página se redesenha mais de uma vez ao abrir, e cada uma pedia de novo
+function sdDados(){
+  const key=SD.tipo+"|"+SD.periodo,url=`/api/sobedesce?tipo=${SD.tipo}&periodo=${SD.periodo}`;if(SD.cache[key]&&Date.now()-SD.cache[key].t<60000)return SD.cache[key].d;
+  const d=(async()=>{let d=null;try{const r=await cedo(url,{headers:{accept:"application/json"}});if(r.ok&&(r.headers.get("content-type")||"").includes("json"))d=await r.json()}catch(e){}
+    return d&&Array.isArray(d.sobe)?d:sdLocal()})();
+  SD.cache[key]={t:Date.now(),d};return d;
 }
 function sdSet(k,v){SD[k]=v;try{localStorage.setItem("ns_sd",JSON.stringify({tipo:SD.tipo,periodo:SD.periodo}))}catch(e){}renderSobeDesce()}
 async function renderSobeDesce(){
@@ -714,21 +717,23 @@ function renderGrid(doEndereco){
   pintarGrade(list,`<p style="color:var(--mut)">Nada por aqui ainda. Que tal ser o primeiro a salvar? <button class="btn" style="margin-left:8px" onclick="openSubmit()">＋ Enviar meme</button></p>`);
 }
 // a lista completa tem mais de mil cartões, e cada resposta do servidor (acervo, pessoas, tweets) pede para refazer: igual ao que já está na tela, não refaz.
-// No app ela entra aos poucos, conforme a pessoa rola; no navegador vem inteira, para o "procurar na página" achar tudo.
+// Inteira são 24 mil elementos, e montar de uma vez travava a tela (e a rolagem, até no computador): ela entra conforme a pessoa rola.
+// Ctrl+F (procurar na página) traz o resto na hora, para achar tudo.
 const GR={h:null,k:null,n:0,quer:0,L:[],obs:null},GR_LOTE=60,GR_CH="ns_lista_n";
 function pintarGrade(L,vazio){
-  const g=$("grid"),app=APP.casca,k=LISTA?location.search:[view,cat,formato,DEC_F,query].join("|");if(GR.obs){GR.obs.disconnect();GR.obs=null}
-  let n=L.length;if(app){
-    // voltou de outra página (ou atualizou): traz de uma vez o tanto que já estava na tela, para a rolagem cair no mesmo lugar
-    if(GR.k===null)try{const v=JSON.parse(sessionStorage.getItem(GR_CH)||"null"),t=(performance.getEntriesByType("navigation")[0]||{}).type;if(v&&v.u===k&&t!=="navigate")GR.quer=v.n}catch(e){}
-    else if(GR.k!==k)GR.n=GR.quer=0;
-    n=Math.min(L.length,Math.max(GR_LOTE,GR.n,GR.quer))}
+  const g=$("grid"),k=LISTA?location.search:[view,cat,formato,DEC_F,query].join("|");if(GR.obs){GR.obs.disconnect();GR.obs=null}
+  // voltou de outra página (ou atualizou): traz de uma vez o tanto que já estava na tela, para a rolagem cair no mesmo lugar
+  if(GR.k===null)try{const v=JSON.parse(sessionStorage.getItem(GR_CH)||"null"),t=(performance.getEntriesByType("navigation")[0]||{}).type;if(v&&v.u===k&&t!=="navigate")GR.quer=v.n}catch(e){}
+  else if(GR.k!==k)GR.n=GR.quer=0;
+  const n=Math.min(L.length,Math.max(GR_LOTE,GR.n,GR.quer));
   const h=L.length?L.slice(0,n).map(a=>card(a,true)).join(""):vazio;if(h!==GR.h){g.innerHTML=h;GR.h=h}
   GR.L=L;GR.k=k;GR.n=n;maisGrade(n)}
-function maisGrade(n){if(n>=GR.L.length)return;const g=$("grid");
-  GR.obs=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;GR.obs.disconnect();GR.obs=null;const h=GR.L.slice(n,n+GR_LOTE).map(a=>card(a,true)).join("");g.insertAdjacentHTML("beforeend",h);GR.h+=h;GR.n=n=Math.min(GR.L.length,n+GR_LOTE);
-    n<GR.L.length?maisGrade(n):olhaFim()},{rootMargin:"1600px 0px"});GR.obs.observe(g.lastElementChild)}
-addEventListener("pagehide",()=>{if(APP.casca&&LISTA)try{sessionStorage.setItem(GR_CH,JSON.stringify({u:location.search,n:GR.n}))}catch(e){}});
+function maisGrade(n){if(n>=GR.L.length)return;
+  GR.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))poeGrade(GR_LOTE)},{rootMargin:"1600px 0px"});GR.obs.observe($("grid").lastElementChild)}
+function poeGrade(q){if(!GR.obs)return;GR.obs.disconnect();GR.obs=null;const n=GR.n,h=GR.L.slice(n,n+q).map(a=>card(a,true)).join("");$("grid").insertAdjacentHTML("beforeend",h);GR.h+=h;GR.n=Math.min(GR.L.length,n+q);
+  GR.n<GR.L.length?maisGrade(GR.n):olhaFim()}
+addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&/^f$/i.test(e.key))poeGrade(1/0)});
+addEventListener("pagehide",()=>{if(LISTA)try{sessionStorage.setItem(GR_CH,JSON.stringify({u:location.search,n:GR.n}))}catch(e){}});
 (function swipe(){let x0=null,y0=0;const c=()=>document.getElementById("cur");
   document.addEventListener("touchstart",e=>{if(innerWidth>860||!c()||!c().contains(e.target)||e.target.closest(".mini"))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   document.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<50||Math.abs(dy)>Math.abs(dx))return;const i=KEYS.indexOf(cur),k=KEYS[i+(dx<0?1:-1)];if(k)go(k)},{passive:true});})();
