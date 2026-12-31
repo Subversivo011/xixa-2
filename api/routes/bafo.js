@@ -1,7 +1,7 @@
 // Bafo: disputa de figurinhas repetidas (economia/bafo.js). Aqui só HTTP. Todas exigem login; erro de regra sai como { erro, codigo }.
 import { send, lerJson, limited } from '../lib/http.js';
 import { ErroNegocio } from '../economia/servico.js';
-import { criarBafo, listarBafos, verBafo, encararBafo, baterBafo, desistirBafo, recusarBafo } from '../economia/bafo.js';
+import { criarBafo, listarBafos, verBafo, encararBafo, vezBafo, baterBafo, desistirBafo, recusarBafo } from '../economia/bafo.js';
 
 const A = { autenticada: true };
 const LIMITE = 90; // ações por usuário a cada 10 min: os bafos do dia inteiro dão bem menos que isso
@@ -26,6 +26,7 @@ export default function registrar(r) {
   const com = (nome) => new RegExp(`^/api/bafo/([0-9]{1,15})/${nome}$`);
   acao('/api/bafo', 201, (pool, u, _, b) => criarBafo(pool, u, { cartas: b.cartas, para: b.para ?? null })); // { cartas: [ids], para?: apelido }; sem "para" a mesa fica aberta
   acao(com('encarar'), 200, (pool, u, id, b) => encararBafo(pool, u, id, { cartas: b.cartas }));
+  acao(com('vez'), 200, (pool, u, id, b) => vezBafo(pool, u, id, { n: b.n })); // { n }: o giz da batida n sai agora (a hora fica no servidor)
   acao(com('bater'), 200, (pool, u, id, b) => baterBafo(pool, u, id, { n: b.n, pc: b.pc }));
   acao(com('desistir'), 200, (pool, u, id) => desistirBafo(pool, u, id));
   acao(com('recusar'), 200, (pool, u, id) => recusarBafo(pool, u, id));
