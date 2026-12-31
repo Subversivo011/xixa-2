@@ -469,6 +469,7 @@ function notaPesarAuto(){
 // 6º valor 1 = só para admin.
 // grande = abre sozinha para quem entra sempre; pequena = só a bolinha no "Novidades". Nunca reaproveite uma chave: fica guardada em quem já viu.
 const NOVIDADES=[
+  ["bafo","2026-12-31",1,1],
   ["nota-pesar","2026-12-30",0,1,null,1],
   ["gatinho-novo","2026-12-28",1,1],["selos","2026-12-28",0,1],["comentar-videos","2026-12-28",0,0],["creditos","2026-12-28",0,0,"creditos"],
   ["tweet-perfil","2026-12-28",0,1],["tweets-print","2026-12-28",0,1],["juizo-3","2026-12-28",0,0,"juizo3"],
@@ -1890,7 +1891,7 @@ if(!navigator.webdriver||window.__jujuba)if(document.readyState==="loading")docu
 // Só para quem entrou. Atualiza ao abrir a página, a cada 90 s com a aba visível e ao voltar para a aba.
 const Notif=(()=>{
   let D={itens:[],nao_lidas:0},timer=null,carregado=false,aberto=false;
-  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",envio_aprovado:"check",envio_recusado:"xmark",envio_editado:"edit",conquista:"star",
+  const ICO={recado:"comment",troca_proposta:"reblog",troca_aceita:"reblog",troca_recusada:"reblog",bafo_chamou:"cursor",bafo_resultado:"star",bafo_recusado:"xmark",envio_aprovado:"check",envio_recusado:"xmark",envio_editado:"edit",conquista:"star",
     toque_cutucar:"cursor",toque_atencao:"alert",toque_uhoh:"bell",toque_sorrir:"smile",marca_fa:"heart",marca_seguir:"user",marca_curtir:"heart",marca_amigo:"user",marca_favorito:"bookmark",nota:"star",feedback_aceito:"check",feedback_implementado:"star",cargo:"moderation",video_caido:"alert"};
   const quando=iso=>{const s=Math.max(0,(Date.now()-new Date(iso).getTime())/1000);
     if(s<60)return"agora";if(s<3600)return`há ${Math.floor(s/60)} min`;if(s<86400)return`há ${Math.floor(s/3600)} h`;

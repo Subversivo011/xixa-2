@@ -968,7 +968,7 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 .nt-i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand-ink)}
 .nt-i svg{width:19px;height:19px}
 .nt-envio_aprovado,.nt-troca_aceita{background:#dff5e6;color:#146b34}
-.nt-envio_recusado,.nt-troca_recusada{background:#fde4e6;color:#a3192b}
+.nt-envio_recusado,.nt-troca_recusada,.nt-bafo_recusado{background:#fde4e6;color:#a3192b}
 .nt-conquista{background:#fff1c7;color:#7a5200}
 .nt-tx{display:flex;flex-direction:column;gap:3px;min-width:0;font:500 14px/1.4 Inter,sans-serif}
 .nt-it.nova .nt-tx>span{font-weight:700}
@@ -979,7 +979,7 @@ a.nt-it:hover,a.nt-it:focus-visible{background:var(--brand-soft)}
 .nt-vazio p{margin:8px 0 4px;font:700 15px Inter,sans-serif;color:var(--txt)}
 .nt-vazio small{font-size:13px;line-height:1.45}
 :root[data-theme="dark"] .nt-envio_aprovado,:root[data-theme="dark"] .nt-troca_aceita{background:#173d26;color:#8ee5ab}
-:root[data-theme="dark"] .nt-envio_recusado,:root[data-theme="dark"] .nt-troca_recusada{background:#4a1a22;color:#ffb3bd}
+:root[data-theme="dark"] .nt-envio_recusado,:root[data-theme="dark"] .nt-troca_recusada,:root[data-theme="dark"] .nt-bafo_recusado{background:#4a1a22;color:#ffb3bd}
 :root[data-theme="dark"] .nt-conquista{background:#43360f;color:#ffd970}
 @media(max-width:700px){.nt-p{position:fixed;top:64px;left:12px;right:12px;width:auto}}
 
