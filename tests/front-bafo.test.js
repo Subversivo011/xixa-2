@@ -39,6 +39,7 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
     x = /^\/api\/bafo\/(\d+)\/(\w+)$/.exec(p); if (!x) return json(route, 404, {});
     const resultado = () => { const mt = R.monte(cartas(J.eu), cartas(DELA), seed, true), a = R.jogar(mt, seed, J.minha), z = R.jogar(mt, seed, J.dele), v = R.venceu(a, z); st.chamados = []; st.hoje = 1; st.res = {}; if (v > 0) a.viradas.filter((k) => k.dono === "ele").forEach((k) => st.qtd[k.id] = (st.qtd[k.id] || 0) + 1); if (v < 0) z.viradas.filter((k) => k.dono === "eu").forEach((k) => st.qtd[k.id]--); return { id: 1, semente: seed, segundo: true, minhas: cartas(J.eu), dele: cartas(DELA), jogada: J.minha, jogada_dele: J.dele, quem: "bia", gato: GATO, venci: v }; };
     if (x[2] === "encarar") { const sobra = [...b.cartas], eu = DELA.map((d) => sobra.splice(sobra.findIndex((i) => rar[i] === rar[d]), 1)[0]), mt = R.monte(cartas(eu), cartas(DELA), seed, true); Object.assign(J, { eu, minha: [], solo: false, dele: batidas(mt, seed, 3, st.dela) }); return json(route, 200, { id: 1, semente: seed, minhas: cartas(eu), dele: cartas(DELA) }); }
+    if (x[2] === "vez") return json(route, 200, { ok: true, n: b.n }); // o giz da batida n saiu (a hora fica no servidor)
     if (x[2] === "recusar") { st.chamados = []; return json(route, 200, { ok: true }); }
     if (x[2] === "desistir") while (J.minha.length < 3) J.minha.push(100); else if (b.n === J.minha.length) J.minha.push(b.pc);
     const mt = R.monte(cartas(J.eu), J.solo ? J.eu.map((i) => ({ r: rar[i] })) : cartas(DELA), seed, !J.solo), fim = J.minha.length >= J.eu.length || R.jogar(mt, seed, J.minha).viradas.length === mt.length;
@@ -65,6 +66,8 @@ test("encarar: as que servem acesas, as outras apagadas; uma batida de cada; pla
   await t.minhaVez(); assert.match(await t.tx(".bo-msg"), /bia.*Sua vez!/); assert.ok(await t.cabe()); while (await t.bate(.1));
   await p.waitForSelector(".bo-fimj.fim", { timeout: 20000 }); assert.match(await t.tx(".bo-x"), /Você\s+ganhou!/); const ganhei = t.st.qtd, novas = DELA.filter((i) => ganhei[i]); assert.ok(novas.length); assert.match(await t.tx(".bo-res"), new RegExp(`${novas.length} de 3`));
   assert.deepStrictEqual(t.pedidos("/bater").map((b) => b.n), t.J.minha.map((_, i) => i)); assert.ok(await t.cabe());
+  // tempo real: cada batida pediu a vez antes, na ordem (vez 0, bater 0, vez 1, bater 1...)
+  assert.deepStrictEqual(t.st.log.filter(([k]) => /\/(vez|bater)$/.test(k)).map(([k, b]) => k.split("/").pop() + b.n), t.J.minha.flatMap((_, i) => ["vez" + i, "bater" + i]));
   // ver de novo: os dois lados se repetem sem pedir nada ao servidor
   const n = t.st.log.length; await p.click("[data-k=ver]"); await p.waitForFunction(() => mesaBafo.J && mesaBafo.J.minha && mesaBafo.J.fase === "bate"); assert.strictEqual(await p.locator(".bo-bt").count(), 0); await p.click(".bo-sair"); await p.waitForSelector(".bo-fimj.fim"); assert.ok(t.st.log.slice(n).every(([k]) => k.startsWith("GET")));
   await p.click("[data-k=album]"); await p.waitForSelector("#mesaBand .mz-nova"); assert.strictEqual(await p.locator("#mesaBand .mz-nova").count(), novas.length); await t.fecha();

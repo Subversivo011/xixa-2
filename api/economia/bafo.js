@@ -25,6 +25,11 @@ export const BAFO_PADRAO = {
 };
 const LINK = '/album.html?bafo';
 const FORA = 100; // batida que não aconteceu: vale como a volta inteira, sempre fora do dourado
+// Tempo real: a tela pede a vez (POST …/vez) antes de o giz sair, e o servidor guarda a hora. A batida só vale se chegar depois de o giz
+// ter tido tempo de chegar onde a pessoa diz que soltou (pc% da volta). Sem isso, um script mandava todas as batidas na mosca de uma vez.
+// A folga cobre só arredondamento: a vez é marcada antes de o giz sair e a batida chega depois de soltar, então quem joga de verdade sempre passa.
+const FOLGA_MS = 25;
+const MOSCAS_SUSPEITAS = 3; // partida com 3 ou mais batidas, todas na mosca: vai para a auditoria (a equipe olha; ninguém perde nada sozinho)
 
 const erro = (status, codigo, mensagem) => new ErroNegocio(status, mensagem, codigo);
 const quantas = (n) => (n === 1 ? '1 figurinha' : `${n} figurinhas`);
@@ -36,7 +41,7 @@ async function regrasDoBafo(db) {
 
 // ---- partida ----
 const SQL_BAFO = `
-  SELECT b.*, (b.expira_em <= now()) AS vencida, (b.ativo_em < now() - ($2::float8 * interval '1 minute')) AS parada,
+  SELECT b.*, (extract(epoch FROM clock_timestamp() - b.vez_em) * 1000)::float8 AS vez_ms, (b.expira_em <= now()) AS vencida, (b.ativo_em < now() - ($2::float8 * interval '1 minute')) AS parada,
          greatest(1, ceil(extract(epoch FROM b.expira_em - now()) / 3600))::int AS horas,
          a.apelido AS a_apelido, a.avatar_gato AS a_gato, d.apelido AS b_apelido, d.avatar_gato AS b_gato, c.apelido AS c_apelido, c.avatar_gato AS c_gato,
          (SELECT jsonb_agg(jsonb_build_object('lado', k.lado, 'id', k.carta_id, 'r', k.raridade) ORDER BY k.lado, k.vaga) FROM bafo_cartas k WHERE k.bafo_id = b.id) AS cartas
@@ -272,6 +277,7 @@ function resultadoPara(b, usuarioId, extra = {}) {
 async function jogar(pool, usuario, id, mais) {
   await expirarBafos(pool);
   const eu = Number(usuario.id);
+  let suspeita = false;
   const { _log, ...saida } = await transacao(pool, async (cli) => {
     const { regras, bafo } = await regrasDoBafo(cli), b = await travar(cli, id, bafo);
     const papel = b && (b.desafiante_id === eu ? 'a' : b.desafiado_id === eu ? 'b' : null);
@@ -281,9 +287,10 @@ async function jogar(pool, usuario, id, mais) {
     if (depois !== antes) {
       if (!jogando) throw erro(409, 'bafo_encerrado', 'esse bafo já acabou');
       b[col] = depois;
-      await cli.query(`UPDATE bafos SET ${col} = $2, ativo_em = now() WHERE id = $1`, [b.id, depois]);
+      await cli.query(`UPDATE bafos SET ${col} = $2, ativo_em = now(), vez_n = NULL, vez_em = NULL WHERE id = $1`, [b.id, depois]);
     }
     const fim = !jogando || acabou(b, b[col]);
+    if (fim && jogando && depois !== antes) suspeita = moscasDemais(b, b[col]);
     if (papel === 'a') {
       const pontos = !fim ? undefined : jogando ? await abrirMesa(cli, b, bafo) : b.pontos_a;
       return { fim, ...(fim ? { pontos } : {}) };
@@ -293,16 +300,50 @@ async function jogar(pool, usuario, id, mais) {
     return { fim, dele: b.batidas_a, resultado: resultadoPara(await carregar(cli, b.id, bafo), eu, d.ganhos && d.ganhos.usuario === eu ? d.ganhos : {}), _log: d._log };
   });
   if (_log) await auditar({ pool, usuario }, 'bafo.decidir', 'bafos:' + id, _log);
+  if (suspeita) await auditar({ pool, usuario }, 'bafo.suspeito', 'usuarios:' + eu, { bafo: Number(id), moscas: suspeita });
   return saida;
+}
+
+/** Todas as batidas na mosca (3 ou mais): precisão de máquina, não de dedo. Devolve quantas foram, ou false. */
+function moscasDemais(b, batidas) {
+  const reais = batidas.filter((pc) => pc < FORA);
+  if (reais.length < MOSCAS_SUSPEITAS || reais.length !== batidas.length) return false;
+  const { niveis } = R.jogar(monteDe(b), b.semente, batidas);
+  return niveis.every((nv) => nv === 3) ? niveis.length : false;
+}
+
+/** Onde o giz está na batida n: o tempo da volta depende da figurinha mais rara que ainda está no monte. */
+function voltaDa(b, antes) {
+  const L = monteDe(b), { viradas } = R.jogar(L, b.semente, antes);
+  return R.alvo(L.filter((k) => !viradas.includes(k)), b.semente, antes.length).volta;
+}
+
+/** O giz sai: marca a hora da batida n de quem está jogando (pedir de novo recomeça a volta). */
+export async function vezBafo(pool, usuario, id, { n }) {
+  if (!Number.isInteger(n) || n < 0 || n > 4) throw erro(400, 'dados_invalidos', 'informe n (qual batida)');
+  await expirarBafos(pool);
+  const eu = Number(usuario.id);
+  return transacao(pool, async (cli) => {
+    const { bafo } = await regrasDoBafo(cli), b = await travar(cli, id, bafo, { usuarios: false });
+    const papel = b && (b.desafiante_id === eu ? 'a' : b.desafiado_id === eu ? 'b' : null);
+    if (!papel) throw erro(404, 'bafo_inexistente', 'bafo não encontrado');
+    if (b.status !== (papel === 'a' ? 'jogando' : 'disputa')) throw erro(409, 'bafo_encerrado', 'esse bafo já acabou');
+    if (n !== b['batidas_' + papel].length) throw erro(409, 'batida_fora_de_ordem', 'essa não é a próxima batida');
+    await cli.query('UPDATE bafos SET vez_n = $2, vez_em = clock_timestamp(), ativo_em = now() WHERE id = $1', [b.id, n]);
+    return { ok: true, n };
+  });
 }
 
 /** Uma batida. `n` = qual delas (0 a tamanho-1), para o reenvio não contar duas vezes; `pc` = onde soltou (0 a 100% da volta). */
 export function baterBafo(pool, usuario, id, { n, pc }) {
   if (!Number.isInteger(n) || n < 0 || n > 4 || typeof pc !== 'number' || !(pc >= 0 && pc <= 100)) throw erro(400, 'dados_invalidos', 'informe n (qual batida) e pc (0 a 100)');
   const v = Math.round(pc * 100) / 100;
-  return jogar(pool, usuario, id, (b, antes) => {
+  return jogar(pool, usuario, id, (b, antes, jogando) => {
     if (n < antes.length) { if (antes[n] === v) return antes; throw erro(409, 'batida_gravada', 'essa batida já está gravada'); }
     if (n > antes.length) throw erro(409, 'batida_fora_de_ordem', 'falta a batida anterior');
+    if (!jogando) return [...antes, v]; // acabou: jogar() responde bafo_encerrado
+    if (b.vez_n !== n || b.vez_ms == null) throw erro(409, 'batida_sem_vez', 'a batida começa quando o giz sai: peça a vez de novo');
+    if (b.vez_ms + FOLGA_MS < (Math.min(v, FORA) / 100) * voltaDa(b, antes)) throw erro(409, 'batida_adiantada', 'a batida chegou antes de o giz passar por ali');
     return [...antes, v];
   });
 }

@@ -45,7 +45,12 @@ function batidas(raridades, semente, d) {
   }
   return L;
 }
-const bater = (u, id, n, pc) => POST(`/api/bafo/${id}/bater`, { n, pc }, u);
+// a batida em tempo real: pede a vez (o giz sai) e adianta o relógio da vez, para os testes não esperarem a volta do giz
+const bater = async (u, id, n, pc) => {
+  await POST(`/api/bafo/${id}/vez`, { n }, u);
+  await q("UPDATE bafos SET vez_em = vez_em - interval '5 seconds' WHERE id = $1 AND vez_em IS NOT NULL", [id]);
+  return POST(`/api/bafo/${id}/bater`, { n, pc }, u);
+};
 /** duas pessoas com repetidas das mesmas raridades */
 async function dupla(a, b, raridades = ['Raro', 'Comum', 'Comum']) {
   const ia = await pessoa(a), ib = await pessoa(b), pega = () => raridades.map((r) => novas(r, 1)[0]), ca = pega(), cb = pega();
@@ -180,4 +185,23 @@ test('recusar devolve tudo e não gasta o dia; mesa vencida expira; conta exclu�
   const x = await chamar('rc-ana', d, [0]); ok(await POST(`/api/bafo/${x.id}/encarar`, { cartas: d.cb }, 'rc-bia'));
   const [{ apelido }] = await q('SELECT apelido FROM usuarios WHERE id = $1', [d.ia]); await excluirConta({ pool: db.pool, usuario: { id: d.ia }, adminToken: 'x', chaveHmac: 'x' }, apelido);
   assert.equal((await q('SELECT status FROM bafos WHERE id = $1', [x.id]))[0].status, 'cancelado'); assert.equal(await qtd(d.ib, d.cb[0]), 2); assert.deepEqual((await GET('/api/trocas/limites', 'rc-bia')).json.reservadas, {});
+});
+
+test('tempo real: sem a vez ou antes de o giz chegar a batida não vale; tudo na mosca vai para a auditoria', { skip }, async () => {
+  const d = await dupla('tr-ana', 'tr-bia', ['Comum', 'Comum', 'Comum', 'Comum', 'Comum']);
+  const c = ok(await POST('/api/bafo', { cartas: d.ca }, 'tr-ana'), 201), j = batidas(d.raridades, c.semente, [0]), cru = (n, pc) => POST(`/api/bafo/${c.id}/bater`, { n, pc }, 'tr-ana');
+  assert.ok(j.length >= 3, 'três batidas ou mais');
+  falha(await cru(0, j[0]), 409, 'batida_sem_vez');
+  ok(await POST(`/api/bafo/${c.id}/vez`, { n: 0 }, 'tr-ana'));
+  falha(await cru(0, j[0]), 409, 'batida_adiantada');
+  falha(await POST(`/api/bafo/${c.id}/vez`, { n: 1 }, 'tr-ana'), 409, 'batida_fora_de_ordem');
+  falha(await POST(`/api/bafo/${c.id}/vez`, { n: 0 }, 'tr-bia'), 404, 'bafo_inexistente');
+  falha(await POST(`/api/bafo/${c.id}/vez`, { n: 'x' }, 'tr-ana'), 400, 'dados_invalidos');
+  // esperando de verdade a volta do giz (a mais lenta tem 1350 ms), a batida vale
+  await new Promise((r) => setTimeout(r, Math.ceil((j[0] / 100) * 1350) + 30));
+  ok(await cru(0, j[0]));
+  falha(await cru(1, j[1]), 409, 'batida_sem_vez'); // cada vez vale para uma batida só
+  for (let n = 1; n < j.length; n++) ok(await bater('tr-ana', c.id, n, j[n]));
+  const [{ n }] = await q("SELECT count(*)::int AS n FROM log_auditoria WHERE acao = 'bafo.suspeito' AND alvo = $1", ['usuarios:' + d.ia]);
+  assert.equal(n, 1, 'a partida toda na mosca fica registrada para a equipe');
 });
