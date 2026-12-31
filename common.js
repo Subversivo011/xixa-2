@@ -432,6 +432,8 @@ async function iniciarEconomia(){
     }
     if(!SESSAO)throw {status:0};
     renderSub();
+    // a página já começa a buscar o que é dela (trocas: ofertas, limites e álbum) enquanto a visita do dia e a carteira chegam
+    if(typeof onSessaoPronta==="function")try{onSessaoPronta()}catch(e){}
     let visita=null;
     if(visitaDevida())try{visita=await Api.visita({silencioso:true});visitaFeita()}catch(e){if(e&&e.status===401)return} // a visita do dia não derruba a tela se falhar
     await atualizarCarteira();
