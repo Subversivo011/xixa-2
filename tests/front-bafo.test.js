@@ -26,6 +26,8 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   const ctx = await browser.newContext(tela), PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" }, json = (r, s, b) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(b) });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", async (route) => { const q = route.request(), p = new URL(q.url()).pathname, m = q.method(), b = m === "GET" ? null : JSON.parse(q.postData() || "{}");
+    if (st.segura && st.segura.includes(p)) return; // pedido que não volta nunca
+    (st.tudo = st.tudo || []).push(p);
     if (/^\/api\/bafo/.test(p)) { if (st.cai > 0) { st.cai--; return route.abort("internetdisconnected"); } st.log.push([m + " " + p, b]); }
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: { fur: 11, pat: 0, eye: 0, acc: 0, clo: 0, bg: 1 }, perfil_layout: "orkut", cadastro_completo: true, novidades_desligadas: true }, patente: PAT, proxima_patente: null, moedas: 50, xp: 200, csrf: "tok" });
     if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 9, total_no_album: 109, quantidade_total: 18, repetidas: 9 } });
@@ -113,4 +115,9 @@ test("cabe em celular pequeno, celular deitado e computador, com teclado e sem a
     assert.ok(await p.evaluate(() => { const r = document.querySelector(".bo-bt").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; }), `${w}x${h}: o botão de bater aparece inteiro`);
     await p.focus(".bo-bt"); await p.keyboard.down("Space"); await p.waitForFunction(() => mesaBafo.J.fase === "bate" && mesaBafo.J.pc > 25); await p.keyboard.up("Space"); await p.waitForFunction(() => !mesaBafo.J || mesaBafo.J.n === 1 || mesaBafo.J.quemJoga === "ele", null, { timeout: 9000 }); assert.strictEqual(t.pedidos("/bater").length, 1); await t.fecha();
   }
+});
+
+test("abre sem fila: o Bafo aparece antes de a visita e a carteira responderem, com um pedido só da lista e do álbum", opts, async () => {
+  const t = await abrir({ o: { segura: ["/api/visita", "/api/carteira"] } }), { p } = t; await p.waitForSelector("[data-m]"); assert.strictEqual(await p.evaluate(() => ECO.pronto), false); assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("abre-bafo")), false);
+  for (const u of ["/api/bafo", "/api/album"]) assert.strictEqual(t.st.tudo.filter((x) => x === u).length, 1, u); await p.click("[data-sim]"); await p.waitForSelector(".bo-luz .bo-op:not(.fora)"); await t.fecha();
 });
