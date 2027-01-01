@@ -18,7 +18,7 @@ async function abrir({ iphone = true, morto = false, aparelho = null, corpo = nu
 }
 test("iPhone: começa sozinho sem som; um toque no vídeo liga o som e ele continua tocando; outro toque pausa", opts, async () => {
   const t = await abrir(), { p } = t; await t.dica().waitFor(); assert.match(await t.dica().innerText(), /ligar o som/); assert.match(await p.getAttribute(".vp-rede", "src"), /autoplay=1.*muted=1/); assert.deepStrictEqual(await t.est(), { p: 1, mudo: true });
-  await p.waitForTimeout(600); const r = await p.locator(".vp-screen").boundingBox(), toca = () => p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await toca(); await p.waitForTimeout(2600); assert.deepStrictEqual(await t.est(), { p: 1, mudo: false }); assert.strictEqual(await t.dica().count(), 0);
+  await p.waitForTimeout(600); await p.locator(".vp-screen").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); const r = await p.locator(".vp-screen").boundingBox(), toca = () => p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await toca(); await p.waitForTimeout(2600); assert.deepStrictEqual(await t.est(), { p: 1, mudo: false }); assert.strictEqual(await t.dica().count(), 0);
   await toca(); await p.waitForTimeout(500); assert.strictEqual((await t.est()).p, 0, "o segundo toque pausa"); assert.deepStrictEqual(t.er, []); await t.ctx.close();
 });
 test("não começou: pede um toque e depois mostra o link do TikTok, em vez de ficar carregando para sempre", opts, async () => {
@@ -26,12 +26,12 @@ test("não começou: pede um toque e depois mostra o link do TikTok, em vez de f
 });
 test("iPhone que barra o som pedido de fora: pede mais um toque e aí toca com som", opts, async () => {
   const corpo = TK(false).replace('{mudo=false;if(!toque)p=0}', '{mudo=false;p=0;trava=1}').replace('let t=0', 'let trava=0,t=0').replace('if(d.type==="play")toca()', 'if(d.type==="play"&&!trava)toca()');
-  const t = await abrir({ corpo }), { p } = t; await t.dica().waitFor(); await p.waitForTimeout(600); const r = await p.locator(".vp-screen").boundingBox(), toca = () => p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await toca();
+  const t = await abrir({ corpo }), { p } = t; await t.dica().waitFor(); await p.waitForTimeout(600); await p.locator(".vp-screen").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); const r = await p.locator(".vp-screen").boundingBox(), toca = () => p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await toca();
   await p.waitForFunction(() => /mais uma vez/.test(document.querySelector(".vp-dica")?.textContent || ""), null, { timeout: 6000 }); await toca(); await p.waitForTimeout(700); assert.deepStrictEqual(await t.est(), { p: 1, mudo: false }); assert.strictEqual(await t.dica().count(), 0); assert.deepStrictEqual(t.er, []); await t.ctx.close();
 });
 test("Android que barra o som: recomeça sozinho sem som e o toque liga", opts, async () => {
   const t = await abrir({ aparelho: "Pixel 5" }), { p } = t; assert.doesNotMatch(await p.getAttribute(".vp-rede", "src"), /muted/); await p.waitForFunction(() => /ligar o som/.test(document.querySelector(".vp-dica")?.textContent || ""), null, { timeout: 12000 }); assert.deepStrictEqual(await t.est(), { p: 1, mudo: true });
-  await p.waitForTimeout(600); const r = await p.locator(".vp-screen").boundingBox(); await p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await p.waitForTimeout(600); assert.deepStrictEqual(await t.est(), { p: 1, mudo: false }); assert.deepStrictEqual(t.er, []); await t.ctx.close();
+  await p.waitForTimeout(600); await p.locator(".vp-screen").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); const r = await p.locator(".vp-screen").boundingBox(); await p.touchscreen.tap(r.x + r.width / 3, r.y + r.height / 3); await p.waitForTimeout(600); assert.deepStrictEqual(await t.est(), { p: 1, mudo: false }); assert.deepStrictEqual(t.er, []); await t.ctx.close();
 });
 // aqui o bloqueio é o do próprio Chrome (mesma regra do Android): um áudio de verdade num site de fora
 test("Android: o Chrome deixa começar com som depois do toque no play", opts, async () => {
