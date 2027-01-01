@@ -129,7 +129,9 @@ function placar(d,novo){const v=++vez;J=null;P.fechar(true);palco(true);const a=
 // ---------- painel: ao lado de "Trocar", no bolinho de repetidas ----------
 let V={tela:"lista",n:3,sel:[],alvo:"pessoa",nome:"",ch:null,par:[],D:null,erro:""};
 const mini=(id,o)=>T.mini(id,o),chao=()=>`background:${getComputedStyle(M).background.replace(/"/g,"'")}`,bolinho=(L,x)=>`<div class="bo-mont">${L.map(k=>`<span>${k?figura(k):`<i class="bo-vz"${x?` style="--rc:var(--${x})"`:""}>?</i>`}</span>`).join("")}</div>`;
-async function painel(DC){if(!V.D){DC.innerHTML=P.abas("bafo")+'<p class="mz-tr-sub" role="status">Carregando os bafos...</p>';P.ligaAbas();try{V.D=await Api.bafos(S0)}catch(e){V.D={erro:fala(e,"Não deu para carregar os bafos agora."),hoje:0,max:3,chamados:[],mesas:[],meus:[],resultados:[]}}if(!DC.isConnected||!P.visivel("bafo"))return}({lista,montar,encarar})[V.tela](DC)}
+// um pedido de cada vez: o painel e o aviso do bolinho usam a mesma resposta. O primeiro já saiu no começo da página, quando ela abre pelo link
+let PED=null;const listaDoServidor=()=>PED||(PED=(async()=>{const c=window.BAFO_CEDO;window.BAFO_CEDO=null;const d=c&&await c;return d&&Array.isArray(d.chamados)?d:Api.bafos(S0)})().finally(()=>{PED=null}));
+async function painel(DC){if(!V.D){DC.innerHTML=P.abas("bafo")+'<p class="mz-tr-sub" role="status">Carregando os bafos...</p>';P.ligaAbas();try{V.D=await listaDoServidor()}catch(e){V.D={erro:fala(e,"Não deu para carregar os bafos agora."),hoje:0,max:3,chamados:[],mesas:[],meus:[],resultados:[]}}if(!DC.isConnected||!P.visivel("bafo"))return}({lista,montar,encarar})[V.tela](DC)}
 const liga=(DC,s,f)=>DC.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b)),repinta=DC=>{const y=DC.scrollTop;painel(DC);DC.scrollTop=y};
 // por que não dá para jogar agora ("" = dá)
 const trava=D=>D.erro||(D.ativo===false?"O bafo está desligado no momento.":D.conta_apta&&!D.conta_apta.apta?`Você ainda não pode jogar: ${D.conta_apta.motivos.join("; ").replace("para trocar","para jogar")}. Dá para treinar.`:D.no_meio?"":D.hoje>=D.max?"Você já jogou os bafos de hoje. Volta amanhã, ou treine.":"");
@@ -179,13 +181,19 @@ function abrePlacar(r,chamei){const mt=R.monte(r.minhas,r.dele,r.semente,r.segun
   placar({chamei,eu:lado(r.jogada),ele:lado(r.jogada_dele),venci:r.venci,minhas:r.minhas,dele:r.dele,quem:r.quem,gatoDele:r.gato,seed:r.semente,segundo:r.segundo,novas:ganhei?new Set(r.dele.filter(k=>byId[k.id]&&owned(byId[k.id])<=(chamei?1:0)).map(k=>k.id)):null},true);if(!ganhei)P.recarrega()}
 async function resultado(id){let r;try{r=await Api.bafoVer(id,S0)}catch(e){toast(fala(e,"Não achei esse bafo."));V.D=null;return P.visivel("bafo")?P.abrir({v:"bafo"}):window.mesaBafo.abrir()}if(V.D&&V.D.resultados)V.D.resultados=V.D.resultados.filter(x=>x.id!=id);abrePlacar(r,!r.segundo);atualiza()}
 // aviso no bolinho de repetidas: quem está esperando a resposta
-async function atualiza(){let D;try{D=V.D=await Api.bafos(S0)}catch(e){return}const c=D.chamados[0],r=(D.resultados||[])[0],n=D.no_meio;
+async function atualiza(){let D;try{D=V.D=await listaDoServidor()}catch(e){return}const c=D.chamados[0],r=(D.resultados||[])[0],n=D.no_meio;
   P.aviso(n?{gato:catSVG(inteiro(n.gato||meuGato())),t:"Continue o seu bafo!"}:r?{gato:catSVG(inteiro(r.gato)),t:"Saiu o placar do bafo!"}:c?{gato:catSVG(inteiro(c.gato)),t:D.chamados.length>1?`${D.chamados.length} te chamaram!`:`${c.quem} te chamou!`}:null)}
 // a primeira vez no bafo começa pela tela que explica o jogo (a mesma das Boas novas; quem já viu lá não vê de novo)
 function primeira(){if((!navigator.webdriver||window.__bafoTela)&&eu().id&&!novidadesVistas().has("bafo-como"))verBafoTela()}
 window.mesaBafo={painel,atualiza,abrir(){V.tela="lista";V.erro="";P.abrir({v:"bafo"});primeira()},casar(id){const D=V.D,pq=D&&(trava(D)||D.no_meio&&"Termine primeiro o bafo que parou no meio.");if(pq)toast(pq,4200);V={...V,tela:pq?"lista":"montar",sel:[id],n:1,erro:""};P.abrir({v:"bafo"});primeira()},fechou(){const jogo=!B.hidden;palco(false);if(jogo)P.recarrega()},treino,resultado,get J(){return J},_:{V:()=>V,soltar,segurar,placar,sair}};
 // veio da página de Trocas ou do sino: album.html?bafo abre o álbum expandido já no Bafo; ?bafo=12 abre o placar daquela partida
-if(new URLSearchParams(location.search).has("bafo")){let n=0;const t=setInterval(()=>{if(n++>150)return clearInterval(t);if(!ECO.pronto||!Object.keys(QTD).length)return;clearInterval(t);if(M.hidden)abrirMesa();const id=new URLSearchParams(location.search).get("bafo");/^\d{1,15}$/.test(id)?resultado(id):window.mesaBafo.abrir()},100)}
+// basta a conta e as figurinhas: a visita do dia e a carteira terminam de chegar com o Bafo já na tela
+if(new URLSearchParams(location.search).has("bafo"))(async()=>{const fim=()=>document.documentElement.classList.remove("abre-bafo"),id=new URLSearchParams(location.search).get("bafo"),ate=async f=>{for(let n=0;!f();n++){if(n>400||ECO.convidado)return false;await esperar(50)}return true};
+  if(!await ate(()=>SESSAO&&SESSAO.usuario))return fim();
+  if(!ECO.pronto&&!ALBUM_PED)ALBUM_PED=carregarAlbum();
+  const ok=await Promise.all([ALBUM_PED,CARTAS_OK]).then(()=>true,()=>false);
+  if(!(ok&&Object.keys(QTD).length)&&!await ate(()=>ECO.pronto&&Object.keys(QTD).length))return fim();
+  escolherAbertura();renderAll();if(M.hidden)abrirMesa();fim();/^\d{1,15}$/.test(id)?resultado(id):window.mesaBafo.abrir()})();
 // teclado com o jogo na tela: Esc sai, Tab fica nos botões daqui, setas não viram a página
 window.mesaBafoTecla=e=>{if(B.hidden)return false;if(e.key==="Escape"){e.preventDefault();const c=B.querySelector(".bo-certeza");if(c)c.querySelector("button").click();else if(J)sair();else B.querySelector("[data-k=album],.bo-bts button").click();return true}
   if(e.key==="Tab"){const f=[...(B.querySelector(".bo-certeza")||B).querySelectorAll("button:not([disabled])")].filter(b=>b.offsetParent);if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}return true}return /^Arrow/.test(e.key)};

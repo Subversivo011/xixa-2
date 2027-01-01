@@ -26,6 +26,8 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   const ctx = await browser.newContext(tela), PAT = { id: "banda_larga", nome: "Banda larga", xp_minimo: 150, cor: "#2fbf5b" }, json = (r, s, b) => r.fulfill({ status: s, contentType: "application/json", body: JSON.stringify(b) });
   await ctx.route((u) => u.hostname !== "127.0.0.1", (r) => r.abort());
   await ctx.route("**/api/**", async (route) => { const q = route.request(), p = new URL(q.url()).pathname, m = q.method(), b = m === "GET" ? null : JSON.parse(q.postData() || "{}");
+    if (st.segura && st.segura.includes(p)) return; // pedido que não volta nunca
+    (st.tudo = st.tudo || []).push(p);
     if (/^\/api\/bafo/.test(p)) { if (st.cai > 0) { st.cai--; return route.abort("internetdisconnected"); } st.log.push([m + " " + p, b]); }
     if (p === "/api/eu") return json(route, 200, { usuario: { id: 1, apelido: "teste", avatar_gato: { fur: 11, pat: 0, eye: 0, acc: 0, clo: 0, bg: 1 }, perfil_layout: "orkut", cadastro_completo: true, novidades_desligadas: true }, patente: PAT, proxima_patente: null, moedas: 50, xp: 200, csrf: "tok" });
     if (p === "/api/carteira") return json(route, 200, { usuario: { id: 1, apelido: "teste" }, moedas: 50, xp: 200, patente: PAT, proxima_patente: null, pacotes: [], cartas: { distintas: 9, total_no_album: 109, quantidade_total: 18, repetidas: 9 } });
@@ -54,6 +56,10 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   return { p, ctx, er, st, J, bate, minhaVez, vai, tx: (s) => p.locator(s).first().innerText(), pedidos: (k) => st.log.filter(([x]) => x.endsWith(k)).map(([, b]) => b), cabe: () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), fecha: async () => { assert.deepStrictEqual(er, []); await ctx.close(); } };
 }
 
+test("abre sem fila: o Bafo aparece antes de a visita e a carteira responderem, com um pedido só da lista e do álbum", opts, async () => {
+  const t = await abrir({ o: { segura: ["/api/visita", "/api/carteira"] } }), { p } = t; await p.waitForSelector("[data-m]"); assert.strictEqual(await p.evaluate(() => ECO.pronto), false); assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("abre-bafo")), false);
+  for (const u of ["/api/bafo", "/api/album"]) assert.strictEqual(t.st.tudo.filter((x) => x === u).length, 1, u); await p.click("[data-sim]"); await p.waitForSelector(".bo-luz .bo-op:not(.fora)"); await t.fecha();
+});
 test("encarar: as que servem acesas, as outras apagadas; uma batida de cada; placar do servidor e figurinhas na bandeja", opts, async () => {
   const t = await abrir(), { p } = t; await p.waitForSelector("[data-sim]"); assert.match(await t.tx(".bo-ch.viva"), /bia te chamou!/); await p.click("[data-sim]");
   // acesas: 3 Raros + 4 Comuns; apagadas: os 2 Lendários, que explicam por que não servem

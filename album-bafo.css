@@ -1,6 +1,11 @@
 /* Bafo no álbum expandido (album-bafo.js): o álbum sai da frente e o jogo acontece em cima do fundo escolhido. */
 .mesa .livro,.mesa .mz-pilha,.mesa-top,.mesa-nav,.mz-rep,.mz-monte{transition:translate .6s cubic-bezier(.5,0,.3,1),rotate .6s,opacity .3s}
 .mesa.em-bafo .livro{translate:0 -135dvh;rotate:-7deg}.mesa.em-bafo :is(.mz-pilha,.mesa-top,.mesa-nav,.mz-rep,.mz-monte,.dica,.mz-band,.mz-aviso){opacity:0;pointer-events:none}
+/* aberto pelo link: a pessoa vê na hora que o Bafo está vindo (a mesa, z-index 80, cobre isto quando chega) */
+html.abre-bafo{overflow:hidden}
+html.abre-bafo body::before{content:"Abrindo o Bafo…";visibility:visible;position:fixed;z-index:79;inset:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#7a4a26,#3b2110);color:#ffe9b8;font:800 22px/1.3 Rajdhani,Inter,sans-serif;animation:abreBafo 1.1s ease-in-out infinite alternate}
+@keyframes abreBafo{to{color:#ffe9b899}}
+@media(prefers-reduced-motion:reduce){html.abre-bafo body::before{animation:none}}
 .bo{--giz:#fff;--s:100px;position:absolute;inset:0;z-index:12;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;color:#fff;font-family:Inter,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}.bo[hidden]{display:none}.bo *{box-sizing:border-box}.bo p,.bo h2{margin:0}
 .bo :focus-visible{outline:3px solid #ffbf00;outline-offset:3px}
 .bo-g{flex:none;display:block;width:46px;height:46px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 3px #fff}.bo-g svg{display:block;width:100%;height:100%}
