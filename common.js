@@ -441,7 +441,7 @@ async function iniciarEconomia(){
     renderWallet();avisoLoginDiario(visita);
     // cadastro_completo=false: abre o criador de gato (pode fechar; reabre no próximo carregamento até salvar)
     if(SESSAO.usuario&&SESSAO.usuario.cadastro_completo===false)openSignup();
-    if(typeof onEconomiaPronta==="function")await onEconomiaPronta();
+    if(typeof onEconomiaPronta==="function")await onEconomiaPronta(visita);
   }catch(e){
     if(e&&e.status===401)return;
     ECO.indisponivel=true;renderWallet();avisoEconomiaOff(true);
