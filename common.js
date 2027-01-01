@@ -1192,6 +1192,7 @@ function contaSessaoHTML(){
 function abrirMenuConta(ev){
   ev&&ev.stopPropagation();
   const m=document.getElementById("acct-menu"),b=document.querySelector(".sg-acct");if(!m||!b)return;
+  if(m.hidden&&m.getClientRects().length){location.href="perfil.html";return} // menu do app: as opções já estão à mostra, o gatinho leva ao perfil
   const abrir=m.hidden;m.hidden=!abrir;b.setAttribute("aria-expanded",String(abrir));
   if(abrir){const p=m.querySelector("[role=menuitem]");p&&p.focus()}
 }
