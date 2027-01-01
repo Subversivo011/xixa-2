@@ -399,9 +399,11 @@ function onConvidado(){location.replace("index.html")}
 // a carga começa logo que a sessão chega (common.js chama onSessaoPronta), sem esperar a visita do dia e a carteira
 let CARGA=null;
 function onSessaoPronta(){CARGA=carregarTudo();CARGA.catch(()=>{})}
-async function onEconomiaPronta(){
-  const c=CARGA||carregarTudo();CARGA=null;
+async function onEconomiaPronta(visita){
+  const cedo=CARGA,c=cedo||carregarTudo();CARGA=null;
   try{await c}catch(e){return erroGeral(e)}
+  // primeira visita do dia: os números saíram antes de ela contar (moedas do login e sequência), então pede de novo só eles
+  if(cedo&&visita&&(visita.primeira_visita_do_dia||visita.login&&visita.login.pago))await Api.trocasLimites({silencioso:true}).then(l=>{L=T.normLimites(l)}).catch(()=>{});
   const q=new URLSearchParams(location.search),dar=q.get("dar");
   if(location.hash==="#minhas")aba="minhas";else if(location.hash==="#montar")aba="montar";else if(location.hash==="#recebidas")aba="recebidas";
   desenhar();
