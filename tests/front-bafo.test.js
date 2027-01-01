@@ -56,6 +56,10 @@ async function abrir({ o = {}, url = "/album.html?bafo", tela = { viewport: { wi
   return { p, ctx, er, st, J, bate, minhaVez, vai, tx: (s) => p.locator(s).first().innerText(), pedidos: (k) => st.log.filter(([x]) => x.endsWith(k)).map(([, b]) => b), cabe: () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), fecha: async () => { assert.deepStrictEqual(er, []); await ctx.close(); } };
 }
 
+test("abre sem fila: o Bafo aparece antes de a visita e a carteira responderem, com um pedido só da lista e do álbum", opts, async () => {
+  const t = await abrir({ o: { segura: ["/api/visita", "/api/carteira"] } }), { p } = t; await p.waitForSelector("[data-m]"); assert.strictEqual(await p.evaluate(() => ECO.pronto), false); assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("abre-bafo")), false);
+  for (const u of ["/api/bafo", "/api/album"]) assert.strictEqual(t.st.tudo.filter((x) => x === u).length, 1, u); await p.click("[data-sim]"); await p.waitForSelector(".bo-luz .bo-op:not(.fora)"); await t.fecha();
+});
 test("encarar: as que servem acesas, as outras apagadas; uma batida de cada; placar do servidor e figurinhas na bandeja", opts, async () => {
   const t = await abrir(), { p } = t; await p.waitForSelector("[data-sim]"); assert.match(await t.tx(".bo-ch.viva"), /bia te chamou!/); await p.click("[data-sim]");
   // acesas: 3 Raros + 4 Comuns; apagadas: os 2 Lendários, que explicam por que não servem
@@ -115,9 +119,4 @@ test("cabe em celular pequeno, celular deitado e computador, com teclado e sem a
     assert.ok(await p.evaluate(() => { const r = document.querySelector(".bo-bt").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height >= 44; }), `${w}x${h}: o botão de bater aparece inteiro`);
     await p.focus(".bo-bt"); await p.keyboard.down("Space"); await p.waitForFunction(() => mesaBafo.J.fase === "bate" && mesaBafo.J.pc > 25); await p.keyboard.up("Space"); await p.waitForFunction(() => !mesaBafo.J || mesaBafo.J.n === 1 || mesaBafo.J.quemJoga === "ele", null, { timeout: 9000 }); assert.strictEqual(t.pedidos("/bater").length, 1); await t.fecha();
   }
-});
-
-test("abre sem fila: o Bafo aparece antes de a visita e a carteira responderem, com um pedido só da lista e do álbum", opts, async () => {
-  const t = await abrir({ o: { segura: ["/api/visita", "/api/carteira"] } }), { p } = t; await p.waitForSelector("[data-m]"); assert.strictEqual(await p.evaluate(() => ECO.pronto), false); assert.strictEqual(await p.evaluate(() => document.documentElement.classList.contains("abre-bafo")), false);
-  for (const u of ["/api/bafo", "/api/album"]) assert.strictEqual(t.st.tudo.filter((x) => x === u).length, 1, u); await p.click("[data-sim]"); await p.waitForSelector(".bo-luz .bo-op:not(.fora)"); await t.fecha();
 });
